@@ -63,7 +63,7 @@ python bot11\run.py  :: launches redesign on http://127.0.0.1:10000
   `bot11-app.css` LAST, `bot11.js` in head, **no Bootstrap**. `theme-color` = `#b4612f`.
 - **Built assets** (in `bot11/static/`):
   - `css/bot11.css` — 50,614 B (Tailwind, standalone pages)
-  - `css/bot11-app.css` — 12,465 B (unlayered skin + legacy inline-artifact overrides)
+  - `css/bot11-app.css` — 12,500 B (unlayered skin + legacy inline-artifact overrides)
   - `js/bot11.js` — 7,847 B (Modal shim, loader, toast, scroll-reveal, SW, flash dismiss)
 - **`bot11/src/app-skin.css`** = source for the unlayered skin (sidebar, nav, loader,
   toasts, onboarding, cards, buttons, forms, tables, subjects/games, theme selector).
@@ -74,6 +74,15 @@ python bot11\run.py  :: launches redesign on http://127.0.0.1:10000
 1. `url_for('index')` in login.html + register.html → real endpoint is **`home`**.
 2. `url_for('forgot_password_page')` in reset_password_expired.html → **`forgot_password`**.
 (Run-time tracebacks caught these — re-verify if you touch those templates.)
+
+## Cascade fixes (found after the smoke test — it can't see fonts/order)
+3. `subjects.html` + `subject_games.html` loaded `bot11-app.css` **before** their own
+   inline `<style>` block, so equal-specificity legacy rules (Times New Roman headings)
+   won ties. Moved the skin link to just before `</head>` (after `<style>`), matching the
+   other 12 reskinned templates. **Rule: on reskinned pages the skin link must come AFTER
+   any inline `<style>`.**
+4. Skin display-font rule now `!important` + covers `.hero h1` / `.top-bar .brand`, so
+   page `<style>` rules with higher specificity can no longer force Times New Roman.
 
 ## Confirmed NOT bugs (original app behavior — do not "fix")
 - `/flashcard`, `/memory-game`, `/hangman-game`, etc. → **302 to `/app?play=<game>`**
@@ -107,9 +116,10 @@ Full list dumped to `C:\Users\jacob\AppData\Local\Temp\opencode\routes.txt` (tem
   colours are minor (grey `#666/#888` text, subject accent chips `#4CAF50` etc.)
   and can wait.
 - `bot11-app.css` restyles the shell + shared components, not every inline-styled sub-box.
-- Consider: full `subjects.html`/`study.html` visual pass for game-card hover states;
-  review `test_mention_js.html`; optionally module-scope `index.html`'s terms modal to
-  a shared partial.
+- Consider: hover-polish on `study.html` game cards; deeper review of
+  `test_mention_js.html` (it is a bare JS-parse harness with no visible UI —
+  only its head was reskinned); optionally module-scope `index.html`'s terms
+  modal to a shared partial.
 
 ## File tree (bot11/)
 ```

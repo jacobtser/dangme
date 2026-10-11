@@ -75,9 +75,13 @@ body {
     radial-gradient(900px 600px at 50% 120%, rgba(180,97,47,.10), transparent 60%);
   background-attachment: fixed;
 }
+/* Display font for every heading. !important so the reskinned legacy pages'
+   own <style> blocks (which force Times New Roman on more-specific selectors
+   like .hero h1 / .brand) cannot win the cascade. */
 h1, h2, h3, h4, h5, h6,
-.sidebar-title, .page-title, .game-name, .subject-header h2 {
-  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+.sidebar-title, .page-title, .game-name, .subject-header h2,
+.hero h1, .top-bar .brand {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif !important;
 }
 .dg-text, .dangme, .dg-serif, .game-current-word { font-family: "Fraunces", Georgia, serif; }
 

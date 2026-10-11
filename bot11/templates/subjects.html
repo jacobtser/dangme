@@ -10,8 +10,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- bot11 redesign skin (unlayered, loaded last so it wins) -->
-    <link rel="stylesheet" href="/bot11/static/css/bot11-app.css?v=1">
     <script src="/bot11/static/js/bot11.js?v=1"></script>
   <script src="/static/js/device.js?v=20260829a"></script>
   <link rel="manifest" href="/static/manifest.json" />
@@ -256,6 +254,8 @@
       .device-mobile .browse-btn { padding: 8px 16px; }
     }
   </style>
+    <!-- bot11 redesign skin (unlayered, loaded AFTER the legacy <style> so it wins ties) -->
+    <link rel="stylesheet" href="/bot11/static/css/bot11-app.css?v=1">
 </head>
 <body>
 
