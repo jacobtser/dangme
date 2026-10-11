@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Time & Seasons - Dangme</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Times New Roman', Times, serif; background: linear-gradient(135deg, #1a6b4c, #2ecc71); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .game-container { background: white; border-radius: 20px; padding: 40px; max-width: 800px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 10px; }
+        .game-title { font-size: 24px; font-weight: 700; color: #1a6b4c; }
+        .game-title i { color: #27ae60; margin-right: 10px; }
+        .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .controls select { padding: 8px 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; background: white; cursor: pointer; }
+        .stats { display: flex; gap: 20px; flex-wrap: wrap; }
+        .stat { background: #f8f9fa; border-radius: 12px; padding: 8px 16px; text-align: center; }
+        .stat-value { font-size: 22px; font-weight: 700; color: #2c3e50; }
+        .stat-label { font-size: 11px; color: #7f8c8d; text-transform: uppercase; letter-spacing: 1px; }
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; color: #7f8c8d; text-decoration: none; font-size: 14px; margin-bottom: 20px; transition: color 0.2s; }
+        .back-btn:hover { color: #1a6b4c; }
+        .question-area { text-align: center; margin: 30px 0; }
+        .question-text { font-size: 26px; font-weight: 700; color: #2c3e50; margin-bottom: 10px; }
+        .category-badge { display: inline-block; background: #e8f8f0; color: #27ae60; padding: 4px 14px; border-radius: 12px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+        .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 20px 0; }
+        .option-btn { background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 12px; padding: 16px; font-size: 18px; font-weight: 600; color: #2c3e50; cursor: pointer; transition: all 0.2s; }
+        .option-btn:hover:not(.disabled) { border-color: #27ae60; background: #eafaf1; transform: translateY(-2px); }
+        .option-btn.correct { border-color: #27ae60; background: #eafaf1; color: #27ae60; }
+        .option-btn.wrong { border-color: #e74c3c; background: #fdedec; color: #e74c3c; }
+        .option-btn.disabled { cursor: not-allowed; opacity: 0.7; }
+        .feedback { margin: 20px 0; padding: 16px; border-radius: 12px; text-align: center; font-size: 16px; display: none; }
+        .feedback.show { display: block; }
+        .feedback.correct { background: #eafaf1; color: #27ae60; border: 1px solid #27ae60; }
+        .feedback.wrong { background: #fdedec; color: #e74c3c; border: 1px solid #e74c3c; }
+        .next-btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; background: #27ae60; color: white; transition: background 0.2s; }
+        .next-btn:hover { background: #219a52; }
+        .next-btn:disabled { background: #bdc3c7; cursor: not-allowed; }
+        @media (max-width: 600px) { .game-container { padding: 20px; } .question-text { font-size: 20px; } .options-grid { grid-template-columns: 1fr; } .controls { flex-direction: column; width: 100%; } .controls select { width: 100%; } }
+        @media (max-width: 767px) { .device-mobile body { padding: 12px; } .device-mobile .back-btn { display: flex; width: 100%; justify-content: center; padding: 12px; border: 1px solid #d5dbe0; border-radius: 10px; } .device-mobile .next-btn { min-height: 48px; } .device-mobile .game-header { margin-bottom: 18px; } }
+    </style>
+    <link rel="stylesheet" href="/static/css/responsive.css" />
+    <link rel="stylesheet" href="/static/css/base.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- bot11 redesign skin (unlayered, loaded last so it wins) -->
+    <link rel="stylesheet" href="/bot11/static/css/bot11-app.css?v=1">
+    <script src="/bot11/static/js/bot11.js?v=1"></script>
+    <script src="/static/js/device.js"></script>
+    <link rel="manifest" href="/static/manifest.json" />
+    <meta name="theme-color" content="#b4612f" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+    <div class="game-container">
+        <a href="/app" class="back-btn"><i class="fas fa-arrow-left"></i> Back to App</a>
+        <div class="game-header">
+            <div class="game-title"><i class="fas fa-clock"></i> Time & Seasons</div>
+            <div class="controls">
+                <select id="categorySelect">
+                    <option value="mixed">All Categories</option>
+                    <option value="days">Days of Week</option>
+                    <option value="months">Months</option>
+                    <option value="seasons">Seasons</option>
+                    <option value="times">Times</option>
+                    <option value="directions">Directions</option>
+                </select>
+                <select id="directionSelect">
+                    <option value="english_to_dangme">English → Dangme</option>
+                    <option value="dangme_to_english">Dangme → English</option>
+                </select>
+            </div>
+        </div>
+        <div class="stats" style="margin-bottom:20px;">
+            <div class="stat"><div class="stat-value" id="scoreDisplay">0</div><div class="stat-label">Score</div></div>
+            <div class="stat"><div class="stat-value" id="streakDisplay">0</div><div class="stat-label">Streak</div></div>
+        </div>
+        <div class="question-area">
+            <div class="question-text" id="questionText">Select category and press Start!</div>
+            <div class="category-badge" id="categoryBadge">Mixed</div>
+        </div>
+        <div class="options-grid" id="optionsGrid"></div>
+        <div class="feedback" id="feedback"><span id="feedbackMessage"></span></div>
+        <button class="next-btn" id="nextBtn">Start Game</button>
+    </div>
+    <script>
+        const gameState = { score: 0, streak: 0, isAnswered: false, correctAnswer: '' };
+        const elements = {
+            questionText: document.getElementById('questionText'),
+            categoryBadge: document.getElementById('categoryBadge'),
+            optionsGrid: document.getElementById('optionsGrid'),
+            feedback: document.getElementById('feedback'),
+            feedbackMessage: document.getElementById('feedbackMessage'),
+            nextBtn: document.getElementById('nextBtn'),
+            scoreDisplay: document.getElementById('scoreDisplay'),
+            streakDisplay: document.getElementById('streakDisplay'),
+            categorySelect: document.getElementById('categorySelect'),
+            directionSelect: document.getElementById('directionSelect')
+        };
+
+        function loadQuestion() {
+            gameState.isAnswered = false;
+            elements.feedback.className = 'feedback';
+            elements.feedback.style.display = 'none';
+            elements.nextBtn.disabled = true;
+            elements.nextBtn.textContent = 'Loading...';
+            const cat = elements.categorySelect.value;
+            const dir = elements.directionSelect.value;
+            fetch(`/api/time-game/question?category=${cat}&direction=${dir}&difficulty=medium`)
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.success) throw new Error(data.error);
+                    gameState.correctAnswer = data.correct_answer;
+                    elements.questionText.textContent = data.question;
+                    elements.categoryBadge.textContent = data.category || cat;
+                    elements.optionsGrid.innerHTML = '';
+                    data.options.forEach((opt) => {
+                        const btn = document.createElement('button');
+                        btn.className = 'option-btn';
+                        btn.textContent = opt;
+                        btn.onclick = () => checkAnswer(opt);
+                        elements.optionsGrid.appendChild(btn);
+                    });
+                    elements.nextBtn.textContent = 'Pick an answer';
+                })
+                .catch(err => { showError(err.message); });
+        }
+
+        function checkAnswer(selected) {
+            if (gameState.isAnswered) return;
+            gameState.isAnswered = true;
+            document.querySelectorAll('.option-btn').forEach(b => { b.classList.add('disabled'); b.disabled = true; });
+
+            fetch('/api/time-game/check', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ answer: selected, correct_answer: gameState.correctAnswer })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    document.querySelectorAll('.option-btn').forEach(b => {
+                        if (b.textContent === data.correct_answer) b.classList.add('correct');
+                    });
+                    if (!data.is_correct) {
+                        document.querySelectorAll('.option-btn').forEach(b => {
+                            if (b.textContent === selected && selected !== data.correct_answer) b.classList.add('wrong');
+                        });
+                        if (navigator.vibrate) navigator.vibrate([50, 40, 50]);
+                        elements.feedback.className = 'feedback show wrong';
+                        elements.feedbackMessage.innerHTML = `<i class="fas fa-times-circle"></i> Correct answer: ${data.correct_answer}`;
+                    } else {
+                        if (navigator.vibrate) navigator.vibrate(20);
+                        elements.feedback.className = 'feedback show correct';
+                        elements.feedbackMessage.innerHTML = '<i class="fas fa-check-circle"></i> Correct!';
+                    }
+                    elements.scoreDisplay.textContent = data.score;
+                    elements.streakDisplay.textContent = data.streak;
+                    elements.nextBtn.textContent = 'Next Question →';
+                    elements.nextBtn.disabled = false;
+                    elements.nextBtn.onclick = loadQuestion;
+                })
+                .catch(err => { showError(err.message); });
+        }
+
+        function showError(msg) {
+            elements.feedback.className = 'feedback show wrong';
+            elements.feedbackMessage.innerHTML = `<i class="fas fa-times-circle"></i> ${msg}`;
+            elements.nextBtn.textContent = 'Try Again';
+            elements.nextBtn.disabled = false;
+            elements.nextBtn.onclick = loadQuestion;
+        }
+
+        elements.nextBtn.onclick = loadQuestion;
+        elements.categorySelect.onchange = loadQuestion;
+        elements.directionSelect.onchange = loadQuestion;
+    </script>
+<script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ subject.name }} — Dãngme Kãnélɔ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/responsive.css?v=20260829a" />
+  <link rel="stylesheet" href="/static/css/base.css?v=20260829a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- bot11 redesign skin (unlayered, loaded last so it wins) -->
+    <link rel="stylesheet" href="/bot11/static/css/bot11-app.css?v=1">
+    <script src="/bot11/static/js/bot11.js?v=1"></script>
+  <script src="/static/js/device.js?v=20260829a"></script>
+  <link rel="manifest" href="/static/manifest.json" />
+  <meta name="theme-color" content="#b4612f" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+  <style>
+    :root {
+      --gradient-start: #A67B5B;
+      --gradient-end: #8B6543;
+      --text-dark: #3a3a3a;
+      --text-muted: #777;
+      --border-color: #e8e8e8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Times New Roman', Times, serif;
+      color: var(--text-dark);
+      background: #faf8f7;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+      opacity: 0.12;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .top-bar {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(10px);
+      padding: 0.7rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .top-bar .brand {
+      font-family: 'Times New Roman', Times, serif;
+      color: var(--text-dark);
+      font-size: 1.1rem;
+      font-weight: 400;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-bar .brand i { font-size: 1rem; color: var(--gradient-start); }
+    .top-bar .nav-links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .top-bar .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .top-bar .nav-links a:hover { background: rgba(166,123,91,0.08); color: var(--text-dark); }
+    .container { max-width: 1000px; margin: 0 auto; padding: 1.5rem; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--text-dark); }
+    .subject-hero {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .hero-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .subject-hero-text h1 {
+      font-family: 'Times New Roman', Times, serif;
+      font-weight: 300;
+      font-size: 1.6rem;
+      margin: 0 0 0.2rem;
+      color: var(--text-dark);
+    }
+    .subject-hero-text p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin: 0;
+      line-height: 1.5;
+    }
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .game-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.3rem;
+      text-decoration: none;
+      color: var(--text-dark);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .game-card:hover {
+      box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+      border-color: #ddd;
+    }
+    .game-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 0.6rem;
+    }
+    .game-icon-box {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .game-card h3 {
+      font-family: 'Times New Roman', Times, serif;
+      font-weight: 400;
+      font-size: 1rem;
+      margin: 0.15rem 0 0;
+      color: var(--text-dark);
+    }
+    .game-card p {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin: 0 0 0.8rem;
+      flex: 1;
+    }
+    .play-btn {
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+      border: none;
+      color: white;
+      padding: 6px 18px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: box-shadow 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+      opacity: 0.8;
+      text-decoration: none;
+    }
+    .play-btn:hover {
+      opacity: 1;
+      box-shadow: 0 3px 12px rgba(166,123,91,0.3);
+      color: white;
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2.5rem 1rem;
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+    .empty-state i { font-size: 2rem; color: #ddd; margin-bottom: 0.5rem; display: block; }
+    .empty-state p { margin: 0; font-size: 0.9rem; }
+    @media (max-width: 768px) {
+      .container { padding: 1rem; }
+      .subject-hero { flex-direction: column; text-align: center; }
+      .games-grid { grid-template-columns: 1fr; }
+      .top-bar { padding: 0.6rem 1rem; }
+    }
+    @media (max-width: 767px) {
+      .device-mobile .game-card { padding: 1rem; }
+      .device-mobile .game-card h3 { font-size: 1.05rem; }
+      .device-mobile .play-btn { width: 100%; justify-content: center; padding: 10px; font-size: 0.9rem; }
+      .device-mobile .subject-hero { padding: 0.5rem; }
+      .device-mobile .top-bar .nav-links a { padding: 6px 10px; }
+      .device-mobile .hero-icon { width: 48px; height: 48px; font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a href="/subjects" class="brand"><i class="fas fa-arrow-left"></i> Subjects</a>
+  <div class="nav-links">
+    <a href="/subjects"><i class="fas fa-layer-group"></i> Subjects</a>
+    <a href="/app"><i class="fas fa-home"></i> App</a>
+  </div>
+</div>
+
+<div class="container">
+  <a href="/subjects" class="back-link"><i class="fas fa-chevron-left"></i> All Subjects</a>
+
+  <div class="subject-hero">
+    <div class="hero-icon" style="background: {{ subject.color }}26;">
+      <i class="{{ subject.icon }}" style="color: {{ subject.color }};"></i>
+    </div>
+    <div class="subject-hero-text">
+      <h1>{{ subject.name }}</h1>
+      <p>{{ subject.description }}</p>
+    </div>
+  </div>
+
+  <div class="games-grid">
+    {% for game in subject.games %}
+    <a href="{{ game.url }}" class="game-card">
+      <div class="game-card-top">
+        <div class="game-icon-box" style="background: {{ subject.color }}26;">
+          <i class="{{ game.icon }}" style="color: {{ subject.color }};"></i>
+        </div>
+        <h3>{{ game.name }}</h3>
+      </div>
+      <p>{{ game.desc }}</p>
+      <span class="play-btn">Play <i class="fas fa-play" style="font-size:0.65rem;"></i></span>
+    </a>
+    {% endfor %}
+    {% if subject.games|length == 0 %}
+    <div class="empty-state">
+      <i class="fas fa-gamepad"></i>
+      <p>No games available in this subject yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
+</body>
+</html>

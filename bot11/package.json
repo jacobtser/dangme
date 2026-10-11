@@ -1,0 +1,18 @@
+{
+  "name": "bot11-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "bot11 - modern Tailwind + Alpine redesign of the Dangme learning platform frontend",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/input.css -o ./static/css/bot11.css --minify",
+    "build:skin": "tailwindcss -i ./src/app-skin.css -o ./static/css/bot11-app.css --minify",
+    "build": "npm run build:css && npm run build:skin",
+    "watch:css": "tailwindcss -i ./src/input.css -o ./static/css/bot11.css --watch",
+    "watch:skin": "tailwindcss -i ./src/app-skin.css -o ./static/css/bot11-app.css --watch",
+    "dev": "npm run watch:css"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.11",
+    "tailwindcss": "^4.1.11"
+  }
+}

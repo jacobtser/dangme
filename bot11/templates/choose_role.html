@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choose Your Path — Dã́ngme Kãnélɔ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="/bot11/static/css/bot11.css?v=1" />
+  <script src="/bot11/static/js/bot11.js?v=1"></script>
+
+  <link rel="manifest" href="/static/manifest.json" />
+  <meta name="theme-color" content="#b4612f" />
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body class="min-h-dvh flex items-center justify-center p-5">
+
+  <div class="bg-shapes" aria-hidden="true">
+    <div class="bg-shape"></div>
+    <div class="bg-shape"></div>
+    <div class="bg-shape"></div>
+  </div>
+
+  <main class="relative z-10 w-full max-w-2xl">
+    <div class="card b11-reveal is-visible" style="padding: clamp(1.8rem, 5vw, 3rem);">
+      <div class="text-center mb-6">
+        <div class="app-icon" style="width:74px;height:74px;font-size:1.9rem;border-radius:22px;"><i class="fas fa-compass"></i></div>
+        <h1 style="font-size: clamp(1.6rem, 4vw, 2.1rem); margin: 0 0 0.3rem;">Welcome to Dã́ngme Kãnélɔ</h1>
+        <p class="text-muted" style="margin:0;">Help us tailor your experience</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash-message {{ 'error' if category == 'danger' else category }}" data-flash-auto>
+              <i class="fas fa-info-circle"></i>
+              <span>{{ message }}</span>
+              <button class="flash-close">&times;</button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <p class="text-center text-muted mb-2" style="font-size: 0.9rem;">
+        Are you a student? This helps us organise your games. You can change this anytime.
+      </p>
+
+      <form method="POST" action="{{ url_for('choose_role') }}" id="roleForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="role-grid">
+          <label class="role-card student" id="studentCard">
+            <input type="radio" name="user_type" value="student">
+            <div class="selection-badge"><i class="fas fa-check"></i></div>
+            <div class="role-icon"><i class="fas fa-graduation-cap"></i></div>
+            <div class="role-label">Student</div>
+            <div class="role-desc">Organised by subjects with structured learning paths</div>
+          </label>
+          <label class="role-card general" id="generalCard">
+            <input type="radio" name="user_type" value="general">
+            <div class="selection-badge"><i class="fas fa-check"></i></div>
+            <div class="role-icon"><i class="fas fa-user"></i></div>
+            <div class="role-label">General Learner</div>
+            <div class="role-desc">Full access to all games and features without subject grouping</div>
+          </label>
+        </div>
+
+        <button type="submit" class="continue-btn" id="continueBtn" disabled>
+          Continue <i class="fas fa-arrow-right ms-1"></i>
+        </button>
+      </form>
+
+      <div class="text-center">
+        <a href="{{ url_for('app_route') }}" class="skip-link">Skip for now — I'll decide later</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const cards = document.querySelectorAll('.role-card');
+    const continueBtn = document.getElementById('continueBtn');
+
+    cards.forEach(card => {
+      card.addEventListener('click', function () {
+        cards.forEach(c => c.classList.remove('selected'));
+        this.classList.add('selected');
+        this.querySelector('input[type="radio"]').checked = true;
+        continueBtn.disabled = false;
+        continueBtn.classList.add('active');
+      });
+    });
+
+    document.getElementById('roleForm').addEventListener('submit', function (e) {
+      const selected = document.querySelector('.role-card.selected input');
+      if (!selected) { e.preventDefault(); }
+      else { continueBtn.innerHTML = 'Setting up... <i class="fas fa-spinner fa-spin ms-1"></i>'; continueBtn.disabled = true; }
+    });
+  </script>
+</body>
+</html>
