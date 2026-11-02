@@ -10,6 +10,7 @@ import {
   isOffline,
   ttsClip,
   englishTtsClip,
+  englishTtsVoices,
   DEFAULT_ENGLISH_VOICE,
   type AudioClip,
 } from "@/lib/api";
@@ -120,6 +121,17 @@ export default function SpeechPage() {
   const [lang, setLang] = useState<Lang>("dangme");
   const [voice, setVoice] = useState("adult-female");
   const [speed, setSpeed] = useState(1);
+  const [englishVoices, setEnglishVoices] = useState([
+    { key: "en-NG-EzinneNeural", label: "Ezinne · Nigerian English (female)" },
+    { key: "en-ZA-LeahNeural", label: "Leah · South African English (female)" },
+    { key: "en-KE-AsiliaNeural", label: "Asilia · Kenyan English (female)" },
+    { key: "en-GB-SoniaNeural", label: "Sonia · British English (female)" },
+    { key: "en-GB-LibbyNeural", label: "Libby · British English (female)" },
+    { key: "en-US-AriaNeural", label: "Aria · American English (female)" },
+    { key: "en-US-JennyNeural", label: "Jenny · American English (female)" },
+    { key: "en-AU-NatashaNeural", label: "Natasha · Australian English (female)" },
+    { key: "en-IN-NeerjaNeural", label: "Neerja · Indian English (female)" },
+  ]);
 
   const [status, setStatus] = useState<"idle" | "loading">("idle");
   const [error, setError] = useState<unknown>(null);
@@ -156,6 +168,21 @@ export default function SpeechPage() {
       /* ignore malformed storage */
     }
   }, []);
+
+  useEffect(() => {
+    englishTtsVoices().then((res) => {
+      if (res.success && res.voices) setEnglishVoices(res.voices);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (lang === "english") {
+      setVoice(DEFAULT_ENGLISH_VOICE);
+    } else if (voice && voice.startsWith("en-")) {
+      setVoice("adult-female");
+    }
+  // Only run when lang changes to avoid resetting user selection
+  }, [lang]);
 
   useEffect(() => {
     return () => {
@@ -641,56 +668,101 @@ export default function SpeechPage() {
                     <span aria-hidden>🎤</span> Voice
                   </h2>
                   <div className="mt-3 space-y-4">
-                    {VOICE_GROUPS.map((group) => (
-                      <div key={group.id}>
-                        <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-accent">
-                          {group.title}
-                        </p>
-                        <div className="grid grid-cols-1 gap-1.5">
-                          {VOICES.filter((v) => v.group === group.id).map((v) => {
-                            const selected = voice === v.key;
-                            return (
-                              <div key={v.key} className="relative">
-                                <button
-                                  type="button"
-                                  onClick={() => setVoice(v.key)}
-                                  aria-pressed={selected}
-                                  className={cn(
-                                    "flex w-full items-center gap-3 rounded-2xl border px-3 py-2 pr-11 text-left transition-all",
-                                    selected
-                                      ? "border-accent bg-accent-soft/50 shadow-[var(--shadow-soft)]"
-                                      : "border-line bg-surface hover:border-line-strong",
-                                  )}
-                                >
-                                  <span className="text-xl" aria-hidden>{v.emoji}</span>
-                                  <span className="min-w-0">
-                                    <span className={cn("block truncate text-sm font-semibold", selected ? "text-accent" : "text-fg")}>
-                                      {v.label}
-                                    </span>
-                                    {v.dangme && (
-                                      <span className="dialect block truncate text-xs text-muted">{v.dangme}</span>
-                                    )}
+                    {lang === "dangme" ? (
+                      <>{
+                        VOICE_GROUPS.map((group) => (
+                          <div key={group.id}>
+                            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-accent">
+                              {group.title}
+                            </p>
+                            <div className="grid grid-cols-1 gap-1.5">
+                              {VOICES.filter((v) => v.group === group.id).map((v) => {
+                                const selected = voice === v.key;
+                                return (
+                                  <div key={v.key} className="relative">
+                                    <button
+                                      type="button"
+                                      onClick={() => setVoice(v.key)}
+                                      aria-pressed={selected}
+                                      className={cn(
+                                        "flex w-full items-center gap-3 rounded-2xl border px-3 py-2 pr-11 text-left transition-all",
+                                        selected
+                                          ? "border-accent bg-accent-soft/50 shadow-[var(--shadow-soft)]"
+                                          : "border-line bg-surface hover:border-line-strong",
+                                      )}
+                                    >
+                                      <span className="text-xl" aria-hidden>{v.emoji}</span>
+                                      <span className="min-w-0">
+                                        <span className={cn("block truncate text-sm font-semibold", selected ? "text-accent" : "text-fg")}>
+                                          {v.label}
+                                        </span>
+                                        {v.dangme && (
+                                          <span className="dialect block truncate text-xs text-muted">{v.dangme}</span>
+                                        )}
+                                      </span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => speak(undefined, v.key, undefined, undefined, false)}
+                                      disabled={busy}
+                                      aria-label={`Preview ${v.label}`}
+                                      title="Preview this voice"
+                                      className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-accent disabled:opacity-40"
+                                    >
+                                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M11 5 6 9H3v6h3l5 4V5z" />
+                                        <path d="M16 9a4 4 0 0 1 0 6" />
+                                      </svg>
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))
+                      }</>
+                    ) : (
+                      <>{
+                        englishVoices.map((v) => {
+                          const selected = voice === v.key;
+                          return (
+                            <div key={v.key} className="relative">
+                              <button
+                                type="button"
+                                onClick={() => setVoice(v.key)}
+                                aria-pressed={selected}
+                                className={cn(
+                                  "flex w-full items-center gap-3 rounded-2xl border px-3 py-2 pr-11 text-left transition-all",
+                                  selected
+                                    ? "border-accent bg-accent-soft/50 shadow-[var(--shadow-soft)]"
+                                    : "border-line bg-surface hover:border-line-strong",
+                                )}
+                              >
+                                <span className="text-xl" aria-hidden>🌍</span>
+                                <span className="min-w-0">
+                                  <span className={cn("block truncate text-sm font-semibold", selected ? "text-accent" : "text-fg")}>
+                                    {v.label}
                                   </span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => speak(undefined, v.key, undefined, undefined, false)}
-                                  disabled={busy}
-                                  aria-label={`Preview ${v.label}`}
-                                  title="Preview this voice"
-                                  className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-accent disabled:opacity-40"
-                                >
-                                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M11 5 6 9H3v6h3l5 4V5z" />
-                                    <path d="M16 9a4 4 0 0 1 0 6" />
-                                  </svg>
-                                </button>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => speak(undefined, v.key, undefined, undefined, false)}
+                                disabled={busy}
+                                aria-label={`Preview ${v.label}`}
+                                title="Preview this voice"
+                                className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-accent disabled:opacity-40"
+                              >
+                                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M11 5 6 9H3v6h3l5 4V5z" />
+                                  <path d="M16 9a4 4 0 0 1 0 6" />
+                                </svg>
+                              </button>
+                            </div>
+                          );
+                        })
+                      }</>
+                    )}
                   </div>
                 </Card>
               </Reveal>
@@ -755,6 +827,10 @@ export default function SpeechPage() {
                     <li className="flex gap-2">
                       <span aria-hidden>⚡</span>
                       <span>Repeat phrases are cached, so replays are instant.</span>
+                    </li>
+                    <li className="flex gap-2">
+                      <span aria-hidden>🌍</span>
+                      <span>English mode uses African voices first (Nigerian, South African, Kenyan), then British voices.</span>
                     </li>
                   </ul>
                 </Card>
