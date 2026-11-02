@@ -123,13 +123,18 @@ export default function SpeechPage() {
   const [speed, setSpeed] = useState(1);
   const [englishVoices, setEnglishVoices] = useState([
     { key: "en-NG-EzinneNeural", label: "Ezinne · Nigerian English (female)" },
+    { key: "en-NG-EbeneNeural", label: "Ebene · Nigerian English (male)" },
     { key: "en-ZA-LeahNeural", label: "Leah · South African English (female)" },
+    { key: "en-ZA-TumiNeural", label: "Tumi · South African English (male)" },
     { key: "en-KE-AsiliaNeural", label: "Asilia · Kenyan English (female)" },
     { key: "en-GB-SoniaNeural", label: "Sonia · British English (female)" },
+    { key: "en-GB-RyanNeural", label: "Ryan · British English (male)" },
     { key: "en-GB-LibbyNeural", label: "Libby · British English (female)" },
     { key: "en-US-AriaNeural", label: "Aria · American English (female)" },
+    { key: "en-US-GuyNeural", label: "Guy · American English (male)" },
     { key: "en-US-JennyNeural", label: "Jenny · American English (female)" },
     { key: "en-AU-NatashaNeural", label: "Natasha · Australian English (female)" },
+    { key: "en-AU-WilliamNeural", label: "William · Australian English (male)" },
     { key: "en-IN-NeerjaNeural", label: "Neerja · Indian English (female)" },
   ]);
 
@@ -167,12 +172,6 @@ export default function SpeechPage() {
     } catch {
       /* ignore malformed storage */
     }
-  }, []);
-
-  useEffect(() => {
-    englishTtsVoices().then((res) => {
-      if (res.success && res.voices) setEnglishVoices(res.voices);
-    });
   }, []);
 
   useEffect(() => {
