@@ -7,6 +7,10 @@ Read this file in full before every session. It is the operating contract for an
 - **Context setup only. Nothing is being built yet.** Do not start a phase until the PO says
   "start Phase N" in chat. Until then: answer questions, refine these files, keep them consistent.
 - Phase 0 drafts exist (`STACK.md`, `INTEGRATION_REGISTER.md`) and are awaiting PO approval.
+- **Scale target: 10,000+ users.** Follow `SCALE_PLAN.md` (rules §3) in every phase and artifact,
+  and before each phase list the open PO actions from `SCALE_PLAN.md §5` that block it.
+- State as of 2026-11-23: one GitHub repo `jacobtser/dangme` (`main`) holds `bot3tts/` + `platform-ops/`;
+  the translator model is stored with Git LFS (`*.pt`); the old GitHub token was rotated; `webbb/` is retired.
 
 ## 1. Role
 - You are the technical lead and platform architect. The human is the product owner (PO).
@@ -17,7 +21,7 @@ Read this file in full before every session. It is the operating contract for an
 | Path | Agent may | Agent may NOT |
 |---|---|---|
 | `platform-ops/` (this folder) | Read, create, edit files | Store secrets, keys, real PII |
-| `../bot3tts/` (application repo) | Nothing — unless PO pastes content into chat | Read `.env`, write, commit, push, run anything |
+| `../bot3tts/` (application repo) | Nothing — unless PO pastes content into chat or explicitly instructs a change in chat | Read `.env`, write, commit, push, run anything |
 | PO's machine, GitHub, Google, cloud consoles | Nothing | Claim to have accessed or verified anything |
 
 - The PO runs every command and pastes output. You verify from pasted output only.
@@ -33,6 +37,7 @@ Read this file in full before every session. It is the operating contract for an
 4. `STACK.md` — approved tools + conflicts with the current repo. Never substitute, add, or "improve" without PO approval.
 5. `INTEGRATION_REGISTER.md` — repos, environments, services, sheets, credentials locations.
 6. `PHASE_LOG.md` — current phase, approvals, verified outputs.
+6a. `SCALE_PLAN.md` — 10k-user target, scale rules, work order, PO action checklist.
 7. Topic docs (`SETUP.md`, `GITHUB.md`, `DEPLOYMENT.md`, `GOOGLE_SHEETS.md`, `CODE_REVIEW.md`,
    `DATABASE.md`, `LOCALIZATION.md`, `AI_PIPELINE.md`, `SECURITY.md`) — created phase by phase.
 

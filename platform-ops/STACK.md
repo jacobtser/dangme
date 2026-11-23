@@ -108,13 +108,13 @@ Observed read-only in `bot3tts/` (no files changed, `.env` not opened). Each nee
 | C2 | SQLite (`DATABASE_URI`) | Postgres 16 + pgvector only | Data migration needed | One-time SQLite → Postgres migration in Phase 2, verified by row counts | Phase 2 |
 | C3 | CI uses Python 3.9; Dockerfile uses 3.11; pip, no lock | Python 3.12/3.13 via `uv`, locked | Dependency + runtime upgrade | Target 3.12 for torch/whisper compatibility — `assumed` | Phase 1 |
 | C4 | `bot11-web` uses npm + `package-lock.json` | pnpm | Lockfile switch | Move to pnpm in Phase 3 | Phase 3 |
-| C5 | `deploy-webbb.yml` deploys to GitHub Pages | Vercel (web) + Render (API) | Pages cannot run FastAPI/Celery/Postgres | Keep Pages only for the static `webbb/` site, or retire it — PO decides | Phase 8 |
+| C5 | `deploy-webbb.yml` deploys to GitHub Pages — **update 2026-11-23:** `webbb/` removed, workflow is now dead | Vercel (web) + Render (API) | Pages cannot run FastAPI/Celery/Postgres | Keep Pages only for the static `webbb/` site, or retire it — PO decides | Phase 8 |
 | C6 | Firebase env vars present | Clerk auth, Postgres data | Two auth/data systems | Retire Firebase after Clerk migration — `assumed` | Phase 4 |
 | C7 | Flask-Mail (SMTP) | Resend | Email provider switch | Resend in FastAPI only | Phase 8 |
 | C8 | Chat via Groq, DeepSeek, OpenRouter | Anthropic + OpenAI only | Not approved | Stop adding; plan removal — PO decides | Phase 5 |
 | C9 | TTS via `edge-tts` and `gTTS` | Piper + ElevenLabs | Both call unofficial endpoints of consumer services; licensing/ToS risk, especially if commercial | Replace with Piper baseline + ElevenLabs | Phase 5 |
 | C10 | MarianMT fine-tuned model | HF Transformers (approved) | OK; needs pinned revision + checksum + license record | Keep; register in `AI_PIPELINE.md` | Phase 5 |
-| C11 | No git remote configured; local branch `main` | GitHub is source of truth | Nothing can be protected/deployed yet | PO creates/links remote | Phase 0 (blocking Q3) |
+| C11 | **Resolved 2026-11-23:** remote `jacobtser/dangme`, `main` pushed (app + platform-ops in one repo) | GitHub is source of truth | Branch protection still to do (Phase 6) | — | done |
 | C12 | `bot11-web/.github/workflows/android-apk.yml` | Workflows only run from repo-root `.github/` | That workflow never runs | Move or delete in Phase 6 | Phase 6 |
 | C13 | No CodeQL, Dependabot, commitlint, CodeRabbit, branch protection | All required | Policy not enforced | Phase 6 | Phase 6 |
 | C14 | `.xlsx` data files in repo; `data/orature_provenance.json` marked private | Cultural material not in Sheets without written approval | Sheets candidates need PII/cultural classification | Classify before registering any sheet | Phase 7 |
