@@ -52,8 +52,15 @@ jobs:
           rows, errors = [], 0
           for f in glob.glob("sarif-results/*.sarif"):
               for run in json.load(open(f)).get("runs", []):
+                  rules = run.get("tool", {}).get("driver", {}).get("rules", [])
+                  by_id = {rule.get("id"): rule for rule in rules}
                   for r in run.get("results", []):
-                      lvl = r.get("level", "warning")
+                      # Explicit result level first, then the rule's default level, then "warning".
+                      lvl = r.get("level")
+                      if not lvl:
+                          idx = r.get("ruleIndex", r.get("rule", {}).get("index"))
+                          rule = rules[idx] if isinstance(idx, int) and idx < len(rules) else by_id.get(r.get("ruleId"), {})
+                          lvl = rule.get("defaultConfiguration", {}).get("level", "warning")
                       errors += lvl == "error"
                       loc = r["locations"][0]["physicalLocation"]
                       rows.append(f"| {lvl} | {r.get('ruleId')} | {loc['artifactLocation']['uri']}:{loc.get('region', {}).get('startLine', '')} |")
