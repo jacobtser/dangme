@@ -14,6 +14,8 @@ Lives **outside** the application repo on purpose. Nothing here is product code.
 | `INTEGRATION_REGISTER.md` | Repos, envs, services, sheets, credential locations | agent |
 | `PHASE_LOG.md` | Gate status and verified outputs | agent |
 | `SCALE_PLAN.md` | 10k-user scale rules, work order, PO action checklist | agent / PO |
+| `ARCHITECTURE.md` | Current vs target system, migration path | agent |
+| `AGENT_TOOLING.md` | Agent work loop, tools/CLIs per task, guardrails | agent |
 
 Later phases add: `SETUP.md`, `GITHUB.md`, `DEPLOYMENT.md`, `GOOGLE_SHEETS.md`, `CODE_REVIEW.md`,
 `DATABASE.md`, `LOCALIZATION.md`, `AI_PIPELINE.md`, `SECURITY.md`, `artifacts/`, `scripts/phaseN/`.
