@@ -1,0 +1,39 @@
+# CodeRabbit config — policy from platform-ops/AGENTS.md §7 and SCALE_PLAN.md §3.
+# Takes effect once the CodeRabbit GitHub App is installed on this repo.
+language: en-US
+reviews:
+  profile: assertive
+  request_changes_workflow: true
+  high_level_summary: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!**/package-lock.json"
+    - "!**/*.lock"
+    - "!**/.next/**"
+    - "!**/node_modules/**"
+    - "!**/*.min.js"
+    - "!**/public/keyboard/suggestions*.json"
+    - "!**/native-keyboard/android/**/assets/**"
+    - "!**/static/game_images/**"
+    - "!**/*.apk"
+    - "!**/*.mp3"
+    - "!**/*.wav"
+    - "!**/*.pt"
+  path_instructions:
+    - path: "bot3tts/**/*.py"
+      instructions: >-
+        Flag: secrets or PII in code or logs; SQL built from strings; state kept on local disk
+        or in process memory (must be Postgres/Redis/R2); torch/transformers imported outside
+        the model/inference code; slow work (TTS, translation batches, exports) done inside
+        a request handler.
+    - path: "bot3tts/bot11-web/**/*.{ts,tsx}"
+      instructions: >-
+        Flag: secrets exposed to the browser (NEXT_PUBLIC_*), browser code calling the
+        database or third-party APIs directly, hardcoded user-facing copy that should be
+        localized, and use of runtime = 'edge'.
+    - path: ".github/workflows/**"
+      instructions: Flag unpinned third-party actions and over-broad permissions.
+chat:
+  auto_reply: true

@@ -24,7 +24,7 @@ Agents: apply these rules to every phase and artifact. Where this file and `STAC
 | S6 | `edge-tts` / `gTTS` called live per request | Rate limits, ToS risk (STACK C9) | Generate once, store in R2, serve from CDN; move to Piper/ElevenLabs per C9 | 5 |
 | S7 | Flask-Mail over SMTP | Password resets land in spam | Resend with verified sending domain | 8 |
 | S8 | No error tracking | Failures found by users | Sentry on web, API, workers | 8 |
-| S9 | Workflows in `bot3tts/.github/` (never run) | No CI gate | Workflows at repo root; required checks per `AGENTS.md §7` | 6 |
+| S9 | **Done 2026-11-23:** CI, Android APK, CodeQL at root `.github/`; Dependabot + `.coderabbit.yaml` added | Still not *required* | Make checks required via branch protection (P6); add lint/E2E per `AGENTS.md §7` | 6 |
 | S10 | Model versions stored via Git LFS | LFS quota grows with every checkpoint | Keep LFS for the current model; future versions in R2 with checksum + MLflow record | 5 |
 | S11 | `routes.py` is 265 KB | Hard to change safely | Strangler to FastAPI (C1): move feature by feature | 4 |
 

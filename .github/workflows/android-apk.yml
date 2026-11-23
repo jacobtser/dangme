@@ -4,12 +4,15 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "native-keyboard/android/**"
+      - "bot3tts/bot11-web/native-keyboard/android/**"
       - ".github/workflows/android-apk.yml"
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bot3tts/bot11-web
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -48,6 +51,6 @@ jobs:
         with:
           name: dangme-keyboard-android-v1.3
           path: |
-            native-keyboard/android/build-manual/app-debug.apk
-            native-keyboard/android/build-manual/app-debug.apk.sha256
+            bot3tts/bot11-web/native-keyboard/android/build-manual/app-debug.apk
+            bot3tts/bot11-web/native-keyboard/android/build-manual/app-debug.apk.sha256
           if-no-files-found: error
