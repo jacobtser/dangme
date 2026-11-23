@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<KeymanDeveloperProject>
+  <Options>
+    <BuildPath>$PROJECTPATH\build</BuildPath>
+    <CompilerWarningsAsErrors>False</CompilerWarningsAsErrors>
+    <WarnDeprecatedCode>True</WarnDeprecatedCode>
+    <CheckFilenameConventions>False</CheckFilenameConventions>
+    <ProjectType>keyboard</ProjectType>
+  </Options>
+  <Files>
+    <File>
+      <ID>id_dangme_kmn</ID>
+      <Filename>dangme.kmn</Filename>
+      <Filepath>source\dangme.kmn</Filepath>
+      <FileVersion>1.0</FileVersion>
+      <FileType>.kmn</FileType>
+      <Details>
+        <Name>Dangme</Name>
+        <Copyright>2026 Dangme Language Project</Copyright>
+        <Message>Dangme keyboard with tones, nasal vowels and currency symbols.</Message>
+      </Details>
+    </File>
+    <File>
+      <ID>id_dangme_kps</ID>
+      <Filename>dangme.kps</Filename>
+      <Filepath>source\dangme.kps</Filepath>
+      <FileVersion></FileVersion>
+      <FileType>.kps</FileType>
+      <Details>
+        <Name>Dangme</Name>
+        <Copyright>2026 Dangme Language Project</Copyright>
+      </Details>
+    </File>
+  </Files>
+</KeymanDeveloperProject>

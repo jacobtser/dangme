@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <rect width="80" height="80" rx="12" fill="#F5EDE0"/>
+  <rect x="28" y="18" width="10" height="28" rx="5" fill="#A67B5B" opacity="0.25"/>
+  <path d="M22 34h6l8-8v28l-8-8h-6a2 2 0 0 1-2-2V36a2 2 0 0 1 2-2z" fill="#A67B5B"/>
+  <path d="M36 28q8 4 8 12t-8 12" fill="none" stroke="#A67B5B" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M40 24q10 5 10 16t-10 16" fill="none" stroke="#8B6543" stroke-width="2" stroke-linecap="round"/>
+  <rect x="52" y="16" width="14" height="30" rx="3" fill="#A67B5B" opacity="0.15"/>
+  <text x="52" y="34" font-family="'Times New Roman', Times, serif" font-size="6" fill="#8B6543" opacity="0.6">T</text>
+  <text x="58" y="34" font-family="'Times New Roman', Times, serif" font-size="6" fill="#8B6543" opacity="0.6">T</text>
+  <text x="64" y="34" font-family="'Times New Roman', Times, serif" font-size="6" fill="#8B6543" opacity="0.6">S</text>
+</svg>

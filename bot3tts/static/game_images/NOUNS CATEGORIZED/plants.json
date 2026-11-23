@@ -1,0 +1,982 @@
+[
+  {
+    "dangme": "Tàmã̀té",
+    "english": "pink water lily"
+  },
+  {
+    "dangme": "adibá",
+    "english": "papaya"
+  },
+  {
+    "dangme": "afúngú",
+    "english": "sugarcane"
+  },
+  {
+    "dangme": "agubā",
+    "english": "lily"
+  },
+  {
+    "dangme": "akuadṹ",
+    "english": "banana"
+  },
+  {
+    "dangme": "akũ̄tṹ",
+    "english": "orange"
+  },
+  {
+    "dangme": "alugútugú",
+    "english": "soursop tree"
+  },
+  {
+    "dangme": "amã̀kã̀nĩ́",
+    "english": "cocoyam"
+  },
+  {
+    "dangme": "amã́dã̄ã",
+    "english": "plantain"
+  },
+  {
+    "dangme": "anã́gó",
+    "english": "sweet potato"
+  },
+  {
+    "dangme": "apō",
+    "english": "apple"
+  },
+  {
+    "dangme": "atlɛ̄",
+    "english": "watermelon"
+  },
+  {
+    "dangme": "atsĩ́ã",
+    "english": "cashew"
+  },
+  {
+    "dangme": "atɔ́tɔ́",
+    "english": "pineapple"
+  },
+  {
+    "dangme": "azani ngmɛ",
+    "english": "unripe palm nut"
+  },
+  {
+    "dangme": "blɛfongme",
+    "english": "pineapple"
+  },
+  {
+    "dangme": "blɛfowie",
+    "english": "pineapple"
+  },
+  {
+    "dangme": "blɛfó",
+    "english": "maize"
+  },
+  {
+    "dangme": "blɛ̀fótã́",
+    "english": "pineapple"
+  },
+  {
+    "dangme": "bubusibu",
+    "english": "mushroom"
+  },
+  {
+    "dangme": "bubusií",
+    "english": "mushroom"
+  },
+  {
+    "dangme": "bàfó",
+    "english": "maize"
+  },
+  {
+    "dangme": "bɛ̀fó",
+    "english": "maize"
+  },
+  {
+    "dangme": "bɛ̀jùá",
+    "english": "palm tree"
+  },
+  {
+    "dangme": "dòlɛ̀",
+    "english": "water lily"
+  },
+  {
+    "dangme": "dòódòó tsìlē",
+    "english": "water lily"
+  },
+  {
+    "dangme": "dùdũ̀ı",
+    "english": "west african bean tree"
+  },
+  {
+    "dangme": "dùdùé",
+    "english": "west african bean tree"
+  },
+  {
+    "dangme": "dùdùɛ̃́",
+    "english": "west african bean tree"
+  },
+  {
+    "dangme": "fèé",
+    "english": "tigernut"
+  },
+  {
+    "dangme": "fé",
+    "english": "tigernut"
+  },
+  {
+    "dangme": "fíé",
+    "english": "tigernut"
+  },
+  {
+    "dangme": "fɔtɔ́",
+    "english": "woody climber"
+  },
+  {
+    "dangme": "gbékɔ̃nɔ̃",
+    "english": "tea bush"
+  },
+  {
+    "dangme": "glɛ̃̀mí",
+    "english": "horse-eye bean"
+  },
+  {
+    "dangme": "glɛ̃̀ɛ̃́mí",
+    "english": "horse-eye bean"
+  },
+  {
+    "dangme": "gō",
+    "english": "tall grass"
+  },
+  {
+    "dangme": "hlɛ̀wè",
+    "english": "raphia palm"
+  },
+  {
+    "dangme": "hlɛ̄wɛ̄",
+    "english": "raphia palm"
+  },
+  {
+    "dangme": "hũ̄hũ̄ı",
+    "english": "mushroom"
+  },
+  {
+    "dangme": "kã̀ní",
+    "english": "yellow yam"
+  },
+  {
+    "dangme": "klaba",
+    "english": "white cassava"
+  },
+  {
+    "dangme": "klésìa",
+    "english": "wild date palm"
+  },
+  {
+    "dangme": "kokóté",
+    "english": "mushroom"
+  },
+  {
+    "dangme": "kpòngmólī",
+    "english": "petiole"
+  },
+  {
+    "dangme": "kpɛtē",
+    "english": "lemon"
+  },
+  {
+    "dangme": "kpɛtē nyũ̄",
+    "english": "lemonade"
+  },
+  {
+    "dangme": "kpɛ́tēē",
+    "english": "lime"
+  },
+  {
+    "dangme": "kuadá",
+    "english": "pepper"
+  },
+  {
+    "dangme": "kualā",
+    "english": "bell pepper"
+  },
+  {
+    "dangme": "kualā yūmũ̄",
+    "english": "black pepper"
+  },
+  {
+    "dangme": "kwadá",
+    "english": "pepper"
+  },
+  {
+    "dangme": "kòkò",
+    "english": "guinea corn"
+  },
+  {
+    "dangme": "kòkúgbɛ̄",
+    "english": "mushroom"
+  },
+  {
+    "dangme": "kùadaá",
+    "english": "pepper"
+  },
+  {
+    "dangme": "kùalaá",
+    "english": "pepper"
+  },
+  {
+    "dangme": "kùtsá-tàtɛ̀ɛ́",
+    "english": "prickly creeper"
+  },
+  {
+    "dangme": "kùɔm",
+    "english": "frond"
+  },
+  {
+    "dangme": "kúakùaá",
+    "english": "mushroom"
+  },
+  {
+    "dangme": "kōkō",
+    "english": "cacao"
+  },
+  {
+    "dangme": "kɔdu",
+    "english": "banana"
+  },
+  {
+    "dangme": "kɔtɔ́kɔ́",
+    "english": "fully grown untrimmed palm tree"
+  },
+  {
+    "dangme": "kɔ́fè",
+    "english": "coffee"
+  },
+  {
+    "dangme": "làlùé",
+    "english": "king of oil palm"
+  },
+  {
+    "dangme": "làrèbɔkɔ",
+    "english": "sub-variety of yam"
+  },
+  {
+    "dangme": "làtsá",
+    "english": "white star apple"
+  },
+  {
+    "dangme": "lèlè",
+    "english": "sausage tree"
+  },
+  {
+    "dangme": "lātsá Apɛdi",
+    "english": "oil palm tree"
+  },
+  {
+    "dangme": "lɛ̀nō",
+    "english": "silk cotton tree"
+  },
+  {
+    "dangme": "lɛ̀wè",
+    "english": "raphia palm"
+  },
+  {
+    "dangme": "mã̀kã̀nĩ́",
+    "english": "cocoyam"
+  },
+  {
+    "dangme": "mã̀nkã̀nı",
+    "english": "cocoyam"
+  },
+  {
+    "dangme": "mlɔkuɛ́",
+    "english": "eddoe"
+  },
+  {
+    "dangme": "mũ̀ɛ̃mı",
+    "english": "okro"
+  },
+  {
+    "dangme": "mũ̄",
+    "english": "spinach plant"
+  },
+  {
+    "dangme": "mwɔmwi",
+    "english": "okro"
+  },
+  {
+    "dangme": "mòmí",
+    "english": "okro"
+  },
+  {
+    "dangme": "mīo",
+    "english": "thorn"
+  },
+  {
+    "dangme": "mīɛlɛ́",
+    "english": "velvet tamarind"
+  },
+  {
+    "dangme": "mũɔ̃mṹĩ́",
+    "english": "okra"
+  },
+  {
+    "dangme": "mɔ̃muĩ",
+    "english": "okro"
+  },
+  {
+    "dangme": "mɔ̃mwĩ́",
+    "english": "okra"
+  },
+  {
+    "dangme": "mɔ̃mĩ́",
+    "english": "okro"
+  },
+  {
+    "dangme": "mɔ̃mṹĩ́",
+    "english": "okra"
+  },
+  {
+    "dangme": "mɛ̀mlɛ̀",
+    "english": "fig tree"
+  },
+  {
+    "dangme": "mɛ̀mɛ́",
+    "english": "thanaka"
+  },
+  {
+    "dangme": "nga",
+    "english": "grass"
+  },
+  {
+    "dangme": "ngã́né",
+    "english": "wild olive"
+  },
+  {
+    "dangme": "ngã̄sũ̄",
+    "english": "tea bush"
+  },
+  {
+    "dangme": "ngã̄wíe",
+    "english": "sweetsop"
+  },
+  {
+    "dangme": "ngmàkà",
+    "english": "frangipani"
+  },
+  {
+    "dangme": "ngmã̄",
+    "english": "barley"
+  },
+  {
+    "dangme": "ngmètsú",
+    "english": "millet stalk"
+  },
+  {
+    "dangme": "ngmōwlā",
+    "english": "black plum"
+  },
+  {
+    "dangme": "ngmɛ́kĩ́",
+    "english": "velvet tamarind"
+  },
+  {
+    "dangme": "ngũ̄ɛ̃m",
+    "english": "trichomes"
+  },
+  {
+    "dangme": "nũ̄",
+    "english": "shea tree"
+  },
+  {
+    "dangme": "nyàbà",
+    "english": "boundary tree"
+  },
+  {
+    "dangme": "nɔ̄kɔ̄",
+    "english": "west african ebony"
+  },
+  {
+    "dangme": "nɛ̀rɛ̀yú",
+    "english": "common purslane"
+  },
+  {
+    "dangme": "omɔ̃́",
+    "english": "rice"
+  },
+  {
+    "dangme": "pã̀mploó",
+    "english": "savannah bamboo"
+  },
+  {
+    "dangme": "pã̀pã́kú",
+    "english": "silk tree"
+  },
+  {
+    "dangme": "pã̀ploó",
+    "english": "savannah bamboo"
+  },
+  {
+    "dangme": "pã̄pã̄nĩ̄",
+    "english": "buttress root"
+  },
+  {
+    "dangme": "punyũ̄",
+    "english": "blackberry"
+  },
+  {
+    "dangme": "páya",
+    "english": "avocado"
+  },
+  {
+    "dangme": "pōkú",
+    "english": "root"
+  },
+  {
+    "dangme": "pɛ́plɛ̀",
+    "english": "balloon vine"
+  },
+  {
+    "dangme": "sabólā",
+    "english": "onion"
+  },
+  {
+    "dangme": "sàlɛ̀",
+    "english": "baobab tree"
+  },
+  {
+    "dangme": "sālō",
+    "english": "baobab tree"
+  },
+  {
+    "dangme": "sōkpé",
+    "english": "silk cotton tree"
+  },
+  {
+    "dangme": "sūlū",
+    "english": "tea bush"
+  },
+  {
+    "dangme": "tã̀mlàá",
+    "english": "short young palm tree"
+  },
+  {
+    "dangme": "tã̄mã̄mĩ́",
+    "english": "sweet berry"
+  },
+  {
+    "dangme": "tlà",
+    "english": "red mangrove"
+  },
+  {
+    "dangme": "tslɛ̀",
+    "english": "cola nut"
+  },
+  {
+    "dangme": "tsɔ̃né",
+    "english": "indian liquorice"
+  },
+  {
+    "dangme": "tsɛ̀lɛ̀",
+    "english": "cola nut"
+  },
+  {
+    "dangme": "tàbá",
+    "english": "pipe tobacco"
+  },
+  {
+    "dangme": "tàdé",
+    "english": "bushwillow"
+  },
+  {
+    "dangme": "tàábɛ̄",
+    "english": "tobacco"
+  },
+  {
+    "dangme": "tángá",
+    "english": "red bead"
+  },
+  {
+    "dangme": "tíngmé",
+    "english": "flat-crown albizia"
+  },
+  {
+    "dangme": "tòmátòsì",
+    "english": "tomato"
+  },
+  {
+    "dangme": "tùkɛ́",
+    "english": "midrib of palm frond"
+  },
+  {
+    "dangme": "tōtōlímò",
+    "english": "woody shrub or climber"
+  },
+  {
+    "dangme": "tɔ̃́n",
+    "english": "screw pine"
+  },
+  {
+    "dangme": "wlò",
+    "english": "fan palm"
+  },
+  {
+    "dangme": "wòmlà",
+    "english": "fan palm"
+  },
+  {
+    "dangme": "yrɔké",
+    "english": "completion herb"
+  },
+  {
+    "dangme": "yàfóyàfó",
+    "english": "sap"
+  },
+  {
+    "dangme": "yòwíàlà",
+    "english": "twining plant"
+  },
+  {
+    "dangme": "yīblí",
+    "english": "fruit"
+  },
+  {
+    "dangme": "yībĺiì",
+    "english": "fruit"
+  },
+  {
+    "dangme": "yɔ̄",
+    "english": "beans"
+  },
+  {
+    "dangme": "yɛ̄",
+    "english": "yam"
+  },
+  {
+    "dangme": "zani",
+    "english": "date"
+  },
+  {
+    "dangme": "zã̀pùi",
+    "english": "sesame"
+  },
+  {
+    "dangme": "zezle",
+    "english": "cactus"
+  },
+  {
+    "dangme": "zèzrè",
+    "english": "cactus"
+  },
+  {
+    "dangme": "àbìsã́",
+    "english": "date palm"
+  },
+  {
+    "dangme": "àgɛ̀",
+    "english": "fan palm"
+  },
+  {
+    "dangme": "àgɛ̀wúlòló",
+    "english": "date palm"
+  },
+  {
+    "dangme": "àgɛ̀ɛ́lòló",
+    "english": "fan palm"
+  },
+  {
+    "dangme": "àkólókò",
+    "english": "mushroom"
+  },
+  {
+    "dangme": "àkɔ̀dṹ",
+    "english": "banana"
+  },
+  {
+    "dangme": "àlɛ̀lɛ̀",
+    "english": "palm fruit"
+  },
+  {
+    "dangme": "àmã̀nkã̀nĩ́",
+    "english": "cocoyam"
+  },
+  {
+    "dangme": "ágówa",
+    "english": "guava"
+  },
+  {
+    "dangme": "ánã́gó",
+    "english": "potato"
+  },
+  {
+    "dangme": "èkpédí",
+    "english": "african wood-oil nut tree"
+  },
+  {
+    "dangme": "òdùgbùm",
+    "english": "hildegardia seeds"
+  },
+  {
+    "dangme": "òdúm",
+    "english": "african teak"
+  },
+  {
+    "dangme": "òhɛ́",
+    "english": "gum copal tree"
+  },
+  {
+    "dangme": "òjùmã́",
+    "english": "umbrella tree"
+  },
+  {
+    "dangme": "òlótó",
+    "english": "maize"
+  },
+  {
+    "dangme": "òmĺɛ́gɛ́",
+    "english": "herb 'fortune leaf'"
+  },
+  {
+    "dangme": "ònyàá",
+    "english": "silk cotton tree"
+  },
+  {
+    "dangme": "òpunyũ̄",
+    "english": "blackberry"
+  },
+  {
+    "dangme": "òpío-nūenūe",
+    "english": "evergreen shrub or small tree"
+  },
+  {
+    "dangme": "òsɛ́sɛ̄",
+    "english": "slender unbuttressed tree"
+  },
+  {
+    "dangme": "òtlà",
+    "english": "wawa"
+  },
+  {
+    "dangme": "òwùnyũ̄kā",
+    "english": "evergreen shrub"
+  },
+  {
+    "dangme": "ótótótí",
+    "english": "forest tree bark"
+  },
+  {
+    "dangme": "ɔhɛ́",
+    "english": "gum copal tree"
+  },
+  {
+    "dangme": "Lanɛ Apɛdi",
+    "english": "coconut palm"
+  },
+  {
+    "dangme": "aflaana",
+    "english": "afara"
+  },
+  {
+    "dangme": "agɔmɛ̃tákú",
+    "english": "ginger"
+  },
+  {
+    "dangme": "akatawia",
+    "english": "groundnut"
+  },
+  {
+    "dangme": "aklikpaa",
+    "english": "triangle tops"
+  },
+  {
+    "dangme": "alamoa",
+    "english": "water yam"
+  },
+  {
+    "dangme": "asilasi",
+    "english": "peabean"
+  },
+  {
+    "dangme": "bada",
+    "english": "coral flower tree"
+  },
+  {
+    "dangme": "bala",
+    "english": "bean"
+  },
+  {
+    "dangme": "bebenga",
+    "english": "curculigo"
+  },
+  {
+    "dangme": "blɛn",
+    "english": "ringworm shrub"
+  },
+  {
+    "dangme": "bɛlɛ",
+    "english": "arrowroot"
+  },
+  {
+    "dangme": "gbidi",
+    "english": "dragon tree"
+  },
+  {
+    "dangme": "gblɛɛ",
+    "english": "african mahogany"
+  },
+  {
+    "dangme": "gbosange",
+    "english": "ritchiea"
+  },
+  {
+    "dangme": "glɛɛ",
+    "english": "horse-eye bean"
+  },
+  {
+    "dangme": "hiɛ",
+    "english": "white Guinea yam"
+  },
+  {
+    "dangme": "hyɛ",
+    "english": "yam"
+  },
+  {
+    "dangme": "joto",
+    "english": "vinecreeper"
+  },
+  {
+    "dangme": "kbɛ",
+    "english": "bush plum"
+  },
+  {
+    "dangme": "kolo",
+    "english": "powder flask fruit"
+  },
+  {
+    "dangme": "kpl",
+    "english": "microglossa"
+  },
+  {
+    "dangme": "kplɛ̃́",
+    "english": "salacia"
+  },
+  {
+    "dangme": "kpɔl",
+    "english": "arrow poison plant"
+  },
+  {
+    "dangme": "kpɛtɛkpɛtɛ",
+    "english": "pleiocarpa"
+  },
+  {
+    "dangme": "kpɛɛ",
+    "english": "lemonlime"
+  },
+  {
+    "dangme": "kpɛ̃́",
+    "english": "lemon lime orange"
+  },
+  {
+    "dangme": "kuati",
+    "english": "medicinal herb"
+  },
+  {
+    "dangme": "kɔtɔkɔ",
+    "english": "mature oil palm"
+  },
+  {
+    "dangme": "lawolɛ",
+    "english": "herb"
+  },
+  {
+    "dangme": "logo",
+    "english": "tree"
+  },
+  {
+    "dangme": "lɛ",
+    "english": "silk cotton tree"
+  },
+  {
+    "dangme": "lɛɛɛ",
+    "english": "baobab"
+  },
+  {
+    "dangme": "mabimɛ",
+    "english": "plantain"
+  },
+  {
+    "dangme": "mami",
+    "english": "giant yellow mulberry"
+  },
+  {
+    "dangme": "mu ji",
+    "english": "custard apple"
+  },
+  {
+    "dangme": "mɛ mlɛ",
+    "english": "fig tree"
+  },
+  {
+    "dangme": "mɛ",
+    "english": "arrow poison plant"
+  },
+  {
+    "dangme": "mɛmɛla",
+    "english": "fig tree"
+  },
+  {
+    "dangme": "ne",
+    "english": "dragon tree"
+  },
+  {
+    "dangme": "nglolo",
+    "english": "bullrush millet"
+  },
+  {
+    "dangme": "ngm",
+    "english": "exile oil tree"
+  },
+  {
+    "dangme": "ngmɛ",
+    "english": "hardwood tree"
+  },
+  {
+    "dangme": "nyɛnyɛ",
+    "english": "african almond"
+  },
+  {
+    "dangme": "nɛrɛ",
+    "english": "purslane"
+  },
+  {
+    "dangme": "ododobɛŋ",
+    "english": "tall grassreed"
+  },
+  {
+    "dangme": "odomɛ",
+    "english": "mulberry"
+  },
+  {
+    "dangme": "ojotswal",
+    "english": "umbrella tree"
+  },
+  {
+    "dangme": "otsui",
+    "english": "african coffee"
+  },
+  {
+    "dangme": "tabo",
+    "english": "african flame"
+  },
+  {
+    "dangme": "tami",
+    "english": "young oil palm"
+  },
+  {
+    "dangme": "tsɛ",
+    "english": "poison arrow vine"
+  },
+  {
+    "dangme": "tsɛtsɛ",
+    "english": "cola nut tree"
+  },
+  {
+    "dangme": "tɔm",
+    "english": "bean"
+  },
+  {
+    "dangme": "tɛgɛtɛgɛ",
+    "english": "wild jute"
+  },
+  {
+    "dangme": "wolo",
+    "english": "peabean"
+  },
+  {
+    "dangme": "womkuo",
+    "english": "fan palm"
+  },
+  {
+    "dangme": "yomla",
+    "english": "thorny herb"
+  },
+  {
+    "dangme": "yowɛli",
+    "english": "seaweed"
+  },
+  {
+    "dangme": "zani",
+    "english": "date palm"
+  },
+  {
+    "dangme": "ápã̄",
+    "english": "wild poplar"
+  },
+  {
+    "dangme": "ɛglɛ",
+    "english": "african rosewood"
+  },
+  {
+    "dangme": "ɛgɛ",
+    "english": "fortune leaf"
+  },
+  {
+    "dangme": "ɛlɛ",
+    "english": "velvet tamarind"
+  },
+  {
+    "dangme": "ɛsɛ",
+    "english": "false rubber tree"
+  },
+  {
+    "dangme": "kòfıã́",
+    "english": "large-leaved pycnocoma"
+  },
+  {
+    "dangme": "làbĺájí",
+    "english": "senegal lilac"
+  },
+  {
+    "dangme": "lɔ̄wē",
+    "english": "raffia"
+  },
+  {
+    "dangme": "agɔdá",
+    "english": "palm"
+  },
+  {
+    "dangme": "nyã̀bōa",
+    "english": "spear leaf"
+  },
+  {
+    "dangme": "mēmlē",
+    "english": "shady tree"
+  },
+  {
+    "dangme": "kɛkɛtɛɛnyɛ",
+    "english": "bath sponge vine"
+  },
+  {
+    "dangme": "tà kùtsá",
+    "english": "chewing sponge"
+  },
+  {
+    "dangme": "ayɔ́tsō",
+    "english": "shea butter tree"
+  },
+  {
+    "dangme": "kpóngmlò",
+    "english": "palm frond"
+  },
+  {
+    "dangme": "ngmɛ̄tsu",
+    "english": "palm tree inflorescence"
+  },
+  {
+    "dangme": "pùí",
+    "english": "vegetables"
+  },
+  {
+    "dangme": "òfɔ́bí òkpàbí",
+    "english": "stonebreaker"
+  }
+]

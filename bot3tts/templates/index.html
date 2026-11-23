@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+    <style>
+      :root {
+        --gradient-start: #A67B5B;
+        --gradient-end: #8B6543;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background: linear-gradient(
+          135deg,
+          var(--gradient-start),
+          var(--gradient-end)
+        );
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-family:
+          'Times New Roman', Times, serif;
+        overflow-x: hidden;
+        margin: 0;
+        padding: 20px;
+        position: relative;
+      }
+
+      /* Animated Background */
+      .bg-shapes {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+
+      .bg-shape {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        animation: floatShape 20s infinite ease-in-out;
+      }
+
+      .bg-shape:nth-child(1) {
+        width: 400px;
+        height: 400px;
+        top: -150px;
+        right: -150px;
+        animation-delay: 0s;
+      }
+
+      .bg-shape:nth-child(2) {
+        width: 300px;
+        height: 300px;
+        bottom: -100px;
+        left: -100px;
+        animation-delay: -5s;
+      }
+
+      .bg-shape:nth-child(3) {
+        width: 200px;
+        height: 200px;
+        top: 50%;
+        left: 50%;
+        animation-delay: -10s;
+      }
+
+      @keyframes floatShape {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        25% {
+          transform: translate(50px, -50px) scale(1.1);
+        }
+        50% {
+          transform: translate(-30px, 30px) scale(0.9);
+        }
+        75% {
+          transform: translate(20px, -20px) scale(1.05);
+        }
+      }
+
+      /* Main Card */
+      .main-card {
+        max-width: 800px;
+        width: 100%;
+        margin: 2rem auto;
+        padding: 3.5rem;
+        background: rgba(255, 255, 255, 0.98);
+        border-radius: 24px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        z-index: 1;
+        position: relative;
+        animation: fadeInUp 0.8s ease-out;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Logo/Icon */
+      .app-icon {
+        font-size: 4rem;
+        background: linear-gradient(
+          135deg,
+          var(--gradient-start),
+          var(--gradient-end)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+        margin-bottom: 0.5rem;
+      }
+
+      h1 {
+        font-size: 3.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: #2c3e50;
+        line-height: 1.2;
+        font-family: 'Times New Roman', Times, serif;
+      }
+
+      .subtitle {
+        font-size: 1.2rem;
+        color: #6c757d;
+        font-weight: 400;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+        font-family: "Times New Roman", serif;
+      }
+
+      .subtitle i {
+        color: var(--gradient-start);
+      }
+
+      /* Language Selector */
+      .language-selector {
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .lang-btn {
+        background: #f8f9fa;
+        border: 2px solid #e9ecef;
+        color: #6c757d;
+        padding: 0.7rem 1.8rem;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: "Times New Roman", serif;
+      }
+
+      .lang-btn:hover {
+        background: #e9ecef;
+        border-color: var(--gradient-start);
+        transform: translateY(-2px);
+      }
+
+      .lang-btn.active {
+        background: linear-gradient(
+          135deg,
+          var(--gradient-start),
+          var(--gradient-end)
+        );
+        color: white;
+        border-color: var(--gradient-start);
+        box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+      }
+
+      .lang-btn i {
+        margin-right: 8px;
+      }
+
+      /* Buttons */
+      .btn-container {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 2rem;
+      }
+
+      .btn-glow {
+        background: linear-gradient(
+          135deg,
+          var(--gradient-start),
+          var(--gradient-end)
+        );
+        border: none;
+        padding: 14px 40px;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: "Times New Roman", serif;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn-glow:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-glow:active {
+        transform: translateY(0);
+      }
+
+      .btn-glow.btn-disabled {
+        pointer-events: none;
+        opacity: 0.6;
+        filter: grayscale(0.5);
+      }
+
+      .btn-outline-glow {
+        background: transparent;
+        border: 2px solid var(--gradient-start);
+        padding: 14px 40px;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--gradient-start);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: "Times New Roman", serif;
+      }
+
+      .btn-outline-glow:hover {
+        background: linear-gradient(
+          135deg,
+          var(--gradient-start),
+          var(--gradient-end)
+        );
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(102, 126, 234, 0.3);
+      }
+
+      .btn-outline-glow.btn-disabled {
+        pointer-events: none;
+        opacity: 0.5;
+        filter: grayscale(0.5);
+      }
+
+      /* Terms Agreement */
+      .terms-agreement {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 1.5rem;
+        padding: 1rem 1.5rem;
+        background: #f8f9fa;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .terms-agreement:hover {
+        border-color: var(--gradient-start);
+        background: #f1f3f5;
+      }
+
+      .terms-agreement input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--gradient-start);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .terms-agreement label {
+        margin: 0;
+        cursor: pointer;
+        font-size: 0.95rem;
+        color: #6c757d;
+        font-family: "Times New Roman", serif;
+      }
+
+      .terms-agreement label a {
+        color: var(--gradient-start);
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+      }
+
+      .terms-agreement label a:hover {
+        color: var(--gradient-end);
+        text-decoration: underline;
+      }
+
+      /* Terms Modal */
+      .terms-modal .modal-dialog {
+        max-width: 800px;
+      }
+
+      .terms-modal .modal-content {
+        background: #1e1e1e;
+        color: white;
+        border: 1px solid #333;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      }
+
+      .terms-modal .modal-header {
+        border-bottom: 1px solid #333;
+        background: #111;
+        padding: 1.5rem 2rem;
+      }
+
+      .terms-modal .modal-title {
+        font-weight: 700;
+        font-size: 1.8rem;
+        font-family: 'Times New Roman', Times, serif;
+        color: white;
+        display: flex;
+        align-items: center;
+      }
+
+      .terms-modal .modal-title i {
+        margin-right: 12px;
+        color: var(--gradient-start);
+      }
+
+      .terms-modal .modal-body {
+        max-height: 60vh;
+        overflow-y: auto;
+        padding: 2rem;
+        background: #1e1e1e;
+      }
+
+      .terms-modal .modal-footer {
+        border-top: 1px solid #333;
+        background: #111;
+        padding: 1.5rem 2rem;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+
+      .terms-modal h4 {
+        margin-top: 2rem;
+        color: var(--gradient-start);
+        font-weight: 600;
+        font-size: 1.3rem;
+        font-family: 'Times New Roman', Times, serif;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #333;
+        padding-bottom: 0.5rem;
+      }
+
+      .terms-modal h4 i {
+        margin-right: 10px;
+        font-size: 1.1rem;
+      }
+
+      .terms-modal ul {
+        padding-left: 1.8rem;
+        margin: 1rem 0;
+      }
+
+      .terms-modal li {
+        margin-bottom: 0.8rem;
+        position: relative;
+        list-style-type: none;
+        font-family: "Times New Roman", serif;
+        color: #ccc;
+      }
+
+      .terms-modal li::before {
+        content: "\f054";
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        position: absolute;
+        left: -1.5rem;
+        top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--gradient-start);
+      }
+
+      .terms-modal li i {
+        margin-right: 8px;
+        width: 18px;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .terms-modal p {
+        color: #ccc;
+        font-family: "Times New Roman", serif;
+        line-height: 1.8;
+      }
+
+      .terms-alert {
+        background: rgba(102, 126, 234, 0.1);
+        border-left: 4px solid var(--gradient-start);
+        border-radius: 0 12px 12px 0;
+        padding: 1rem 1.5rem;
+        margin: 1.5rem 0;
+      }
+
+      .terms-alert i {
+        margin-right: 10px;
+        color: var(--gradient-start);
+      }
+
+      .terms-alert strong {
+        color: white;
+      }
+
+      .btn-accept {
+        background: linear-gradient(
+          135deg,
+          var(--gradient-start),
+          var(--gradient-end)
+        );
+        border: none;
+        padding: 12px 35px;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        color: white;
+        font-family: "Times New Roman", serif;
+        font-size: 1rem;
+      }
+
+      .btn-accept:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+        color: white;
+      }
+
+      .btn-close-custom {
+        color: white;
+        opacity: 0.7;
+        transition: all 0.3s ease;
+        font-size: 1.5rem;
+        background: none;
+        border: none;
+      }
+
+      .btn-close-custom:hover {
+        opacity: 1;
+        transform: rotate(90deg);
+      }
+
+      .btn-outline-modal {
+        background: transparent;
+        border: 1px solid #555;
+        color: #ccc;
+        padding: 12px 30px;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        font-family: "Times New Roman", serif;
+        font-size: 1rem;
+      }
+
+      .btn-outline-modal:hover {
+        border-color: var(--gradient-start);
+        color: white;
+      }
+
+      /* Language Tabs in Modal */
+      .lang-tabs {
+        display: flex;
+        margin-bottom: 1.5rem;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 12px;
+        padding: 0.3rem;
+      }
+
+      .lang-tab {
+        flex: 1;
+        padding: 0.8rem 1rem;
+        text-align: center;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        font-weight: 500;
+        font-family: "Times New Roman", serif;
+        color: #888;
+      }
+
+      .lang-tab.active {
+        background: linear-gradient(
+          135deg,
+          var(--gradient-start),
+          var(--gradient-end)
+        );
+        color: white;
+        box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+      }
+
+      .lang-tab:hover:not(.active) {
+        color: #ccc;
+      }
+
+      .lang-content {
+        display: none;
+      }
+
+      .lang-content.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* Page Loader */
+      .page-loader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          135deg,
+          var(--gradient-start),
+          var(--gradient-end)
+        );
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        transition:
+          opacity 0.6s ease,
+          visibility 0.6s ease;
+      }
+
+      .page-loader.hidden {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .loader-spinner {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        border: 4px solid rgba(255, 255, 255, 0.1);
+        border-top-color: #ffffff;
+        animation: spin 1s linear infinite;
+        margin-bottom: 25px;
+      }
+
+      .loader-text {
+        color: white;
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 1.5rem;
+        letter-spacing: 3px;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .loader-progress {
+        width: 250px;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+        margin-top: 20px;
+        overflow: hidden;
+      }
+
+      .loader-progress-bar {
+        height: 100%;
+        width: 0%;
+        background: white;
+        border-radius: 3px;
+        animation: progress 2s ease-in-out infinite;
+      }
+
+      @keyframes progress {
+        0% {
+          width: 0%;
+        }
+        50% {
+          width: 70%;
+        }
+        100% {
+          width: 100%;
+        }
+      }
+
+      /* Toast Notifications */
+      .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .toast-notification {
+        background: white;
+        padding: 15px 25px;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        animation: slideInRight 0.5s ease-out;
+        min-width: 300px;
+        font-family: "Times New Roman", serif;
+        border-left: 4px solid var(--gradient-start);
+      }
+
+      .toast-notification.success {
+        border-left-color: #2ecc71;
+      }
+
+      .toast-notification.error {
+        border-left-color: #e74c3c;
+      }
+
+      .toast-notification.warning {
+        border-left-color: #f39c12;
+      }
+
+      @keyframes slideInRight {
+        from {
+          opacity: 0;
+          transform: translateX(50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .toast-icon {
+        font-size: 1.5rem;
+      }
+
+      .toast-message {
+        flex: 1;
+      }
+
+      .toast-close {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #6c757d;
+        font-size: 1.2rem;
+        transition: color 0.3s ease;
+      }
+
+      .toast-close:hover {
+        color: #2c3e50;
+      }
+
+      /* Responsive */
+      @media (max-width: 992px) {
+        .main-card {
+          padding: 2.5rem;
+        }
+        h1 {
+          font-size: 2.8rem;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .main-card {
+          padding: 2rem;
+          margin: 1rem;
+          border-radius: 16px;
+        }
+        h1 {
+          font-size: 2.2rem;
+        }
+        .subtitle {
+          font-size: 1rem;
+        }
+        .btn-glow,
+        .btn-outline-glow {
+          padding: 12px 30px;
+          font-size: 1rem;
+          width: 100%;
+        }
+        .btn-container {
+          flex-direction: column;
+          gap: 0.8rem;
+        }
+        .language-selector {
+          flex-direction: column;
+          align-items: center;
+        }
+        .lang-btn {
+          width: 100%;
+          text-align: center;
+        }
+        .terms-agreement {
+          flex-direction: row;
+          text-align: left;
+          padding: 1rem;
+        }
+        .toast-notification {
+          min-width: auto;
+          max-width: 90vw;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .main-card {
+          padding: 1.5rem;
+        }
+        h1 {
+          font-size: 1.8rem;
+        }
+        .app-icon {
+          font-size: 3rem;
+        }
+        .terms-modal .modal-body {
+          padding: 1rem;
+        }
+        .terms-modal .modal-footer {
+          flex-direction: column;
+        }
+        .terms-modal .modal-footer .btn {
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 400px) {
+        .main-card { padding: 1rem; margin: 0.5rem; }
+        h1 { font-size: 1.4rem; }
+        .subtitle { font-size: 0.85rem; }
+        .app-icon { font-size: 2.5rem; }
+        .btn-container { flex-direction: column; gap: 0.5rem; }
+        .btn-glow, .btn-outline-glow { padding: 12px 20px; font-size: 0.9rem; width: 100%; }
+        .language-selector { gap: 0.5rem; }
+        .lang-btn { padding: 0.5rem 1rem; font-size: 0.85rem; width: 100%; }
+        .terms-agreement { padding: 0.8rem; }
+        .terms-agreement label { font-size: 0.8rem; }
+      }
+
+      /* Mobile polish */
+      @media (max-width: 767px) {
+        .device-mobile body { padding: 12px; }
+        .device-mobile .bg-shape:nth-child(n+3) { display: none; }
+      }
+
+    </style>
+      <link rel="stylesheet" href="/static/css/responsive.css" />
+    <link rel="stylesheet" href="/static/css/base.css" />
+    <script src="/static/js/device.js"></script>
+    <link rel="manifest" href="/static/manifest.json" />
+    <meta name="theme-color" content="#8B6543" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+  <body>
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+      <div class="loader-spinner"></div>
+      <div class="loader-text">Dã́ngme Kãnélɔ</div>
+      <div class="loader-progress">
+        <div class="loader-progress-bar"></div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Background Shapes -->
+    <div class="bg-shapes">
+      <div class="bg-shape"></div>
+      <div class="bg-shape"></div>
+      <div class="bg-shape"></div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="main-card">
+      <div class="app-icon">
+        <i class="fas fa-microphone-alt"></i>
+      </div>
+      <h1>Dã́ngme Kãnélɔ</h1>
+      <p class="subtitle">
+        <i class="fas fa-quote-left me-2"></i>
+        Mo hee ekohũ kɛ ba Dãngme klãmá nɛ́ tsɛ ɔ nɔ̃ nɛ́ o ngmãã!
+        <i class="fas fa-quote-right ms-2"></i>
+      </p>
+
+      <!-- Language Selector -->
+      <div class="language-selector">
+        <button class="lang-btn active" data-lang="en">
+          <i class="fas fa-globe"></i> English
+        </button>
+        <button class="lang-btn" data-lang="dangme">
+          <i class="fas fa-language"></i> Dangme
+        </button>
+      </div>
+
+      <div class="btn-container">
+        <button id="loginBtn" class="btn btn-glow btn-disabled">
+          <i class="fas fa-sign-in-alt me-2"></i> Login
+        </button>
+        <button id="registerBtn" class="btn btn-outline-glow btn-disabled">
+          <i class="fas fa-user-plus me-2"></i> Register
+        </button>
+      </div>
+
+      <div class="terms-agreement" id="termsAgreement">
+        <input type="checkbox" id="acceptTerms" />
+        <label for="acceptTerms" id="termsLabel">
+          I agree to the
+          <a href="#" id="viewTermsLink"
+            ><i class="fas fa-file-contract me-1"></i>Terms and Conditions</a
+          >
+        </label>
+      </div>
+    </div>
+
+    <!-- Terms Modal -->
+    <div
+      class="modal fade terms-modal"
+      id="termsModal"
+      tabindex="-1"
+      aria-labelledby="termsModalLabel"
+      aria-hidden="true"
+      data-bs-backdrop="static"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="termsModalLabel">
+              <i class="fas fa-file-contract"></i> Terms & Conditions Agreement
+            </h5>
+            <button
+              type="button"
+              class="btn-close-custom"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            >
+              &times;
+            </button>
+          </div>
+          <div class="modal-body">
+            <!-- Language Tabs -->
+            <div class="lang-tabs">
+              <div class="lang-tab active" data-lang="en">English</div>
+              <div class="lang-tab" data-lang="dangme">Dangme</div>
+            </div>
+
+            <!-- English Terms -->
+            <div class="lang-content active" id="terms-en">
+              <div class="terms-alert">
+                <i class="fas fa-exclamation-circle"></i>
+                <strong>Important:</strong> Please read these terms carefully
+                before using our services.
+              </div>
+
+              <p><strong>Last Updated:</strong> 6th March 2025</p>
+              <p>
+                By downloading, installing, or using the Interactive Dãngme
+                Text-to-Speech Software ("the Software"), you agree to comply
+                with and be bound by the following Terms and Conditions
+                ("Terms"). If you do not agree with these Terms, you must not
+                use the Software.
+              </p>
+
+              <h4><i class="fas fa-balance-scale"></i> 1. License and Use</h4>
+              <p>
+                1.1. The Software is provided under a limited, non-exclusive,
+                non-transferable license for personal, non-commercial, and
+                academic purposes only.
+              </p>
+              <p>
+                1.2. You may not use the Software for any illegal, unethical, or
+                commercial purposes without explicit written permission from the
+                Software's owner.
+              </p>
+
+              <h4>
+                <i class="fas fa-volume-up"></i> 2. Permitted Use of Audio
+                Output
+              </h4>
+              <p>
+                2.1. All audio files generated by the Software must be used
+                solely for academic purposes, including but not limited to:
+              </p>
+              <ul>
+                <li><i class="fas fa-search"></i> Research</li>
+                <li>
+                  <i class="fas fa-graduation-cap"></i> Educational
+                  presentations
+                </li>
+                <li><i class="fas fa-language"></i> Language learning</li>
+                <li>
+                  <i class="fas fa-archive"></i> Non-profit cultural
+                  preservation
+                </li>
+              </ul>
+              <p>
+                2.2. Commercial use, redistribution, or resale of generated
+                audio files is strictly prohibited unless authorized in writing
+                by the Software's owner.
+              </p>
+
+              <h4>
+                <i class="fas fa-font"></i> 3. Use of Special Vowels and Text
+                Data
+              </h4>
+              <p>
+                3.1. The Software may include special vowels and linguistic
+                characters unique to the Dangme language.
+              </p>
+              <p>
+                3.2. Any copied or extracted special vowels, phonetic symbols,
+                or text data from the Software must only be used for educational
+                purposes.
+              </p>
+              <p>
+                3.3. You may not modify, reverse-engineer, or redistribute these
+                linguistic assets for commercial or non-academic purposes.
+              </p>
+
+              <h4><i class="fas fa-ban"></i> 4. Restrictions</h4>
+              <p>4.1. You may not:</p>
+              <ul>
+                <li>
+                  <i class="fas fa-code"></i> Reverse-engineer, decompile, or
+                  disassemble the Software
+                </li>
+                <li>
+                  <i class="fas fa-cogs"></i> Modify, adapt, or create
+                  derivative works without permission
+                </li>
+                <li>
+                  <i class="fas fa-shopping-cart"></i> Use the Software to
+                  generate content for commercial products or services
+                </li>
+                <li>
+                  <i class="fas fa-share-alt"></i> Redistribute, sell, or lease
+                  the Software or its outputs without authorization
+                </li>
+              </ul>
+
+              <h4>
+                <i class="fas fa-copyright"></i> 5. Intellectual Property Rights
+              </h4>
+              <p>
+                5.1. All rights, title, and interest in the Software (including
+                text, audio, special vowels, and algorithms) remain the
+                exclusive property of the Software's owner.
+              </p>
+              <p>
+                5.2. You do not acquire any ownership rights by using the
+                Software.
+              </p>
+
+              <h4>
+                <i class="fas fa-shield-alt"></i> 6. Privacy and Data Collection
+              </h4>
+              <p>
+                6.1. The Software may collect anonymized usage data to improve
+                performance.
+              </p>
+              <p>
+                6.2. No personally identifiable information is stored unless
+                explicitly provided by the user for account or feedback
+                purposes.
+              </p>
+
+              <h4>
+                <i class="fas fa-exclamation-triangle"></i> 7. Disclaimer of
+                Warranty
+              </h4>
+              <p>
+                7.1. The Software is provided "as-is" without warranties of any
+                kind, express or implied.
+              </p>
+              <p>7.2. The Software owner does not guarantee:</p>
+              <ul>
+                <li>
+                  <i class="fas fa-check"></i> Accuracy in text-to-speech
+                  conversion
+                </li>
+                <li>
+                  <i class="fas fa-check"></i> Uninterrupted or error-free
+                  operation
+                </li>
+                <li>
+                  <i class="fas fa-check"></i> Suitability for any specific
+                  purpose
+                </li>
+              </ul>
+
+              <h4><i class="fas fa-gavel"></i> 8. Limitation of Liability</h4>
+              <p>
+                8.1. The Software owner shall not be liable for any damages
+                (including data loss, business interruption, or financial loss)
+                arising from the use or inability to use the Software.
+              </p>
+
+              <h4><i class="fas fa-stop-circle"></i> 9. Termination</h4>
+              <p>
+                9.1. The Software owner reserves the right to terminate your
+                access to the Software if you violate these Terms.
+              </p>
+
+              <h4><i class="fas fa-gavel"></i> 10. Governing Law</h4>
+              <p>
+                10.1. These Terms shall be governed by and construed in
+                accordance with the constitution and laws of Ghana.
+              </p>
+
+              <h4><i class="fas fa-edit"></i> 11. Changes to Terms</h4>
+              <p>
+                11.1. The Software owner may modify these Terms at any time.
+                Continued use of the Software constitutes acceptance of the
+                revised Terms.
+              </p>
+
+              <div class="terms-alert">
+                <i class="fas fa-handshake"></i>
+                <strong>By using this software</strong>, you acknowledge that
+                you have read, understood, and agreed to these Terms and
+                Conditions.
+              </div>
+            </div>
+
+            <!-- Dangme Terms -->
+            <div class="lang-content" id="terms-dangme">
+              <div class="terms-alert">
+                <i class="fas fa-exclamation-circle"></i>
+                <strong>Enɛ ɔ he hĩã:</strong> Í kpá mo pɛɛ nɛ̃́ ó kãné nyãtsĩmĩní
+                nɛ ɔ mɛ̃ loko ó tsṹ klã́mã́ã́ he nĩ́.
+              </div>
+
+              <p><strong>Nyãgbe dlamĩ:</strong> 6 Maale 2025</p>
+              <p>
+                Ké o bɔ̃́nĩ Dã́ngme Kãnélɔ he nĩ́tsṹmĩ ɔ̃, o kplɛ̃ nyãtsĩmĩní nɛ ɔ mɛ̃
+                a nɔ̃. Ké o kplɛ̃we a nɔ̃ɔ̃, mó kó tsũ ehe nĩ́.
+              </p>
+
+              <h4>
+                <i class="fas fa-balance-scale"></i> 1. Heblɔhãmĩ kɛ Henĩ́tsṹmĩ
+              </h4>
+              <p>
+                1.1. Wa hã́ Klã́mã́ã́ he blɔ̃ kɛ hã́ mo nĩ́ tsɛ ó nĩ́kasemĩ́ kɛ sukuu
+                nĩ́kasemĩ́, sé pí jejuamĩ́.
+              </p>
+              <p>
+                1.2. Mo kó wó klã́mã́ã́ kɛ pee mlaanɔ̃tɔ̃́mĩ nɔ̃́ko, nĩ́sɛ́nĩ́ aloo tsṹ
+                henĩ́ ngɛ́ jejuamĩ mĩ.
+              </p>
+
+              <h4>
+                <i class="fas fa-volume-up"></i> 2. klã́mã́ã́ gbĩ Heblɔngmɛ̃mĩ
+              </h4>
+              <p>
+                2.1. Mṹnyuhĩ́ kulaa nɛ̃́ klã́mã́ã́ mã́ã́ tũ ɔ̃, o mãã wo kɛ kasénĩ́ pɛ́,enɛ
+                ɔ mɛ̃ a piɛ he sé pí mɛ̃ pɛ;
+              </p>
+              <ul>
+                <li><i class="fas fa-search"></i> Nĩ́hĩ a mĩhlamĩ</li>
+                <li><i class="fas fa-graduation-cap"></i> Gbĩ nyãtsɔ̃ɔ̃mĩ mĩ</li>
+                <li><i class="fas fa-language"></i> Gbĩ kasémĩ</li>
+                <li>
+                  <i class="fas fa-archive"></i> Kosúmĩ yibaamĩ nɛ̃́ je tsuí faa
+                  mĩ
+                </li>
+              </ul>
+
+              <h4><i class="fas fa-ban"></i> 4. Nyãtsĩmĩhĩ</h4>
+              <p>4.1. Mo kó:</p>
+              <ul>
+                <li>
+                  <i class="fas fa-code"></i> Gũ senyã gablɔ kpɛ̃kpɛ̃ɛ̃ nɔ̃ kɛ pee
+                  aloo gbɛ klã́mã́ã́
+                </li>
+                <li>
+                  <i class="fas fa-cogs"></i> Nylɔ̃́, pã́tã́ aloo pee klã́mã́ã́ hé
+                  nĩ́tsṹmĩ ekpã́ ko ké o bi we blɔ
+                </li>
+                <li>
+                  <i class="fas fa-shopping-cart"></i> Wó mṹnyu nɛ̃́ klã́mã́ã́ mã hã́
+                  mo ɔ kɛ ye jua
+                </li>
+                <li>
+                  <i class="fas fa-share-alt"></i> kpale gbá, jua aloo jé klã́mã́ã́
+                  he gbĩ ha ké ó blɔ we
+                </li>
+              </ul>
+
+              <h4><i class="fas fa-copyright"></i> 5. Nɔ̃́tsɛ Blɔnyã</h4>
+              <p>5.1. Nɔ̃́tsuaanɔ̃́ nɛ̃́ kɔ́ klã́mã́ã́ he ɔ ha pe ɔ klã́mã́ tsɛ ɔ nɔ̃</p>
+              <p>5.2. klã́mã́ã́ peewe ó nɔ̃́ ké o ngɛ ehe nĩ́tsṹe.</p>
+
+              <h4>
+                <i class="fas fa-shield-alt"></i> 6. Hejemĩ kɛ Hetohĩ a nyãbuamĩ
+              </h4>
+              <p>
+                6.1. Klã́mã́ã́ mã nyɛ̃́ buá mṹnyuhi aloo hetohĩ a nyã kɛje ó nyɔ̃.
+              </p>
+              <p>
+                6.2. Klã́mã́ã́ bé Nĩ́hĩ́ aloo hetohĩ nɛ̃́ kɔ́ ó he pɔtɛ̃ɛ̃ wóe lɛɛ jã o
+                ngmã kɛ wo klã́mã́ã́ mĩ be nɛ̃́ o ngɛ o biɛ ngmãã.
+              </p>
+
+              <h4>
+                <i class="fas fa-exclamation-triangle"></i> 7.Klã́mã́ã́ sekɛmĩ
+                Sɛgbĩ
+              </h4>
+              <p>
+                7.1. Klã́mã́ã́ mã ngɛ̃́ tsṹni be fɛ̃ɛ̃ be sé sĩwomĩ ko bé nɛ̃́ tsɔ̃ɔ̃ benɛ̃
+                e mãã tsṹnĩ́ yá tá.
+              </p>
+              <p>7.2. Klã́mã́ tsɛ ɔ wó we sĩ kãã klã́mã́ã bé:</p>
+              <ul>
+                <li><i class="fas fa-check"></i> Nyãgba nãã kɛ nĩ́kãnémĩ</li>
+                <li>
+                  <i class="fas fa-check"></i> Nyãgba nã́e ngɛ blɔ ko blɔ ko nɔ̃
+                </li>
+              </ul>
+
+              <h4><i class="fas fa-gavel"></i> 8. Mlaa Blɔnyã nĩ́tsṹmĩ́</h4>
+              <p>
+                8.1. Klã́mã́ tsɛ ɔ bé mlaanyã dae kɛ hã́ nĩ́pũɛ̃nĩ́ nɛ̃́ mãã je klã́mã́ã
+                he nĩ́tsṹmĩmĩ aloo ó ngɛ̃́wé he nĩ́tsṹmĩ
+              </p>
+
+              <h4><i class="fas fa-stop-circle"></i> 9. Kpamĩ</h4>
+              <p>
+                9.1. Klã́mã́ tsɛ ɔ mã ngɛ̃́ tsĩ ó nyã ké o yí nyãtsĩmĩ ɔ̃ mɛ̃́ a nɔ̃.
+              </p>
+
+              <h4><i class="fas fa-gavel"></i> 10. Mlaa Kpakamĩ</h4>
+              <p>10.1. Ghana mlahĩ mã kpaka nyãtsĩmĩ nĩ nɛ ɔ mɛ̃ a nɔ̃.</p>
+
+              <h4><i class="fas fa-edit"></i> 11. Nyãtsĩmĩ ɔ̃mɛ̃ tsáke mĩ</h4>
+              <p>
+                11.1. Klã́mã́ tsɛ ɔ mã ngɛ̃́ tsáke nyãtsĩmĩ ɔ̃mɛ̃ befɛ̃ɛ̃be. Ké o bɔ̃́nĩ
+                Klã́mã́ã́ he nĩ́tsṹmĩ ɔ̃, o kplɛ̃ tsáke mĩhĩ nɛ̃́ ba nyãtsĩmĩní nɛ ɔ mɛ̃
+                a nɔ̃
+              </p>
+
+              <div class="terms-alert">
+                <i class="fas fa-handshake"></i>
+                <strong>Ké o bɔ̃́nĩ klã́mã́ã́ he nĩ́tsṹmĩ ɔ̃</strong>, o mãnɔ̃mĩ́ kãã o
+                kãné, nũ sĩsĩ nɛ̃ o kplɛ̃ nyãtsĩmĩ ɔ̃ mɛ̃ a nɔ̃.
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn-outline-modal"
+              data-bs-dismiss="modal"
+            >
+              <i class="fas fa-times"></i> Close
+            </button>
+            <button type="button" class="btn-accept" id="acceptTermsBtn">
+              <i class="fas fa-check"></i> Agree & Continue
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+      // Page Loader
+      window.addEventListener('load', function() {
+    // hide loader as soon as the page is genuinely ready (min display 350ms)
+    setTimeout(function() {
+      var loader = document.getElementById('pageLoader');
+      if (loader) {
+        loader.classList.add('hidden');
+        setTimeout(function() { loader.style.display = 'none'; }, 600);
+      }
+    }, 350);
+  });
+  // hard fallback so a stuck resource never traps the user
+  setTimeout(function() {
+    var loader = document.getElementById('pageLoader');
+    if (loader && !loader.classList.contains('hidden')) {
+      loader.classList.add('hidden');
+      loader.style.display = 'none';
+    }
+  }, 4000);
+
+      // Toast System
+      function showToast(message, type = "info", duration = 3000) {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = `toast-notification ${type}`;
+
+        const icons = {
+          success: '<i class="fas fa-check-circle"></i>',
+          error: '<i class="fas fa-times-circle"></i>',
+          warning: '<i class="fas fa-exclamation-triangle"></i>',
+          info: '<i class="fas fa-info-circle"></i>',
+        };
+
+        toast.innerHTML = `
+        <span class="toast-icon">${icons[type] || '<i class="fas fa-info-circle"></i>'}</span>
+        <span class="toast-message">${message}</span>
+        <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+      `;
+
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateX(50px)";
+          setTimeout(() => {
+            if (toast.parentElement) toast.remove();
+          }, 300);
+        }, duration);
+      }
+
+      // Language Switching
+      const langButtons = document.querySelectorAll(".lang-btn");
+      const langTabs = document.querySelectorAll(".lang-tab");
+      const langContents = document.querySelectorAll(".lang-content");
+
+      function switchLanguage(lang) {
+        // Update main buttons
+        langButtons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.lang === lang);
+        });
+
+        // Update modal tabs
+        langTabs.forEach((tab) => {
+          tab.classList.toggle("active", tab.dataset.lang === lang);
+        });
+
+        // Update content
+        langContents.forEach((content) => {
+          content.classList.toggle("active", content.id === `terms-${lang}`);
+        });
+      }
+
+      langButtons.forEach((btn) => {
+        btn.addEventListener("click", () => switchLanguage(btn.dataset.lang));
+      });
+
+      langTabs.forEach((tab) => {
+        tab.addEventListener("click", () => switchLanguage(tab.dataset.lang));
+      });
+
+      // Terms Modal
+      const termsModal = new bootstrap.Modal(
+        document.getElementById("termsModal"),
+      );
+      const acceptTermsCheckbox = document.getElementById("acceptTerms");
+      const loginBtn = document.getElementById("loginBtn");
+      const registerBtn = document.getElementById("registerBtn");
+      const acceptTermsBtn = document.getElementById("acceptTermsBtn");
+      const viewTermsLink = document.getElementById("viewTermsLink");
+
+      function updateButtonStates() {
+        const termsAccepted =
+          localStorage.getItem("termsAccepted") === "true" ||
+          acceptTermsCheckbox.checked;
+
+        if (termsAccepted) {
+          acceptTermsCheckbox.checked = true;
+          loginBtn.classList.remove("btn-disabled");
+          registerBtn.classList.remove("btn-disabled");
+          loginBtn.onclick = () => (window.location.href = "/login");
+          registerBtn.onclick = () => (window.location.href = "/register");
+        } else {
+          loginBtn.classList.add("btn-disabled");
+          registerBtn.classList.add("btn-disabled");
+          loginBtn.onclick = null;
+          registerBtn.onclick = null;
+        }
+      }
+
+      acceptTermsCheckbox.addEventListener("change", updateButtonStates);
+
+      acceptTermsBtn.addEventListener("click", function () {
+        localStorage.setItem("termsAccepted", "true");
+        acceptTermsCheckbox.checked = true;
+        updateButtonStates();
+        termsModal.hide();
+
+        Swal.fire({
+          title: "Terms Accepted!",
+          text: "Thank you for accepting our Terms and Conditions.",
+          icon: "success",
+          timer: 2000,
+          showConfirmButton: false,
+          background: "#1e1e1e",
+          color: "white",
+        });
+      });
+
+      viewTermsLink.addEventListener("click", function (e) {
+        e.preventDefault();
+        termsModal.show();
+      });
+
+      // Show terms modal on first visit if not accepted
+      document.addEventListener("DOMContentLoaded", function () {
+        if (!localStorage.getItem("termsAccepted")) {
+          setTimeout(() => {
+            termsModal.show();
+          }, 1000);
+        }
+      });
+
+      // Prevent closing modal without accepting
+      document
+        .getElementById("termsModal")
+        .addEventListener("hide.bs.modal", function (event) {
+          if (
+            !acceptTermsCheckbox.checked &&
+            event.target.id === "termsModal"
+          ) {
+            event.preventDefault();
+
+            Swal.fire({
+              title: "Terms Not Accepted",
+              text: "You must accept the Terms and Conditions to continue.",
+              icon: "warning",
+              confirmButtonText: "View Terms",
+              showCancelButton: true,
+              cancelButtonText: "Cancel",
+              background: "#1e1e1e",
+              color: "white",
+              confirmButtonColor: "#A67B5B",
+              cancelButtonColor: "#6c757d",
+            }).then((result) => {
+              if (result.isConfirmed) {
+                termsModal.show();
+              }
+            });
+          }
+        });
+
+      // Handle unauthorized access attempts
+      function handleUnauthorizedAccess(button, action) {
+        button.addEventListener("click", function (e) {
+          if (!acceptTermsCheckbox.checked) {
+            e.preventDefault();
+
+            Swal.fire({
+              title: "Terms Not Accepted",
+              html: `You must accept our <strong>Terms and Conditions</strong> before you can ${action}.<br><br>Please read and accept the terms to continue.`,
+              icon: "error",
+              confirmButtonText: "View Terms",
+              showCancelButton: true,
+              cancelButtonText: "Maybe Later",
+              background: "#1e1e1e",
+              color: "white",
+              confirmButtonColor: "#A67B5B",
+              cancelButtonColor: "#6c757d",
+            }).then((result) => {
+              if (result.isConfirmed) {
+                termsModal.show();
+              }
+            });
+          }
+        });
+      }
+
+      handleUnauthorizedAccess(loginBtn, "login");
+      handleUnauthorizedAccess(registerBtn, "register");
+
+      // Pulse animation on terms checkbox
+      [loginBtn, registerBtn].forEach((btn) => {
+        btn.addEventListener("click", function () {
+          if (!acceptTermsCheckbox.checked) {
+            const termsAgreement = document.querySelector(".terms-agreement");
+            termsAgreement.style.animation = "none";
+            void termsAgreement.offsetWidth;
+            termsAgreement.style.animation = "pulse 0.5s 2";
+            termsAgreement.style.boxShadow =
+              "0 0 0 3px rgba(102, 126, 234, 0.5)";
+            setTimeout(() => {
+              termsAgreement.style.boxShadow = "none";
+            }, 1000);
+          }
+        });
+      });
+
+      // Add pulse animation
+      const style = document.createElement("style");
+      style.textContent = `
+      @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+        100% { transform: scale(1); }
+      }
+    `;
+      document.head.appendChild(style);
+
+      // Initialize button states
+      updateButtonStates();
+    </script>
+  <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
+</body>
+</html>

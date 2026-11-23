@@ -1,0 +1,63 @@
+{
+  "dangme_to_english": {
+    "e yaa": "He is going / She is going / It is going",
+    "a ma": "They are coming",
+    "a yaa": "They are going",
+    "i yaa": "I am going",
+    "o yaa": "You are going",
+    "i ya": "I went",
+    "e ya": "He went / She went / It went",
+    "a ya": "They went",
+    "kɛ o ngέ kέ": "How are you?",
+    "mɛ̃́nĩ́ o ye mwɛ̃nɛ ɔ": "What have you eaten today?",
+    "mɛ̃́nĩ́ jí ó biɛ": "What is your name?",
+    "jíje o je hĩɛ̃": "Where did you come from yesterday?",
+    "o mã tsáke lo": "Will you repent? / Will you change?",
+    "siká nyɛ̃́mɛ̃ o nyέ": "How much money do you have?",
+    "mɛ̃́nĩ́ he je nɛ̃ o mãã pee nɔ̃́ko kã́ jã": "Why would you do something like that?",
+    "mɛ̃́nĩ́ he je nɛ̃ o pee jã": "Why did you do that?",
+    "yehã ngɛ̃́mɛ̃ o ye": "How old are you?",
+    "o le hénɛ̃́ mã́ nã blodo ngɛ mã hé lo": "Do you know where I can get bread to buy?",
+    "nĩhĩ yaa ta kpamĩsaa lo": "Do people still go for war?",
+    "e jí nɔ̃tɔ̃mĩnɔ̃ kãã o mãã ya sukuu lo": "Is it a crime to go to school?",
+    "hĩɔ̃ nyɛ̃́mɛ̃ o ye": "How much did you owe?"
+  },
+  "english_to_dangme": {
+    "he is going": "e yaa",
+    "she is going": "e yaa",
+    "it is going": "e yaa",
+    "they are coming": "a ma",
+    "they are going": "a yaa",
+    "i am going": "i yaa",
+    "you are going": "o yaa",
+    "i went": "i ya",
+    "he went": "e ya",
+    "she went": "e ya",
+    "it went": "e ya",
+    "they went": "a ya",
+    "how are you": "kɛ o ngέ kέ",
+    "what have you eaten today": "mɛ̃́nĩ́ o ye mwɛ̃nɛ ɔ",
+    "what is your name": "mɛ̃́nĩ́ jí ó biɛ",
+    "where did you come from yesterday": "jíje o je hĩɛ̃",
+    "will you repent": "o mã tsáke lo",
+    "will you change": "o mã tsáke lo",
+    "how much money do you have": "siká nyɛ̃́mɛ̃ o nyέ",
+    "why would you do something like that": "mɛ̃́nĩ́ he je nɛ̃ o mãã pee nɔ̃́ko kã́ jã",
+    "why did you do that": "mɛ̃́nĩ́ he je nɛ̃ o pee jã",
+    "how old are you": "yehã ngɛ̃́mɛ̃ o ye",
+    "do you know where i can get bread to buy": "o le hénɛ̃́ mã́ nã blodo ngɛ mã hé lo",
+    "do people still go for war": "nĩhĩ yaa ta kpamĩsaa lo",
+    "is it a crime to go to school": "e jí nɔ̃tɔ̃mĩnɔ̃ kãã o mãã ya sukuu lo",
+    "how much did you owe": "hĩɔ̃ nyɛ̃́mɛ̃ o ye"
+  },
+  "metadata": {
+    "total_dangme_words": 21,
+    "total_english_words": 26,
+    "language_pairs": [
+      "Dangme",
+      "English"
+    ],
+    "updated": "2026-01-31",
+    "version": "2.0"
+  }
+}

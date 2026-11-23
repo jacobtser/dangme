@@ -1,0 +1,614 @@
+{
+  "animals": {
+    "mammals": {
+      "cow": [
+        "nã",
+        "nayò"
+      ],
+      "goat": [
+        "to",
+        "apletsi",
+        "tō ɔ",
+        "àplétsí",
+        "yōbō"
+      ],
+      "squirrel": [
+        "kpĩ",
+        "kpĩ̄, kpĩ",
+        "àbíabía",
+        "òpléú",
+        "sólé",
+        "sólúe"
+      ],
+      "dog": [
+        "gbé",
+        "gbé ɔ",
+        "àlà",
+        "sĩ̄fɔ̃̄lɛ̄"
+      ],
+      "leopard": [
+        "gbiɛ",
+        "gbetee, ngãtsɛ̄",
+        "lènè",
+        "ngã̄tsɛ̄",
+        "jènè"
+      ],
+      "sheep": [
+        "jijɔ",
+        "jíjɔ̃",
+        "àbɛ̀bɛ̀wú",
+        "jíjɛ"
+      ],
+      "horse": [
+        "okpɔngɔ",
+        "òsɔ́"
+      ],
+      "donkey": [
+        "teji",
+        "téjí"
+      ],
+      "baboon": [
+        "akaá",
+        "àkàá",
+        "àklɛ̀tīa",
+        "kũã̀"
+      ],
+      "bat": [
+        "avutɔ́",
+        "ápāní"
+      ],
+      "chimpanzee": [
+        "kũã",
+        "àkeétiā",
+        "kòtròfì"
+      ],
+      "camel": [
+        "afūkpɔ́ngɔ́",
+        "àfṹkpɔ́ngɔ́"
+      ],
+      "buffalo": [
+        "pām nã",
+        "wi"
+      ],
+      "elephant": [
+        "kposuɔ",
+        "ngmongmlo",
+        "sùɔ"
+      ],
+      "fox": [
+        "kɔkɔbó"
+      ],
+      "mouse": [
+        "kɔ̄kúé",
+        "kɔ̄kúe"
+      ],
+      "giraffe": [
+        "agbãnĩ́",
+        "gòmgòm"
+      ],
+      "lion": [
+        "jatá",
+        "jàtá"
+      ],
+      "tiger": [
+        "nyãtsɛ̄"
+      ],
+      "whale": [
+        "boso, bōsō",
+        "bòsò"
+      ],
+      "cat": [
+        "àdádēē",
+        "àjlàmũá",
+        "àtí",
+        "ánɔ̄"
+      ],
+      "hyena": [
+        "ádì",
+        "gbèvú, gbèvǔ",
+        "òdìgblɛ́mí",
+        "pɛ́tɛ́kú",
+        "Òdì",
+        "ōdì"
+      ],
+      "rat": [
+        "àdùòkú",
+        "jēsí",
+        "òbísì",
+        "òkpòé",
+        "gɛ̀ní",
+        "trɔ́tsō"
+      ],
+      "rabbit": [
+        "àlɔngɔ́"
+      ],
+      "aardvark": [
+        "àmlà"
+      ],
+      "pig": [
+        "kpóòtòó, kpótòó"
+      ],
+      "monkey": [
+        "kũã̀",
+        "nã̀nē"
+      ],
+      "hippopotamus": [
+        "pām sùɔ"
+      ]
+    },
+    "birds": {
+      "dove": [
+        "agbã̄ã̄",
+        "àgbɛ̃̄",
+        "làhúɛ"
+      ],
+      "eagle": [
+        "kɔle",
+        "kɔlè"
+      ],
+      "hawk": [
+        "oká, káyó",
+        "káyó"
+      ],
+      "ostrich": [
+        "dṹgṹmã̄",
+        "dúgúmà, dúgúmã",
+        "zògòlò"
+      ],
+      "owl": [
+        "vavíotó",
+        "kĺō, klōm",
+        "pàtú",
+        "vàvíòtó"
+      ],
+      "parrot": [
+        "ákō",
+        "ákó"
+      ],
+      "sparrow": [
+        "otóklī",
+        "sã́nue",
+        "òtóklìí"
+      ],
+      "vulture": [
+        "okpókú",
+        "àkpángà",
+        "kɛ̀kɛ̀sɛ̀tsì",
+        "òkpòkú",
+        "òkpókú"
+      ],
+      "chicken": [
+        "kṹngwɔ́lō"
+      ],
+      "bird": [
+        "ànìyó",
+        "lābúlē",
+        "lòhwébí",
+        "lòóbí",
+        "nyayó"
+      ],
+      "duck": [
+        "dábòdábò",
+        "dápòdápò",
+        "yòtɛ́kɛ",
+        "kpákpáhè"
+      ],
+      "peacock": [
+        "gígá, gígaı"
+      ],
+      "hen": [
+        "kūngɔ, kūngúɔ́",
+        "kūngɔ́yò"
+      ],
+      "pigeon": [
+        "làhúɛ",
+        "òkpò"
+      ]
+    },
+    "others": {
+      "fish": [
+        "lo",
+        "lō"
+      ],
+      "shark": [
+        "gbōōlue"
+      ],
+      "crab": [
+        "hã̄ã̄wi",
+        "kaawi",
+        "kàáwì"
+      ],
+      "turtle": [
+        "hlāmĩ̄",
+        "otsui"
+      ],
+      "crocodile": [
+        "nyã̄kā",
+        "lɛ̀ngĺɛ́"
+      ],
+      "toad": [
+        "tsĩanā, atsĩanā",
+        "àkpɔ̀kplɔ",
+        "kɔ́yōtɛ̀tɛnyɛ̃"
+      ],
+      "ant": [
+        "tātṹ",
+        "tātu, tātṹ"
+      ],
+      "butterfly": [
+        "ablɛ̄",
+        "kūtū"
+      ],
+      "fly": [
+        "anũnũ̄, anãnũ",
+        "flíkì",
+        "nũ̀nũ̀ĩ",
+        "tè"
+      ],
+      "mosquito": [
+        "pũmĩ, pũɔɔ̃́mĩ",
+        "púmū, pṹmĩ̄",
+        "pɔ́mī, pɔ́m"
+      ],
+      "scorpion": [
+        "bāsākĩ́",
+        "ànã̀nı blàkótó"
+      ],
+      "spider": [
+        "anã̄nĩ̄",
+        "ànã̀nı",
+        "nã̀nì"
+      ],
+      "worm": [
+        "pɔpɔlī",
+        "pɔpɔlì"
+      ],
+      "snake": [
+        "àdìkpùé",
+        "dàkpòé",
+        "sınɔ̃́",
+        "sĩ́nɔ̃́",
+        "āsāsí"
+      ],
+      "bee": [
+        "wò",
+        "hwō"
+      ],
+      "tortoise": [
+        "àhlú, àhlǔ",
+        "àlú"
+      ],
+      "frog": [
+        "hùɔ́wì",
+        "kɔɔ́mīāsé",
+        "ovɔnɔ",
+        "òvɔnɔ"
+      ]
+    }
+  },
+  "body_parts": {
+    "bone": [
+      "wú"
+    ],
+    "head": [
+      "yī",
+      "yi"
+    ],
+    "nose": [
+      "gugwɔ",
+      "gũ̄gũ̄ɔ̃"
+    ],
+    "skin": [
+      "he womi",
+      "hèwòmí",
+      "tōtō",
+      "wōmí"
+    ],
+    "eye": [
+      "hɛngmɛ",
+      "hungmɛ́",
+      "hɛ̃́ngmɛ́"
+    ],
+    "neck": [
+      "kuɔ",
+      "kuɛ"
+    ],
+    "shoulder": [
+      "kɔni",
+      "kònɔ̃̄, kõnɔ̃̄"
+    ],
+    "blood": [
+      "muɔ̄",
+      "mũɔ̃̄, muɔ̃̄"
+    ],
+    "tongue": [
+      "lilɛ",
+      "lílɛ́"
+    ],
+    "tooth": [
+      "lungu",
+      "lúngú",
+      "nungu"
+    ],
+    "teeth": [
+      "lunguhi"
+    ],
+    "stomach": [
+      "mi mi"
+    ],
+    "foot": [
+      "nane",
+      "nã̀nē, nã̀nè"
+    ],
+    "leg": [
+      "nane",
+      "nã̀nē, nã̀nè"
+    ],
+    "feet": [
+      "nanehi"
+    ],
+    "arm": [
+      "nine",
+      "nĩnē, nĩ̄nē"
+    ],
+    "hand": [
+      "nine",
+      "dē",
+      "nĩnē, nĩ̄nē"
+    ],
+    "mouth": [
+      "nya",
+      "nyã̀"
+    ],
+    "ear": [
+      "tue",
+      "túé"
+    ],
+    "hair": [
+      "yi bwɔmi",
+      "buɔ̃̃mī",
+      "bɔ̃́mĩ, bwɔ́mĩ́"
+    ],
+    "chest": [
+      "gúgúé",
+      "dákā"
+    ],
+    "face": [
+      "hĩ́ngmɛ́mĩ",
+      "hɛ̃́ngmɛ́mĩ",
+      "hɛ̃́",
+      "hɛ̃́mĩ"
+    ],
+    "finger": [
+      "nguɛ́, ngũɛ̃́"
+    ]
+  },
+  "food_and_drink": {
+    "oil": [
+      "fɔ"
+    ],
+    "meat": [
+      "lo",
+      "lō"
+    ],
+    "yam": [
+      "yɛ",
+      "hyɛ",
+      "yɛ̄",
+      "ākpōká",
+      "kúɛjɛ̄",
+      "ōklōbó"
+    ],
+    "cassava": [
+      "agbli",
+      "àgbèlì, àgblì",
+      "ágbílì",
+      "kɛ̃́nĩsĩ"
+    ],
+    "salt": [
+      "ngo",
+      "ngō",
+      "ngò, ngō",
+      "Okɔlosĩ"
+    ],
+    "food": [
+      "nĩ́",
+      "ābìtì",
+      "àkwàfóku",
+      "àpɛ̀nũ̀",
+      "ma ma",
+      "ajɔ"
+    ],
+    "fruit": [
+      "yiblii",
+      "muɛji",
+      "yīblí"
+    ],
+    "pepper": [
+      "kualā",
+      "kùadaá",
+      "kùalaá",
+      "kwadá, kuadá"
+    ],
+    "onion": [
+      "sabólā",
+      "sàbólā"
+    ],
+    "orange": [
+      "akũ̄tṹ",
+      "àfukpɛ́té",
+      "kpɛ́té"
+    ],
+    "pineapple": [
+      "atɔ́tɔ́",
+      "àtɔ́tɔ́",
+      "blɛ̀fótã́",
+      "blɛfongme",
+      "blɛfowie",
+      "blɛ̄fótã̄"
+    ],
+    "bread": [
+      "blodo"
+    ],
+    "corn": [
+      "ábólé",
+      "bàfó, blɛfó"
+    ],
+    "banana": [
+      "àkɔ̀dṹ",
+      "kɔdu",
+      "akuadṹ"
+    ],
+    "mango": [
+      "àmã́ngòó",
+      "mã́ngó"
+    ],
+    "maize": [
+      "bàfó, blɛfó",
+      "bɛ̀fó",
+      "òlótó"
+    ],
+    "tomato": [
+      "tòmátòsì",
+      "tã̀mã́tósì"
+    ]
+  },
+  "furniture_and_household_items": {
+    "mat": [
+      "sa"
+    ],
+    "table": [
+      "okplɔ̃̄, kplɔ̃̄"
+    ],
+    "jug": [
+      "kplú"
+    ],
+    "cup": [
+      "kplú"
+    ],
+    "box": [
+      "dáka",
+      "dákā"
+    ],
+    "chair": [
+      "agbugblá",
+      "ablogba",
+      "abogblá"
+    ],
+    "lamp": [
+      "kãnē",
+      "kané, kãné"
+    ],
+    "pot": [
+      "búɛ́",
+      "buɛ́",
+      "mué",
+      "dúdɔ"
+    ]
+  },
+  "buildings_and_structures": {
+    "house": [
+      "we",
+      "tsũ̄",
+      "we ɔ"
+    ],
+    "road": [
+      "blɔ̃"
+    ],
+    "path": [
+      "blɔ̃"
+    ]
+  },
+  "tools_and_weapons": {
+    "trumpet": [
+      "bɛ",
+      "bɛ̄"
+    ],
+    "knife": [
+      "há",
+      "ha a"
+    ],
+    "fire": [
+      "la",
+      "lā"
+    ],
+    "gun": [
+      "tú",
+      "Àkpɛ̀kó",
+      "tṹ, tú"
+    ],
+    "bell": [
+      "ngmlɛ",
+      "ngmlɛ̄",
+      "ngmlɛ̀"
+    ],
+    "money": [
+      "sika",
+      "sìká"
+    ],
+    "basket": [
+      "kusī, sōwē",
+      "kùsìí",
+      "kɛntɛŋ",
+      "kɛ̃̀tɛ̃́",
+      "kɛ̃tɛ̃ngu",
+      "nápɛ̄",
+      "sōwē",
+      "suwe"
+    ],
+    "stick": [
+      "kplebí"
+    ],
+    "paper": [
+      "pépà",
+      "wōmí"
+    ],
+    "book": [
+      "wōmí"
+    ]
+  },
+  "plants": {
+    "flower": [
+      "mɔmɔ"
+    ],
+    "bush": [
+      "pú",
+      "ngã̄"
+    ],
+    "seed": [
+      "wú",
+      "wu"
+    ],
+    "tree": [
+      "tso",
+      "tsō"
+    ],
+    "grass": [
+      "nga",
+      "dekakuyo",
+      "ngã̄"
+    ],
+    "forest": [
+      "hué"
+    ],
+    "root": [
+      "pōkú"
+    ]
+  },
+  "clothing_and_accessories": {
+    "cloth": [
+      "bo",
+      "tade",
+      "dadé, bō",
+      "bō"
+    ],
+    "dress": [
+      "yo tadé"
+    ],
+    "shirt": [
+      "nyũ̄mũ̄ tadé",
+      "síɛ̀lì",
+      "jɔ̃́ɔ̃́pa"
+    ]
+  }
+}

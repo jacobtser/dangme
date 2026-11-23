@@ -1,0 +1,568 @@
+/* ============================================================
+   MOBILE-FIRST INTERFACE LAYER v1
+   CSS-driven mobile interface. Same HTML, completely different
+   layout on phones vs tablets vs desktop.
+   Only activates under .device-phone — zero impact on laptop/desktop.
+   ============================================================ */
+
+/* ── BOTTOM NAVIGATION BAR ── */
+.mobile-bottom-nav {
+  display: none; /* hidden on desktop/tablet */
+}
+
+.device-phone .mobile-bottom-nav {
+  display: flex;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1300;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  height: calc(56px + env(safe-area-inset-bottom, 0));
+  align-items: center;
+  justify-content: space-around;
+  box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.06);
+}
+
+.mobile-bottom-nav .bnav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1;
+  padding: 6px 0;
+  cursor: pointer;
+  color: var(--text-muted, #5c554a);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s ease;
+  min-height: 44px;
+}
+
+.mobile-bottom-nav .bnav-item i {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.mobile-bottom-nav .bnav-item span {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.mobile-bottom-nav .bnav-item.active {
+  color: var(--gradient-start, #c96a26);
+}
+
+.mobile-bottom-nav .bnav-item.active i {
+  transform: scale(1.1);
+}
+
+/* Add safe-area padding to body on phones so content doesn't hide behind nav */
+.device-phone body {
+  padding-bottom: calc(56px + env(safe-area-inset-bottom, 0));
+}
+
+.device-phone .fs-active {
+  padding-bottom: calc(32px + env(safe-area-inset-bottom, 0)) !important;
+}
+
+/* ── VOWEL PICKER BOTTOM SHEET ── */
+.vowel-sheet-overlay {
+  display: none;
+}
+.vowel-sheet {
+  display: none;
+}
+
+.device-phone .vowel-sheet-overlay {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.device-phone .vowel-sheet-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.device-phone .vowel-sheet {
+  display: block;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2001;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  max-height: 65vh;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.device-phone .vowel-sheet.open {
+  transform: translateY(0);
+}
+
+.vowel-sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: #d1d1d6;
+  border-radius: 2px;
+  margin: 10px auto 4px;
+  flex-shrink: 0;
+}
+
+.vowel-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px 10px;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+
+.vowel-sheet-header h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-dark, #241f18);
+  margin: 0;
+}
+
+.vowel-sheet-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f2f2f7;
+  border: none;
+  font-size: 1.1rem;
+  color: #666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.vowel-sheet-body {
+  overflow-y: auto;
+  padding: 8px 12px 16px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.vowel-group {
+  margin-bottom: 8px;
+}
+
+.vowel-group-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #8e8e93;
+  padding: 4px 4px 2px;
+}
+
+.vowel-group-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vowel-group-items button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1.5px solid #e5e5ea;
+  border-radius: 10px;
+  background: #fafafa;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-dark, #241f18);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.device-phone .input-touch .vowel-group-items button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.vowel-group-items button:active {
+  background: var(--gradient-start, #c96a26);
+  border-color: var(--gradient-start, #c96a26);
+  color: #fff;
+  transform: scale(0.93);
+}
+
+/* ── INLINE VOWEL TRIGGER BUTTON ── */
+.vowel-trigger-btn {
+  display: none;
+}
+
+.device-phone .vowel-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1.5px solid #e5e5ea;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #f8f9fa, #eef0f5);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gradient-start, #c96a26);
+  cursor: pointer;
+  min-height: 44px;
+  margin-top: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.device-phone .vowel-trigger-btn:active {
+  transform: scale(0.96);
+}
+
+/* Hide inline vowel pickers on phones — use drawer instead */
+.device-phone .vowel-picker-inline {
+  display: none !important;
+}
+
+/* ── FLUID TYPOGRAPHY ── */
+/* These override hardcoded sizes in app_base.css ONLY on phones */
+.device-phone h1 {
+  font-size: clamp(1.4rem, 4vw + 0.5rem, 2rem) !important;
+}
+.device-phone h2 {
+  font-size: clamp(1.1rem, 3vw + 0.4rem, 1.5rem) !important;
+}
+.device-phone h3 {
+  font-size: clamp(0.95rem, 2.5vw + 0.3rem, 1.2rem) !important;
+}
+.device-phone .welcome-banner h2 {
+  font-size: clamp(1.15rem, 3vw + 0.3rem, 1.4rem) !important;
+}
+.device-phone .welcome-banner p {
+  font-size: clamp(0.82rem, 2vw + 0.3rem, 0.95rem) !important;
+}
+.device-phone .card {
+  padding: clamp(0.9rem, 3vw, 1.3rem) !important;
+}
+
+/* ── FLUID GRIDS (auto-fill replaces device-class columns) ── */
+/* These take precedence over responsive.css on phones */
+.device-phone .subjects-grid {
+  grid-template-columns: 1fr !important;
+  gap: 0.75rem !important;
+}
+.device-phone .games-grid {
+  grid-template-columns: 1fr !important;
+  gap: 0.75rem !important;
+}
+
+/* Tablet: 2-col auto-fill */
+.device-tablet .subjects-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)) !important;
+}
+.device-tablet .games-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)) !important;
+}
+
+/* Laptop/Desktop: 3-4 col auto-fill */
+.device-laptop .subjects-grid,
+.device-desktop .subjects-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)) !important;
+}
+.device-laptop .games-grid,
+.device-desktop .games-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)) !important;
+}
+
+/* ── TOUCH FEEDBACK ── */
+.device-phone .subject-card,
+.device-phone .game-card,
+.device-phone .browse-btn,
+.device-phone .play-btn {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.device-phone .subject-card:active,
+.device-phone .game-card:active {
+  transform: scale(0.97) !important;
+  transition: transform 0.1s ease !important;
+}
+
+.device-phone .browse-btn:active,
+.device-phone .play-btn:active {
+  transform: scale(0.95) !important;
+  transition: transform 0.08s ease !important;
+}
+
+.device-phone .game-option:active {
+  transform: scale(0.96) !important;
+  transition: transform 0.08s ease !important;
+}
+
+/* ── CHAT KEYBOARD HANDLING ── */
+.device-phone .chat-container-modern {
+  height: calc(100dvh - 180px) !important;
+  transition: height 0.2s ease;
+}
+
+/* When virtual keyboard is likely open (via JS class) */
+.device-phone.chat-keyboard-open .chat-container-modern {
+  height: 45vh !important;
+}
+
+.device-phone.chat-keyboard-open .bottom-nav {
+  display: none !important;
+}
+
+/* ── SIDEBAR SWIPE INDICATOR ── */
+.device-phone .sidebar-toggle {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+/* ── TRANSLATION: TAB SWITCHER ON PHONES ── */
+.device-phone .translation-tab-bar {
+  display: flex !important;
+  gap: 0;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #e5e5ea;
+  background: #f2f2f7;
+}
+
+.device-phone .translation-tab-bar button {
+  flex: 1;
+  padding: 10px 8px;
+  border: none;
+  background: transparent;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+  cursor: pointer;
+  min-height: 44px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.device-phone .translation-tab-bar button.active {
+  background: #fff;
+  color: var(--gradient-start, #c96a26);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+/* Hide tab bar on tablet+ (use side-by-side) */
+.device-tablet .translation-tab-bar,
+.device-laptop .translation-tab-bar,
+.device-desktop .translation-tab-bar {
+  display: none !important;
+}
+
+/* ── SKELETON LOADING ── */
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.5s infinite linear;
+  border-radius: 8px;
+}
+
+.skeleton-card {
+  height: 120px;
+  margin-bottom: 1rem;
+}
+
+.skeleton-text {
+  height: 14px;
+  margin-bottom: 8px;
+  width: 80%;
+}
+
+.skeleton-text.short {
+  width: 50%;
+}
+
+/* Desktop: hide skeleton (loads fast enough) */
+.device-laptop .skeleton,
+.device-desktop .skeleton {
+  display: none !important;
+}
+
+/* ── TABLET MASTER-DETAIL SPLIT PANE ── */
+.device-tablet.orient-landscape .container {
+  display: grid;
+  grid-template-columns: minmax(240px, 30%) 1fr;
+  gap: 1.5rem;
+  max-width: 1400px;
+}
+
+.device-tablet.orient-landscape .container > *:first-child {
+  grid-column: 1;
+}
+
+.device-tablet.orient-landscape .container > *:last-child {
+  grid-column: 2;
+}
+
+/* Tablet landscape: sidebar becomes a persistent left panel */
+.device-tablet.orient-landscape .sidebar {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: auto;
+  height: 100vh;
+  transform: none;
+  transition: none;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+  z-index: 100;
+}
+
+.device-tablet.orient-landscape .sidebar-toggle {
+  display: none !important;
+}
+
+/* ── MODAL MOBILE FIXES ── */
+.device-phone .modal-dialog {
+  max-height: 88vh;
+  margin: auto 16px;
+  overscroll-behavior: contain;
+}
+
+.device-phone .theme-modal-content {
+  max-height: 80vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ── PULL-TO-REFRESH INDICATOR ── */
+.ptr-indicator {
+  display: none;
+}
+
+.device-phone .ptr-indicator {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 900;
+  transform: translateY(-40px);
+  transition: transform 0.2s ease;
+  pointer-events: none;
+}
+
+.device-phone .ptr-indicator.visible {
+  transform: translateY(0);
+}
+
+.ptr-indicator .ptr-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #e5e5ea;
+  border-top-color: var(--gradient-start, #c96a26);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+/* ── ACCESSIBILITY: FOCUS VISIBLE ── */
+.device-phone :focus-visible {
+  outline: 3px solid rgba(166, 123, 91, 0.65);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── ARIA LABELS FOR VOWEL BUTTONS ── */
+.vowel-group-items button[aria-label] {
+  position: relative;
+}
+
+/* ── CONTRAST FIX: muted text ── */
+.device-phone .text-muted,
+.device-phone [style*="color: #666"],
+.device-phone [style*="color:#666"] {
+  color: #4a443d !important;
+}
+
+/* ── GAME OPTION FULL-WIDTH ON PHONES ── */
+.device-phone .game-options {
+  flex-direction: column !important;
+}
+
+.device-phone .game-option {
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 14px 16px !important;
+  text-align: left !important;
+}
+
+/* ── SCROLL SNAP FOR HORIZONTAL SECTIONS ── */
+.device-phone .currency-tabs {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.device-phone .currency-tab {
+  scroll-snap-align: start;
+}
+
+/* ── REDUCED MOTION: respect system preference ── */
+@media (prefers-reduced-motion: reduce) {
+  .device-phone .vowel-sheet {
+    transition: none;
+  }
+  .device-phone .vowel-sheet-overlay {
+    transition: none;
+  }
+  .device-phone .mobile-bottom-nav .bnav-item i {
+    transition: none;
+  }
+}
+
+/* ── DARK MODE预备 (prevent flash) ── */
+.device-phone .mobile-bottom-nav {
+  color-scheme: light;
+}
+
+.device-phone .vowel-sheet {
+  color-scheme: light;
+}
+
+/* ── PRINT: hide mobile-only elements ── */
+@media print {
+  .mobile-bottom-nav,
+  .vowel-sheet-overlay,
+  .vowel-sheet,
+  .vowel-trigger-btn,
+  .ptr-indicator {
+    display: none !important;
+  }
+}

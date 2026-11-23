@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline — Dãngme Kãnélɔ</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #8B6543, #A67B5B); color: #fff;
+      text-align: center; padding: 20px;
+    }
+    .card { max-width: 420px; width: 100%; background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 22px; padding: 2.5rem 2rem; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+    .icon { font-size: 3rem; margin-bottom: 1rem; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+    p { font-size: 0.95rem; opacity: 0.9; line-height: 1.5; }
+    .retry { display: inline-block; margin-top: 1.25rem; background: #fff; color: #8B6543;
+      text-decoration: none; font-weight: 700; padding: 12px 26px; border-radius: 40px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">📡</div>
+    <h1>You're offline</h1>
+    <p>Connect to the internet and try again — your progress is saved safely.</p>
+    <a href="javascript:location.reload()" class="retry">Try Again</a>
+  </div>
+</body>
+</html>

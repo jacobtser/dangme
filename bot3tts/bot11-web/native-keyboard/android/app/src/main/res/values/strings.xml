@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dã́ngme Keyboard</string>
+    <string name="subtype_label">Dã́ngme (EN/DA suggestions)</string>
+    <string name="suggestions_hint">Type to see suggestions…</string>
+    <string name="setup_subtitle">Dangme ⇄ English keyboard with suggestions and meanings</string>
+    <string name="setup_steps">1. Tap “Enable keyboard” and turn on “Dã́ngme Keyboard”.\n\n2. Tap “Choose keyboard” and select “Dã́ngme Keyboard”.\n\n3. Open any app with a text field. Long-press e or o for ɛ/ɔ and all tone variations, then slide to the one you want.\n\nSuggestions narrow as you type, and every suggestion shows a faint translation.</string>
+    <string name="setup_enable">Enable keyboard</string>
+    <string name="setup_choose">Choose keyboard</string>
+    <string name="setup_tip">If the keyboard picker does not appear, open your phone’s Settings › System › Languages &amp; input › On-screen keyboard.</string>
+</resources>

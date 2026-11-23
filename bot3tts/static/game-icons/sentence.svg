@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <rect width="80" height="80" rx="12" fill="#F5EDE0"/>
+  <rect x="12" y="18" width="56" height="12" rx="3" fill="#A67B5B" opacity="0.12"/>
+  <rect x="12" y="34" width="56" height="12" rx="3" fill="#A67B5B" opacity="0.12"/>
+  <rect x="12" y="50" width="56" height="12" rx="3" fill="#A67B5B" opacity="0.12"/>
+  <text x="24" y="27" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8" fill="#8B6543">A</text>
+  <text x="32" y="27" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8" fill="#A67B5B" opacity="0.6">B</text>
+  <text x="40" y="27" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8" fill="#8B6543">C</text>
+  <text x="48" y="27" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8" fill="#A67B5B" opacity="0.6">D</text>
+  <text x="56" y="27" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8" fill="#8B6543">.</text>
+  <polyline points="28,34 28,30 52,30 52,34" fill="none" stroke="#8B6543" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.6"/>
+  <polyline points="20,50 20,46 60,46 60,50" fill="none" stroke="#8B6543" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.6"/>
+</svg>

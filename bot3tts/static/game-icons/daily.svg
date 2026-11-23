@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <rect width="80" height="80" rx="12" fill="#F5EDE0"/>
+  <rect x="16" y="18" width="48" height="44" rx="4" fill="none" stroke="#A67B5B" stroke-width="2.5"/>
+  <rect x="16" y="26" width="48" height="10" fill="#A67B5B" opacity="0.12"/>
+  <text x="40" y="34" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="9" fill="#8B6543">JULY</text>
+  <text x="30" y="52" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="14" fill="#8B6543">12</text>
+  <text x="54" y="50" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8" fill="#A67B5B" opacity="0.5">★</text>
+  <line x1="22" y1="22" x2="22" y2="18" stroke="#A67B5B" stroke-width="2" stroke-linecap="round"/>
+  <line x1="34" y1="22" x2="34" y2="18" stroke="#A67B5B" stroke-width="2" stroke-linecap="round"/>
+  <line x1="46" y1="22" x2="46" y2="18" stroke="#A67B5B" stroke-width="2" stroke-linecap="round"/>
+  <line x1="58" y1="22" x2="58" y2="18" stroke="#A67B5B" stroke-width="2" stroke-linecap="round"/>
+</svg>

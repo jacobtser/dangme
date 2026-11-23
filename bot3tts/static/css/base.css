@@ -1,0 +1,158 @@
+/* ============================================================
+   SHARED DESIGN SYSTEM LAYER
+   Loaded LAST in <head> on every page so it wins cascade ties.
+   Conservative on purpose: unifies cross-page consistency
+   (typography, controls, cards, press feedback) without
+   destroying each page's identity.
+   ============================================================ */
+
+:root {
+  --ds-primary: #A67B5B;
+  --ds-primary-dark: #8B6543;
+  --ds-primary-soft: rgba(166, 123, 91, 0.12);
+  --ds-text: #2c2c2c;
+  --ds-text-muted: #6b6b6b;
+  --ds-border: #e4ded8;
+  --ds-radius: 12px;
+  --ds-radius-sm: 8px;
+  --ds-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  --ds-focus: rgba(166, 123, 91, 0.5);
+  --ds-danger: #c0392b;
+  --ds-success: #27ae60;
+  /* Site-wide serif stack (Times New Roman) */
+  --ds-font-dangme: 'Times New Roman', Times, serif;
+}
+
+/* Utility for any element displaying Dangme script */
+.dg-text,
+.dg-serif {
+  font-family: var(--ds-font-dangme);
+}
+
+/* ---------- Typography ---------- */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.25;
+  color: var(--ds-text);
+}
+
+/* longer words (Dangme tones, English) never blow out the layout */
+p, li, h1, h2, h3, h4, h5, h6, a, span, div {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* ---------- Consistent selection + scrollbar ---------- */
+::selection {
+  background: var(--ds-primary-soft);
+  color: var(--ds-text);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cfc6bd transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #cfc6bd;
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- Unified controls (text-like inputs only - never checkboxes) ---------- */
+input:not([type]),
+input[type="text"], input[type="email"], input[type="password"],
+input[type="number"], input[type="tel"], input[type="search"],
+input[type="url"], textarea, select {
+  border-radius: var(--ds-radius-sm) !important;
+  border: 2px solid var(--ds-border) !important;
+  padding: 10px 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:not([type]):focus,
+input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus,
+input[type="number"]:focus, input[type="tel"]:focus, input[type="search"]:focus,
+input[type="url"]:focus, textarea:focus, select:focus {
+  border-color: var(--ds-primary) !important;
+  box-shadow: 0 0 0 3px var(--ds-primary-soft) !important;
+  outline: none;
+}
+
+/* ---------- Unified buttons: sizes, radius, press feedback ---------- */
+button, .btn, .option-btn, .mode-card, .cat-card, .count-btn,
+.subject-card, .game-card, .browse-btn, .play-btn, .back-btn, .back-link {
+  transition: box-shadow 0.2s ease, background-color 0.2s ease,
+              border-color 0.2s ease, opacity 0.2s ease;
+}
+
+button:active, .btn:active, .option-btn:active, .count-btn:active,
+.browse-btn:active, .play-btn:active {
+  opacity: 0.85;
+}
+
+button:disabled, .btn:disabled, .option-btn.disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ---------- Cards: consistent geometry ---------- */
+.card, .game-card, .subject-card, .mode-card, .stat-card, .cat-card {
+  border-radius: var(--ds-radius);
+}
+
+/* ---------- Links ---------- */
+a {
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+/* ---------- Tables ---------- */
+th {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Focus ring follows each page's accent ---------- */
+:focus-visible {
+  outline: 3px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Loading-state utility ---------- */
+.is-loading {
+  position: relative;
+  pointer-events: none;
+}
+.is-loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.55);
+}
+.is-loading .spinner-border,
+.is-loading .fa-spinner {
+  display: inline-block !important;
+}
+
+/* ---------- Reduce motion: also tone down decorative particles ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .particle, .bg-shape, .confetti-piece {
+    display: none !important;
+  }
+}

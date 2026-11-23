@@ -1,0 +1,26 @@
+DANGME NMT — PREPROCESSING REPORT
+==================================================
+
+PIPELINE STATISTICS
+------------------------------
+  raw_pairs                     32,985
+  total_input                   32,985
+  clean_pairs                   15,924
+  train                         13,536
+  val                            1,592
+  test                             796
+
+FILTER BREAKDOWN
+------------------------------
+  duplicate                        15,921
+  length_ratio_exceeded             1,064
+  numeric_only                         76
+
+CORPUS ANALYSIS
+------------------------------
+  label: clean_corpus
+  total_pairs: 15924
+  english: {'count': 15924, 'min': 1, 'max': 68, 'mean': 11.35}
+  dangme: {'count': 15924, 'min': 1, 'max': 106, 'mean': 14.82}
+  en_vocab_size: 18124
+  dag_vocab_size: 12672

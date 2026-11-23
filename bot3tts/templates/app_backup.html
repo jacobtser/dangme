@@ -1,0 +1,2950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dã́ngme Kãnélɔ (Interactive Dã́ngme Text to Speech)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Times+New+Roman:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --primary-light: #34495e;
+      --secondary: #3498db;
+      --accent: #e74c3c;
+      --bg-color: #f4f7f6;
+      --card-bg: #ffffff;
+      --text-dark: #2c3e50;
+      --text-muted: #6c757d;
+      --success: #2ecc71;
+      --warning: #f39c12;
+      --error: #e74c3c;
+      --border-color: #e1e4e8;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 0;
+      margin: 0;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      text-align: center;
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .form-control {
+      background: #ffffff;
+      border: 1px solid #ced4da;
+      color: var(--text-dark);
+      border-radius: 6px;
+      padding: 12px 15px;
+      font-size: 1rem;
+    }
+
+    .form-control:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+      outline: none;
+    }
+
+    .btn {
+      padding: 12px 25px;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2980b9;
+    }
+
+    .vowel-section {
+      margin-top: 2rem;
+    }
+
+    .vowel-buttons {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .vowel-buttons button {
+      background: #ffffff;
+      border: 1px solid #dee2e6;
+      color: var(--text-dark);
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .vowel-buttons button:hover {
+      background: #f8f9fa;
+      border-color: var(--secondary);
+    }
+
+    .instructions {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .audio-player {
+      width: 100%;
+      margin-top: 1rem;
+      border-radius: 6px;
+    }
+
+    .floating-elements, .complex-loader, .voice-floating-elements {
+      display: none !important;
+    }
+
+    /* Success Message */
+    .success-message {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--success);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 6px;
+      z-index: 2000;
+      display: none;
+    }
+
+    .success-message.show {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+    }
+
+    /* Voice Selection Styling */
+    .voice-selection-container {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border-color);
+    }
+
+    .voice-selection-title {
+      font-size: 1.25rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    #voice-type {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ced4da;
+    }
+
+    /* Sidebar Styles - Simplified */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -100%;
+      width: 320px;
+      height: 100%;
+      background: #ffffff;
+      z-index: 1500;
+      padding: 20px;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+      transition: left 0.3s ease;
+      overflow-y: auto;
+    }
+
+    .sidebar.open {
+      left: 0;
+    }
+
+    .sidebar-toggle {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 1000;
+      background: var(--primary);
+      color: white;
+      border: none;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1400;
+      display: none;
+    }
+
+    .sidebar-overlay.open {
+      display: block;
+    }
+
+    /* Mode Selection Styles */
+    .mode-selection {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 1rem;
+    }
+
+    .mode-option {
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    /* Theme Selector Button */
+    .theme-selector-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: #333;
+      border: 1px solid #444;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .theme-selector-btn:hover {
+      background: #444;
+    }
+
+    .theme-selector-btn i {
+      font-size: 1.5rem;
+      color: white;
+    }
+
+    .theme-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.85);
+      z-index: 2000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .theme-modal-content {
+      background: #1e1e1e;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 800px;
+      max-height: 80vh;
+      overflow-y: auto;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid #333;
+    }
+
+    .theme-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .theme-modal-title {
+      font-size: 1.8rem;
+      color: white;
+      margin: 0;
+    }
+
+    .theme-modal-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+
+    .theme-card {
+      background: #2a2a2a;
+      border-radius: 8px;
+      padding: 1rem;
+      cursor: pointer;
+      border: 2px solid #333;
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1/1;
+    }
+
+    .theme-card:hover {
+      border-color: #667eea;
+    }
+
+    .theme-card.active {
+      border-color: #667eea;
+      background: #333;
+    }
+
+    .theme-name {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 0.5rem;
+      background: rgba(0,0,0,0.8);
+      color: white;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        padding: 20px;
+      }
+      .sidebar-title {
+        font-size: 1.8rem;
+      }
+      .sidebar-section-header h3 {
+        font-size: 1.3rem;
+      }
+      .theme-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      }
+      .theme-modal-content {
+        width: 95%;
+        padding: 1rem;
+      }
+      .theme-modal-title {
+        font-size: 1.4rem;
+      }
+    }
+
+    /* ===== GAME STYLES ===== */
+    .game-section {
+      background: #1a1a2e;
+      border: 1px solid #333;
+      margin-top: 2rem;
+    }
+
+    .game-subtitle {
+      text-align: center;
+      color: #fff;
+      margin-bottom: 1.5rem;
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+
+    .game-container {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .game-instructions {
+      background: #16213e;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 25px;
+      border-left: 4px solid #667eea;
+    }
+
+    .game-instructions p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    .game-current-word {
+      margin-bottom: 30px;
+    }
+
+    .game-btn {
+      font-size: 1.1rem;
+      padding: 12px 25px;
+      border-radius: 4px;
+      margin: 5px;
+    }
+
+    #play-word-btn {
+      background: #667eea;
+      border: none;
+      font-size: 1.2rem;
+      padding: 15px 30px;
+      color: white;
+    }
+
+    .current-word-display {
+      margin-top: 15px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #667eea;
+      min-height: 40px;
+    }
+
+    .game-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    @media (max-width: 768px) {
+      .game-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .game-option {
+      background: #16213e;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 20px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: white;
+    }
+
+    .game-option:hover {
+      background: #1f2a44;
+      border-color: #667eea;
+    }
+
+    .game-option.correct {
+      background: #27ae60;
+      border-color: #2ecc71;
+    }
+
+    .game-option.incorrect {
+      background: #c0392b;
+      border-color: #e74c3c;
+    }
+
+    .game-option.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .game-feedback {
+      min-height: 60px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 600;
+      padding: 15px;
+      border-radius: 8px;
+      background: #16213e;
+    }
+
+    .feedback-correct {
+      color: #2ecc71;
+    }
+
+    .feedback-incorrect {
+      color: #e74c3c;
+    }
+
+    .game-stats {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: #16213e;
+      padding: 15px 25px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      min-width: 100px;
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.9rem;
+      opacity: 0.8;
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .game-controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    #switch-to-tts-btn {
+      background: #333;
+      border: 1px solid #444;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 4px;
+    }
+
+    #switch-to-tts-btn:hover {
+      background: #444;
+    }
+
+    /* Mode Selection Styles */
+    .mode-selection {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 1rem;
+    }
+
+    .mode-option {
+        background: #16213e;
+        border: 1px solid #333;
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .mode-option:hover {
+        border-color: #667eea;
+    }
+
+    .mode-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: #667eea;
+    }
+
+    .mode-option h3 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: white;
+    }
+
+    .mode-option p {
+        color: #ccc;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    .mode-select-btn {
+        width: 100%;
+        padding: 12px 25px;
+        font-size: 1.1rem;
+    }
+
+    .mode-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #333;
+    }
+
+    .mode-header h2 {
+        margin: 0;
+        color: white;
+    }
+
+    /* Game Interface Improvements */
+    .game-info {
+        margin-bottom: 2rem;
+    }
+
+    .game-stats {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-bottom: 1rem;
+    }
+
+    .game-content {
+        text-align: center;
+    }
+
+    .game-current-word {
+        margin: 2rem 0;
+    }
+
+    .current-word-display {
+        margin-top: 1rem;
+        font-size: 1.4rem;
+        font-weight: bold;
+        color: #667eea;
+        min-height: 2rem;
+    }
+
+    #repeat-word-btn {
+        margin-left: 1rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .mode-selection {
+            grid-template-columns: 1fr;
+        }
+
+        .mode-header {
+            flex-direction: column;
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .game-stats {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .game-current-word {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        #repeat-word-btn {
+            margin-left: 0;
+        }
+    }
+
+    /* Added game interface styles */
+    .crossword-grid-cell {
+        width: 45px;
+        height: 45px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid #333;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: white;
+        cursor: pointer;
+    }
+
+    .crossword-grid-cell.blocked {
+        background: #222;
+        cursor: default;
+    }
+
+    .crossword-grid-cell.filled {
+        background: rgba(102,126,234,0.3);
+        border-color: #667eea;
+    }
+
+    .crossword-grid-cell.selected {
+        border-color: #667eea;
+        background: rgba(102,126,234,0.6);
+        box-shadow: 0 0 20px rgba(102,126,234,0.3);
+    }
+
+    .boggle-grid-cell {
+        width: 60px;
+        height: 60px;
+        background: #16213e;
+        border: 1px solid #333;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        font-weight: bold;
+        color: white;
+    }
+
+    .feedback-info {
+        color: #667eea;
+        background: rgba(102,126,234,0.2);
+        border: 1px solid #667eea;
+    }
+  </style>
+</head>
+<body>
+  <!-- Success message -->
+  <div class="success-message" id="success-message"></div>
+
+  <!-- Sidebar Toggle Button -->
+  <button class="sidebar-toggle" id="sidebarToggle">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2 class="sidebar-title">Dã́ngme Kãnélɔ</h2>
+      <button class="sidebar-close" id="sidebarClose">&times;</button>
+    </div>
+    <div class="sidebar-content">
+      <div class="sidebar-section">
+        <div class="sidebar-section-header" id="instructionsHeader">
+          <h3>How to Use Dã́ngme Kãnélɔ</h3>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="sidebar-section-content" id="instructionsContent">
+          <div class="sidebar-section-inner">
+            <ol>
+              <li><strong>Enter Text:</strong> Type or paste your Dã́ngme text into the text box provided.</li>
+              <li><strong>Adjust Speed:</strong> Use the speed input to control how fast or slow the speech will be generated (1.0 is normal speed).</li>
+              <li><strong>NOTE: Standard Speed Adjustment:</strong> To maintain the pitch for the speech generated, it is recommended to change the speed from the 3 dots where the audio is generated.</li>
+              <li><strong>Generate Speech:</strong> Click the "Generate Speech" button to convert your text into audio.</li>
+              <li><strong>Play Audio:</strong> Use the audio player to listen to the generated speech.</li>
+              <li><strong>Use Dã́ngme Vowels:</strong> Click on any vowel button to copy it to your clipboard, then paste it into the text box as needed.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-header" id="aboutHeader">
+          <h3>About the Software</h3>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="sidebar-section-content" id="aboutContent">
+          <div class="sidebar-section-inner">
+            <p>Dã́ngme Kãnélɔ is an innovative Text-to-Speech (TTS) application specifically designed for the Dangme language, spoken primarily in southeastern Ghana. This software was created to:</p>
+            <ul>
+              <li>Preserve and promote the Dangme language in the digital age</li>
+              <li>Provide educational tools for Dangme language learners</li>
+              <li>Assist in creating accessible content for visually impaired Dangme speakers</li>
+              <li>Support cultural preservation efforts through technology</li>
+              <li>Enable content creation in Dangme for various media platforms</li>
+            </ul>
+            <p>The application features multiple voice types including different age groups and even animal voices for educational purposes, making it versatile for various use cases from education to entertainment.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-header" id="professionalHeader">
+          <h3>Professional Information</h3>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="sidebar-section-content" id="professionalContent">
+          <div class="sidebar-section-inner">
+            <p>Dã́ngme Kãnélɔ is developed using cutting-edge web technologies and speech synthesis techniques. The application is:</p>
+            <ul>
+              <li>Built with HTML5, CSS3, and JavaScript for cross-platform compatibility</li>
+              <li>Responsive design ensuring usability on mobile, tablet, and desktop devices</li>
+              <li>Incorporates modern web APIs for high-quality audio processing</li>
+              <li>Designed with accessibility in mind, following WCAG guidelines</li>
+            </ul>
+            <p>This project represents a significant contribution to digital language preservation and showcases how technology can be leveraged to support indigenous languages.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-header" id="technicalHeader">
+          <h3>Technical Specifications</h3>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="sidebar-section-content" id="technicalContent">
+          <div class="sidebar-section-inner">
+            <p><strong>System Requirements:</strong></p>
+            <ul>
+              <li>Modern web browser with JavaScript support</li>
+              <li>Internet connection for initial loading</li>
+              <li>Audio output capabilities</li>
+            </ul>
+
+            <p><strong>Supported Platforms:</strong></p>
+            <ul>
+              <li>Desktop: Chrome, Firefox, Safari, Edge</li>
+              <li>Mobile: iOS Safari, Android Chrome</li>
+              <li>Tablet: iPadOS, Android tablets</li>
+            </ul>
+
+            <p><strong>Audio Specifications:</strong></p>
+            <ul>
+              <li>Sample rate: 44.1 kHz</li>
+              <li>Bit depth: 16-bit</li>
+              <li>Format: MP3 for efficient streaming</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-header" id="researchHeader">
+          <h3>Research & Development</h3>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="sidebar-section-content" id="researchContent">
+          <div class="sidebar-section-inner">
+            <p>This application is the result of extensive linguistic research and technological development:</p>
+
+            <p><strong>Linguistic Research:</strong></p>
+            <ul>
+              <li>Collaboration with native Dangme speakers and linguists</li>
+              <li>Phonetic analysis of Dangme vowel and consonant systems</li>
+              <li>Study of tonal patterns and their semantic significance</li>
+              <li>Documentation of regional variations in pronunciation</li>
+            </ul>
+
+            <p><strong>Technical Development:</strong></p>
+            <ul>
+              <li>Custom speech synthesis algorithms optimized for Dangme</li>
+              <li>Voice modeling to capture the unique qualities of Dangme speech</li>
+              <li>Testing and validation with native speaker focus groups</li>
+              <li>Continuous improvement based on user feedback</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-header" id="futureHeader">
+          <h3>Future Development Roadmap</h3>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="sidebar-section-content" id="futureContent">
+          <div class="sidebar-section-inner">
+            <p><strong>Planned Features:</strong></p>
+            <ul>
+              <li>Additional voice options with more regional variations</li>
+              <li>Offline functionality for areas with limited internet access</li>
+              <li>Mobile applications for iOS and Android platforms</li>
+              <li>Integration with educational platforms and learning management systems</li>
+              <li>Text analysis tools for Dangme language learners</li>
+            </ul>
+
+            <p><strong>Research Directions:</strong></p>
+            <ul>
+              <li>Expansion to support related Ghanaian languages</li>
+              <li>Development of speech recognition for Dangme</li>
+              <li>Creation of a comprehensive Dangme language digital resource center</li>
+              <li>Collaboration with academic institutions for language preservation</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Theme Selector Button -->
+  <button class="theme-selector-btn" id="themeSelectorBtn">
+    <i class="fas fa-palette"></i>
+  </button>
+
+  <!-- Theme Modal -->
+  <div class="theme-modal" id="themeModal">
+    <div class="theme-modal-content">
+      <div class="theme-modal-header">
+        <h2 class="theme-modal-title">Moo hla sú nɛ̃́ o sũɔ̃ / Select a Theme</h2>
+        <button class="theme-modal-close" id="themeModalClose">&times;</button>
+      </div>
+      <div class="theme-grid" id="themeGrid">
+        <!-- Themes will be inserted here by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>Dã́ngme Kãnélɔ (Interactive Dã́ngme Text to Speech)</h1>
+    <!-- Welcome Message -->
+    <div id="welcome-message" class="welcome-message"></div>
+
+    <!-- Text Input and Speech Generation -->
+    <div class="card">
+      <h2>Ó nĩ́ ngmã mĩ hé</h2>
+    <!-- Game Selection Interface -->
+    <div class="card" id="mode-selection" style="display: block;">
+      <h2>Choose Your Mode</h2>
+      <div class="mode-selection">
+          <div class="mode-option" id="tts-mode">
+              <div class="mode-icon">
+                  <i class="fas fa-microphone-alt"></i>
+              </div>
+              <h3>Text-to-Speech</h3>
+              <p>Convert Dãngme text to speech with multiple voice options</p>
+              <button class="btn btn-primary mode-select-btn" onclick="selectMode('tts')">
+                  Select TTS Mode
+              </button>
+          </div>
+
+          <div class="mode-option" id="game-mode">
+              <div class="mode-icon">
+                  <i class="fas fa-gamepad"></i>
+              </div>
+              <h3>Pronunciation Game</h3>
+              <p>Test your Dãngme listening and spelling skills with fun challenges</p>
+              <button class="btn btn-primary mode-select-btn" onclick="selectMode('game')">
+                  Select Game Mode
+              </button>
+          </div>
+
+          <div class="mode-option" id="synonyms-mode">
+              <div class="mode-icon">
+                  <i class="fas fa-equals"></i>
+              </div>
+              <h3>Synonyms Game</h3>
+              <p>Test your knowledge of Dãngme words with similar meanings</p>
+              <button class="btn btn-primary mode-select-btn" onclick="selectMode('synonyms')">
+                  Select Synonyms Game
+              </button>
+          </div>
+
+
+          <div class="mode-option" id="picture-mode">
+              <div class="mode-icon">
+                  <i class="fas fa-image"></i>
+              </div>
+              <h3>Picture & Names Game</h3>
+              <p>Look at the picture and select the correct Dãngme name</p>
+              <button class="btn btn-primary mode-select-btn" onclick="selectMode('picture')">
+                  Select Picture Game
+              </button>
+          </div>
+
+
+          <div class="mode-option" id="mention-mode">
+              <div class="mode-icon">
+                  <i class="fas fa-microphone"></i>
+              </div>
+              <h3>Mention Mode</h3>
+              <p>Listen to native pronunciation and repeat it. Get real-time feedback on your pitch and tone accuracy!</p>
+              <button class="btn btn-primary mode-select-btn" onclick="selectMode('mention')">
+                  Select Mention Mode
+              </button>
+          </div>
+
+          <div class="mode-option" id="crossword-mode">
+              <div class="mode-icon">
+                  <i class="fas fa-th"></i>
+              </div>
+              <h3>Crossword Puzzle</h3>
+              <p>Fill in Dãngme words using English hints in an interactive crossword grid</p>
+              <button class="btn btn-primary mode-select-btn" onclick="selectMode('crossword')">
+                  Select Crossword
+              </button>
+          </div>
+
+          <div class="mode-option" id="time-seasons-mode">
+              <div class="mode-icon">
+                  <i class="fas fa-calendar-alt"></i>
+              </div>
+              <h3>Time & Seasons</h3>
+              <p>Learn vocabulary for days, months, seasons, and times in Dãngme</p>
+              <button class="btn btn-primary mode-select-btn" onclick="selectMode('time-seasons')">
+                  Select Time Game
+              </button>
+          </div>
+
+          <div class="mode-option" id="vocab-mode">
+              <div class="mode-icon">
+                  <i class="fas fa-book"></i>
+              </div>
+              <h3>Vocabulary Game</h3>
+              <p>Test your translation skills from Dãngme to English with multiple choice</p>
+              <button class="btn btn-primary mode-select-btn" onclick="selectMode('vocab')">
+                  Select Vocab Game
+              </button>
+          </div>
+
+          <div class="mode-option" id="number-mode">
+              <div class="mode-icon">
+                  <i class="fas fa-calculator"></i>
+              </div>
+              <h3>Numbering Game</h3>
+              <p>Master numbers up to 1,000,000+ in visual and audio modes</p>
+              <button class="btn btn-primary mode-select-btn" onclick="selectMode('number')">
+                  Select Number Game
+              </button>
+          </div>
+
+          <div class="mode-option" id="math-mode">
+              <div class="mode-icon">
+                  <i class="fas fa-plus-minus"></i>
+              </div>
+              <h3>Math in Dãngme</h3>
+              <p>Solve math operations with problems and answers in Dãngme words</p>
+              <button class="btn btn-primary mode-select-btn" onclick="selectMode('math')">
+                  Select Math Game
+              </button>
+          </div>
+
+          <div class="mode-option" id="boggle-mode">
+              <div class="mode-icon">
+                  <i class="fas fa-search"></i>
+              </div>
+              <h3>Dãngme Boggle</h3>
+              <p>Find hidden Dãngme words in a dynamic board before time runs out</p>
+              <button class="btn btn-primary mode-select-btn" onclick="selectMode('boggle')">
+                  Select Boggle
+              </button>
+          </div>
+
+          <div class="mode-option" id="currency-mode">
+              <div class="mode-icon">
+                  <i class="fas fa-coins"></i>
+              </div>
+              <h3>Currency Game</h3>
+              <p>Practice converting historical Farthings & Pennies and Cedis</p>
+              <button class="btn btn-primary mode-select-btn" onclick="selectMode('currency')">
+                  Select Currency Game
+              </button>
+          </div>
+      </div>
+  </div>
+
+  <!-- TTS Interface (initially hidden) -->
+  <div class="card" id="tts-interface" style="display: none;">
+      <div class="mode-header">
+          <h2>Dã́ngme Text-to-Speech</h2>
+          <button class="btn btn-outline-secondary" onclick="switchToModeSelection()">
+              <i class="fas fa-arrow-left"></i> Back to Mode Selection
+          </button>
+      </div>
+
+      <form id="tts-form">
+          <div class="mb-3">
+              <label for="text-input" class="form-label">Write or paste your Dã́ngme text here :</label>
+              <textarea class="form-control" id="text-input" rows="10" placeholder="Moo ngmã Dã́ngme nɔ̃ko nɛ̃́ mã́ tsɛ..." required></textarea>
+              <div class="vowel-picker-inline">
+                  <button type="button" onclick="insertVowel('text-input','á')">á</button>
+                  <button type="button" onclick="insertVowel('text-input','ā')">ā</button>
+                  <button type="button" onclick="insertVowel('text-input','ã')">ã</button>
+                  <button type="button" onclick="insertVowel('text-input','ã̄')">ã̄</button>
+                  <button type="button" onclick="insertVowel('text-input','ã́')">ã́</button>
+                  <button type="button" onclick="insertVowel('text-input','é')">é</button>
+                  <button type="button" onclick="insertVowel('text-input','ē')">ē</button>
+                  <button type="button" onclick="insertVowel('text-input','ɛ́')">ɛ́</button>
+                  <button type="button" onclick="insertVowel('text-input','ɛ̄')">ɛ̄</button>
+                  <button type="button" onclick="insertVowel('text-input','ɛ̃')">ɛ̃</button>
+                  <button type="button" onclick="insertVowel('text-input','ɛ̃̄')">ɛ̃̄</button>
+                  <button type="button" onclick="insertVowel('text-input','ɛ̃́')">ɛ̃́</button>
+                  <button type="button" onclick="insertVowel('text-input','í')">í</button>
+                  <button type="button" onclick="insertVowel('text-input','ī')">ī</button>
+                  <button type="button" onclick="insertVowel('text-input','ĩ')">ĩ</button>
+                  <button type="button" onclick="insertVowel('text-input','ĩ̄')">ĩ̄</button>
+                  <button type="button" onclick="insertVowel('text-input','ĩ́')">ĩ́</button>
+                  <button type="button" onclick="insertVowel('text-input','ó')">ó</button>
+                  <button type="button" onclick="insertVowel('text-input','ō')">ō</button>
+                  <button type="button" onclick="insertVowel('text-input','ɔ́')">ɔ́</button>
+                  <button type="button" onclick="insertVowel('text-input','ɔ̄')">ɔ̄</button>
+                  <button type="button" onclick="insertVowel('text-input','ɔ̃')">ɔ̃</button>
+                  <button type="button" onclick="insertVowel('text-input','ɔ̃̄')">ɔ̃̄</button>
+                  <button type="button" onclick="insertVowel('text-input','ɔ̃́')">ɔ̃́</button>
+                  <button type="button" onclick="insertVowel('text-input','ú')">ú</button>
+                  <button type="button" onclick="insertVowel('text-input','ū')">ū</button>
+                  <button type="button" onclick="insertVowel('text-input','ũ')">ũ</button>
+                  <button type="button" onclick="insertVowel('text-input','ũ̄')">ũ̄</button>
+                  <button type="button" onclick="insertVowel('text-input','ṹ')">ṹ</button>
+                  <button type="button" onclick="insertVowel('text-input','Ɔ')">Ɔ</button>
+                  <button type="button" onclick="insertVowel('text-input','Ɛ')">Ɛ</button>
+                  <button type="button" onclick="insertVowel('text-input','₵')">₵</button>
+              </div>
+          </div>
+
+          <div class="card voice-selection-container">
+              <h2 class="voice-selection-title">
+                  <span class="voice-icon"><i class="fas fa-microphone-alt"></i></span>
+                  Gbĩ Hlamĩ́ / Voice Selection
+              </h2>
+
+               <div class="mb-3 voice-selection-dropdown">
+                   <select id="voice-type" class="form-select">
+                       <option value="adult-female" selected> Yo Nɔkɔtã́mã / Adult Female</option>
+                       <optgroup label="Baby Voices">
+                           <option value="baby-male">Bímwɔyó(Nyũmũ) / Baby(Male)</option>
+                           <option value="baby-female">Bímwɔyó(Yo)/ Baby(Female)</option>
+                       </optgroup>
+                       <optgroup label="Adolescent Voices">
+                           <option value="adolescent-male">Niheyó / Adolescent (Male)</option>
+                           <option value="adolescent-female">Zã́ngmayó / Adolescent (Female)</option>
+                       </optgroup>
+                       <optgroup label="Elderly Voices">
+                           <option value="elderly-male">Nomoyó / Elderly (Male)</option>
+                           <option value="elderly-female">Yomoyó / Elderly (Female)</option>
+                       </optgroup>
+                       <optgroup label="Animal Voices">
+                           <option value="monkey">Monkey</option>
+                           <option value="parrot">Parrot</option>
+                           <option value="sparrow">Song Sparrow</option>
+                           <option value="dolphin">Dolphin</option>
+                       </optgroup>
+                   </select>
+               </div>
+          </div>
+
+          <div class="mb-3">
+              <label for="speed-input" class="form-label">Speed (1.0 is normal):</label>
+              <input type="number" class="form-control" id="speed-input" step="0.1" value="1.0" min="0.5" max="2.0">
+          </div>
+          <button type="submit" class="btn btn-primary">
+              <i class="fas fa-volume-up"></i>  Moo nyɛ̃ hiɔ nɛ̃ mã kãné/Generate Speech
+          </button>
+      </form>
+      <div class="mt-3">
+          <audio id="audio-player" controls class="audio-player w-100">
+              Õ Abɔdɔkpã ã hĩ́ kɛ hã́ nɔ̃́ tué bumĩ / Your browser does not support the audio element.
+          </audio>
+          <div id="audio-error" class="text-danger mt-2" style="display: none;"></div>
+      </div>
+
+      <!-- Translation Section -->
+      <div class="card">
+        <h2 style="text-align: center; margin-bottom: 1.5rem;">🌍 Dã́ngme ↔ English Translation</h2>
+        
+        <div style="margin-bottom: 1.5rem;">
+          <label class="form-label">Enter Dã́ngme or English Text:</label>
+          <textarea id="translationInput" class="form-control" placeholder="Type text here..." rows="3" style="resize: vertical;"></textarea>
+          <div class="vowel-picker-inline">
+              <button type="button" onclick="insertVowel('translationInput','á')">á</button>
+              <button type="button" onclick="insertVowel('translationInput','ā')">ā</button>
+              <button type="button" onclick="insertVowel('translationInput','ã')">ã</button>
+              <button type="button" onclick="insertVowel('translationInput','ã̄')">ã̄</button>
+              <button type="button" onclick="insertVowel('translationInput','ã́')">ã́</button>
+              <button type="button" onclick="insertVowel('translationInput','é')">é</button>
+              <button type="button" onclick="insertVowel('translationInput','ē')">ē</button>
+              <button type="button" onclick="insertVowel('translationInput','ɛ́')">ɛ́</button>
+              <button type="button" onclick="insertVowel('translationInput','ɛ̄')">ɛ̄</button>
+              <button type="button" onclick="insertVowel('translationInput','ɛ̃')">ɛ̃</button>
+              <button type="button" onclick="insertVowel('translationInput','ɛ̃̄')">ɛ̃̄</button>
+              <button type="button" onclick="insertVowel('translationInput','ɛ̃́')">ɛ̃́</button>
+              <button type="button" onclick="insertVowel('translationInput','í')">í</button>
+              <button type="button" onclick="insertVowel('translationInput','ī')">ī</button>
+              <button type="button" onclick="insertVowel('translationInput','ĩ')">ĩ</button>
+              <button type="button" onclick="insertVowel('translationInput','ĩ̄')">ĩ̄</button>
+              <button type="button" onclick="insertVowel('translationInput','ĩ́')">ĩ́</button>
+              <button type="button" onclick="insertVowel('translationInput','ó')">ó</button>
+              <button type="button" onclick="insertVowel('translationInput','ō')">ō</button>
+              <button type="button" onclick="insertVowel('translationInput','ɔ́')">ɔ́</button>
+              <button type="button" onclick="insertVowel('translationInput','ɔ̄')">ɔ̄</button>
+              <button type="button" onclick="insertVowel('translationInput','ɔ̃')">ɔ̃</button>
+              <button type="button" onclick="insertVowel('translationInput','ɔ̃̄')">ɔ̃̄</button>
+              <button type="button" onclick="insertVowel('translationInput','ɔ̃́')">ɔ̃́</button>
+              <button type="button" onclick="insertVowel('translationInput','ú')">ú</button>
+              <button type="button" onclick="insertVowel('translationInput','ū')">ū</button>
+              <button type="button" onclick="insertVowel('translationInput','ũ')">ũ</button>
+              <button type="button" onclick="insertVowel('translationInput','ũ̄')">ũ̄</button>
+              <button type="button" onclick="insertVowel('translationInput','ṹ')">ṹ</button>
+              <button type="button" onclick="insertVowel('translationInput','Ɔ')">Ɔ</button>
+              <button type="button" onclick="insertVowel('translationInput','Ɛ')">Ɛ</button>
+              <button type="button" onclick="insertVowel('translationInput','₵')">₵</button>
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 200px;">
+            <label class="form-label">From Language:</label>
+            <select id="fromLanguage" class="form-control">
+              <option value="dangme">Dã́ngme</option>
+              <option value="english">English</option>
+            </select>
+          </div>
+          
+          <div style="display: flex; align-items: center; justify-content: center;">
+            <button onclick="switchLanguages()" class="btn-primary" style="padding: 10px 15px; border-radius: 50%; width: 50px; height: 50px; margin-top: 1.5rem;" title="Switch languages">↔</button>
+          </div>
+          
+          <div style="flex: 1; min-width: 200px;">
+            <label class="form-label">To Language:</label>
+            <select id="toLanguage" class="form-control">
+              <option value="english">English</option>
+              <option value="dangme">Dã́ngme</option>
+            </select>
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+          <button onclick="translateText()" class="btn-primary" style="flex: 1; min-width: 150px;">📝 Translate Text</button>
+          <button onclick="translateWithTTS()" class="btn-primary" style="flex: 1; min-width: 150px; background: linear-gradient(135deg, #2ecc71, #27ae60);">🔊 Translate & Speak</button>
+        </div>
+        
+        <div id="translationResult" style="display: none; margin-bottom: 1.5rem;">
+          <div style="background: rgba(0,0,0,0.05); border-radius: 10px; padding: 1.5rem; border: 1px solid var(--border-color);">
+            <div style="margin-bottom: 1.5rem; position: relative;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <strong style="color: var(--text-dark);" id="originalLanguageLabel">Dã́ngme:</strong>
+                <button onclick="playOriginalText()" class="pronounce-btn" id="playOriginalBtn" style="display: none;" title="Pronounce"><i class="fas fa-volume-up"></i></button>
+              </div>
+              <p id="originalText" style="color: var(--text-dark); font-size: 1.1rem; margin-top: 0.5rem; padding-right: 2.5rem;"></p>
+            </div>
+            <div style="position: relative;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <strong style="color: var(--text-dark);" id="translatedLanguageLabel">English:</strong>
+                <button onclick="playTranslatedText()" class="pronounce-btn" id="playTranslatedBtn" style="display: none;" title="Pronounce"><i class="fas fa-volume-up"></i></button>
+              </div>
+              <p id="translatedText" style="color: #27ae60; font-size: 1.1rem; margin-top: 0.5rem; padding-right: 2.5rem;"></p>
+            </div>
+          </div>
+        </div>
+        
+        <div id="audioPlayer" style="display: none; margin-bottom: 1.5rem;">
+          <audio id="translationAudio" controls style="width: 100%; border-radius: 10px;"></audio>
+          <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">♀️ Female voice pronunciation</p>
+        </div>
+        
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+          <p style="text-align: center; color: var(--text-muted); margin-bottom: 1rem;"><strong>Quick Dã́ngme Examples:</strong></p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
+            <button onclick="useExample('je we', 'dangme')" class="example-btn">je we</button>
+            <button onclick="useExample('dé', 'dangme')" class="example-btn">dé</button>
+            <button onclick="useExample('yé lo', 'dangme')" class="example-btn">yé lo</button>
+            <button onclick="useExample('nyã́', 'dangme')" class="example-btn">nyã́</button>
+            <button onclick="useExample('hello', 'english')" class="example-btn">Hello</button>
+            <button onclick="useExample('how are you', 'english')" class="example-btn">How are you</button>
+          </div>
+        </div>
+        
+        <div style="margin-top: 2rem; padding: 1rem; background: rgba(52,152,219,0.1); border-radius: 10px; border-left: 4px solid #3498db;">
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">ℹ️ <strong>Tip:</strong> Use "Translate & Speak" to hear the translation spoken aloud!</p>
+        </div>
+      </div>
+
+      <!-- Dangme Vowels Section -->
+      <div class="vowel-section">
+          <h2>Useful Vowels And Symbols</h2>
+          <h2> Pɛli kɛ okadí nɛ̃́ mãã hĩã mo</h2>
+          <div class="vowel-buttons">
+              <button onclick="copyToClipboard('á')">á</button>
+              <button onclick="copyToClipboard('ā')">ā</button>
+              <button onclick="copyToClipboard('ã')">ã</button>
+              <button onclick="copyToClipboard('ã̄')">ã̄</button>
+              <button onclick="copyToClipboard('ã́')">ã́</button>
+              <button onclick="copyToClipboard('é')">é</button>
+              <button onclick="copyToClipboard('ē')">ē</button>
+              <button onclick="copyToClipboard('ɛ́')">ɛ́</button>
+              <button onclick="copyToClipboard('ɛ̄')">ɛ̄</button>
+              <button onclick="copyToClipboard('ɛ̃')">ɛ̃</button>
+              <button onclick="copyToClipboard('ɛ̃̄')">ɛ̃̄</button>
+              <button onclick="copyToClipboard('ɛ̃́')">ɛ̃́</button>
+              <button onclick="copyToClipboard('í')">í</button>
+              <button onclick="copyToClipboard('ī')">ī</button>
+              <button onclick="copyToClipboard('ĩ')">ĩ</button>
+              <button onclick="copyToClipboard('ĩ̄')">ĩ̄</button>
+              <button onclick="copyToClipboard('ĩ́')">ĩ́</button>
+              <button onclick="copyToClipboard('ó')">ó</button>
+              <button onclick="copyToClipboard('ō')">ō</button>
+              <button onclick="copyToClipboard('ɔ́')">ɔ́</button>
+              <button onclick="copyToClipboard('ɔ̄')">ɔ̄</button>
+              <button onclick="copyToClipboard('ɔ̃')">ɔ̃</button>
+              <button onclick="copyToClipboard('ɔ̃̄')">ɔ̃̄</button>
+              <button onclick="copyToClipboard('ɔ̃́')">ɔ̃́</button>
+              <button onclick="copyToClipboard('ú')">ú</button>
+              <button onclick="copyToClipboard('ū')">ū</button>
+              <button onclick="copyToClipboard('ũ')">ũ</button>
+              <button onclick="copyToClipboard('ũ̄')">ũ̄</button>
+              <button onclick="copyToClipboard('ṹ')">ṹ</button>
+              <button onclick="copyToClipboard('₵')">₵</button>
+              <button onclick="copyToClipboard('Ɔ')">Ɔ</button>
+              <button onclick="copyToClipboard('Ɛ')">Ɛ</button>
+          </div>
+      </div>
+  </div>
+
+  <!-- Game Interface (initially hidden) -->
+  <div class="card" id="game-interface" style="display: none;">
+      <div class="mode-header">
+          <h2>Dãngme Pronunciation Game</h2>
+          <button class="btn btn-outline-secondary" onclick="switchToModeSelection()">
+              <i class="fas fa-arrow-left"></i> Back to Mode Selection
+          </button>
+      </div>
+
+      <div class="game-container">
+          <div class="game-info">
+              <div class="game-stats">
+                  <div class="stat">
+                      <span class="stat-label">Round</span>
+                      <span class="stat-value" id="game-round">1/10</span>
+                  </div>
+                  <div class="stat">
+                      <span class="stat-label">Score</span>
+                      <span class="stat-value" id="game-score">0</span>
+                  </div>
+                  <div class="stat">
+                      <span class="stat-label">Streak</span>
+                      <span class="stat-value" id="game-streak">0</span>
+                  </div>
+              </div>
+          </div>
+
+          <div class="game-content">
+              <div class="game-instructions">
+                  <p><strong>How to play:</strong> Listen to the word and select the correct spelling. Each round has 10 words.</p>
+              </div>
+
+              <div class="game-current-word">
+                  <button id="play-word-btn" class="btn btn-primary game-btn">
+                      <i class="fas fa-play"></i> Play Word
+                  </button>
+                  <button id="repeat-word-btn" class="btn btn-secondary game-btn" style="display: none;">
+                      <i class="fas fa-redo"></i> Repeat Word
+                  </button>
+                  <div class="current-word-display" id="current-word-display">Word will appear here after selection</div>
+              </div>
+
+              <div class="game-options" id="game-options">
+                  <!-- Options will be populated by JavaScript -->
+              </div>
+
+              <div class="game-feedback" id="game-feedback">
+                  Listen to the word and select the correct spelling
+              </div>
+
+              <div class="game-controls">
+                  <button id="next-word-btn" class="btn btn-success game-btn" style="display: none;">
+                      Next Word <i class="fas fa-arrow-right"></i>
+                  </button>
+                  <button id="new-game-btn" class="btn btn-primary game-btn">
+                      <i class="fas fa-gamepad"></i> Start New Game
+                  </button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- Synonyms Game Interface (initially hidden) -->
+  <div class="card" id="synonyms-interface" style="display: none;">
+      <div class="mode-header">
+          <h2>Dangme Synonyms Game</h2>
+          <button class="btn btn-outline-secondary" onclick="switchToModeSelection()">
+              <i class="fas fa-arrow-left"></i> Back to Mode Selection
+          </button>
+      </div>
+
+      <div class="game-container">
+          <div class="game-info">
+              <div class="game-stats">
+                  <div class="stat">
+                      <span class="stat-label">Round</span>
+                      <span class="stat-value" id="synonyms-round">1/10</span>
+                  </div>
+                  <div class="stat">
+                      <span class="stat-label">Score</span>
+                      <span class="stat-value" id="synonyms-score">0</span>
+                  </div>
+                  <div class="stat">
+                      <span class="stat-label">Streak</span>
+                      <span class="stat-value" id="synonyms-streak">0</span>
+                  </div>
+              </div>
+          </div>
+
+          <div class="game-content">
+              <div class="game-instructions">
+                  <p><strong>How to play:</strong> Find the correct synonym for the displayed Dangme word. Select the right answer from the options below.</p>
+              </div>
+
+              <div class="game-current-word">
+                  <div style="font-size: 2rem; font-weight: bold; color: var(--secondary); margin-bottom: 0.5rem;">Find the synonym of:</div>
+                  <div style="font-size: 2.5rem; font-weight: 800; color: #667eea; margin: 1rem 0;" id="synonym-target-word">---</div>
+              </div>
+
+              <div class="game-options" id="synonyms-options">
+                  <!-- Options will be populated by JavaScript -->
+              </div>
+
+              <div class="game-feedback" id="synonyms-feedback">
+                  Select the correct synonym from the options above
+              </div>
+
+              <div class="game-controls">
+                  <button id="next-synonym-btn" class="btn btn-success game-btn" style="display: none;">
+                      Next Word <i class="fas fa-arrow-right"></i>
+                  </button>
+                  <button id="new-synonyms-game-btn" class="btn btn-primary game-btn">
+                      <i class="fas fa-gamepad"></i> Start New Game
+                  </button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- Picture Game Interface (initially hidden) -->
+  <div class="card" id="picture-interface" style="display: none;">
+      <div class="mode-header">
+          <h2>Picture & Names Game</h2>
+          <button class="btn btn-outline-secondary" onclick="switchToModeSelection()">
+              <i class="fas fa-arrow-left"></i> Back to Mode Selection
+          </button>
+      </div>
+
+      <div class="game-container">
+          <div class="game-info">
+              <div class="game-stats">
+                  <div class="stat">
+                      <span class="stat-label">Question</span>
+                      <span class="stat-value" id="picture-round">1/10</span>
+                  </div>
+                  <div class="stat">
+                      <span class="stat-label">Score</span>
+                      <span class="stat-value" id="picture-score">0</span>
+                  </div>
+                  <div class="stat">
+                      <span class="stat-label">Streak</span>
+                      <span class="stat-value" id="picture-streak">0</span>
+                  </div>
+              </div>
+          </div>
+
+          <div class="game-content">
+              <div class="game-instructions">
+                  <p><strong>How to play:</strong> Look at the picture and select the correct Dãngme name from the options below.</p>
+              </div>
+
+              <div class="picture-image-container" id="picture-image-container" style="text-align: center; margin: 20px 0; min-height: 300px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.1); border-radius: 12px; padding: 20px;">
+                  <div id="picture-loading" style="text-align: center;">
+                      <i class="fas fa-spinner fa-spin fa-3x" style="color: #667eea;"></i>
+                      <p style="margin-top: 10px; color: #999;">Loading image...</p>
+                  </div>
+                  <img id="picture-game-image" style="display: none; max-width: 100%; max-height: 400px; border-radius: 8px; object-fit: contain;" alt="What is this?">
+                  <div id="picture-placeholder" style="display: none; text-align: center; padding: 40px;">
+                      <div style="font-size: 80px; margin-bottom: 10px;">📷</div>
+                      <div style="font-size: 24px; font-weight: bold; color: #333;" id="picture-placeholder-english">Loading...</div>
+                      <div style="font-size: 18px; color: #666;" id="picture-placeholder-dangme">...</div>
+                  </div>
+              </div>
+
+              <div style="text-align: center; margin-bottom: 15px;">
+                  <span id="picture-category-tag" style="background: rgba(102, 126, 234, 0.2); padding: 5px 15px; border-radius: 20px; font-size: 14px; color: #667eea;">Category</span>
+              </div>
+
+              <div class="game-current-word" style="margin: 10px 0;">
+                  <div style="font-size: 1.2rem; font-weight: 500; color: #666; margin-bottom: 0.5rem;">What is this called in Dangme?</div>
+              </div>
+
+              <div class="game-options" id="picture-options">
+                  <!-- Options will be populated by JavaScript -->
+              </div>
+
+              <div class="game-feedback" id="picture-feedback">
+                  Look at the image and select the correct Dangme name
+              </div>
+
+              <div class="game-controls">
+                  <button id="next-picture-btn" class="btn btn-success game-btn" style="display: none;">
+                      Next Question <i class="fas fa-arrow-right"></i>
+                  </button>
+                  <button id="new-picture-game-btn" class="btn btn-primary game-btn">
+                      <i class="fas fa-gamepad"></i> Start New Game
+                  </button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- Mention Mode Interface (initially hidden) -->
+  <div class="card" id="mention-interface" style="display: none;">
+      <div class="mode-header">
+          <h2>Mention Mode</h2>
+          <button class="btn btn-outline-secondary" onclick="switchToModeSelection()">
+              <i class="fas fa-arrow-left"></i> Back to Mode Selection
+          </button>
+      </div>
+
+      <div class="game-container">
+          <div class="game-info">
+              <div class="game-stats">
+                  <div class="stat">
+                      <span class="stat-label">Round</span>
+                      <span class="stat-value" id="mention-round">1/10</span>
+                  </div>
+                  <div class="stat">
+                      <span class="stat-label">Score</span>
+                      <span class="stat-value" id="mention-score">0</span>
+                  </div>
+              </div>
+          </div>
+
+          <div class="game-content">
+              <div class="game-instructions">
+                  <p><strong>How to play:</strong> Listen to the word, then pronounce it yourself. Get real-time feedback on your pitch, tone, and pronunciation accuracy!</p>
+              </div>
+
+              <div class="game-current-word text-center">
+                  <div style="font-size: 3rem; font-weight: 800; color: var(--secondary); margin-bottom: 1rem;" id="mention-target-word">---</div>
+                  
+                  <div class="mb-4">
+                      <button id="listen-word-btn" class="btn btn-info game-btn" onclick="window.mentionGame.playTargetAudio()">
+                          <i class="fas fa-volume-up"></i> Listen to Word
+                      </button>
+                  </div>
+
+                  <div class="recording-container mb-4">
+                      <button id="record-btn" class="btn btn-danger game-btn" style="width: 80px; height: 80px; border-radius: 50%; padding: 0; position: relative;">
+                          <i class="fas fa-microphone fa-2x"></i>
+                          <div id="recording-pulse" style="display: none; position: absolute; top: -5px; left: -5px; right: -5px; bottom: -5px; border-radius: 50%; border: 3px solid #e74c3c; animation: pulse 1.5s infinite;"></div>
+                      </button>
+                      <div id="recording-status" class="mt-2 text-muted">Click to start recording</div>
+                      <div id="visualizer-container" style="height: 60px; display: none; background: #f8f9fa; border-radius: 10px; margin-top: 15px; overflow: hidden;">
+                          <canvas id="mention-visualizer" width="400" height="60"></canvas>
+                      </div>
+                  </div>
+              </div>
+
+              <div class="game-feedback p-3 rounded" id="mention-feedback" style="min-height: 100px; background: rgba(0,0,0,0.05); margin-top: 20px; font-weight: 500;">
+                  Waiting for your pronunciation...
+              </div>
+
+              <div class="game-controls mt-4">
+                  <button id="next-mention-btn" class="btn btn-success game-btn" style="display: none;">
+                      Next Word <i class="fas fa-arrow-right"></i>
+                  </button>
+                  <button id="new-mention-game-btn" class="btn btn-primary game-btn">
+                      <i class="fas fa-redo"></i> Start New Game
+                  </button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- ===== NEWLY ADDED GAME INTERFACES (Properly placed here) ===== -->
+
+  <!-- Crossword Game Interface -->
+  <div class="card" id="crossword-interface" style="display: none;">
+      <div class="mode-header">
+          <h2>🧩 Crossword Puzzle</h2>
+          <button class="btn btn-outline-secondary" onclick="switchToModeSelection()">
+              <i class="fas fa-arrow-left"></i> Back to Mode Selection
+          </button>
+      </div>
+      <div class="game-container">
+          <div class="game-info">
+              <div class="game-stats">
+                  <div class="stat">
+                      <span class="stat-label">Score</span>
+                      <span class="stat-value" id="crossword-score">0</span>
+                  </div>
+                  <div class="stat">
+                      <span class="stat-label">Words Found</span>
+                      <span class="stat-value" id="crossword-words">0</span>
+                  </div>
+              </div>
+          </div>
+          <div class="game-content">
+              <div class="game-instructions">
+                  <p><strong>How to play:</strong> Click a cell to select it, then type a letter. Use arrow keys to navigate.</p>
+              </div>
+              <div id="crossword-grid" style="display:grid;gap:4px;margin:20px auto;justify-content:center;"></div>
+              <div class="game-controls">
+                  <button class="btn btn-primary game-btn" onclick="loadCrossword()">New Puzzle</button>
+                  <button class="btn btn-success game-btn" onclick="checkCrossword()">Check</button>
+                  <button class="btn btn-warning game-btn" onclick="resetCrossword()">Reset</button>
+              </div>
+              <div class="game-feedback" id="crossword-feedback">Click a cell to start</div>
+          </div>
+      </div>
+  </div>
+
+  <!-- Vocabulary Game Interface -->
+  <div class="card" id="vocab-interface" style="display: none;">
+      <div class="mode-header">
+          <h2>📚 Vocabulary Game</h2>
+          <button class="btn btn-outline-secondary" onclick="switchToModeSelection()">
+              <i class="fas fa-arrow-left"></i> Back to Mode Selection
+          </button>
+      </div>
+      <div class="game-container">
+          <div class="game-info">
+              <div class="game-stats">
+                  <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="vocab-score">0</span></div>
+                  <div class="stat"><span class="stat-label">Round</span><span class="stat-value" id="vocab-round">1/10</span></div>
+              </div>
+          </div>
+          <div class="game-content">
+              <div class="game-instructions"><p>Select the correct translation for the word shown.</p></div>
+              <div style="font-size:2.5rem;font-weight:800;color:#667eea;margin:20px 0;" id="vocab-word">---</div>
+              <div class="game-options" id="vocab-options"></div>
+              <div class="game-feedback" id="vocab-feedback">Select the correct translation</div>
+              <div class="game-controls">
+                  <button class="btn btn-primary game-btn" onclick="startVocabGame()">New Game</button>
+                  <button class="btn btn-success game-btn" id="next-vocab-btn" style="display:none;" onclick="nextVocabQuestion()">Next <i class="fas fa-arrow-right"></i></button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- Numbering Game Interface -->
+  <div class="card" id="number-interface" style="display: none;">
+      <div class="mode-header">
+          <h2>🔢 Numbering Game</h2>
+          <button class="btn btn-outline-secondary" onclick="switchToModeSelection()">
+              <i class="fas fa-arrow-left"></i> Back to Mode Selection
+          </button>
+      </div>
+      <div class="game-container">
+          <div class="game-info">
+              <div class="game-stats">
+                  <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="number-score">0</span></div>
+                  <div class="stat"><span class="stat-label">Level</span><span class="stat-value" id="number-level">1</span></div>
+              </div>
+          </div>
+          <div class="game-content">
+              <div class="game-instructions"><p>Select the correct Dangme word for the number shown.</p></div>
+              <div style="font-size:3rem;font-weight:800;color:#667eea;margin:20px 0;" id="number-display">---</div>
+              <div class="game-options" id="number-options"></div>
+              <div class="game-feedback" id="number-feedback">Select the correct answer</div>
+              <div class="game-controls">
+                  <button class="btn btn-primary game-btn" onclick="startNumberGame()">New Game</button>
+                  <button class="btn btn-success game-btn" id="next-number-btn" style="display:none;" onclick="nextNumberQuestion()">Next <i class="fas fa-arrow-right"></i></button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- Math Game Interface -->
+  <div class="card" id="math-interface" style="display: none;">
+      <div class="mode-header">
+          <h2>➕ Math in Dãngme</h2>
+          <button class="btn btn-outline-secondary" onclick="switchToModeSelection()">
+              <i class="fas fa-arrow-left"></i> Back to Mode Selection
+          </button>
+      </div>
+      <div class="game-container">
+          <div class="game-info">
+              <div class="game-stats">
+                  <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="math-score">0</span></div>
+                  <div class="stat"><span class="stat-label">Level</span><span class="stat-value" id="math-level">1</span></div>
+              </div>
+          </div>
+          <div class="game-content">
+              <div class="game-instructions"><p>Solve the math problem and select the answer in Dangme words.</p></div>
+              <div style="font-size:2.5rem;font-weight:800;color:#667eea;margin:20px 0;" id="math-question">---</div>
+              <div class="game-options" id="math-options"></div>
+              <div class="game-feedback" id="math-feedback">Solve the problem</div>
+              <div class="game-controls">
+                  <button class="btn btn-primary game-btn" onclick="startMathGame()">New Game</button>
+                  <button class="btn btn-success game-btn" id="next-math-btn" style="display:none;" onclick="nextMathQuestion()">Next <i class="fas fa-arrow-right"></i></button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- Boggle Game Interface -->
+  <div class="card" id="boggle-interface" style="display: none;">
+      <div class="mode-header">
+          <h2>🔍 Dãngme Boggle</h2>
+          <button class="btn btn-outline-secondary" onclick="switchToModeSelection()">
+              <i class="fas fa-arrow-left"></i> Back to Mode Selection
+          </button>
+      </div>
+      <div class="game-container">
+          <div class="game-info">
+              <div class="game-stats">
+                  <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="boggle-score">0</span></div>
+                  <div class="stat"><span class="stat-label">Words</span><span class="stat-value" id="boggle-words">0</span></div>
+              </div>
+          </div>
+          <div class="game-content">
+              <div class="game-instructions"><p>Find words in the grid. Type a word and press Enter to submit.</p></div>
+              <div id="boggle-grid" style="display:grid;gap:5px;margin:20px auto;justify-content:center;max-width:400px;"></div>
+              <div style="display:flex;gap:10px;justify-content:center;margin:15px 0;">
+                  <input type="text" id="boggle-input" placeholder="Type a word..." style="padding:10px;border-radius:8px;border:1px solid #333;background:#222;color:white;font-size:1.1rem;width:200px;">
+                  <button class="btn btn-primary game-btn" onclick="submitBoggleWord()">Submit</button>
+              </div>
+              <div class="game-feedback" id="boggle-feedback">Find words in the grid</div>
+              <div class="game-controls">
+                  <button class="btn btn-primary game-btn" onclick="startBoggle()">New Board</button>
+                  <button class="btn btn-success game-btn" onclick="showBoggleAnswers()">Show Answers</button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- Currency Game Interface -->
+  <div class="card" id="currency-interface" style="display: none;">
+      <div class="mode-header">
+          <h2>💰 Currency Game</h2>
+          <button class="btn btn-outline-secondary" onclick="switchToModeSelection()">
+              <i class="fas fa-arrow-left"></i> Back to Mode Selection
+          </button>
+      </div>
+      <div class="game-container">
+          <div class="game-info">
+              <div class="game-stats">
+                  <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="currency-score">0</span></div>
+                  <div class="stat"><span class="stat-label">Level</span><span class="stat-value" id="currency-level">1</span></div>
+              </div>
+          </div>
+          <div class="game-content">
+              <div class="game-instructions"><p>Convert farthings to Dangme currency format.</p></div>
+              <div style="font-size:2rem;font-weight:800;color:#667eea;margin:20px 0;" id="currency-question">---</div>
+              <div class="game-options" id="currency-options"></div>
+              <div class="game-feedback" id="currency-feedback">Select the correct conversion</div>
+              <div class="game-controls">
+                  <button class="btn btn-primary game-btn" onclick="startCurrencyGame()">New Game</button>
+                  <button class="btn btn-success game-btn" id="next-currency-btn" style="display:none;" onclick="nextCurrencyQuestion()">Next <i class="fas fa-arrow-right"></i></button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- Time & Seasons Game Interface -->
+  <div class="card" id="time-interface" style="display: none;">
+      <div class="mode-header">
+          <h2>⏰ Time & Seasons</h2>
+          <button class="btn btn-outline-secondary" onclick="switchToModeSelection()">
+              <i class="fas fa-arrow-left"></i> Back to Mode Selection
+          </button>
+      </div>
+      <div class="game-container">
+          <div class="game-info">
+              <div class="game-stats">
+                  <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="time-score">0</span></div>
+                  <div class="stat"><span class="stat-label">Round</span><span class="stat-value" id="time-round">1/10</span></div>
+              </div>
+          </div>
+          <div class="game-content">
+              <div class="game-instructions"><p>Select the correct Dangme translation for the time/season vocabulary.</p></div>
+              <div style="font-size:2.5rem;font-weight:800;color:#667eea;margin:20px 0;" id="time-question">---</div>
+              <div class="game-options" id="time-options"></div>
+              <div class="game-feedback" id="time-feedback">Select the correct translation</div>
+              <div class="game-controls">
+                  <button class="btn btn-primary game-btn" onclick="startTimeGame()">New Game</button>
+                  <button class="btn btn-success game-btn" id="next-time-btn" style="display:none;" onclick="nextTimeQuestion()">Next <i class="fas fa-arrow-right"></i></button>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <style>
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(1.3); opacity: 0; }
+    }
+  </style>
+
+  <!-- Developer Information -->
+  <div class="developer-info">
+    <p>Developed by <a href="https://www.linkedin.com/in/jacob-tser-doku-1360a8202?trk=contact-info" target="_blank">Jacob Tser Doku</a></p>
+    <p>Contacts: <a href="mailto:jacobtser20@gmail.com"> jtdoku1@st.knust.edu.gh | jacobtser20@gmail.com | +233559499007 | +233200564585</a></p>
+    <p>&copy; Dã́ngme Kãnélɔ (Interactive Dã́ngme Text to Speech) 2025. All rights reserved.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ============================================================
+// THEME SYSTEM
+// ============================================================
+const themes = [
+  {name: "Ocean Blue", primary: "#2c3e50", primaryLight: "#34495e", secondary: "#3498db", accent: "#e74c3c"},
+  {name: "Ash", primary: "#0f0f1a", primaryLight: "#1a1a2e", secondary: "#b2beb5", accent: "#ff7e5f"},
+  {name: "Deep Space", primary: "#0f0f1a", primaryLight: "#1a1a2e", secondary: "#6b46c1", accent: "#ff7e5f"},
+  {name: "Emerald", primary: "#0f1a0f", primaryLight: "#1a2e1a", secondary: "#50c878", accent: "#ed8936"},
+  {name: "Aero", primary: "#0f1a1a", primaryLight: "#1a2e2e", secondary: "#7cb9e8", accent: "#dd6b20"},
+  {name: "Clay", primary: "#1a0f0f", primaryLight: "#2e1a1a", secondary: "#b66a50", accent: "#38a169"},
+  {name: "Cadet", primary: "#0f1a1a", primaryLight: "#1a2e2e", secondary: "#5f9ea0", accent: "#dd6b20"},
+  {name: "Cyan", primary: "#0f1a1a", primaryLight: "#1a2e2e", secondary: "#00ffff", accent: "#dd6b20"},
+  {name: "Magenta", primary: "#0f0f1a", primaryLight: "#1a1a2e", secondary: "#ff00ff", accent: "#ff7e5f"},
+  {name: "Ultraviolet", primary: "#0f0f1a", primaryLight: "#1a1a2e", secondary: "#7f00ff", accent: "#ff7e5f"},
+  {name: "Cosmic Latte", primary: "#0f0f1a", primaryLight: "#1a1a2e", secondary: "#fff8e7", accent: "#ff7e5f"},
+  {name: "Vantablack", primary: "#000000", primaryLight: "#0a0a0a", secondary: "#000000", accent: "#ff7e5f"}
+];
+
+function initThemeSystem() {
+  const themeModal = document.getElementById('themeModal');
+  const themeGrid = document.getElementById('themeGrid');
+  const themeSelectorBtn = document.getElementById('themeSelectorBtn');
+  const themeModalClose = document.getElementById('themeModalClose');
+  const savedTheme = localStorage.getItem('selectedTheme');
+  if (savedTheme) applyTheme(JSON.parse(savedTheme));
+  themes.forEach((theme, index) => {
+    const themeCard = document.createElement('div');
+    themeCard.className = 'theme-card';
+    themeCard.style.setProperty('--theme-primary', theme.primary);
+    themeCard.style.setProperty('--theme-secondary', theme.secondary);
+    themeCard.innerHTML = `<div class="theme-name">${theme.name}</div>`;
+    themeCard.addEventListener('click', () => {
+      applyTheme(theme);
+      localStorage.setItem('selectedTheme', JSON.stringify(theme));
+      document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+      themeCard.classList.add('active');
+    });
+    if (savedTheme && JSON.parse(savedTheme).name === theme.name) themeCard.classList.add('active');
+    themeGrid.appendChild(themeCard);
+  });
+  themeSelectorBtn.addEventListener('click', () => { themeModal.style.display = 'flex'; document.body.style.overflow = 'hidden'; });
+  themeModalClose.addEventListener('click', () => { themeModal.style.display = 'none'; document.body.style.overflow = 'auto'; });
+  themeModal.addEventListener('click', (e) => { if (e.target === themeModal) { themeModal.style.display = 'none'; document.body.style.overflow = 'auto'; } });
+}
+
+function applyTheme(theme) {
+  document.documentElement.style.setProperty('--primary', theme.primary);
+  document.documentElement.style.setProperty('--primary-light', theme.primaryLight || theme.primary);
+  document.documentElement.style.setProperty('--secondary', theme.secondary);
+  document.documentElement.style.setProperty('--accent', theme.accent || '#e74c3c');
+  document.body.style.background = `linear-gradient(135deg, ${theme.primary}, ${theme.primaryLight || theme.primary})`;
+}
+
+// ============================================================
+// CROSSWORD GAME
+// ============================================================
+let crosswordPuzzle = null;
+let crosswordSelected = null;
+let crosswordSize = 0;
+
+async function loadCrossword() {
+  try {
+    const response = await fetch('/api/crossword/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ difficulty: 'medium' })
+    });
+    const data = await response.json();
+    if (data.success) {
+      crosswordPuzzle = data;
+      crosswordSize = data.size;
+      renderCrosswordGrid(data.grid, data.size);
+      document.getElementById('crossword-feedback').textContent = 'New puzzle loaded! Click a cell to start.';
+      document.getElementById('crossword-feedback').className = 'game-feedback feedback-correct';
+    }
+  } catch (e) {
+    document.getElementById('crossword-feedback').textContent = '❌ Failed to load puzzle.';
+    document.getElementById('crossword-feedback').className = 'game-feedback feedback-incorrect';
+  }
+}
+
+function renderCrosswordGrid(grid, size) {
+  const container = document.getElementById('crossword-grid');
+  container.style.gridTemplateColumns = `repeat(${size}, 45px)`;
+  container.innerHTML = '';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'crossword-grid-cell';
+      cell.dataset.row = r;
+      cell.dataset.col = c;
+      if (grid[r][c] === '#') { cell.classList.add('blocked'); } 
+      else if (grid[r][c] !== '') { cell.textContent = grid[r][c]; cell.classList.add('filled'); }
+      cell.onclick = () => selectCrosswordCell(r, c);
+      container.appendChild(cell);
+    }
+  }
+}
+
+function selectCrosswordCell(row, col) {
+  crosswordSelected = { row, col };
+  const cells = document.querySelectorAll('.crossword-grid-cell');
+  cells.forEach(c => { c.classList.remove('selected'); });
+  const idx = row * crosswordSize + col;
+  if (idx < cells.length && !cells[idx].classList.contains('blocked')) {
+    cells[idx].classList.add('selected');
+  }
+  document.getElementById('crossword-feedback').textContent = `Cell (${row+1}, ${col+1}) selected. Type a letter.`;
+  document.getElementById('crossword-feedback').className = 'game-feedback feedback-info';
+}
+
+document.addEventListener('keydown', function(e) {
+  if (!crosswordSelected || document.getElementById('crossword-interface').style.display === 'none') return;
+  const key = e.key.toUpperCase();
+  const row = crosswordSelected.row;
+  const col = crosswordSelected.col;
+  if (key.length === 1 && key >= 'A' && key <= 'Z') {
+    const cells = document.querySelectorAll('.crossword-grid-cell');
+    const idx = row * crosswordSize + col;
+    if (idx < cells.length && !cells[idx].classList.contains('blocked')) {
+      cells[idx].textContent = key;
+      cells[idx].classList.add('filled');
+      crosswordPuzzle.grid[row][col] = key;
+    }
+  }
+  if (e.key === 'Backspace') {
+    const cells = document.querySelectorAll('.crossword-grid-cell');
+    const idx = row * crosswordSize + col;
+    if (idx < cells.length && !cells[idx].classList.contains('blocked')) {
+      cells[idx].textContent = '';
+      cells[idx].classList.remove('filled');
+      crosswordPuzzle.grid[row][col] = '';
+    }
+  }
+  if (e.key.startsWith('Arrow')) {
+    e.preventDefault();
+    let nr = row, nc = col;
+    if (e.key === 'ArrowRight') nc = Math.min(col + 1, crosswordSize - 1);
+    if (e.key === 'ArrowLeft') nc = Math.max(col - 1, 0);
+    if (e.key === 'ArrowDown') nr = Math.min(row + 1, crosswordSize - 1);
+    if (e.key === 'ArrowUp') nr = Math.max(row - 1, 0);
+    const cells = document.querySelectorAll('.crossword-grid-cell');
+    const idx = nr * crosswordSize + nc;
+    if (idx < cells.length && !cells[idx].classList.contains('blocked')) selectCrosswordCell(nr, nc);
+  }
+});
+
+function checkCrossword() {
+  let correct = 0, total = 0;
+  const grid = crosswordPuzzle.grid;
+  for (let r = 0; r < crosswordSize; r++) {
+    for (let c = 0; c < crosswordSize; c++) {
+      if (grid[r][c] && grid[r][c] !== '#') { total++; if (grid[r][c] === crosswordPuzzle.grid[r][c]) correct++; }
+    }
+  }
+  document.getElementById('crossword-feedback').textContent = `${correct}/${total} letters correct!`;
+  document.getElementById('crossword-feedback').className = `game-feedback ${correct === total ? 'feedback-correct' : 'feedback-info'}`;
+}
+
+function resetCrossword() {
+  const grid = crosswordPuzzle.grid;
+  for (let r = 0; r < crosswordSize; r++) {
+    for (let c = 0; c < crosswordSize; c++) {
+      if (grid[r][c] !== '#') grid[r][c] = '';
+    }
+  }
+  renderCrosswordGrid(grid, crosswordSize);
+  document.getElementById('crossword-feedback').textContent = 'Puzzle reset!';
+  document.getElementById('crossword-feedback').className = 'game-feedback feedback-info';
+}
+
+// ============================================================
+// VOCABULARY GAME
+// ============================================================
+let vocabGameData = { score: 0, round: 0, currentQuestion: null, totalRounds: 10 };
+
+async function startVocabGame() {
+  vocabGameData.score = 0; vocabGameData.round = 0;
+  document.getElementById('next-vocab-btn').style.display = 'none';
+  updateVocabStats();
+  await nextVocabQuestion();
+}
+
+async function nextVocabQuestion() {
+  if (vocabGameData.round >= vocabGameData.totalRounds) {
+    document.getElementById('vocab-feedback').textContent = `🎉 Game Over! Score: ${vocabGameData.score}`;
+    document.getElementById('vocab-feedback').className = 'game-feedback feedback-correct';
+    document.getElementById('next-vocab-btn').style.display = 'none';
+    return;
+  }
+  vocabGameData.round++;
+  updateVocabStats();
+  document.getElementById('next-vocab-btn').style.display = 'none';
+  document.getElementById('vocab-options').innerHTML = '';
+  document.getElementById('vocab-feedback').textContent = 'Loading...';
+  document.getElementById('vocab-feedback').className = 'game-feedback feedback-info';
+  try {
+    const response = await fetch('/api/vocab-game/question?difficulty=medium&direction=dangme_to_english');
+    const data = await response.json();
+    if (data.success) {
+      vocabGameData.currentQuestion = data;
+      document.getElementById('vocab-word').textContent = data.dangme || data.question.split("'")[1] || data.question;
+      data.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'game-option';
+        btn.textContent = opt;
+        btn.onclick = () => checkVocabAnswer(btn, opt);
+        document.getElementById('vocab-options').appendChild(btn);
+      });
+      document.getElementById('vocab-feedback').textContent = 'Select the correct translation';
+      document.getElementById('vocab-feedback').className = 'game-feedback';
+    }
+  } catch (e) {
+    document.getElementById('vocab-feedback').textContent = '❌ Error loading question.';
+    document.getElementById('vocab-feedback').className = 'game-feedback feedback-incorrect';
+  }
+}
+
+function checkVocabAnswer(btn, selected) {
+  const correct = vocabGameData.currentQuestion.correct_answer;
+  const btns = document.querySelectorAll('#vocab-options .game-option');
+  btns.forEach(b => { b.classList.add('disabled'); b.style.pointerEvents = 'none'; });
+  if (selected === correct) {
+    btn.classList.add('correct');
+    vocabGameData.score += 10;
+    document.getElementById('vocab-feedback').textContent = '✅ Correct!';
+    document.getElementById('vocab-feedback').className = 'game-feedback feedback-correct';
+  } else {
+    btn.classList.add('incorrect');
+    btns.forEach(b => { if (b.textContent === correct) b.classList.add('correct'); });
+    document.getElementById('vocab-feedback').textContent = `❌ Incorrect. Answer: ${correct}`;
+    document.getElementById('vocab-feedback').className = 'game-feedback feedback-incorrect';
+  }
+  updateVocabStats();
+  document.getElementById('next-vocab-btn').style.display = 'inline-block';
+  if (vocabGameData.round >= vocabGameData.totalRounds) document.getElementById('next-vocab-btn').textContent = 'See Results';
+}
+
+function updateVocabStats() {
+  document.getElementById('vocab-score').textContent = vocabGameData.score;
+  document.getElementById('vocab-round').textContent = `${vocabGameData.round}/${vocabGameData.totalRounds}`;
+}
+
+// ============================================================
+// NUMBERING GAME
+// ============================================================
+let numberGameData = { score: 0, level: 1, currentQuestion: null };
+
+async function startNumberGame() {
+  numberGameData.score = 0; numberGameData.level = 1;
+  document.getElementById('next-number-btn').style.display = 'none';
+  updateNumberStats();
+  await nextNumberQuestion();
+}
+
+async function nextNumberQuestion() {
+  document.getElementById('next-number-btn').style.display = 'none';
+  document.getElementById('number-options').innerHTML = '';
+  document.getElementById('number-feedback').textContent = 'Loading...';
+  document.getElementById('number-feedback').className = 'game-feedback feedback-info';
+  try {
+    const response = await fetch(`/api/number-game/question?level=${numberGameData.level}&mode=visual_english_to_dangme&format=words`);
+    const data = await response.json();
+    if (data.success) {
+      numberGameData.currentQuestion = data;
+      document.getElementById('number-display').textContent = data.number || data.question.replace(/\D/g, '');
+      data.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'game-option';
+        btn.textContent = opt;
+        btn.onclick = () => checkNumberAnswer(btn, opt);
+        document.getElementById('number-options').appendChild(btn);
+      });
+      document.getElementById('number-feedback').textContent = 'Select the correct Dangme word';
+      document.getElementById('number-feedback').className = 'game-feedback';
+    }
+  } catch (e) {
+    document.getElementById('number-feedback').textContent = '❌ Error loading question.';
+    document.getElementById('number-feedback').className = 'game-feedback feedback-incorrect';
+  }
+}
+
+function checkNumberAnswer(btn, selected) {
+  const correct = numberGameData.currentQuestion.correct_answer;
+  const btns = document.querySelectorAll('#number-options .game-option');
+  btns.forEach(b => { b.classList.add('disabled'); b.style.pointerEvents = 'none'; });
+  if (selected === correct) {
+    btn.classList.add('correct');
+    numberGameData.score += 10;
+    document.getElementById('number-feedback').textContent = '✅ Correct!';
+    document.getElementById('number-feedback').className = 'game-feedback feedback-correct';
+  } else {
+    btn.classList.add('incorrect');
+    btns.forEach(b => { if (b.textContent === correct) b.classList.add('correct'); });
+    document.getElementById('number-feedback').textContent = `❌ Incorrect. Answer: ${correct}`;
+    document.getElementById('number-feedback').className = 'game-feedback feedback-incorrect';
+  }
+  updateNumberStats();
+  document.getElementById('next-number-btn').style.display = 'inline-block';
+}
+
+function updateNumberStats() {
+  document.getElementById('number-score').textContent = numberGameData.score;
+  document.getElementById('number-level').textContent = numberGameData.level;
+}
+
+// ============================================================
+// MATH GAME
+// ============================================================
+let mathGameData = { score: 0, level: 1, currentQuestion: null };
+
+async function startMathGame() {
+  mathGameData.score = 0; mathGameData.level = 1;
+  document.getElementById('next-math-btn').style.display = 'none';
+  updateMathStats();
+  await nextMathQuestion();
+}
+
+async function nextMathQuestion() {
+  document.getElementById('next-math-btn').style.display = 'none';
+  document.getElementById('math-options').innerHTML = '';
+  document.getElementById('math-feedback').textContent = 'Loading...';
+  document.getElementById('math-feedback').className = 'game-feedback feedback-info';
+  try {
+    const response = await fetch(`/api/math-game/question?level=${mathGameData.level}&display=english`);
+    const data = await response.json();
+    if (data.success) {
+      mathGameData.currentQuestion = data;
+      document.getElementById('math-question').textContent = data.question;
+      data.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'game-option';
+        btn.textContent = opt;
+        btn.onclick = () => checkMathAnswer(btn, opt);
+        document.getElementById('math-options').appendChild(btn);
+      });
+      document.getElementById('math-feedback').textContent = 'Select the correct answer';
+      document.getElementById('math-feedback').className = 'game-feedback';
+    }
+  } catch (e) {
+    document.getElementById('math-feedback').textContent = '❌ Error loading question.';
+    document.getElementById('math-feedback').className = 'game-feedback feedback-incorrect';
+  }
+}
+
+function checkMathAnswer(btn, selected) {
+  const correct = mathGameData.currentQuestion.correct_answer;
+  const btns = document.querySelectorAll('#math-options .game-option');
+  btns.forEach(b => { b.classList.add('disabled'); b.style.pointerEvents = 'none'; });
+  if (selected === correct) {
+    btn.classList.add('correct');
+    mathGameData.score += 10;
+    document.getElementById('math-feedback').textContent = '✅ Correct!';
+    document.getElementById('math-feedback').className = 'game-feedback feedback-correct';
+  } else {
+    btn.classList.add('incorrect');
+    btns.forEach(b => { if (b.textContent === correct) b.classList.add('correct'); });
+    document.getElementById('math-feedback').textContent = `❌ Incorrect. Answer: ${correct}`;
+    document.getElementById('math-feedback').className = 'game-feedback feedback-incorrect';
+  }
+  updateMathStats();
+  document.getElementById('next-math-btn').style.display = 'inline-block';
+}
+
+function updateMathStats() {
+  document.getElementById('math-score').textContent = mathGameData.score;
+  document.getElementById('math-level').textContent = mathGameData.level;
+}
+
+// ============================================================
+// BOGGLE GAME
+// ============================================================
+let boggleData = { score: 0, wordsFound: 0, possibleWords: [], board: [] };
+
+async function startBoggle() {
+  boggleData.score = 0; boggleData.wordsFound = 0;
+  updateBoggleStats();
+  document.getElementById('boggle-input').value = '';
+  document.getElementById('boggle-input').disabled = false;
+  document.getElementById('boggle-feedback').textContent = 'Generating board...';
+  document.getElementById('boggle-feedback').className = 'game-feedback feedback-info';
+  try {
+    const response = await fetch('/api/boggle/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ size: 4 })
+    });
+    const data = await response.json();
+    if (data.success) {
+      boggleData.board = data.grid;
+      boggleData.possibleWords = data.possible_words || [];
+      renderBoggleGrid(data.grid);
+      document.getElementById('boggle-feedback').textContent = `Find words! ${data.possible_count} possible words.`;
+      document.getElementById('boggle-feedback').className = 'game-feedback';
+    }
+  } catch (e) {
+    document.getElementById('boggle-feedback').textContent = '❌ Error generating board.';
+    document.getElementById('boggle-feedback').className = 'game-feedback feedback-incorrect';
+  }
+}
+
+function renderBoggleGrid(grid) {
+  const container = document.getElementById('boggle-grid');
+  const size = grid.length;
+  container.style.gridTemplateColumns = `repeat(${size}, 60px)`;
+  container.innerHTML = '';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'boggle-grid-cell';
+      cell.textContent = grid[r][c].toUpperCase();
+      container.appendChild(cell);
+    }
+  }
+}
+
+async function submitBoggleWord() {
+  const input = document.getElementById('boggle-input');
+  const word = input.value.trim().toLowerCase();
+  if (!word || word.length < 2) {
+    document.getElementById('boggle-feedback').textContent = 'Enter a word (2+ letters)';
+    document.getElementById('boggle-feedback').className = 'game-feedback feedback-info';
+    return;
+  }
+  input.value = '';
+  try {
+    const response = await fetch('/api/boggle/check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ word: word, possible_words: boggleData.possibleWords })
+    });
+    const result = await response.json();
+    if (result.success && result.valid) {
+      boggleData.score += result.score || word.length * 2;
+      boggleData.wordsFound++;
+      document.getElementById('boggle-feedback').textContent = `✅ ${result.message}`;
+      document.getElementById('boggle-feedback').className = 'game-feedback feedback-correct';
+    } else {
+      document.getElementById('boggle-feedback').textContent = `❌ ${result.message || 'Not a valid word'}`;
+      document.getElementById('boggle-feedback').className = 'game-feedback feedback-incorrect';
+    }
+    updateBoggleStats();
+  } catch (e) {
+    document.getElementById('boggle-feedback').textContent = '❌ Error checking word.';
+    document.getElementById('boggle-feedback').className = 'game-feedback feedback-incorrect';
+  }
+}
+
+function showBoggleAnswers() {
+  if (boggleData.possibleWords.length > 0) {
+    document.getElementById('boggle-feedback').textContent = `Possible words: ${boggleData.possibleWords.slice(0, 15).join(', ')}...`;
+    document.getElementById('boggle-feedback').className = 'game-feedback feedback-info';
+  }
+}
+
+function updateBoggleStats() {
+  document.getElementById('boggle-score').textContent = boggleData.score;
+  document.getElementById('boggle-words').textContent = boggleData.wordsFound;
+}
+
+document.getElementById('boggle-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') submitBoggleWord();
+});
+
+// ============================================================
+// CURRENCY GAME
+// ============================================================
+let currencyGameData = { score: 0, level: 1, currentQuestion: null };
+
+async function startCurrencyGame() {
+  currencyGameData.score = 0; currencyGameData.level = 1;
+  document.getElementById('next-currency-btn').style.display = 'none';
+  updateCurrencyStats();
+  await nextCurrencyQuestion();
+}
+
+async function nextCurrencyQuestion() {
+  document.getElementById('next-currency-btn').style.display = 'none';
+  document.getElementById('currency-options').innerHTML = '';
+  document.getElementById('currency-feedback').textContent = 'Loading...';
+  document.getElementById('currency-feedback').className = 'game-feedback feedback-info';
+  try {
+    const response = await fetch(`/api/currency/game/question?level=${currencyGameData.level}&format=numerals`);
+    const data = await response.json();
+    if (data.success) {
+      currencyGameData.currentQuestion = data;
+      document.getElementById('currency-question').textContent = data.question || `${data.farthings} farthings = ?`;
+      data.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'game-option';
+        btn.textContent = opt;
+        btn.onclick = () => checkCurrencyAnswer(btn, opt);
+        document.getElementById('currency-options').appendChild(btn);
+      });
+      document.getElementById('currency-feedback').textContent = 'Select the correct conversion';
+      document.getElementById('currency-feedback').className = 'game-feedback';
+    }
+  } catch (e) {
+    document.getElementById('currency-feedback').textContent = '❌ Error loading question.';
+    document.getElementById('currency-feedback').className = 'game-feedback feedback-incorrect';
+  }
+}
+
+function checkCurrencyAnswer(btn, selected) {
+  const correct = currencyGameData.currentQuestion.correct_answer;
+  const btns = document.querySelectorAll('#currency-options .game-option');
+  btns.forEach(b => { b.classList.add('disabled'); b.style.pointerEvents = 'none'; });
+  if (selected === correct) {
+    btn.classList.add('correct');
+    currencyGameData.score += 10 * currencyGameData.level;
+    document.getElementById('currency-feedback').textContent = '✅ Correct!';
+    document.getElementById('currency-feedback').className = 'game-feedback feedback-correct';
+  } else {
+    btn.classList.add('incorrect');
+    btns.forEach(b => { if (b.textContent === correct) b.classList.add('correct'); });
+    document.getElementById('currency-feedback').textContent = `❌ Incorrect. Answer: ${correct}`;
+    document.getElementById('currency-feedback').className = 'game-feedback feedback-incorrect';
+  }
+  updateCurrencyStats();
+  document.getElementById('next-currency-btn').style.display = 'inline-block';
+}
+
+function updateCurrencyStats() {
+  document.getElementById('currency-score').textContent = currencyGameData.score;
+  document.getElementById('currency-level').textContent = currencyGameData.level;
+}
+
+// ============================================================
+// TIME & SEASONS GAME
+// ============================================================
+let timeGameData = { score: 0, round: 0, currentQuestion: null, totalRounds: 10 };
+
+async function startTimeGame() {
+  timeGameData.score = 0; timeGameData.round = 0;
+  document.getElementById('next-time-btn').style.display = 'none';
+  updateTimeStats();
+  await nextTimeQuestion();
+}
+
+async function nextTimeQuestion() {
+  if (timeGameData.round >= timeGameData.totalRounds) {
+    document.getElementById('time-feedback').textContent = `🎉 Game Over! Score: ${timeGameData.score}`;
+    document.getElementById('time-feedback').className = 'game-feedback feedback-correct';
+    document.getElementById('next-time-btn').style.display = 'none';
+    return;
+  }
+  timeGameData.round++;
+  updateTimeStats();
+  document.getElementById('next-time-btn').style.display = 'none';
+  document.getElementById('time-options').innerHTML = '';
+  document.getElementById('time-feedback').textContent = 'Loading...';
+  document.getElementById('time-feedback').className = 'game-feedback feedback-info';
+  try {
+    const response = await fetch('/api/time-game/question?category=mixed&difficulty=medium&direction=english_to_dangme');
+    const data = await response.json();
+    if (data.success) {
+      timeGameData.currentQuestion = data;
+      document.getElementById('time-question').textContent = data.question;
+      data.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'game-option';
+        btn.textContent = opt;
+        btn.onclick = () => checkTimeAnswer(btn, opt);
+        document.getElementById('time-options').appendChild(btn);
+      });
+      document.getElementById('time-feedback').textContent = 'Select the correct translation';
+      document.getElementById('time-feedback').className = 'game-feedback';
+    }
+  } catch (e) {
+    document.getElementById('time-feedback').textContent = '❌ Error loading question.';
+    document.getElementById('time-feedback').className = 'game-feedback feedback-incorrect';
+  }
+}
+
+function checkTimeAnswer(btn, selected) {
+  const correct = timeGameData.currentQuestion.correct_answer;
+  const btns = document.querySelectorAll('#time-options .game-option');
+  btns.forEach(b => { b.classList.add('disabled'); b.style.pointerEvents = 'none'; });
+  if (selected === correct) {
+    btn.classList.add('correct');
+    timeGameData.score += 10;
+    document.getElementById('time-feedback').textContent = '✅ Correct!';
+    document.getElementById('time-feedback').className = 'game-feedback feedback-correct';
+  } else {
+    btn.classList.add('incorrect');
+    btns.forEach(b => { if (b.textContent === correct) b.classList.add('correct'); });
+    document.getElementById('time-feedback').textContent = `❌ Incorrect. Answer: ${correct}`;
+    document.getElementById('time-feedback').className = 'game-feedback feedback-incorrect';
+  }
+  updateTimeStats();
+  document.getElementById('next-time-btn').style.display = 'inline-block';
+  if (timeGameData.round >= timeGameData.totalRounds) document.getElementById('next-time-btn').textContent = 'See Results';
+}
+
+function updateTimeStats() {
+  document.getElementById('time-score').textContent = timeGameData.score;
+  document.getElementById('time-round').textContent = `${timeGameData.round}/${timeGameData.totalRounds}`;
+}
+
+// ============================================================
+// MODE SELECTION
+// ============================================================
+function selectMode(mode) {
+  console.log(`🎯 Mode selected: ${mode}`);
+  
+  // Hide all interfaces
+  document.getElementById('mode-selection').style.display = 'none';
+  document.getElementById('tts-interface').style.display = 'none';
+  document.getElementById('game-interface').style.display = 'none';
+  document.getElementById('synonyms-interface').style.display = 'none';
+  document.getElementById('picture-interface').style.display = 'none';
+  document.getElementById('mention-interface').style.display = 'none';
+  
+  const newInterfaces = ['crossword-interface', 'vocab-interface', 'number-interface', 'math-interface', 'boggle-interface', 'currency-interface', 'time-interface'];
+  newInterfaces.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+
+  if (mode === 'tts') {
+    document.getElementById('tts-interface').style.display = 'block';
+  } else if (mode === 'game') {
+    document.getElementById('game-interface').style.display = 'block';
+    if (!window.pronunciationGame) { window.pronunciationGame = new DangmePronunciationGame(); }
+    window.pronunciationGame.startNewGame();
+  } else if (mode === 'synonyms') {
+    document.getElementById('synonyms-interface').style.display = 'block';
+    if (!window.synonymsGame) { window.synonymsGame = new DangmeSynonymsGame(); }
+    window.synonymsGame.startNewGame();
+  } else if (mode === 'picture') {
+    document.getElementById('picture-interface').style.display = 'block';
+    if (!window.pictureGame) { window.pictureGame = new DangmePictureGame(); }
+    window.pictureGame.startNewGame();
+  } else if (mode === 'mention') {
+    document.getElementById('mention-interface').style.display = 'block';
+    if (!window.mentionGame) { window.mentionGame = new DangmeMentionGame(); }
+    window.mentionGame.startNewGame();
+  } else if (mode === 'crossword') {
+    document.getElementById('crossword-interface').style.display = 'block';
+    loadCrossword();
+  } else if (mode === 'time-seasons') {
+    document.getElementById('time-interface').style.display = 'block';
+    startTimeGame();
+  } else if (mode === 'vocab') {
+    document.getElementById('vocab-interface').style.display = 'block';
+    startVocabGame();
+  } else if (mode === 'number') {
+    document.getElementById('number-interface').style.display = 'block';
+    startNumberGame();
+  } else if (mode === 'math') {
+    document.getElementById('math-interface').style.display = 'block';
+    startMathGame();
+  } else if (mode === 'boggle') {
+    document.getElementById('boggle-interface').style.display = 'block';
+    startBoggle();
+  } else if (mode === 'currency') {
+    document.getElementById('currency-interface').style.display = 'block';
+    startCurrencyGame();
+  } else {
+    document.getElementById('mode-selection').style.display = 'block';
+  }
+}
+
+function switchToModeSelection() {
+  document.getElementById('tts-interface').style.display = 'none';
+  document.getElementById('game-interface').style.display = 'none';
+  document.getElementById('synonyms-interface').style.display = 'none';
+  document.getElementById('picture-interface').style.display = 'none';
+  document.getElementById('mention-interface').style.display = 'none';
+  ['crossword-interface', 'vocab-interface', 'number-interface', 'math-interface', 'boggle-interface', 'currency-interface', 'time-interface'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  document.getElementById('mode-selection').style.display = 'block';
+  if (window.pronunciationGame && window.pronunciationGame.currentAudio) {
+    window.pronunciationGame.currentAudio.pause();
+    window.pronunciationGame.currentAudio = null;
+  }
+  if (window.mentionGame) { window.mentionGame.stopRecording(); }
+}
+
+// ============================================================
+// TRANSLATION FUNCTIONS
+// ============================================================
+let currentOriginalText = '', currentTranslatedText = '', currentFromLanguage = '', currentToLanguage = '';
+
+function updateLanguageLabels() {
+  const fromLang = document.getElementById('fromLanguage').value;
+  const toLang = document.getElementById('toLanguage').value;
+  document.getElementById('originalLanguageLabel').textContent = fromLang === 'dangme' ? 'Dã́ngme:' : 'English:';
+  document.getElementById('translatedLanguageLabel').textContent = toLang === 'dangme' ? 'Dã́ngme:' : 'English:';
+}
+
+function switchLanguages() {
+  const fromLang = document.getElementById('fromLanguage');
+  const toLang = document.getElementById('toLanguage');
+  const temp = fromLang.value;
+  fromLang.value = toLang.value;
+  toLang.value = temp;
+  updateLanguageLabels();
+  if (currentOriginalText && currentTranslatedText) {
+    const tempText = currentOriginalText;
+    currentOriginalText = currentTranslatedText;
+    currentTranslatedText = tempText;
+    document.getElementById('originalText').textContent = currentOriginalText;
+    document.getElementById('translatedText').textContent = currentTranslatedText;
+    updatePronunciationButtons();
+  }
+}
+
+function useExample(text, language) {
+  document.getElementById('translationInput').value = text;
+  document.getElementById('fromLanguage').value = language === 'dangme' ? 'dangme' : 'english';
+  document.getElementById('toLanguage').value = language === 'dangme' ? 'english' : 'dangme';
+  updateLanguageLabels();
+  translateText();
+}
+
+function updatePronunciationButtons() {
+  const playOriginalBtn = document.getElementById('playOriginalBtn');
+  const playTranslatedBtn = document.getElementById('playTranslatedBtn');
+  if (currentOriginalText && currentOriginalText.trim()) playOriginalBtn.style.display = 'inline-flex';
+  else playOriginalBtn.style.display = 'none';
+  if (currentTranslatedText && currentTranslatedText.trim()) playTranslatedBtn.style.display = 'inline-flex';
+  else playTranslatedBtn.style.display = 'none';
+}
+
+async function playOriginalText() { if (!currentOriginalText || !currentOriginalText.trim()) return; await playTextWithTTS(currentOriginalText, currentFromLanguage, 'playOriginalBtn'); }
+async function playTranslatedText() { if (!currentTranslatedText || !currentTranslatedText.trim()) return; await playTextWithTTS(currentTranslatedText, currentToLanguage, 'playTranslatedBtn'); }
+
+async function playTextWithTTS(text, language, buttonId) {
+  const button = document.getElementById(buttonId);
+  try {
+    button.classList.add('pronouncing');
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    const response = await fetch('/api/translate/with-tts', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ text: text, gender: 'female', age_group: 'adult', language: language === 'dangme' ? 'dangme' : 'english' })
+    });
+    if (!response.ok) throw new Error('Failed to generate audio');
+    const audioBlob = await response.blob();
+    const audioUrl = URL.createObjectURL(audioBlob);
+    const audio = new Audio(audioUrl);
+    audio.onended = () => { button.classList.remove('pronouncing'); button.innerHTML = '<i class="fas fa-volume-up"></i>'; };
+    await audio.play();
+  } catch (error) { button.classList.remove('pronouncing'); button.innerHTML = '<i class="fas fa-volume-up"></i>'; showTranslationError('Could not play pronunciation'); }
+}
+
+function showTranslationError(message) {
+  const errorDiv = document.createElement('div');
+  errorDiv.style.position = 'fixed';
+  errorDiv.style.top = '20px';
+  errorDiv.style.right = '20px';
+  errorDiv.style.background = 'var(--error)';
+  errorDiv.style.color = 'white';
+  errorDiv.style.padding = '10px 15px';
+  errorDiv.style.borderRadius = '5px';
+  errorDiv.style.zIndex = '9999';
+  errorDiv.textContent = `❌ ${message}`;
+  document.body.appendChild(errorDiv);
+  setTimeout(() => { if (errorDiv.parentNode) errorDiv.parentNode.removeChild(errorDiv); }, 3000);
+}
+
+async function translateText() {
+  const text = document.getElementById('translationInput').value.trim();
+  const fromLang = document.getElementById('fromLanguage').value;
+  const toLang = document.getElementById('toLanguage').value;
+  if (!text) { showTranslationError('Please enter some text to translate'); return; }
+  try {
+    document.getElementById('translationResult').style.display = 'block';
+    document.getElementById('translatedText').innerHTML = '<em>Translating...</em>';
+    document.getElementById('originalText').textContent = text;
+    document.getElementById('playOriginalBtn').style.display = 'none';
+    document.getElementById('playTranslatedBtn').style.display = 'none';
+    currentFromLanguage = fromLang;
+    currentToLanguage = toLang;
+    const response = await fetch('/api/translate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ text: text, from_language: fromLang, to_language: toLang })
+    });
+    const data = await response.json();
+    if (data.success) {
+      currentOriginalText = text;
+      currentTranslatedText = data.translated_text;
+      document.getElementById('originalText').textContent = currentOriginalText;
+      document.getElementById('translatedText').textContent = currentTranslatedText;
+      updatePronunciationButtons();
+    } else { document.getElementById('translatedText').innerHTML = '<span style="color: #e74c3c;">❌ Error: Translation failed</span>'; }
+  } catch (error) { document.getElementById('translatedText').innerHTML = '<span style="color: #e74c3c;">❌ Error: Network error</span>'; }
+}
+
+async function translateWithTTS() {
+  const text = document.getElementById('translationInput').value.trim();
+  const fromLang = document.getElementById('fromLanguage').value;
+  const toLang = document.getElementById('toLanguage').value;
+  if (!text) { showTranslationError('Please enter some text to translate'); return; }
+  try {
+    document.getElementById('translationResult').style.display = 'block';
+    document.getElementById('translatedText').innerHTML = '<em>Translating and generating audio...</em>';
+    document.getElementById('audioPlayer').style.display = 'none';
+    document.getElementById('originalText').textContent = text;
+    document.getElementById('playOriginalBtn').style.display = 'none';
+    document.getElementById('playTranslatedBtn').style.display = 'none';
+    currentFromLanguage = fromLang;
+    currentToLanguage = toLang;
+    const transResponse = await fetch('/api/translate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ text: text, from_language: fromLang, to_language: toLang })
+    });
+    const transData = await transResponse.json();
+    if (!transData.success) { document.getElementById('translatedText').innerHTML = `<span style="color: #e74c3c;">❌ Translation error: ${transData.error}</span>`; return; }
+    currentOriginalText = text;
+    currentTranslatedText = transData.translated_text;
+    document.getElementById('originalText').textContent = currentOriginalText;
+    document.getElementById('translatedText').innerHTML = '<em>Generating audio...</em>';
+    const isDangme = toLang === 'dangme';
+    const ttsResponse = await fetch('/api/translate/with-tts', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ text: transData.translated_text, gender: 'female', age_group: 'adult', language: isDangme ? 'dangme' : 'english' })
+    });
+    if (!ttsResponse.ok) { document.getElementById('translatedText').innerHTML = '<span style="color: #e74c3c;">❌ Audio generation failed. Please try again.</span>'; return; }
+    const audioBlob = await ttsResponse.blob();
+    const audioUrl = URL.createObjectURL(audioBlob);
+    document.getElementById('translatedText').textContent = transData.translated_text;
+    const audioElement = document.getElementById('translationAudio');
+    audioElement.src = audioUrl;
+    document.getElementById('audioPlayer').style.display = 'block';
+    updatePronunciationButtons();
+    audioElement.play().catch(err => console.log('Auto-play blocked:', err));
+  } catch (error) { document.getElementById('translatedText').innerHTML = `<span style="color: #e74c3c;">❌ Error: ${error.message}</span>`; }
+}
+
+// ============================================================
+// OTHER FUNCTIONS
+// ============================================================
+function showSuccessMessage(message) {
+  const successMsg = document.getElementById('success-message');
+  successMsg.textContent = message;
+  successMsg.classList.add('show');
+  setTimeout(() => successMsg.classList.remove('show'), 3000);
+}
+
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard) { await navigator.clipboard.writeText(text); showSuccessMessage(`Copied: ${text}`); }
+    else { const textarea = document.createElement('textarea'); textarea.value = text; document.body.appendChild(textarea); textarea.select(); document.execCommand('copy'); document.body.removeChild(textarea); showSuccessMessage(`Copied: ${text}`); }
+  } catch (err) { showSuccessMessage('Failed to copy. Please try again.'); }
+}
+
+document.getElementById('tts-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const text = document.getElementById('text-input').value;
+  const speed = document.getElementById('speed-input').value;
+  const voiceType = document.getElementById('voice-type').value;
+  if (!text.trim()) { showSuccessMessage('Please enter some Dãngme text'); return; }
+  try {
+    const response = await fetch('/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, speed, voiceType })
+    });
+    if (response.ok) {
+      const blob = await response.blob();
+      const audioUrl = URL.createObjectURL(blob);
+      const audioPlayer = document.getElementById('audio-player');
+      audioPlayer.pause();
+      audioPlayer.currentTime = 0;
+      audioPlayer.src = audioUrl;
+      audioPlayer.load();
+      audioPlayer.play().catch(err => console.error('Playback error:', err));
+    } else { const errorData = await response.json(); showSuccessMessage(errorData.message || 'Error generating speech'); }
+  } catch (error) { showSuccessMessage('Network error. Please check your connection.'); }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('📄 DOM fully loaded');
+  initThemeSystem();
+  displayWelcomeMessage();
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const sidebar = document.getElementById('sidebar');
+  const sidebarClose = document.getElementById('sidebarClose');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+  sidebarToggle.addEventListener('click', () => { sidebar.classList.add('open'); sidebarOverlay.classList.add('open'); });
+  sidebarClose.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('open'); });
+  sidebarOverlay.addEventListener('click', () => { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('open'); });
+  document.querySelectorAll('.sidebar-section-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const content = header.nextElementSibling;
+      const isOpen = content.classList.contains('open');
+      document.querySelectorAll('.sidebar-section-content').forEach(s => { s.classList.remove('open'); s.style.maxHeight = '0'; });
+      document.querySelectorAll('.sidebar-section-header i').forEach(icon => { icon.classList.remove('fa-chevron-up'); icon.classList.add('fa-chevron-down'); });
+      if (!isOpen) { content.classList.add('open'); content.style.maxHeight = content.scrollHeight + 'px'; header.querySelector('i').classList.remove('fa-chevron-down'); header.querySelector('i').classList.add('fa-chevron-up'); }
+    });
+  });
+  updateLanguageLabels();
+  const translationInput = document.getElementById('translationInput');
+  if (translationInput) { translationInput.addEventListener('keydown', function(e) { if (e.ctrlKey && e.key === 'Enter') translateWithTTS(); else if (e.shiftKey && e.key === 'Enter') translateText(); }); }
+  console.log('✅ All systems initialized');
+});
+
+function displayWelcomeMessage() {
+  let fullName = localStorage.getItem('user_name') || 'A Nyɛ̃mĩ';
+  const welcomeMessage = document.getElementById('welcome-message');
+  if (welcomeMessage) { welcomeMessage.innerHTML = `Mo hee ye nyɛ̃mĩ, <strong>${fullName}</strong>! Wa nyã́ o he kɛ ba  nɛ̃ tsɛ ɔ nɔ̃ nɛ̃ o ngmãã.`; }
+}
+
+// ============================================================
+// PRONUNCIATION GAME
+// ============================================================
+class DangmePronunciationGame {
+  constructor() {
+    this.words = []; this.currentWord = null; this.options = []; this.score = 0; this.streak = 0;
+    this.currentRound = 0; this.totalRounds = 10; this.gameActive = false; this.currentAudio = null;
+    this.playWordBtn = document.getElementById('play-word-btn');
+    this.repeatWordBtn = document.getElementById('repeat-word-btn');
+    this.gameOptions = document.getElementById('game-options');
+    this.gameFeedback = document.getElementById('game-feedback');
+    this.gameScore = document.getElementById('game-score');
+    this.gameStreak = document.getElementById('game-streak');
+    this.gameRound = document.getElementById('game-round');
+    this.nextWordBtn = document.getElementById('next-word-btn');
+    this.newGameBtn = document.getElementById('new-game-btn');
+    this.currentWordDisplay = document.getElementById('current-word-display');
+    this.bindEvents();
+    this.loadGameWords();
+  }
+  async loadGameWords() {
+    try { const response = await fetch('/api/game/available-words'); if (response.ok) { const data = await response.json(); if (data.success) { this.words = data.words; } } } 
+    catch (error) { this.words = ['ba', 'be', 'bi', 'bo', 'bu', 'da', 'de', 'di', 'do', 'du']; }
+  }
+  bindEvents() {
+    if (this.playWordBtn) this.playWordBtn.addEventListener('click', () => this.playCurrentWord());
+    if (this.repeatWordBtn) this.repeatWordBtn.addEventListener('click', () => this.playCurrentWord());
+    if (this.newGameBtn) this.newGameBtn.addEventListener('click', () => this.startNewGame());
+    if (this.nextWordBtn) this.nextWordBtn.addEventListener('click', () => this.nextWord());
+  }
+  startNewGame() {
+    if (this.words.length === 0) { setTimeout(() => this.startNewGame(), 500); return; }
+    this.score = 0; this.streak = 0; this.currentRound = 0; this.gameActive = true;
+    this.updateStats(); this.nextWord();
+  }
+  nextWord() {
+    if (this.currentRound >= this.totalRounds) { this.endGame(); return; }
+    this.currentRound++;
+    this.currentWord = this.words[Math.floor(Math.random() * this.words.length)];
+    this.generateOptions(); this.displayOptions(); this.clearFeedback(); this.updateStats();
+    this.playWordBtn.style.display = 'inline-block'; this.repeatWordBtn.style.display = 'none';
+    this.nextWordBtn.style.display = 'none';
+    this.currentWordDisplay.textContent = 'Click "Play Word" to hear the word';
+  }
+  generateOptions() {
+    this.options = [this.currentWord];
+    while (this.options.length < 4) { let w = this.words[Math.floor(Math.random() * this.words.length)]; if (!this.options.includes(w)) this.options.push(w); }
+    this.options.sort(() => Math.random() - 0.5);
+  }
+  displayOptions() {
+    this.gameOptions.innerHTML = '';
+    this.options.forEach(option => { const div = document.createElement('div'); div.className = 'game-option'; div.textContent = option; div.onclick = () => this.checkAnswer(option); this.gameOptions.appendChild(div); });
+  }
+  async playCurrentWord() {
+    if (!this.currentWord) return;
+    try { const response = await fetch('/api/game/pronounce', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ word: this.currentWord }) });
+      if (response.ok) { const blob = await response.blob(); this.currentAudio = new Audio(URL.createObjectURL(blob)); this.currentAudio.onended = () => { this.playWordBtn.style.display = 'none'; this.repeatWordBtn.style.display = 'inline-block'; }; this.currentAudio.play(); } } 
+    catch (e) { console.error(e); }
+  }
+  checkAnswer(selected) {
+    if (!this.gameActive) return;
+    const isCorrect = selected === this.currentWord;
+    if (isCorrect) { this.score += 10; this.streak++; this.showFeedback('✓ Correct! Well done!', 'correct'); } 
+    else { this.streak = 0; this.showFeedback(`✗ Incorrect. The word was: ${this.currentWord}`, 'incorrect'); }
+    this.updateStats(); this.nextWordBtn.style.display = 'inline-block';
+    this.gameOptions.querySelectorAll('.game-option').forEach(opt => { opt.classList.add('disabled'); if (opt.textContent === this.currentWord) opt.classList.add('correct'); else if (opt.textContent === selected) opt.classList.add('incorrect'); });
+  }
+  endGame() {
+    this.gameActive = false; this.showFeedback(`Game Over! Final Score: ${this.score}`, 'info');
+    this.nextWordBtn.style.display = 'none';
+    if (window.showSuccessMessage) showSuccessMessage(`Game Over! You scored ${this.score}/100 🎉`);
+  }
+  updateStats() {
+    if (this.gameScore) this.gameScore.textContent = this.score;
+    if (this.gameStreak) this.gameStreak.textContent = this.streak;
+    if (this.gameRound) this.gameRound.textContent = `${this.currentRound}/${this.totalRounds}`;
+  }
+  showFeedback(msg, type) { if (this.gameFeedback) { this.gameFeedback.textContent = msg; this.gameFeedback.className = `game-feedback feedback-${type}`; } }
+  clearFeedback() { if (this.gameFeedback) { this.gameFeedback.textContent = 'Listen to the word and select the correct spelling'; this.gameFeedback.className = 'game-feedback'; } }
+}
+
+// ============================================================
+// SYNONYMS GAME
+// ============================================================
+class DangmeSynonymsGame {
+  constructor() {
+    this.targetWord = null; this.correctAnswer = null; this.options = []; this.score = 0; this.streak = 0;
+    this.currentRound = 0; this.totalRounds = 10; this.gameActive = false;
+    this.wordDisplay = document.getElementById('synonym-target-word');
+    this.optionsContainer = document.getElementById('synonyms-options');
+    this.feedbackElement = document.getElementById('synonyms-feedback');
+    this.scoreElement = document.getElementById('synonyms-score');
+    this.streakElement = document.getElementById('synonyms-streak');
+    this.roundElement = document.getElementById('synonyms-round');
+    this.nextBtn = document.getElementById('next-synonym-btn');
+    this.newGameBtn = document.getElementById('new-synonyms-game-btn');
+    if (this.nextBtn) this.nextBtn.addEventListener('click', () => this.nextQuestion());
+    if (this.newGameBtn) this.newGameBtn.addEventListener('click', () => this.startNewGame());
+  }
+  startNewGame() { this.score = 0; this.streak = 0; this.currentRound = 0; this.gameActive = true; this.updateStats(); this.nextQuestion(); this.newGameBtn.style.display = 'none'; }
+  async nextQuestion() {
+    if (this.currentRound >= this.totalRounds) { this.endGame(); return; }
+    this.currentRound++; this.updateStats(); this.clearFeedback(); this.nextBtn.style.display = 'none';
+    try { const response = await fetch('/api/game/synonyms/question'); const data = await response.json(); if (data.success) { this.targetWord = data.word; this.correctAnswer = data.correct_answer; this.options = data.options; this.displayQuestion(); } } 
+    catch (e) { console.error(e); }
+  }
+  displayQuestion() {
+    this.wordDisplay.textContent = this.targetWord; this.optionsContainer.innerHTML = '';
+    this.options.forEach(opt => { const btn = document.createElement('button'); btn.className = 'game-option'; btn.textContent = opt; btn.onclick = () => this.checkAnswer(opt); this.optionsContainer.appendChild(btn); });
+  }
+  checkAnswer(selected) {
+    if (!this.gameActive) return;
+    const isCorrect = selected === this.correctAnswer;
+    if (isCorrect) { this.score += 10; this.streak++; this.showFeedback('✓ Correct!', 'correct'); } 
+    else { this.streak = 0; this.showFeedback(`✗ Incorrect. It was: ${this.correctAnswer}`, 'incorrect'); }
+    this.updateStats(); this.nextBtn.style.display = 'inline-block';
+    this.optionsContainer.querySelectorAll('.game-option').forEach(btn => { btn.classList.add('disabled'); if (btn.textContent === this.correctAnswer) btn.classList.add('correct'); else if (btn.textContent === selected) btn.classList.add('incorrect'); });
+  }
+  endGame() { this.gameActive = false; this.showFeedback(`Game Over! Score: ${this.score}`, 'info'); this.newGameBtn.style.display = 'inline-block'; this.nextBtn.style.display = 'none'; }
+  updateStats() { if (this.scoreElement) this.scoreElement.textContent = this.score; if (this.streakElement) this.streakElement.textContent = this.streak; if (this.roundElement) this.roundElement.textContent = `${this.currentRound}/${this.totalRounds}`; }
+  showFeedback(msg, type) { this.feedbackElement.textContent = msg; this.feedbackElement.className = `game-feedback feedback-${type}`; }
+  clearFeedback() { this.feedbackElement.textContent = 'Select the correct synonym'; this.feedbackElement.className = 'game-feedback'; }
+}
+
+// ============================================================
+// MENTION GAME
+// ============================================================
+class DangmeMentionGame {
+  constructor() {
+    this.currentWord = null; this.score = 0; this.currentRound = 0; this.totalRounds = 10;
+    this.isRecording = false; this.mediaRecorder = null; this.audioChunks = [];
+    this.audioContext = null; this.analyser = null; this.animationId = null;
+    this.wordDisplay = document.getElementById('mention-target-word');
+    this.scoreElement = document.getElementById('mention-score');
+    this.roundElement = document.getElementById('mention-round');
+    this.feedbackElement = document.getElementById('mention-feedback');
+    this.recordBtn = document.getElementById('record-btn');
+    this.statusText = document.getElementById('recording-status');
+    this.pulse = document.getElementById('recording-pulse');
+    this.visualizerContainer = document.getElementById('visualizer-container');
+    this.canvas = document.getElementById('mention-visualizer');
+    this.nextBtn = document.getElementById('next-mention-btn');
+    this.newGameBtn = document.getElementById('new-mention-game-btn');
+    if (this.recordBtn) this.recordBtn.addEventListener('click', () => this.toggleRecording());
+    if (this.nextBtn) this.nextBtn.addEventListener('click', () => this.nextQuestion());
+    if (this.newGameBtn) this.newGameBtn.addEventListener('click', () => this.startNewGame());
+  }
+  startNewGame() { this.score = 0; this.currentRound = 0; this.updateStats(); this.nextQuestion(); this.newGameBtn.style.display = 'none'; }
+  async nextQuestion() {
+    if (this.currentRound >= this.totalRounds) { this.endGame(); return; }
+    this.currentRound++; this.updateStats(); this.clearFeedback(); this.nextBtn.style.display = 'none';
+    try { const response = await fetch('/api/game/mention/question'); const data = await response.json(); if (data.success) { this.currentWord = data.word; this.wordDisplay.textContent = this.currentWord; } } 
+    catch (e) { console.error(e); }
+  }
+  async playTargetAudio() { if (!this.currentWord) return; const audio = new Audio(`/static/audio_files/${this.currentWord}.wav`); audio.play().catch(e => console.error(e)); }
+  async toggleRecording() { if (this.isRecording) this.stopRecording(); else await this.startRecording(); }
+  async startRecording() {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { this.showFeedback('Microphone access not available.', 'incorrect'); return; }
+      if (!window.isSecureContext) { this.showFeedback('Secure connection required for microphone.', 'incorrect'); return; }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (typeof MediaRecorder === 'undefined') { throw new Error('MediaRecorderNotSupported'); }
+      let mimeType = ''; const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']; for (const type of types) { if (MediaRecorder.isTypeSupported(type)) { mimeType = type; break; } }
+      this.mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
+      this.audioChunks = [];
+      this.mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) this.audioChunks.push(e.data); };
+      this.mediaRecorder.onstop = () => { const audioBlob = new Blob(this.audioChunks, { type: mimeType || 'audio/wav' }); this.sendAudioForComparison(audioBlob); stream.getTracks().forEach(track => track.stop()); };
+      this.mediaRecorder.start(); this.isRecording = true; this.updateUI(true); this.startVisualizer(stream);
+    } catch (err) { console.error(err); this.showFeedback('Microphone error. Please try again.', 'incorrect'); this.isRecording = false; this.updateUI(false); }
+  }
+  stopRecording() { if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') this.mediaRecorder.stop(); this.isRecording = false; this.updateUI(false); this.stopVisualizer(); }
+  updateUI(isRecording) { if (this.pulse) this.pulse.style.display = isRecording ? 'block' : 'none'; if (this.statusText) this.statusText.textContent = isRecording ? 'Recording...' : 'Click to start recording'; if (this.visualizerContainer) this.visualizerContainer.style.display = isRecording ? 'block' : 'none'; if (this.recordBtn) { this.recordBtn.classList.toggle('btn-danger', !isRecording); this.recordBtn.classList.toggle('btn-secondary', isRecording); } }
+  startVisualizer(stream) {
+    try { this.audioContext = new (window.AudioContext || window.webkitAudioContext)(); if (this.audioContext.state === 'suspended') this.audioContext.resume(); const src = this.audioContext.createMediaStreamSource(stream); this.analyser = this.audioContext.createAnalyser(); src.connect(this.analyser); this.analyser.fftSize = 256; const bufferLength = this.analyser.frequencyBinCount; const dataArray = new Uint8Array(bufferLength); const ctx = this.canvas.getContext('2d'); const draw = () => { if (!this.isRecording) return; this.animationId = requestAnimationFrame(draw); this.analyser.getByteFrequencyData(dataArray); ctx.fillStyle = '#f8f9fa'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height); const barWidth = (this.canvas.width / bufferLength) * 2.5; let barHeight; let x = 0; for (let i = 0; i < bufferLength; i++) { barHeight = dataArray[i] / 2; ctx.fillStyle = '#3498db'; ctx.fillRect(x, this.canvas.height - barHeight, barWidth, barHeight); x += barWidth + 1; } }; draw(); } 
+    catch (err) { console.error('Visualizer failed:', err); }
+  }
+  stopVisualizer() { if (this.animationId) cancelAnimationFrame(this.animationId); if (this.audioContext) this.audioContext.close(); }
+  async sendAudioForComparison(blob) { const reader = new FileReader(); reader.readAsDataURL(blob); reader.onloadend = async () => { const base64Audio = reader.result; this.statusText.textContent = 'Analyzing...'; try { const response = await fetch('/api/game/mention/compare', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ word: this.currentWord, audio: base64Audio }) }); const result = await response.json(); this.displayResult(result); } catch (e) { console.error(e); } }; }
+  displayResult(res) { this.statusText.textContent = 'Click to start recording'; if (res.is_correct) { this.score += Math.round(res.accuracy_score); this.showFeedback(`✅ Correct! Accuracy: ${res.accuracy_score}%`, 'correct'); } else { this.showFeedback(`❌ Incorrect. ${res.pitch_feedback}`, 'incorrect'); } this.updateStats(); this.nextBtn.style.display = 'inline-block'; }
+  endGame() { this.wordDisplay.textContent = 'Game Over!'; this.showFeedback(`Final Score: ${this.score}`, 'correct'); this.newGameBtn.style.display = 'inline-block'; this.nextBtn.style.display = 'none'; }
+  updateStats() { this.scoreElement.textContent = this.score; this.roundElement.textContent = `${this.currentRound}/${this.totalRounds}`; }
+  showFeedback(msg, type) { this.feedbackElement.textContent = msg; this.feedbackElement.style.color = type === 'correct' ? '#27ae60' : '#e74c3c'; }
+  clearFeedback() { this.feedbackElement.textContent = 'Listen and repeat the word above...'; this.feedbackElement.style.color = '#666'; }
+}
+
+// ============================================================
+// PICTURE GAME
+// ============================================================
+class DangmePictureGame {
+  constructor() {
+    this.currentQuestion = null; this.score = 0; this.streak = 0; this.currentRound = 0; this.totalRounds = 10; this.gameActive = false;
+    this.roundElement = document.getElementById('picture-round');
+    this.scoreElement = document.getElementById('picture-score');
+    this.streakElement = document.getElementById('picture-streak');
+    this.loadingIndicator = document.getElementById('picture-loading');
+    this.gameImage = document.getElementById('picture-game-image');
+    this.placeholder = document.getElementById('picture-placeholder');
+    this.placeholderEnglish = document.getElementById('picture-placeholder-english');
+    this.placeholderDangme = document.getElementById('picture-placeholder-dangme');
+    this.categoryTag = document.getElementById('picture-category-tag');
+    this.optionsContainer = document.getElementById('picture-options');
+    this.feedbackElement = document.getElementById('picture-feedback');
+    this.nextBtn = document.getElementById('next-picture-btn');
+    this.newGameBtn = document.getElementById('new-picture-game-btn');
+    if (this.nextBtn) this.nextBtn.addEventListener('click', () => this.nextQuestion());
+    if (this.newGameBtn) this.newGameBtn.addEventListener('click', () => this.startNewGame());
+  }
+  startNewGame() { this.score = 0; this.streak = 0; this.currentRound = 0; this.gameActive = true; this.updateStats(); this.nextQuestion(); this.newGameBtn.style.display = 'none'; }
+  async nextQuestion() {
+    if (this.currentRound >= this.totalRounds) { this.endGame(); return; }
+    this.currentRound++; this.updateStats(); this.clearFeedback(); this.nextBtn.style.display = 'none';
+    this.loadingIndicator.style.display = 'block'; this.gameImage.style.display = 'none'; this.placeholder.style.display = 'none'; this.optionsContainer.innerHTML = '';
+    try { const response = await fetch('/api/picture-game/question'); const data = await response.json(); if (data.success) { this.currentQuestion = data.question; this.displayQuestion(); } } 
+    catch (e) { console.error(e); }
+  }
+  displayQuestion() {
+    const q = this.currentQuestion;
+    this.gameImage.src = `/static/game_images/${q.image_filename}`;
+    this.gameImage.onload = () => { this.loadingIndicator.style.display = 'none'; this.gameImage.style.display = 'block'; };
+    this.gameImage.onerror = () => { this.loadingIndicator.style.display = 'none'; this.placeholder.style.display = 'block'; this.placeholderEnglish.textContent = q.english; this.placeholderDangme.textContent = q.dangme; };
+    this.categoryTag.textContent = q.category.toUpperCase();
+    this.optionsContainer.innerHTML = '';
+    q.options.forEach(opt => { const btn = document.createElement('button'); btn.className = 'game-option'; btn.textContent = opt; btn.onclick = () => this.checkAnswer(opt); this.optionsContainer.appendChild(btn); });
+  }
+  checkAnswer(selected) {
+    if (!this.gameActive) return;
+    const isCorrect = selected === this.currentQuestion.dangme;
+    if (isCorrect) { this.score += 10; this.streak++; this.showFeedback('✓ Correct!', 'correct'); } 
+    else { this.streak = 0; this.showFeedback(`✗ Incorrect. It was: ${this.currentQuestion.dangme}`, 'incorrect'); }
+    this.updateStats(); this.nextBtn.style.display = 'inline-block';
+    this.optionsContainer.querySelectorAll('.game-option').forEach(btn => { btn.classList.add('disabled'); if (btn.textContent === this.currentQuestion.dangme) btn.classList.add('correct'); else if (btn.textContent === selected) btn.classList.add('incorrect'); });
+  }
+  endGame() { this.gameActive = false; this.showFeedback(`Game Over! Score: ${this.score}`, 'info'); this.newGameBtn.style.display = 'inline-block'; this.nextBtn.style.display = 'none'; }
+  updateStats() { this.scoreElement.textContent = this.score; this.streakElement.textContent = this.streak; this.roundElement.textContent = `${this.currentRound}/${this.totalRounds}`; }
+  showFeedback(msg, type) { this.feedbackElement.textContent = msg; this.feedbackElement.className = `game-feedback feedback-${type}`; }
+  clearFeedback() { this.feedbackElement.textContent = 'Select the correct name'; this.feedbackElement.className = 'game-feedback'; }
+}
+
+// Initialize pronunciation game
+window.pronunciationGame = new DangmePronunciationGame();
+window.synonymsGame = new DangmeSynonymsGame();
+window.pictureGame = new DangmePictureGame();
+window.mentionGame = new DangmeMentionGame();
+</script>
+</body>
+</html>

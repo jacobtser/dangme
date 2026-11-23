@@ -1,0 +1,172 @@
+from .rules import DangmeRuleTranslator
+from .numbers import DangmeNumberTranslator
+import os
+import sys
+
+# Use the new trained MarianMT model via inference.py
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from config import BEST_MODEL_DIR
+from inference import Translator as NewTranslator
+
+class TranslationService:
+    def __init__(self, 
+                 corpus_path='MODEL TRAINER.json'):
+        self.rules = DangmeRuleTranslator(corpus_path)
+        self.numbers = DangmeNumberTranslator()
+        self._neural = None
+        
+    def _get_neural(self):
+        if self._neural is None:
+            try:
+                model_dir = BEST_MODEL_DIR
+                if os.path.exists(os.path.join(model_dir, "config.json")):
+                    t = NewTranslator(model_dir=model_dir)
+                    t.load()
+                    self._neural = t
+            except Exception as e:
+                print(f"Neural model unavailable: {e}")
+        return self._neural
+        
+    def _num_to_english(self, n):
+        if isinstance(n, str):
+            if '.' in n:
+                parts = n.split('.')
+                return f"{self._num_to_english(parts[0])} point " + " ".join(self._num_to_english(d) for d in parts[1])
+            try:
+                n = int(n)
+            except ValueError:
+                return n
+                
+        if n < 0:
+            return f"minus {self._num_to_english(abs(n))}"
+        if n == 0:
+            return "zero"
+            
+        ones = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+        tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+        
+        if n < 20:
+            return ones[n]
+        if n < 100:
+            return tens[n // 10] + ("-" + ones[n % 10] if n % 10 != 0 else "")
+        if n < 1000:
+            return ones[n // 100] + " hundred" + (" and " + self._num_to_english(n % 100) if n % 10 != 0 else "")
+
+        english_magnitudes = [
+            "thousand", "million", "billion", "trillion", "quadrillion",
+            "quintillion", "sextillion", "septillion", "octillion", "nonillion",
+            "decillion", "undecillion", "duodecillion", "tredecillion", "quattuordecillion",
+            "quindecillion", "sexdecillion", "septendecillion", "octodecillion", "novemdecillion",
+            "vigintillion"
+        ]
+        k = 0
+        mag = 1000
+        while mag * 1000 <= n:
+            mag *= 1000
+            k += 1
+        if k >= len(english_magnitudes):
+            return str(n)
+        result = f"{self._num_to_english(n // mag)} {english_magnitudes[k]}"
+        if n % mag != 0:
+            result += f" {self._num_to_english(n % mag)}"
+        return result
+
+    def translate(self, text, from_lang='auto', to_lang='english'):
+        if not text or not text.strip():
+            return ""
+            
+        text = text.strip()
+        
+        if self.numbers.is_number(text):
+            if to_lang == 'dangme':
+                return self.numbers.translate(text)
+            else:
+                return self._num_to_english(text)
+            
+        if from_lang == 'auto':
+            words = text.lower().split()
+            dangme_words = set(self.rules.translations.get('dangme_to_english', {}).keys())
+            dangme_matches = sum(1 for w in words if w in dangme_words)
+            if dangme_matches > 0:
+                from_lang = 'dangme'
+                to_lang = 'english'
+            else:
+                from_lang = 'english'
+                to_lang = 'dangme'
+
+        # Process translation with numbers using placeholders
+        import re
+        num_matches = re.findall(r'\d+\.\d+|\d+', text)
+        if num_matches:
+            temp_text = text
+            placeholders = []
+            for idx, num in enumerate(num_matches):
+                placeholder = f"numplaceholder{idx}"
+                placeholders.append((placeholder, num))
+                temp_text = temp_text.replace(num, placeholder, 1)
+                
+            translated_temp = self._translate_internal(temp_text, from_lang, to_lang)
+            
+            # Clean up brackets around placeholders
+            for placeholder, _ in placeholders:
+                translated_temp = re.sub(r'\[\s*' + re.escape(placeholder) + r'\s*\]', placeholder, translated_temp, flags=re.IGNORECASE)
+                
+            # Restore translated numbers
+            for placeholder, original_num in placeholders:
+                if to_lang == 'dangme':
+                    translated_num = self.numbers.translate(original_num)
+                else:
+                    translated_num = self._num_to_english(original_num)
+                
+                pattern = re.compile(re.escape(placeholder), re.IGNORECASE)
+                translated_temp = pattern.sub(translated_num, translated_temp)
+                
+            return translated_temp
+        else:
+            return self._translate_internal(text, from_lang, to_lang)
+
+    def _translate_internal(self, text, from_lang, to_lang):
+        # The trained MarianMT model is English -> Dangme only; there is no
+        # reverse checkpoint, and the `direction` flag is just metadata (it
+        # does not switch the model). So we only use the neural model when we
+        # are translating *into* Dangme. Feeding Dangme text into it returns
+        # nonsense, so Dangme -> English goes through the dictionary below.
+        if from_lang != 'dangme':
+            neural = self._get_neural()
+            if neural:
+                try:
+                    result = neural.translate(text, direction="en2dag")
+                    if result and result.get('translation') and result['translation'] != text:
+                        return result['translation']
+                except Exception:
+                    pass
+
+        if from_lang == 'dangme':
+            result = self.rules.translate_dangme_to_english(text)
+            return result if result else text
+        else:
+            result = self.rules.translate_english_to_dangme(text)
+            return result if result else text
+
+
+    def find_similar_words(self, word, language='dangme'):
+        if language == 'dangme':
+            dictionary = self.rules.translations['dangme_to_english'].keys()
+        else:
+            dictionary = self.rules.translations['english_to_dangme'].keys()
+            
+        from difflib import get_close_matches
+        return get_close_matches(word.lower(), dictionary, n=5, cutoff=0.6)
+
+    def add_translation(self, dangme, english):
+        return self.rules.add_translation(dangme, english)
+
+# Global singleton
+_service = None
+
+def get_translator_service():
+    global _service
+    if _service is None:
+        _service = TranslationService()
+    return _service

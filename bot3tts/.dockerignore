@@ -1,0 +1,31 @@
+__pycache__
+*.pyc
+*.pyo
+.env
+.env.*
+.git
+.gitignore
+.github
+*.md
+tests/
+# Private Orature provenance: never ship this in an image or public bundle.
+data/orature_provenance.json
+test_*.py
+.pytest_cache/
+audio_cache/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+instance/
+.idea/
+.vscode/
+node_modules/
+bot11-web/node_modules/
+bot11-web/.next/
+bot11-web/tsconfig.tsbuildinfo
+checkpoints/
+calude/
+.DS_Store
+Dangme Phonetics.xlsx
+DANGME TTS SOFTWARE.xlsx

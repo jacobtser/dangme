@@ -1,0 +1,21 @@
+.aider*
+.env
+tunnel-url.txt
+node_modules/
+.next/
+checkpoints/
+calude/
+instance/
+audio_cache/
+*.log
+__pycache__/
+*.pyc
+DANGME TTS SOFTWARE.xlsx
+# Private Orature provenance: keep the real file out of public commits.
+data/orature_provenance.json
+
+# Kept out of git (too large / local-only / build output)
+models_professional/best_translator.pt
+.claude/settings.local.json
+english_tts_cache/
+bot11-web/native-keyboard/android/build-manual/

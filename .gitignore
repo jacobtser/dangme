@@ -1,0 +1,4 @@
+# Secrets
+.env
+*.githubtoken.json
+platform-ops/.env.githubtoken.json

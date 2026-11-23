@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orature — Stories of Kenney Nyanya</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <meta name="theme-color" content="#8B6543">
+  <style>
+    :root {
+      --primary: #23303e;
+      --primary-dark: #16202b;
+      --accent: #c25a2b;
+      --accent-2: #a8431c;
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --line: #e7dfd2;
+      --line-strong: #d8cbb6;
+      --muted: #6b6153;
+      --text: #241f18;
+      --gold: #a9791c;
+      --success: #2e7d32;
+      --radius: 14px;
+      --font: 'Times New Roman', Times, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* Form controls do not inherit the body font — force Times New Roman
+       everywhere so Dangme diacritics render the same as the rest of the app.
+       (Font Awesome <i> icons keep their own font.) */
+    button, input, select, textarea, optgroup, option,
+    .btn, .back-btn, .ot-chip, .ot-search {
+      font-family: var(--font);
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #1f2d3d, #2c3e50);
+      color: #fff;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+    }
+    .topbar .back-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .topbar .back-btn:hover { background: rgba(255,255,255,0.25); }
+    .topbar h1 { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; }
+    .topbar h1 i { color: var(--accent); margin-right: 8px; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; }
+
+    .hero { margin-bottom: 18px; }
+    .hero .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .hero h2 { font-size: 1.9rem; font-weight: 800; margin-top: 2px; }
+    .hero p { color: var(--muted); margin-top: 6px; max-width: 720px; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      margin-bottom: 18px;
+    }
+    .ot-search {
+      flex: 0 1 260px;
+      min-width: 180px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    .ot-search:focus { outline: none; border-color: var(--accent); }
+    .ot-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ot-chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ot-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .ot-chip.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .ot-body {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* ---- story list ---- */
+    .ot-list { display: block; }
+    .ot-story {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      transition: all 0.15s;
+    }
+    .ot-story:hover { border-color: var(--line-strong); box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+    .ot-story.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194,90,43,0.12); }
+    .ot-story .ot-ico {
+      flex: 0 0 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: #f5efe5;
+      color: var(--accent);
+      font-size: 0.95rem;
+    }
+    .ot-story .ot-meta { display: block; min-width: 0; }
+    .ot-story .ot-title { display: block; font-weight: 700; font-size: 1rem; line-height: 1.25; }
+    .ot-story .ot-sub { display: block; color: var(--accent); font-size: 0.92rem; }
+    .ot-story .ot-tags-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .ot-mini {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 7px;
+      color: var(--muted);
+      background: #fff;
+    }
+
+    /* ---- status badges ---- */
+    .ot-badge {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-radius: 999px;
+      padding: 2px 8px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .st-final   { background: rgba(46,125,50,0.12);  color: var(--success); border-color: rgba(46,125,50,0.35); }
+    .ot-mini.st-final, .ot-mini.st-draft, .ot-badge.st-draft { border-color: currentColor; }
+    .st-draft   { color: var(--gold); background: rgba(169,121,28,0.1); }
+    .ot-badge.st-draft { background: #fbf3df; border-color: #e6d29a; }
+    .st-pending, .ot-mini.st-pending { color: var(--muted); }
+    .st-missing { color: var(--muted); }
+    .ot-mini.st-pending, .ot-mini.st-final { background: #fff; }
+    .ot-mini.st-final { color: var(--success); border-color: rgba(46,125,32,0.35); }
+    .ot-mini.st-draft { color: var(--gold); border-color: rgba(169,121,28,0.4); }
+    .ot-mini.st-missing { color: var(--muted); }
+
+    /* ---- reader ---- */
+    .ot-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      overflow: hidden;
+    }
+    .ot-head { padding: 18px; border-bottom: 1px solid var(--line); background: #fbf8f3; }
+    .ot-head h3 { font-size: 1.4rem; font-weight: 800; }
+    .ot-head .ot-head-sub { color: var(--accent); font-size: 1.08rem; }
+    .ot-head .ot-byline { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .ot-head .ot-tags-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .ot-reader-body { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+
+    audio { width: 100%; border-radius: 10px; }
+
+    .ot-moral {
+      border: 1px solid rgba(169,121,28,0.4);
+      background: #fdf6e6;
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .ot-moral .ot-moral-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .ot-moral p:last-child { margin-top: 4px; }
+
+    /* ---- transcript ---- */
+    .ot-transcript { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .ot-transcript-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .ot-transcript-bar .ot-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .ot-viewbtns { display: flex; gap: 4px; }
+    .ot-view-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ot-view-btn:hover { color: var(--text); }
+    .ot-view-btn.active { background: #fbe9dd; color: var(--accent); }
+
+    .ot-transcript-body { padding: 16px; }
+
+    .ot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 22px;
+      row-gap: 12px;
+      align-items: start;
+    }
+    .ot-colhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .ot-transcript-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .ot-view-switch { display: flex; gap: 4px; }
+    .dialect { font-family: var(--font); }
+    .ot-line { line-height: 1.55; color: var(--text); overflow-wrap: anywhere; }
+    .ot-note { color: var(--muted); font-size: 0.92rem; }
+    .ot-empty { display: block; }
+
+    .ot-badge {
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 2px 8px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .ot-badge.st-final { color: var(--success); border-color: rgba(46,125,32,0.4); background: #f1f8f1; }
+    .ot-badge.st-draft { color: var(--gold); border-color: rgba(169,121,28,0.4); background: #fdf6e6; }
+
+    .ot-placeholder { padding: 44px 18px; text-align: center; color: var(--muted); }
+    .ot-placeholder .ot-ph-ico {
+      font-size: 1.9rem;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 10px;
+    }
+    .ot-placeholder strong { display: block; color: var(--text); font-size: 1.05rem; }
+
+    .ot-error { color: #b3261e; font-size: 0.95rem; margin-bottom: 12px; }
+    .ot-spinner {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      border: 3px solid var(--line);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: ot-spin 0.8s linear infinite;
+    }
+    @keyframes ot-spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 880px) {
+      .ot-body { grid-template-columns: 1fr; }
+      .hero h2 { font-size: 1.6rem; }
+    }
+    @media (max-width: 560px) {
+      .topbar { padding: 10px 12px; gap: 10px; }
+      .topbar h1 { font-size: 17px; }
+      .ot-grid { column-gap: 12px; row-gap: 10px; }
+      .ot-line { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <button class="back-btn" onclick="location.href='/app'"><i class="fas fa-arrow-left"></i> Back</button>
+    <h1><i class="fas fa-book-open"></i> Orature</h1>
+  </div>
+
+  <div class="container">
+    <div class="hero">
+      <div class="eyebrow">Stories of Kenney Nyanya</div>
+      <h2>Orature</h2>
+      <p>
+        Dangme folk stories and songs told by the storyteller Kenney Nyanya. Listen, then read
+        along with the <strong>Dangme</strong> text and its <strong>English</strong> translation
+        side by side.
+      </p>
+    </div>
+
+    <div class="controls">
+      <input id="otSearch" class="ot-search" type="search" placeholder="Search stories…" autocomplete="off" aria-label="Search stories">
+    </div>
+
+    <div id="otError" class="ot-error" hidden></div>
+
+    <div class="ot-body">
+      <aside id="otList" class="ot-list"></aside>
+      <section id="otReader"></section>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var state = { stories: [], query: "", selected: null, detail: null, view: "both" };
+
+    var STATUS = {
+      final:   { label: "Final",   cls: "st-final" },
+      draft:   { label: "Draft",   cls: "st-draft" },
+      pending: { label: "Pending", cls: "st-pending" },
+      missing: { label: "Missing", cls: "st-missing" }
+    };
+
+    function $(id) { return document.getElementById(id); }
+
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function statusOf(t) { return STATUS[(t && t.status) || "missing"] || STATUS.missing; }
+
+    function mediaUrl(rel) { return rel ? "/orature/" + rel : ""; }
+
+    function lines(text) {
+      return String(text || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+
+    /* ---------- story list ---------- */
+
+    function renderList() {
+      var q = state.query.trim().toLowerCase();
+      var items = state.stories.filter(function (s) {
+        if (!q) return true;
+        return String(s.title || "").toLowerCase().indexOf(q) !== -1 ||
+               String(s.title_dangme || "").toLowerCase().indexOf(q) !== -1;
+      });
+
+      if (!items.length) {
+        $("otList").innerHTML =
+          '<div class="ot-placeholder"><i class="fas fa-magnifying-glass ot-ph-ico"></i>' +
+          "<strong>Nothing matches</strong>Try another word.</div>";
+        return;
+      }
+
+      $("otList").innerHTML = items.map(function (s) {
+        var d = statusOf(s.transcripts && s.transcripts.dangme);
+        var e = statusOf(s.transcripts && s.transcripts.english);
+        var sub = (s.title_dangme && s.title_dangme !== s.title)
+          ? '<span class="ot-sub">' + esc(s.title_dangme) + "</span>" : "";
+        return '<button type="button" class="ot-story' + (s.id === state.selected ? " active" : "") +
+          '" data-story="' + esc(s.id) + '">' +
+            '<span class="ot-ico"><i class="fas fa-headphones"></i></span>' +
+            '<span class="ot-meta">' +
+              '<span class="ot-title">' + esc(s.title) + "</span>" + sub +
+              '<span class="ot-tags-row">' +
+                '<span class="ot-mini ' + d.cls + '">Dangme</span>' +
+                '<span class="ot-mini ' + e.cls + '">English</span>' +
+              "</span>" +
+            "</span>" +
+          "</button>";
+      }).join("");
+    }
+
+    /* ---------- reader ---------- */
+
+    function colhead(lang, t) {
+      var st = statusOf(t);
+      return '<div class="ot-colhead"><span>' + esc(lang) + "</span>" +
+        '<span class="ot-badge ' + st.cls + '">' + esc(st.label) + "</span></div>";
+    }
+
+    function cell(lang, text, i, len) {
+      if (text !== undefined) {
+        return '<p class="ot-line' + (lang === "dangme" ? " dialect" : "") + '">' + esc(text) + "</p>";
+      }
+      if (i === 0 && len === 0) {
+        return '<p class="ot-note">' + (lang === "dangme"
+          ? "The Dangme transcription has not been added yet."
+          : "The English translation has not been added yet.") + "</p>";
+      }
+      return '<span class="ot-empty" aria-hidden="true"></span>';
+    }
+
+    function transcriptHTML() {
+      var d = state.detail;
+      var dangme = d.transcripts && d.transcripts.dangme;
+      var english = d.transcripts && d.transcripts.english;
+
+      if (state.view === "dangme" || state.view === "english") {
+        var t = state.view === "dangme" ? dangme : english;
+        var ls = lines(t && t.text);
+        var body = ls.length
+          ? ls.map(function (l) { return '<p class="ot-line">' + esc(l) + "</p>"; }).join("")
+          : '<p class="ot-note">' + (state.view === "dangme"
+              ? "The Dangme transcription has not been added yet."
+              : "The English translation has not been added yet.") + "</p>";
+        return '<div class="ot-grid"><div style="grid-column:1 / -1">' + colhead(
+          state.view === "dangme" ? "Dangme" : "English", t) + body + "</div></div>";
+      }
+
+      var dl = lines(dangme && dangme.text);
+      var el = lines(english && english.text);
+      var rows = Math.max(dl.length, el.length, 1);
+      var cells = colhead("Dangme", dangme) + colhead("English", english);
+      for (var i = 0; i < rows; i++) {
+        cells += cell("dangme", dl[i], i, dl.length);
+        cells += cell("english", el[i], i, el.length);
+      }
+      return '<div class="ot-grid">' + cells + "</div>";
+    }
+
+    function renderReader() {
+      var box = $("otReader");
+
+      if (!state.selected) {
+        box.innerHTML = '<div class="ot-card"><div class="ot-placeholder">' +
+          '<i class="fas fa-book-open ot-ph-ico"></i><strong>Choose a story</strong>' +
+          "Pick a title on the left to listen and read along in Dangme and English.</div></div>";
+        return;
+      }
+
+      if (!state.detail) {
+        box.innerHTML = '<div class="ot-card"><div class="ot-placeholder"><span class="ot-spinner"></span></div></div>';
+        return;
+      }
+
+      var d = state.detail;
+      var html = '<div class="ot-card">';
+      html += '<div class="ot-head">';
+      html += "<h3>" + esc(d.title) + "</h3>";
+      if (d.title_dangme && d.title_dangme !== d.title) {
+        html += '<div class="ot-head-sub">' + esc(d.title_dangme) + "</div>";
+      }
+      html += '<div class="ot-byline">Told by <strong>' + esc(d.storyteller || "Kenney Nyanya") + "</strong></div>";
+      html += "</div>";
+
+      html += '<div class="ot-reader-body">';
+
+      if (d.media && d.media.audio) {
+        html += '<audio controls preload="none" src="' + esc(mediaUrl(d.media.audio)) + '"></audio>';
+      } else {
+        html += '<p class="ot-note">Audio coming soon.</p>';
+      }
+
+      if (d.moral) {
+        html += '<div class="ot-moral"><div class="ot-moral-label">Moral of the story</div>' +
+          "<p>" + esc(d.moral) + "</p></div>";
+      }
+
+      html += '<div class="ot-transcript">';
+      html += '<div class="ot-transcript-bar"><span class="ot-transcript-label">Transcript</span>' +
+        '<span class="ot-view-switch">' +
+          '<button type="button" class="ot-view-btn' + (state.view === "both" ? " active" : "") + '" data-view="both">Side by side</button>' +
+          '<button type="button" class="ot-view-btn' + (state.view === "dangme" ? " active" : "") + '" data-view="dangme">Dangme</button>' +
+          '<button type="button" class="ot-view-btn' + (state.view === "english" ? " active" : "") + '" data-view="english">English</button>' +
+        "</span></div>";
+      html += '<div class="ot-transcript-body">' + transcriptHTML() + "</div>";
+      html += "</div>";
+
+      html += "</div></div>";
+      box.innerHTML = html;
+    }
+
+    /* ---------- data ---------- */
+
+    function loadStories() {
+      fetch("/api/orature/stories", { credentials: "same-origin" })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          state.stories = (data && data.stories) || [];
+          renderList();
+          renderReader();
+        })
+        .catch(function () { showError("Could not load the stories."); });
+    }
+
+    function openStory(id) {
+      state.selected = id;
+      state.detail = null;
+      renderList();
+      renderReader();
+      if (window.innerWidth < 880) {
+        $("otReader").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      fetch("/api/orature/story/" + encodeURIComponent(id), { credentials: "same-origin" })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.success && data.story) {
+            state.detail = data.story;
+            renderReader();
+          } else {
+            showError("Could not open that story.");
+          }
+        })
+        .catch(function () { showError("Could not open that story."); });
+    }
+
+    function showError(msg) {
+      var el = $("otError");
+      el.textContent = msg;
+      el.hidden = false;
+    }
+
+    /* ---------- events ---------- */
+
+    document.addEventListener("click", function (ev) {
+      var storyBtn = ev.target.closest("[data-story]");
+      if (storyBtn) { openStory(storyBtn.getAttribute("data-story")); return; }
+
+      var viewBtn = ev.target.closest("[data-view]");
+      if (viewBtn) {
+        state.view = viewBtn.getAttribute("data-view");
+        renderReader();
+      }
+    });
+
+    $("otSearch").addEventListener("input", function (ev) {
+      state.query = ev.target.value;
+      renderList();
+    });
+
+    loadStories();
+  })();
+  </script>
+</body>
+</html>

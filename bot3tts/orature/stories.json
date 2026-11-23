@@ -1,0 +1,316 @@
+{
+  "stories": [
+    {
+      "id": "tsitsi-kaka-dodom",
+      "slug": "tsitsi-kaka-dodom",
+      "title": "Tsítsí Kaka Dódó",
+      "title_dangme": "Tsítsí Kaka Dódó",
+      "storyteller": "Kene Nyã́nyã́-Kenney Nyanya",
+      "tags": [
+        "folktale",
+        "humour"
+      ],
+      "moral": "",
+      "media": {
+        "audio": "audio/tsitsi-kaka-dodom.mp3",
+        "transcript_dangme": "transcriptions/tsitsi-kaka-dodom.dangme.txt",
+        "transcript_english": "transcriptions/tsitsi-kaka-dodom.english.txt",
+        "subtitles_dangme": "transcriptions/tsitsi-kaka-dodom.dangme.srt"
+      },
+      "transcripts": {
+        "dangme": {
+          "status": "draft"
+        },
+        "english": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "attah-ke-laweh",
+      "slug": "attah-ke-laweh",
+      "title": "Atá kɛ Lawɛ̄",
+      "title_dangme": "Atá kɛ Lawɛ̄",
+      "storyteller": "Kene Nyã́nyã́-Kenney Nyanya",
+      "tags": [
+        "folktale",
+        "legend"
+      ],
+      "moral": "",
+      "media": {
+        "audio": "audio/attah-ke-laweh.mp3",
+        "transcript_dangme": "transcriptions/attah-ke-laweh.dangme.txt",
+        "transcript_english": "transcriptions/attah-ke-laweh.english.txt",
+        "subtitles_dangme": "transcriptions/attah-ke-laweh.dangme.srt"
+      },
+      "transcripts": {
+        "dangme": {
+          "status": "draft"
+        },
+        "english": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "detse",
+      "slug": "detse",
+      "title": "Detsɛ̄",
+      "title_dangme": "Detsɛ̄",
+      "storyteller": "Kene Nyã́nyã́-Kenney Nyanya",
+      "tags": [
+        "folktale",
+        "moral"
+      ],
+      "moral": "",
+      "media": {
+        "audio": "audio/detse.mp3",
+        "transcript_dangme": "transcriptions/detse.dangme.txt",
+        "transcript_english": "transcriptions/detse.english.txt",
+        "subtitles_dangme": "transcriptions/detse.dangme.srt"
+      },
+      "transcripts": {
+        "dangme": {
+          "status": "draft"
+        },
+        "english": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "ihue-nitse",
+      "slug": "ihue-nitse",
+      "title": "Í hũɛ̃̄ nĩ́tsɛ̄",
+      "title_dangme": "Í hũɛ̃̄ nĩ́tsɛ̄",
+      "storyteller": "Kene Nyã́nyã́-Kenney Nyanya",
+      "tags": [
+        "folktale",
+        "moral"
+      ],
+      "moral": "",
+      "media": {
+        "audio": "audio/ihue-nitse.mp3",
+        "transcript_dangme": "transcriptions/ihue-nitse.dangme.txt",
+        "transcript_english": "transcriptions/ihue-nitse.english.txt",
+        "subtitles_dangme": "transcriptions/ihue-nitse.dangme.srt"
+      },
+      "transcripts": {
+        "dangme": {
+          "status": "draft"
+        },
+        "english": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "imi-hu-mawa",
+      "slug": "imi-hu-mawa",
+      "title": "Ímĩ̄ hṹ mã́ wā",
+      "title_dangme": "Ímĩ̄ hṹ mã́ wā",
+      "storyteller": "Kene Nyã́nyã́-Kenney Nyanya",
+      "tags": [
+        "folktale",
+        "moral"
+      ],
+      "moral": "",
+      "media": {
+        "audio": "audio/imi-hu-mawa.mp3",
+        "transcript_dangme": "transcriptions/imi-hu-mawa.dangme.txt",
+        "transcript_english": "transcriptions/imi-hu-mawa.english.txt",
+        "subtitles_dangme": "transcriptions/imi-hu-mawa.dangme.srt"
+      },
+      "transcripts": {
+        "dangme": {
+          "status": "draft"
+        },
+        "english": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "ke-ofo-ne-mole",
+      "slug": "ke-ofo-ne-mole",
+      "title": "Ké o fɔ́ nɛ̃́ mō hlɛ̄",
+      "title_dangme": "Ké o fɔ́ nɛ̃́ mō hlɛ̄",
+      "storyteller": "Kene Nyã́nyã́-Kenney Nyanya",
+      "tags": [
+        "folktale",
+        "moral"
+      ],
+      "moral": "",
+      "media": {
+        "audio": "audio/ke-ofo-ne-mole.mp3",
+        "transcript_dangme": "transcriptions/ke-ofo-ne-mole.dangme.txt",
+        "transcript_english": "transcriptions/ke-ofo-ne-mole.english.txt",
+        "subtitles_dangme": "transcriptions/ke-ofo-ne-mole.dangme.srt"
+      },
+      "transcripts": {
+        "dangme": {
+          "status": "draft"
+        },
+        "english": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "ke-lo-ke-sowe-be",
+      "slug": "ke-lo-ke-sowe-be",
+      "title": "Kɛ lo kɛ sowe be",
+      "title_dangme": "Kɛ lo kɛ sowe be",
+      "storyteller": "Kene Nyã́nyã́-Kenney Nyanya",
+      "tags": [
+        "folktale",
+        "moral"
+      ],
+      "moral": "",
+      "media": {
+        "audio": "audio/ke-lo-ke-sowe-be.mp3",
+        "transcript_dangme": "transcriptions/ke-lo-ke-sowe-be.dangme.txt",
+        "transcript_english": "transcriptions/ke-lo-ke-sowe-be.english.txt",
+        "subtitles_dangme": "transcriptions/ke-lo-ke-sowe-be.dangme.srt"
+      },
+      "transcripts": {
+        "dangme": {
+          "status": "draft"
+        },
+        "english": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "normlor",
+      "slug": "normlor",
+      "title": "Nɔ̃mlɔ̄",
+      "title_dangme": "Nɔ̃mlɔ̄",
+      "storyteller": "Kene Nyã́nyã́-Kenney Nyanya",
+      "tags": [
+        "song",
+        "folklore"
+      ],
+      "moral": "",
+      "media": {
+        "audio": "audio/normlor.mp3",
+        "transcript_dangme": "transcriptions/normlor.dangme.txt",
+        "transcript_english": "transcriptions/normlor.english.txt",
+        "subtitles_dangme": "transcriptions/normlor.dangme.srt"
+      },
+      "transcripts": {
+        "dangme": {
+          "status": "draft"
+        },
+        "english": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "nye-la-ne-nye-ye",
+      "slug": "nye-la-ne-nye-ye",
+      "title": "Nyɛ̃ hlá nɛ̃́ nyɛ̃̄ yē",
+      "title_dangme": "Nyɛ̃ hlá nɛ̃́ nyɛ̃̄ yē",
+      "storyteller": "Kene Nyã́nyã́-Kenney Nyanya",
+      "tags": [
+        "song",
+        "folklore"
+      ],
+      "moral": "",
+      "media": {
+        "audio": "audio/nye-la-ne-nye-ye.mp3",
+        "transcript_dangme": "transcriptions/nye-la-ne-nye-ye.dangme.txt",
+        "transcript_english": "transcriptions/nye-la-ne-nye-ye.english.txt",
+        "subtitles_dangme": "transcriptions/nye-la-ne-nye-ye.dangme.srt"
+      },
+      "transcripts": {
+        "dangme": {
+          "status": "draft"
+        },
+        "english": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "osofo-ke-wotse",
+      "slug": "osofo-ke-wotse",
+      "title": "Osɔ́fō kɛ Wɔ́tsɛ̄",
+      "title_dangme": "Osɔ́fo kɛ Wɔ́tsɛ̄",
+      "storyteller": "Kene Nyã́nyã́-Kenney Nyanya",
+      "tags": [
+        "folktale",
+        "moral"
+      ],
+      "moral": "",
+      "media": {
+        "audio": "audio/osofo-ke-wotse.mp3",
+        "transcript_dangme": "transcriptions/osofo-ke-wotse.dangme.txt",
+        "transcript_english": "transcriptions/osofo-ke-wotse.english.txt",
+        "subtitles_dangme": "transcriptions/osofo-ke-wotse.dangme.srt"
+      },
+      "transcripts": {
+        "dangme": {
+          "status": "draft"
+        },
+        "english": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "ke-ofo-ne-mole",
+      "slug": "ke-ofo-ne-mole",
+      "title": "Ké o fɔ́ nɛ̃́ mō hlɛ̄",
+      "title_dangme": "Ké o fɔ́ nɛ̃́ mō hlɛ̄",
+      "storyteller": "Kenney Nyanya",
+      "tags": [
+        "folktale",
+        "moral"
+      ],
+      "moral": "",
+      "media": {
+        "audio": "audio/ke-ofo-ne-mole-remastered.mp3",
+        "transcript_dangme": "transcriptions/ke-ofo-ne-mole-remastered.dangme.txt",
+        "transcript_english": "transcriptions/ke-ofo-ne-mole-remastered.english.txt",
+        "subtitles_dangme": "transcriptions/ke-ofo-ne-mole-remastered.dangme.srt"
+      },
+      "transcripts": {
+        "dangme": {
+          "status": "draft"
+        },
+        "english": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "ke-lo-ke-sowe-be",
+      "slug": "ke-lo-ke-sowe-be",
+      "title": "Kɛ lo kɛ sowe be",
+      "title_dangme": "Kɛ lo kɛ sowe be",
+      "storyteller": "Kene Nyã́nyã́-Kenney Nyanya",
+      "tags": [
+        "folktale",
+        "moral"
+      ],
+      "moral": "",
+      "media": {
+        "audio": "audio/ke-lo-ke-sowe-be-legendary.mp3",
+        "transcript_dangme": "transcriptions/ke-lo-ke-sowe-be-legendary.dangme.txt",
+        "transcript_english": "transcriptions/ke-lo-ke-sowe-be-legendary.english.txt",
+        "subtitles_dangme": "transcriptions/ke-lo-ke-sowe-be-legendary.dangme.srt"
+      },
+      "transcripts": {
+        "dangme": {
+          "status": "draft"
+        },
+        "english": {
+          "status": "pending"
+        }
+      }
+    }
+  ]
+}

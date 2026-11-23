@@ -1,0 +1,15 @@
+{
+  "name": "Dãngme Kãnélɔ",
+  "short_name": "Dangme",
+  "description": "Learn Dangme words, numbers and culture through pictures, sounds and games.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf8f7",
+  "theme_color": "#8B6543",
+  "icons": [
+    { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,597 @@
+Conversational phrases from MODEL_TRAINER:
+e yaa -> He is going
+a yaa -> They are going
+i yaa -> I am going
+o yaa -> You are going
+kɛ o ngέ kέ -> How are you?
+mɛ̃́nĩ́ o ye mwɛ̃nɛ ɔ -> What have you eaten today?
+mɛ̃́nĩ́ jí ó biɛ -> What is your name?
+jíje o je hĩɛ̃ -> Where did you come from yesterday?
+siká nyɛ̃́mɛ̃ o nyέ -> How much money do you have?
+nĩhĩ yaa ta kpamĩsaa lo -> Do people still go for war?
+hĩɔ̃ nyɛ̃́mɛ̃ o ye -> How much did you owe?
+e hĩ -> it is good
+Kabutey gbe olegɔ̃̄ nya -> Kabutey graduated from University
+A baɔ wa ngɔ daa ligbi. -> They come to us every day.
+A be fia we nɔ ko. -> They never beat anyone.
+A be he blɔ kaa a ba. -> They are not allowed to come.
+A be he blɔ kaa e ya. -> He is not allowed to go.
+A be he ko ya we. -> They didn't go anywhere.
+A be si we lɛ. -> They never waited for him.
+A be yaae po hu. -> They won't go either.
+A be ye bua wɔ. -> They did not help us.
+A bi lɛ ke, 'Mɛ̃́nĩ́ o ngɛ hlae?' -> They asked him, 'What are you looking for?'
+A bi lɛ ke, 'O biɛ ji mɛ̃́nĩ́?' -> They asked him, 'What is your name?'
+A bi lɛ e biɛ. -> They asked him what his name was.
+A bi lɛ pe wɔ. -> They ask him more than us.
+A bi mi ke, 'Mɛ̃́nĩ́ o ngɛ pee?' -> They asked me, 'What are you doing?'
+A bi mi nɔ́ nɛ i ngɛ pee. -> They asked me what I was doing.
+A de mi ke, 'Wa maa ba.' -> They told me, 'We will come.'
+A de mi ke, 'Wa maa si mo.' -> They told me, 'We will wait for you.'
+A de wɔ kaa wa ba. -> They told us to come.
+A de wɔ ke, 'Nyɛɛ ba.' -> They told us, 'Come.'
+A de wɔ ke, 'Nyɛɛ je kpo.' -> They told us, 'Go out.'
+A fia lɛ wawɛɛ nɛ e gbo. -> They beat him so badly that he died.
+A fia lɛ. -> He was beaten.
+A fia mɛ. -> They were beaten.
+A ha lɛ nĩ́. -> He was given food.
+A ha mɛ nĩ́. -> They were given food.
+A ha nɛ a de anɔkuale. -> They made him tell the truth.
+A ha nɛ a fia lɛ. -> They made him be beaten.
+A ha nɛ a kuɔ. -> They made him go up.
+A ha nɛ wa ba. -> They let us come.
+A ha nɛ wa hi si. -> They let us sit down.
+A ha nɛ wa te si. -> They let us stand up.
+A ha nɛ wa ya. -> They let us go.
+A hɔ lo ɔ. -> They cooked the meat.
+A juɛmi wa pe wa juɛmi. -> Their wisdom is greater than our wisdom.
+A ma nyɛ maa ye a nɔ kunimi. -> They can defeat him.
+A maa ba. -> They will come.
+A maa ho. -> They will go.
+A maa hɔ lo ɔ. -> They will cook the meat.
+A maa kple si. -> They will go down.
+A maa ya nɛ a maa na. -> They will go and see.
+A maa ŋɔ lɛ. -> They will take him.
+A ngɔ lɛ kɛ ho. -> He was taken away.
+A ngɔ mɛ kɛ ho. -> They were taken away.
+A ngɛ lo hɔe. -> They are cooking meat.
+A ngɛ lɛ bimi. -> They are asking him.
+A ngɛ si tee. -> They are standing up.
+A ngɛ wɔ tsɛe. -> They are calling us.
+A nuɔ wai ngɛ gbijlɔ be ɔ mi. -> They drink wine during the festival.
+A sɔle wawɛɛ nɛ Mawu bu a tue. -> They prayed so much that God heard them.
+A te si pe wɔ. -> They stand up more than us.
+A tsu ní tsumi konɛ a ná sika. -> They did the work to get money.
+A tsɛ lɛ. -> He was called.
+A tsɛ mɛ. -> They were called.
+A tu fo konɛ a ko gbo. -> They ran away to avoid death.
+A ye bua a sibi. -> They helped each other.
+Anɛ a de anɔkuale lo? -> Did they tell the truth?
+Anɛ a fɔ bi lo? -> Did they give birth?
+Anɛ a kple si lo? -> Did they go down?
+Anɛ a si lɛ lo? -> Did they wait for him?
+Anɛ a te si lo? -> Did they stand?
+Anɛ a ŋɔ ní ɔ lo? -> Did they take the thing?
+Anɛ e de lɛ lo? -> Did he tell him?
+Anɛ e fiɛɛ sane kpakpa lo? -> Did he preach the good news?
+Anɛ e hi si lo? -> Did he sit down?
+Anɛ e nũ nyũ̄ lo? -> Did he drink water?
+Anɛ e ya lo? -> Did he go?
+Anɛ i ye nĩ́ lo? -> Did I eat food?
+Anɛ nyɛ de anɔkuale lo? -> Did you (pl) tell the truth?
+Anɛ nyɛ fɔ bi lo? -> Did you (pl) give birth?
+Anɛ nyɛ ha wɔ lo? -> Did you (pl) give us?
+Anɛ nyɛ je kpo lo? -> Did you (pl) go out?
+Anɛ nyɛ ya lo? -> Did you (pl) go?
+Anɛ o ba lo? -> Did you come?
+Anɛ o hi si lo? -> Did you sit?
+Anɛ o kuɔ lo? -> Did you go up?
+Anɛ o te si lo? -> Did you stand up?
+Anɛ o ye nĩ́ lo? -> Did you eat food?
+Anɛ wa ba lo? -> Did we come?
+Anɛ wa bi lɛ lo? -> Did we ask him?
+Anɛ wa fiɛɛ sane kpakpa lo? -> Did we preach the good news?
+Ba hiɛ ɔ. -> Come here.
+Be mɛni nɛ a ma ba? -> When will they come?
+Be mɛni nɛ a ma fɔ bi? -> When will they give birth?
+Be mɛni nɛ a maa fia lɛ? -> When will they beat him?
+Be mɛni nɛ e maa ba? -> When will he come?
+Be mɛni nɛ o ma ba? -> When will you come?
+Be mɛni nɛ wa maa ya? -> When will we go?
+Benɛ e ba ɔ, i ngɛ ní yee. -> When he came, I was eating.
+Benɛ je na a, wa te si. -> When it became day, we got up.
+Bi lɛ. -> Ask him.
+Bi mi ɔ a bi kɛ gu nya. -> The asking was done with the mouth.
+Daka a a wo si kɛ gu Mawu. -> The covenant was made through God.
+De anɔkuale. -> Tell the truth.
+E be bae gblegbleegble. -> He will never come again.
+E be he ko yae kulaa. -> He won't go anywhere at all.
+E be nyɛe maa ba. -> He cannot come.
+E be nɔ́ ko bi we. -> He didn't ask for anything.
+E be ye nĩ́. -> He did not eat food.
+E be yee nĩ́. -> He is not eating food.
+E bi lɛ jije e yaa. -> He asked him where he was going.
+E bi lɛ ke, 'Jije o yaa?' -> He asked him, 'Where are you going?'
+E bi lɛ ke, 'O nu he lo?' -> He asked him, 'Did you hear?'
+E bi mi kaa i suɔ lɛ lo. -> He asked me if I loved him.
+E bi mi ke, 'O suɔ mi lo?' -> He asked me, 'Do you love me?'
+E bi mi mɛ̃́nĩ́ i ngɛ pee. -> He asked me what I was doing.
+E de ke e maa ya. -> He said that he would go.
+E de ke, 'I maa ya.' -> He said, 'I will go.'
+E de mɛ ke, 'Nyɛɛ si mi.' -> He told them, 'Wait for me.'
+E fia lɛ. -> He beat him.
+E fiɛɛ sane kpakpa. -> He preached the good news.
+E ha lɛ sika konɛ e he nĩ́. -> He gave him money for him to buy things.
+E ha lɛ sika nɛ e he nĩ́. -> He gave him money, so he bought the thing.
+E ha mi sika. -> He gave me money.
+E ha nɛ a ngɔ lɛ kɛ ho. -> He made them take him away.
+E ha nɛ i nu sisi. -> He made me understand.
+E ha nɛ i pee nɔ́ kpakpa. -> He made me do good.
+E ha nɛ wa ba. -> She made us come.
+E ha nɛ wa nu. -> She made us drink.
+E ha nɛ wa ya. -> She made us go.
+E ha nɛ wa ye. -> She made us eat.
+E he hia nɛ o ba. -> You need to come.
+E he hia nɛ wa ba. -> We need to come.
+E he hia wawɛɛ nɛ wa ba. -> We really need to come.
+E he hia we nɛ e ya. -> He doesn't need to go.
+E he nɔ kaa e yaa Yerusalem. -> He answered that he was going to Jerusalem.
+E he nɔ ke, 'I le we.' -> He answered, 'I don't understand.'
+E he nɔ ke, 'I yaa Yerusalem.' -> He answered, 'I am going to Jerusalem.'
+E he nɔ ke, 'Ye biɛ ji Yohane.' -> He answered, 'My name is John.'
+E hi si pe o. -> He sits down more than you.
+E hɔ lo ɔ. -> He cooked the meat.
+E je kpo pe i. -> He goes out more than me.
+E maa ba. -> He will come.
+E maa kuɔ. -> He will go up.
+E maa kɛ lɛ ba. -> He will bring him.
+E maa ye nĩ́. -> He will eat food.
+E ngɛ hi si yee. -> He is sitting down.
+E ngɛ kaa nyũ̄. -> It is like water.
+E ngɛ kpo jee. -> He is going out.
+E ngɛ lɛ kɛe bae. -> He is bringing him.
+E ngɛ nĩ́ yee. -> He is eating food.
+E ngɛ nu. -> He/She/It is drinking.
+E ngɛ we ɔ mi hii. -> He is sitting in the house.
+E pee ní loko a tsɛ lɛ. -> He had worked before they called him.
+E sa nɛ i de mo anɔkuale ɔ. -> I must tell you the truth.
+E sa nɛ i ya. -> I must go.
+E sa nɛ o ya. -> You must go.
+E si lɛ konɛ e kɛ lɛ ya. -> He waited for him to go with him.
+E sɛ nɛ a ye nɔ́. -> They should eat.
+E ya konɛ e ye nĩ́. -> He went in order to eat.
+E ya nɛ e ya. -> He went and went (kept going).
+E ya nɛ e ye nĩ́. -> He went and ate food.
+E yaa sɔlemi we ɔ daa Hejɔɔmi. -> He goes to church every Sabbath.
+E ye nĩ́ babauu pe lɛ. -> He eats more food than him.
+E ye nĩ́. -> He ate food.
+E yeɔ nĩ́ gbɔkuɛ fɛɛ gbɔkuɛ. -> He eats food every evening.
+E yeɔ nĩ́ mɔtu fɛɛ mɔtu. -> He eats food every morning.
+E ŋɔ we ɔ konɛ diblii nɛ gbɛ. -> He closed the house for darkness to come.
+Fiami ɔ a fia kɛ gu nine. -> The beating was done with the hand.
+Fiɛɛ sane kpakpa. -> Preach the good news.
+Fɔ bi. -> Give birth.
+Gbɔkuɛhe o ngɛ ha kɛɛ? -> Good evening
+Ha mi nyũ̄. -> Give me water.
+Ha nɛ a ba! -> Let them come!
+Ha nɛ a hi si! -> Let them sit down!
+Ha nɛ a nu! -> Let them drink!
+Ha nɛ e ba! -> Let him come!
+Ha nɛ e ye nĩ́! -> Let him eat food!
+Ha nɛ wa te si! -> Let us stand up!
+Ha nɛ waa ya! -> Let us go!
+He nɛ a kɛ lɛ ya ɔ. -> The place where they took him.
+He nɛ a ma we ɔ ɔ. -> The place where they built the house.
+He nɛ a pu lɛ ɔ. -> The place where they buried him.
+He nɛ e nɔ si ɔ. -> The place where he fell.
+He nɛ nyũ̄ ngɛ ɔ. -> The place where there is water.
+He nɛ wa hi ɔ. -> The place where we live.
+He nɛ wa kpe lɛ ɔ. -> The place where we met him.
+Hi si! -> Sit down!
+Hi si. -> Sit down.
+Hiɔwe kɛ zugba a bɔ. -> Heaven and earth were created.
+I be ba hiɛ̃ɛ̃. -> I did not come yesterday.
+I be nĩ́ ko ye mwɔnɛ ɔ. -> I will not eat anything today.
+I be sika. -> I have no money.
+I be yaae huɔ. -> I will not go tomorrow.
+I be yaae po hu. -> I won't go either.
+I be yaae. -> I am not going.
+I be yae. -> I am not going.
+I bi lɛ. -> I asked him.
+I de lɛ kaa e ba hiɛ ɔ. -> I told him to come here.
+I de lɛ ke, 'Ba hiɛ ɔ.' -> I told him, 'Come here.'
+I de lɛ ke, 'Ma de mo ekohu.' -> I told him, 'I will tell you again.'
+I de mɛ kaa a ko ya. -> I told them not to go.
+I de mɛ ke, 'Nyɛ ko ya.' -> I told them, 'Don't go.'
+I de mɛ ke, 'Nyɛɛ ba ye ngɔ.' -> I told them, 'Come to me.'
+I de mɛ ke, 'Nyɛɛ si mi.' -> I told them, 'Wait for me.'
+I fia lɛ. -> I beat him.
+I ha nɛ a fia lɛ. -> I caused them to beat him.
+I ha nɛ a tsɛ lɛ. -> I caused them to call him.
+I ha nɛ e ba. -> I made him come.
+I ha nɛ e hi si. -> I made him sit down.
+I ha nɛ e kɛ ya. -> I let him go with.
+I ha nɛ e nu nyũ̄. -> I let him drink water.
+I ha nɛ e te si. -> I made him stand up.
+I ha nɛ e ya. -> I made him go.
+I ha nɛ e ye nĩ́. -> I let him eat.
+I kpa mo pɛɛ wa mi. -> Please help me.
+I kpa mo pɛɛ. -> Please
+I kpe lɛ konɛ i de lɛ munyu. -> I met him to tell him something.
+I ma nyɛ maa ya nɛ ma hyɛ. -> I can go and see.
+I ma nyɛ maa ya. -> I can go.
+I ma nyɛ maa ye nĩ́. -> I can eat.
+I maa fia lɛ. -> I will beat him.
+I maa te si. -> I will stand up.
+I maa ya. -> I will go.
+I maa ye nĩ́ huɔ. -> I will eat food tomorrow.
+I maa ye nĩ́ loko o maa ba. -> I will eat before you come
+I na mo si. -> Thank you
+I ngɛ abolo yee. -> I am eating bread.
+I ngɛ nĩ́ yee amlɔ nɛ ɔ. -> I am eating food right now.
+I ngɛ sika hae. -> I am giving money.
+I ngɛ sika. -> I have money.
+I ngɛ tade kpakpa. -> I have a good cloth.
+I ngɛ yae. -> I have been going.
+I nu nyũ̄ babauu pe o. -> I drink more water than you.
+I nu nyũ̄ babauu pe mo. -> I drink more water than you.
+I si lɛ. -> I waited for him.
+I sɔle konɛ Mawu nɛ ye bua mi. -> I prayed for God to help me.
+I yaa daa ligbi. -> I go every day.
+I ye nĩ́ daa ligbi. -> I eat food every day.
+I ye nĩ́ loko e ba. -> I had eaten before he came.
+I ye nĩ́ momo. -> I have eaten already.
+I yeɔ nĩ́ daa ligbi. -> I eat food every day.
+I yeɔ nĩ́ mɔtu fɛɛ mɔtu. -> I eat food every morning.
+Jije a hi? -> Where do they live?
+Jije a kɛ lɛ ba? -> Where did they bring him from?
+Jije a kɛ lɛ ya? -> Where did they take him?
+Jije a ma afɔle sami la tɛ ɔ? -> Where will they build the altar?
+Jije a ma si womi ɔ? -> Where will they make the covenant?
+Jije a ngɛ? -> Where are they?
+Jije a pu lɛ? -> Where did they bury him?
+Jije a ya kpe lɛ? -> Where did they meet him?
+Jije a ya? -> Where did they go?
+Jije a ŋɔ lɛ kɛ ho? -> Where did they take him?
+Jije e gbo? -> Where did he die?
+Jije e ngɛ? -> Where is he?
+Jije e ya? -> Where did he go?
+Jije o hwɔ? -> Where did you sleep?
+Jije o je? -> Where are you from?
+Jije o kɛ lɛ kpe? -> Where did you meet him?
+Jije o ngɛ? -> Where are you?
+Jije o sɔle? -> Where did you pray?
+Jije o we ɔ ngɛ? -> Where is your house?
+Jije o yaa? -> Where are you going?
+Jɔɔmi nɛ ba o nɔ! -> May blessing come upon you!
+Kaa pe e ba a, wa ko nɔ. -> If he had come, we would have stayed.
+Kaa pe i le a, i ko ba. -> If I had known, I would have come.
+Ke a be bae a, wa ko ya. -> If they don't come, we won't go.
+Ke a be bae, wa ko ya. -> If they don't come, we won't go.
+Ke a bi lɛ, e maa he nɔ. -> If they ask him, he will answer.
+Ke a si lɛ, e maa ba. -> If they wait for him, he will come.
+Ke a si we lɛ, e be bae. -> If they don't wait for him, he won't come.
+Ke a tsɛ mo, o ya. -> If they call you, go.
+Ke a tsɛ we mo, ko ya. -> If they don't call you, don't go.
+Ke a tsɛ we wɔ, wa be bae. -> If they don't call us, we won't come.
+Ke a tsɛ wɔ, wa maa ba. -> If they call us, we will come.
+Ke e ba a, wa maa ya. -> If he comes, we will go.
+Ke e be bae a, wa ko ya. -> If he does not come, we will not go.
+Ke e bi mo, o ha lɛ. -> If he asks you, give him.
+Ke e bi we mo, ko ha lɛ. -> If he doesn't ask you, don't give him.
+Ke e de anɔkuale, wa maa he ye. -> If he tells the truth, we will believe.
+Ke e nu he a, e maa ba. -> If he hears, he will come.
+Ke e nyɛ we, e be bae. -> If he is not able, he won't come.
+Ke e nyɛ, e maa ba. -> If he is able, he will come.
+Ke e pee jã a, maa hi. -> If he does that, it will be good.
+Ke e pee jã ɔ, e maa hi. -> If he does that, it will be good.
+Ke e pee jã, e maa hi. -> If he does that, it will be good.
+Ke e tsɔ we wɔ, wa be yae. -> If he doesn't send us, we won't go.
+Ke e tsɔ wɔ, wa maa ya. -> If he sends us, we will go.
+Ke e tsɔɔ wɔ, wa maa nu sisi. -> If he teaches us, we will understand.
+Ke e ye nĩ́, e maa nu. -> If he eats, he will drink.
+Ke e ye we nĩ́, e be nue. -> If he doesn't eat, he won't drink.
+Ke i na lɛ, ma de lɛ. -> If I see him, I will tell him.
+Ke i ná sika, ma he we. -> If I get money, I will buy a house.
+Ke i na we lɛ, i be dee. -> If I don't see him, I won't tell him.
+Ke i ná we sika, ma he we. -> If I don't get money, I won't buy a house.
+Ke nyɛ sɔle a, Mawu maa nu. -> If you pray, God will hear.
+Ke o ba a, wa maa ya. -> If you come, we will go.
+Ke o ba we, wa be yaae. -> If you don't come, we won't go.
+Ke o ba ɔ, wa maa ya. -> If you come, we will go.
+Ke o ba, wa maa ya. -> If you come, we will go.
+Ke o nu he, o maa de wɔ. -> If you hear, you will tell us.
+Ke o pee jã a, e maa hi. -> If you do that, it will be good.
+Ke o suɔ, o ma nyɛ maa ya. -> If you want, you can go.
+Ke o sɔle, Mawu maa bu o tue. -> If you pray, God will hear you.
+Ke wa tsɔ mɛ a, a maa ba. -> If we send them, they will come.
+Ko ba we yayami ɔ mi. -> Don't come to the evil house.
+Ko ba! -> Don't come!
+Ko de ke... -> Do not say that...
+Ko de lakpa. -> Don't tell lies.
+Ko fia lɛ! -> Don't beat him!
+Ko fɔ bi kɛ ha nɔ yayami. -> Don't give birth to children for evil people.
+Ko gbiɛ nɔ kpakpa. -> Don't curse good people.
+Ko ha lɛ nĩ́! -> Don't give him food!
+Ko hi si lejɛ ɔ! -> Don't sit there!
+Ko je kpo! -> Don't go out!
+Ko jɛ blɔ kpakpa ɔ nɔ. -> Don't leave the good path.
+Ko ngɔ lɛ kɛ ho! -> Don't take him away!
+Ko ngɔ! -> Don't take!
+Ko nu! -> Don't drink!
+Ko si nɔ yayami. -> Don't wait for evil people.
+Ko te si! -> Don't stand up!
+Ko tsɛ lɛ! -> Don't call him!
+Ko tu fo kɛ je nɔ́ kpakpa he. -> Don't run away from good things.
+Ko ya he yayami. -> Don't go to evil places.
+Ko ya! -> Don't go!
+Ko ye! -> Don't eat!
+Kofi nu nyũ̄. -> Kofi drank water.
+Kpa mo pɛɛ ha mi. -> Please help me.
+Kɛ e maa je kpo kɛɛ? -> How will he go out?
+Kɛ e maa nyɛ nɛ e ya kɛɛ? -> How can he go?
+Kɛ e maa ye nĩ́ kɛɛ? -> How will he eat?
+Kɛ i maa ya kɛɛ? -> How will I go?
+Kɛ o ngɛ ha kɛɛ mwɔnɛ ɔ? -> How are you today?
+Kɛ o ngɛ ha kɛɛ? -> How are you?
+Kɛ wa maa ba kɛɛ? -> How will we come?
+Kɛ wa maa ya kɛɛ? -> How will we go?
+Kɛ wa maa ye a nɔ kunimi kɛɛ? -> How will we defeat them?
+La ɔ a gbe kɛ gu nyũ̄. -> The fire was extinguished with water.
+Ligbi kɔlɔ ɔ, e ngɛ nyũ̄ nũe. -> That day, he was drinking water.
+Lo ɔ a hōō lɛ kɛ lā. -> The meat was cooked with fire.
+Loko wa ya ɔ, i maa de mo. -> Before we go, I will tell you.
+Lɛ ji nɔ nɛ e kle pe kulaa. -> He is the greatest of all.
+Mawu de lɛ kaa e ko ye gbeye. -> God told him not to be afraid.
+Mawu de lɛ ke, 'Ko ye gbeye.' -> God said to him, 'Do not be afraid.'
+Mawu ha nɛ la ba. -> God caused light to come.
+Mawu ha nɛ nyũ̄ ɔ mi gba. -> God caused the waters to divide.
+Mawu ha nɛ zugba a ba ní. -> God caused the land to produce.
+Mawu nɛ tsa mo! -> May God heal you!
+Mlaa a wo. -> The law was given.
+Mlaa ɔ a wo Mose dɛ. -> The law was given through Moses.
+Mlaa ɔmɛ a wo. -> The laws were given.
+Moo ko ya. -> Please do not go.
+Mose ye nĩ́. -> Moses ate food.
+Mɔtu o ngɛ ha kɛɛ? -> Good morning
+Mɛ̃́nĩ́ a wó? -> What did they take?
+Mɛ̃́nĩ́ be nɛ wa maa ya? -> What time will we go?
+Mɛ̃́nĩ́ he je nɛ e be bae? -> Why didn't he come?
+Mɛ̃́nĩ́ he je nɛ o ba? -> Why did you come?
+Mɛ̃́nĩ́ he je nɛ o ya? -> Why did you go?
+Mɛ̃́nĩ́ ji anɔkuale? -> What is truth?
+Mɛ̃́nĩ́ ji nɔ́ nɛ he hia? -> What is the important thing?
+Mɛ̃́nĩ́ ji o biɛ? -> What is your name?
+Mɛ̃́nĩ́ ji o juɛmi? -> What is your opinion?
+Mɛ̃́nĩ́ nɛ ɔ ji? -> What is this?
+Mɛ̃́nĩ́ o bi lɛ? -> What did you ask him?
+Mɛ̃́nĩ́ o de lɛ? -> What did you tell him?
+Mɛ̃́nĩ́ o ha lɛ? -> What did you give him?
+Mɛ̃́nĩ́ o kɛ ba? -> What did you bring?
+Mɛ̃́nĩ́ o ye? -> What did you eat?
+Mɛ̃́nɔ̃ ha mo nĩ́? -> Who gave you food?
+Mɛ̃́nɔ̃ ha mo sika? -> Who gave you money?
+Mɛ̃́nɔ̃ ji nyɛ Mawu? -> Who is your God?
+Mɛ̃́nɔ̃ lɛ a tsɛ? -> Whom did they call?
+Mɛ̃́nɔ̃ maa ye bua wɔ? -> Who will help us?
+Mɛ̃́nɔ̃ ye bua mo? -> Who helped you?
+Ngɔ ní ɔ kɛ ba. -> Take the thing and come.
+Ngɔ ní ɔ. -> Take the food.
+E ngɛ mi kaa e ba mohu lɛɛ... -> Even though he comes...
+Nĩ́ nɛ a ju ɔ. -> The food that they stole.
+Nĩ́ nɛ a ngɛ ní ɔmɛ. -> The food that are there.
+Nĩ́ nɛ e he hia ɔ. -> The food that is important.
+Nĩ́ nɛ i be nae ɔ. -> The food that I did not see.
+Nĩ́ nɛ i de mo ɔ. -> The food that I told you.
+Nĩ́ nɛ o ngɔ ɔ. -> The food that you took.
+Nɔ̃́ nɛ ɔ hi wawɛɛ! -> This thing is very good!
+Nɔ̃́ ɔ a he kɛ sika. -> The thing was bought with money.
+Nĩ ɔ a ye kɛ gu nya. -> The food was eaten with the mouth.
+Ní ɔ ngɛ hi. -> The thing is good.
+Nihi nɛ a be bae ɔmɛ. -> The people who did not come.
+Níhi tsuo a bɔ kɛ gu Mawu nɔ. -> All things were created by God.
+Niye ní ngɛ. -> There is food.
+Nũ̄ nyũ̄. -> Drink water.
+Nyagbe ɔ, a ye a nɔ kunimi. -> Finally, they defeated him.
+Nyũ̄ be. -> There is no water.
+Nyũ̄ ngɛ. -> There is water.
+Nyũ̄ ɔ a nu kɛ gu nya. -> The water was drunk with the mouth.
+Nyũ̄mũ̄ nɛ e be bae ɔ. -> The man who did not come.
+Nyũ̄mũ̄ nɛ wa tsɛ lɛ ɔ. -> The man whom we called.
+Nyɛ be ba. -> You (pl) did not come.
+Nyɛ be bae gblegbleegble. -> You (pl) will never come again.
+Nyɛ be de nɔ́ ko. -> You (pl) did not say anything.
+Nyɛ be fiɛɛ we sane kpakpa. -> You (pl) never preached the good news.
+Nyɛ be nyɛe maa ba amlɔ nɛ ɔ. -> You (pl) cannot come now.
+Nyɛ be sika ko ngɛ. -> You (pl) don't have any money.
+Nyɛ be yaae. -> You (pl) are not going.
+Nyɛ ha nɛ a hɔ lo ɔ. -> You (pl) made them cook the meat.
+Nyɛ ko ya. -> Do not go.
+Nyɛ ngmɛɛ wa he nɛ wa ya. -> Permit us to go.
+Nyɛ ngɛ nĩ́? -> Do you (pl) have food?
+Nyɛ ye bua nyɛ sibi. -> You (pl) help each other.
+Nyɛɛ ha nɛ o hwɔ kpakpa. -> Good night
+Nyɛɛ je mi atuu. -> You are welcome
+Nɔ ko nɛ e ba we ɔ. -> Someone who did not come.
+Nɔ ko nɛ e da si slɔkee ɔ. -> Someone who stands firm.
+Nɔ́ nɛ ɔ ji sika. -> That thing is money.
+Nɔ́ nɛ ɔ lɛ e he hia. -> This thing is what is important.
+O ba momo. -> You have come already.
+O be baae gblegbleegble. -> You will never come again.
+O be be ko mlɛ we. -> You didn't wait any time.
+O be bi we mi. -> You never asked me.
+O be nyɛe maa ba. -> You cannot come.
+O be sika ko ngɛ. -> You don't have any money.
+O be ya. -> You did not go.
+O be ye bua we nɔ ko. -> You never helped anyone.
+O bi lɛ. -> You asked him.
+O bi mi. -> You asked me.
+O de mi ke, 'Huɔ, maa ba.' -> You told me, 'Tomorrow, I will come.'
+O de mi ke, 'O sa saminya.' -> You said to me, 'You are good.'
+O ha nɛ a fiɛɛ sane kpakpa. -> You made them preach the good news.
+O ha nɛ a fɔ bi. -> You made them give birth.
+O ha nɛ a ha lɛ nĩ́. -> You made them give him food.
+O ha nɛ a kple si. -> You made them go down.
+O ha nɛ i ba. -> You made me come.
+O ha nɛ i nu nyu. -> You made me drink water.
+O ha nɛ i ya. -> You made me go.
+O ha nɛ i ye nĩ́. -> You made me eat.
+O hi saminya! -> You are very good!
+O hɛngmɛ nɛ na nɔ́ kpakpa! -> May your eyes see good things!
+O kle pe amɛ tsuo. -> You are greater than them all.
+O ko ye nĩ́ nɛ ɔ. -> Do not eat that food.
+O kple si konɛ o je kpo. -> You went down to go out.
+O ma nyɛ maa nu nyu. -> You can drink water.
+O maa ba. -> You will come.
+O maa bi lɛ. -> You will ask him.
+O maa hi si. -> You will sit down.
+O maa nu nyu. -> You will drink water.
+O ngmɛɛ mi he nɛ ma ya? -> Will you permit me to go?
+O ngɛ ha kɛɛ? -> How are you?
+O ngɛ nyu numi. -> You are drinking water.
+O nu nyu. -> You drank water.
+O nuɔ nyu be fɛɛ be. -> You drink water all the time.
+Pĩ́ã́nĩ́ o ngɛ ha kɛɛ? -> Good afternoon
+Si lɛ. -> Wait for him.
+Si temi ɔ a te kɛ gu nane. -> The standing was done with the feet.
+Sika ɔ a ngɔ kɛ ha ohiatsɛ ɔmɛ. -> The money was given to the poor.
+Te si! -> Stand up!
+Te si. -> Stand up.
+Tsɔɔ mi be mɛni nɛ e maa ba. -> Tell me when he will come.
+Tue mi jɔmi nɛ ba nyɛ nɔ! -> May peace come upon you!
+Tɔmi ɔ a ke. -> The sin was forgiven.
+Tɔmi ɔmɛ a ke. -> The sins were forgiven.
+Wa baɔ kpe he ɔ daa Hejɔɔmi. -> We come to the meeting every Sabbath.
+Wa be he ko yae kulaa. -> We won't go anywhere at all.
+Wa be nĩ́ ko ye we mwɔnɛ ɔ. -> We haven't eaten anything today.
+Wa be nu nyu. -> We did not drink water.
+Wa be nue nyu. -> We are not drinking water.
+Wa be nɔ ko ye bua we. -> We didn't help anyone.
+Wa de lɛ ke, 'Wa maa si mo.' -> We told him, 'We will wait for you.'
+Wa de mɛ ke, 'Wa be jee.' -> We told them, 'We are not going out.'
+Wa de mɛ ke, 'Wa be yae.' -> We told them, 'We are not going.'
+Wa fia lɛ pe nyɛ. -> We beat him more than you (pl).
+Wa ha lɛ sika. -> We gave him money.
+Wa kuɔ kɛ ho. -> We got up and went.
+Wa maa ha lɛ sika. -> We will give him money.
+Wa maa je kpo. -> We will go outside.
+Wa maa nu nyu. -> We will drink water.
+Wa ngɛ kpakpa. -> We are good.
+Wa ngɛ lɛ fiae. -> We are beating him.
+Wa ngɛ we ɔ mi hii. -> We are sitting in the house.
+Wa ngɛ ye. -> We are eating.
+Wa nu jije a ya. -> We heard where they went.
+Wa nu nyu. -> We drank water.
+We nɛ e da si slɔkee ɔ. -> The house that stands firm.
+We nɛ i fɔ mi ngɛ ɔ. -> The house where I was born.
+We nɛ ɔ kpakpa kaa lɔ ɔ. -> This house is as good as that one.
+Ya lejɛ ɔ. -> Go there.
+Ye nĩ́. -> Eat food.
+Yehowa nɛ jɔɔ mo. -> God bless you
+Yehowa nɛ ye bua mo! -> May Jehovah help you!
+be mɛni nɛ o maa ba -> when will you come
+he fɛɛ he -> everywhere
+he ko -> somewhere
+he ko nɛ ko -> nowhere
+jije o je -> where are you from
+kɛ o ngɛ ha kɛɛ -> how are you doing
+kɛ o ngɛ kɛɛ? -> How are you?
+kɛ sika -> with money
+mɛni ji nɛ ɔ -> what is this
+ngɛ ... si -> underneath
+ngɛ ... sisi -> beneath
+ni ɔ hiɔ -> the bad food
+nyumu ɔ kpakpa -> the good man
+pi he ko -> nowhere
+sika tsu -> gold
+tso ɔ kpakpa -> the good tree
+wawɛɛ pe -> greater than
+kōōkuēē, kōōkoēē -> pufferfish
+kusī, sōwē -> basket
+tsɛ́ mĩ̄, mo tsɛ́ mĩ̄ -> Call me
+tsɛ́ aslāfó ɔ!, mo tsɛ́ aslāfó ɔ! -> Call the police!
+í kpapɛɛ̄ -> please
+í kpapɛɛ̄, o mã́ ngɛ̃́ wá mĩ̄ ló? -> Can you help me, please?
+o mã́ ngɛ̃́ ba juā a sĩ̄ ló? -> Can you lower the price?
+tō ɔ -> the goat
+Aa! E bɛ́ -> alas, he has not come
+Aa! E bā -> alas, he has come
+Aa! O bí mĩ nyɛ̃e -> ah, you cannot withstand me
+e blɔ lɛ aahhṹũ e bɛ -> he waited for him for a long time but he did not come
+àayéè, àaéè -> response to ayekoo
+yààyé, yààyéè -> response to ayekoo
+ànɛ̀sɛ̃́, ànɛ̀sŕɛ̃́ -> Psettodes belcheri, a sea fish
+ma ma -> food
+àdàálīàtúɛm tóto -> freshwater fish
+àdètslèním, adetsrenim -> bring a ceremony to a close
+àfàsó, àfàsé -> water yam
+ālāmūa, àlàmùa -> water yam
+àlàbláàkà, àlùbláàkà -> bargaining
+sànya bɛ̀dɛ̀ -> any light food, often sweetened
+toa, towa, tuwa -> triggerfish
+bàbàsò, bàbàzò -> gonorrhea
+bìbìm bíbí -> great-grandchild
+dēnɔ̄, dènɔ̄ -> catfish
+dídɔ́, dúdɔ́́ -> large water pot
+dìgblòkù tsàá!tɛ́ -> fish that wolf eats
+Dòkú, Dòkúyò -> names given to children born soon after their father's death
+dòódòó tsìlē -> water lily
+dúdúsā, dúdúisā -> poor quality remnants of foodstuffs
+ényɛ̃́mɛ̄ , ényɛ̃́mɛ̃ -> how much
+fã̀té ádèsã̀ -> surgeon fish
+fíefíe, fíefíeefíe -> neatly
+fō da -> become mad
+glí, glĩ́ -> become annoyed
+E te sĩ -> he got up
+sìkìsĩ́ã́ĩ́, sikĩ́ã́, asikĩ́ã́ -> wheat flour
+kákátòá, kákátuá -> triggerfish
+kénámĩ́, kénã́mĩ́ -> fried fish
+nga-nɔ sapɔ -> violet plantain eater
+dé mĩ kóo -> tell me then
+kpàlé, kpàlê -> go back
+kpɛ̀dòkú, kpɛ̀dìkú -> food impaction
+kṹngmĩ́, kṹngmĩ -> milled roasted corn boiled in water with oil
+slá , srá, slàá -> visit
+lòásé, loásɛ́ -> salted fish
+lɛ̀ dã -> head drink
+mã́ngòó, amã́ngō -> mango
+Mã́wú, Mã́u -> God
+mlã , mlãã́, mlãã̄ -> become gloomy
+mũ̀mı, mũ̄mɛ̃̄, mũ̄mũ̄ -> breath
+Òkɛ̀ngònglò, Òkɛ̀wɛ́ngònglò -> a god
+Nã̀, Nãĩ -> sea god
+ngmɛ̀lúú, ngmɛ̀lùù -> idiotically
+nyɛ́mɛ̄, nyɛ̃́mɛ̃ -> how much
+nɛ̃́, nɛ̃́ɛ̃̀ -> greatly
+òjìjì, jiji, jījī -> freshwater electric catfish
+ò lā wú ò lā lò -> you spat out bone, you spat out meat
+pá pee -> repeat
+pa a nɔ̃̄ kungwɔ -> long-legged water birds
+pā am kūngɔ́ -> long-legged water fowl
+pà mī oglé -> brown water snake
+pà mī sĩ̄nɔ́ -> Congo eel
+pàlé, pàlí -> call out
+pàsepase, pàslepasle -> giant water bug
+o pí ya -> you did indeed go (in vain)
+e plā -> he got injured
+tí nàsè -> so be it (response to tli kũã)
+tsrɔ̃́, tslɔ̃́ -> go stealthily
+tɔ̃́mĩ̄, tɔ̃́mī -> mistake
+wōmká!díawa, wōmkádíawa -> soldierfish
+wòmkòókòé, wòmkùékùé -> scorpionfish
+wōnjālē, wōmĩjālē -> soapfish
+zí, zî -> beat thoroughly
+Sisije ɔ, Mawu bɔ hiɔwe kɛ zugba. -> In the beginning God created the heavens and the earth.
+Jehanɛ ɔ, Mawu de Noa ke: -> God now said to Noah:
+Gomer binyumuhi ji Ashkenaz, Rifat, kɛ Togarma. -> The sons of Goʹmer were Ashʹke·naz, Riʹphath, and To·garʹmah.
+Farao bi Yakob ke: “Jeha enyɛmɛ o ye?” -> Pharʹaoh asked Jacob: “How old are you?”
+Uziel binyumuhi ji Mishael, Elzafan, kɛ Sitri. -> The sons of Uzʹzi·el were Mishʹa·el, El·zaʹphan,and Sithʹri.
+Ko ná mawu kpahi ngɛ ye se. -> You must not have any other gods besides me.
+Ngɔɔ sika tsu kɛ bɔle mɛ -> You are to make settings of gold
+Yehowa ya nɔ nɛ e de Mose ke: -> Jehovah went on to say to Moses:
+“Nyɛ ko sile dade kɛ pee mawuhi. -> “You must not make gods of cast metal.
+“Yehowa muklii mi fu nyɛ tsɛmɛ ɔmɛ wawɛɛ. -> “Jehovah grew greatly indignant at your fathers.
+A ngɛ le dé mĩ̄ nɔ̃̄ ké -> They kept saying to her:
+kɛ Yebusbi ɔmɛ, Amorbi ɔmɛ, Girgashbi ɔmɛ, -> as well as the Jebusite, the Amorite, the Girgashite,
+ e mã dé yo ɔ ké -> She would say to the women:
+ejakaa nɔ́ ko nɔ́ ko sui Mawu peemi.” -> for no declaration will be impossible for God.

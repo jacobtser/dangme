@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mention Mode Test</title>
+</head>
+<body>
+    <div id="mention-interface">
+        <div id="mention-round"></div>
+        <div id="mention-score"></div>
+        <div id="mention-target-word"></div>
+        <button id="record-btn"></button>
+        <div id="recording-status"></div>
+        <div id="recording-pulse"></div>
+        <div id="visualizer-container">
+            <canvas id="mention-visualizer"></canvas>
+        </div>
+        <div id="mention-feedback"></div>
+        <button id="next-mention-btn"></button>
+        <button id="new-mention-game-btn"></button>
+    </div>
+
+    <script>
+    // Copy the class here to test if it's syntactically correct and doesn't throw errors
+    class DangmeMentionGame {
+        constructor() {
+            this.currentWord = null;
+            this.score = 0;
+            this.currentRound = 0;
+            this.totalRounds = 10;
+            this.isRecording = false;
+            this.mediaRecorder = null;
+            this.audioChunks = [];
+            this.audioContext = null;
+            this.analyser = null;
+            this.animationId = null;
+
+            // DOM elements
+            this.interface = document.getElementById('mention-interface');
+            this.wordDisplay = document.getElementById('mention-target-word');
+            this.scoreElement = document.getElementById('mention-score');
+            this.roundElement = document.getElementById('mention-round');
+            this.feedbackElement = document.getElementById('mention-feedback');
+            this.recordBtn = document.getElementById('record-btn');
+            this.statusText = document.getElementById('recording-status');
+            this.pulse = document.getElementById('recording-pulse');
+            this.visualizerContainer = document.getElementById('visualizer-container');
+            this.canvas = document.getElementById('mention-visualizer');
+            this.nextBtn = document.getElementById('next-mention-btn');
+            this.newGameBtn = document.getElementById('new-mention-game-btn');
+        }
+
+        startNewGame() {
+            this.score = 0;
+            this.currentRound = 0;
+            this.nextQuestion();
+        }
+
+        async nextQuestion() {
+            if (this.currentRound >= this.totalRounds) return;
+            this.currentRound++;
+        }
+
+        async toggleRecording() {
+            if (this.isRecording) this.stopRecording();
+            else await this.startRecording();
+        }
+
+        async startRecording() {
+            try {
+                this.isRecording = true;
+            } catch (err) {}
+        }
+
+        stopRecording() {
+            this.isRecording = false;
+        }
+    }
+    
+    try {
+        const testGame = new DangmeMentionGame();
+        console.log("Class instantiated successfully");
+    } catch (e) {
+        console.error("Class instantiation failed:", e);
+    }
+    </script>
+</body>
+</html>

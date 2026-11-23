@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <rect width="80" height="80" rx="12" fill="#F5EDE0"/>
+  <rect x="10" y="20" width="26" height="40" rx="4" fill="#A67B5B" opacity="0.1" stroke="#A67B5B" stroke-width="2"/>
+  <rect x="44" y="20" width="26" height="40" rx="4" fill="#A67B5B" opacity="0.1" stroke="#A67B5B" stroke-width="2"/>
+  <text x="23" y="35" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="11" fill="#8B6543">t</text>
+  <text x="23" y="50" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="11" fill="#A67B5B" opacity="0.6">i</text>
+  <text x="57" y="35" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="11" fill="#8B6543">t</text>
+  <text x="57" y="50" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="11" fill="#A67B5B" opacity="0.6">ɛ</text>
+  <path d="M36 30l8 20M36 50l8-20" stroke="#A67B5B" stroke-width="1.5" opacity="0.4"/>
+  <circle cx="40" cy="34" r="2" fill="#8B6543" opacity="0.4"/>
+  <circle cx="40" cy="46" r="2" fill="#8B6543" opacity="0.4"/>
+</svg>
