@@ -1,0 +1,32 @@
+[
+  {
+    "id": "demo-1",
+    "title": "Add a shopping marketplace",
+    "body": "Users should be able to browse and purchase digital goods directly within the app. This would make the platform more useful for everyday transactions.",
+    "category": "Shopping",
+    "status": "approved",
+    "votes": 5,
+    "createdAt": "2026-10-20T10:00:00Z",
+    "author": "Anonymous"
+  },
+  {
+    "id": "demo-2",
+    "title": "Dark mode for mobile",
+    "body": "Many users have asked for a dark theme when accessing from phones at night. It should respect system preferences.",
+    "category": "General",
+    "status": "approved",
+    "votes": 14,
+    "createdAt": "2026-10-22T14:30:00Z",
+    "author": "Anonymous"
+  },
+  {
+    "id": "demo-3",
+    "title": "Gift cards in Shopping",
+    "body": "A gift card feature under the Shopping section so users can send credits to friends.",
+    "category": "Shopping",
+    "status": "pending",
+    "votes": 0,
+    "createdAt": "2026-10-25T09:15:00Z",
+    "author": "Anonymous"
+  }
+]

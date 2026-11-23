@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+    <style>
+      :root {
+        --gradient-start: #A67B5B;
+        --gradient-end: #8B6543;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background: linear-gradient(
+          135deg,
+          var(--gradient-start),
+          var(--gradient-end)
+        );
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family:
+          'Times New Roman', Times, serif;
+        margin: 0;
+        padding: 20px;
+        position: relative;
+        overflow-x: hidden;
+      }
+
+      /* Animated Background */
+      .bg-shapes {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+
+      .bg-shape {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        animation: floatShape 20s infinite ease-in-out;
+      }
+
+      .bg-shape:nth-child(1) {
+        width: 350px;
+        height: 350px;
+        top: -120px;
+        right: -120px;
+        animation-delay: 0s;
+      }
+
+      .bg-shape:nth-child(2) {
+        width: 250px;
+        height: 250px;
+        bottom: -80px;
+        left: -80px;
+        animation-delay: -5s;
+      }
+
+      .bg-shape:nth-child(3) {
+        width: 180px;
+        height: 180px;
+        top: 50%;
+        left: 50%;
+        animation-delay: -10s;
+      }
+
+      @keyframes floatShape {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        25% {
+          transform: translate(40px, -40px) scale(1.1);
+        }
+        50% {
+          transform: translate(-30px, 30px) scale(0.9);
+        }
+        75% {
+          transform: translate(15px, -15px) scale(1.05);
+        }
+      }
+
+      .card {
+        width: 100%;
+        max-width: 520px;
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(10px);
+        position: relative;
+        z-index: 1;
+        animation: fadeInUp 0.6s ease-out;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .card-header {
+        background: linear-gradient(
+          135deg,
+          var(--gradient-start),
+          var(--gradient-end)
+        );
+        color: white;
+        border-bottom: none;
+        text-align: center;
+        padding: 2.5rem 2rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card-header::after {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.1) 0%,
+          transparent 70%
+        );
+        animation: shimmer 8s infinite linear;
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .card-header h2 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 2.2rem;
+        font-family: 'Times New Roman', Times, serif;
+        position: relative;
+        z-index: 1;
+      }
+
+      .card-header p {
+        margin: 0.5rem 0 0 0;
+        opacity: 0.9;
+        font-size: 0.95rem;
+        position: relative;
+        z-index: 1;
+        font-family: "Times New Roman", serif;
+      }
+
+      .card-body {
+        padding: 2.5rem;
+      }
+
+      .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+        font-family: "Times New Roman", serif;
+        font-size: 0.95rem;
+      }
+
+      .form-control {
+        border-radius: 12px;
+        padding: 14px 18px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+        font-family: "Times New Roman", serif;
+        font-size: 1rem;
+      }
+
+      .form-control:focus {
+        border-color: var(--gradient-start);
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        outline: none;
+      }
+
+      .form-control.error {
+        border-color: #e74c3c;
+        box-shadow: 0 0 0 4px rgba(231, 76, 60, 0.15);
+      }
+
+      .password-container {
+        position: relative;
+      }
+
+      .toggle-password {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        z-index: 10;
+        color: #6c757d;
+        padding: 0;
+        font-size: 1.1rem;
+        transition: color 0.3s ease;
+        margin-top: 15px;
+      }
+
+      .toggle-password:hover {
+        color: var(--gradient-start);
+      }
+
+      .btn-primary {
+        width: 100%;
+        padding: 14px;
+        border-radius: 12px;
+        background: linear-gradient(
+          135deg,
+          var(--gradient-start),
+          var(--gradient-end)
+        );
+        border: none;
+        font-weight: 600;
+        font-size: 1.05rem;
+        color: white;
+        transition: all 0.3s ease;
+        font-family: "Times New Roman", serif;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      .btn-primary.btn-loading {
+        pointer-events: none;
+        opacity: 0.8;
+      }
+
+      .btn-primary.btn-loading::after {
+        content: "";
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: translateY(-50%) rotate(360deg);
+        }
+      }
+
+      .auth-links {
+        text-align: center;
+        margin-top: 1.5rem;
+        font-family: "Times New Roman", serif;
+        color: #6c757d;
+      }
+
+      .auth-links a {
+        color: var(--gradient-start);
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+      }
+
+      .auth-links a:hover {
+        color: var(--gradient-end);
+        text-decoration: underline;
+      }
+
+      .names-container {
+        margin-bottom: 0.5rem;
+      }
+
+      .name-input-group {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .name-input-group .form-control {
+        flex: 1;
+      }
+
+      .remove-name-btn {
+        background: #e74c3c;
+        border: none;
+        color: white;
+        border-radius: 12px;
+        padding: 0 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 1.1rem;
+      }
+
+      .remove-name-btn:hover {
+        background: #c0392b;
+        transform: scale(1.05);
+      }
+
+      .add-name-btn {
+        background: #e9ecef;
+        border: 2px dashed #ced4da;
+        color: #6c757d;
+        padding: 10px 20px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: "Times New Roman", serif;
+        font-size: 0.95rem;
+        width: 100%;
+      }
+
+      .add-name-btn:hover {
+        background: #dee2e6;
+        border-color: var(--gradient-start);
+        color: var(--gradient-start);
+      }
+
+      /* Flash Messages */
+      .flash-message {
+        padding: 12px 18px;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        animation: slideDown 0.5s ease-out;
+        font-family: "Times New Roman", serif;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .flash-message.success {
+        background: rgba(46, 204, 113, 0.15);
+        border: 1px solid #2ecc71;
+        color: #27ae60;
+      }
+
+      .flash-message.error {
+        background: rgba(231, 76, 60, 0.15);
+        border: 1px solid #e74c3c;
+        color: #c0392b;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .flash-close {
+        margin-left: auto;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1.2rem;
+        opacity: 0.6;
+        transition: opacity 0.3s ease;
+      }
+
+      .flash-close:hover {
+        opacity: 1;
+      }
+
+      .divider {
+        display: flex;
+        align-items: center;
+        margin: 1.5rem 0;
+        color: #6c757d;
+        font-family: "Times New Roman", serif;
+      }
+
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e9ecef;
+      }
+
+      .divider::before {
+        margin-right: 15px;
+      }
+
+      .divider::after {
+        margin-left: 15px;
+      }
+
+      .password-strength {
+        height: 4px;
+        border-radius: 2px;
+        margin-top: 8px;
+        background: #e9ecef;
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .password-strength-bar {
+        height: 100%;
+        width: 0%;
+        border-radius: 2px;
+        transition: all 0.5s ease;
+      }
+
+      .password-strength-text {
+        font-size: 0.8rem;
+        color: #6c757d;
+        margin-top: 4px;
+        font-family: "Times New Roman", serif;
+        transition: all 0.3s ease;
+      }
+
+      /* Page Loader */
+      .page-loader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          135deg,
+          var(--gradient-start),
+          var(--gradient-end)
+        );
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        transition:
+          opacity 0.6s ease,
+          visibility 0.6s ease;
+      }
+
+      .page-loader.hidden {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .loader-spinner {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: 4px solid rgba(255, 255, 255, 0.1);
+        border-top-color: #ffffff;
+        animation: spin 1s linear infinite;
+        margin-bottom: 20px;
+      }
+
+      .loader-text {
+        color: white;
+        font-family: "Times New Roman", serif;
+        font-size: 1.1rem;
+        letter-spacing: 2px;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .loader-progress {
+        width: 200px;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+        margin-top: 15px;
+        overflow: hidden;
+      }
+
+      .loader-progress-bar {
+        height: 100%;
+        width: 0%;
+        background: white;
+        border-radius: 3px;
+        animation: progress 2s ease-in-out infinite;
+      }
+
+      @keyframes progress {
+        0% {
+          width: 0%;
+        }
+        50% {
+          width: 70%;
+        }
+        100% {
+          width: 100%;
+        }
+      }
+
+      /* Toast Notifications */
+      .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .toast-notification {
+        background: white;
+        padding: 15px 25px;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        animation: slideInRight 0.5s ease-out;
+        min-width: 300px;
+        font-family: "Times New Roman", serif;
+        border-left: 4px solid var(--gradient-start);
+      }
+
+      .toast-notification.success {
+        border-left-color: #2ecc71;
+      }
+
+      .toast-notification.error {
+        border-left-color: #e74c3c;
+      }
+
+      .toast-notification.warning {
+        border-left-color: #f39c12;
+      }
+
+      @keyframes slideInRight {
+        from {
+          opacity: 0;
+          transform: translateX(50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .toast-icon {
+        font-size: 1.5rem;
+      }
+
+      .toast-message {
+        flex: 1;
+      }
+
+      .toast-close {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #6c757d;
+        font-size: 1.2rem;
+        transition: color 0.3s ease;
+      }
+
+      .toast-close:hover {
+        color: #2c3e50;
+      }
+
+      .user-type-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 4px;
+      }
+      .user-type-card {
+        border: 2px solid #e9ecef;
+        border-radius: 14px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        display: block;
+        position: relative;
+        overflow: hidden;
+      }
+      .user-type-card:hover {
+        border-color: var(--gradient-start);
+        background: rgba(166, 123, 91, 0.04);
+      }
+      .user-type-card.selected {
+        border-color: var(--gradient-start);
+        background: rgba(166, 123, 91, 0.08);
+        box-shadow: 0 4px 16px rgba(166, 123, 91, 0.15);
+      }
+      .user-type-card.selected::after {
+        content: '\f00c';
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        color: var(--gradient-start);
+        font-size: 0.8rem;
+      }
+      .user-type-radio {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .user-type-content {
+        text-align: center;
+      }
+      .user-type-icon {
+        font-size: 1.8rem;
+        color: var(--gradient-start);
+        margin-bottom: 8px;
+      }
+      .user-type-label {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: #2c3e50;
+        font-family: 'Times New Roman', serif;
+        margin-bottom: 4px;
+      }
+      .user-type-desc {
+        font-size: 0.78rem;
+        color: #8a8a8a;
+        line-height: 1.4;
+        font-family: 'Times New Roman', serif;
+      }
+
+      .terms-check {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        background: rgba(166, 123, 91, 0.06);
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 1rem;
+        font-family: 'Times New Roman', serif;
+        font-size: 0.88rem;
+        color: #4b5563;
+        line-height: 1.5;
+      }
+
+      .terms-check input {
+        margin-top: 3px;
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+        accent-color: var(--gradient-start);
+      }
+
+      .terms-check a {
+        color: var(--gradient-start);
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .terms-check a:hover { text-decoration: underline; }
+
+      @media (max-width: 576px) {
+        .card-body {
+          padding: 1.5rem;
+        }
+        .card-header {
+          padding: 2rem 1.5rem;
+        }
+        .card-header h2 {
+          font-size: 1.8rem;
+        }
+        .toast-notification {
+          min-width: auto;
+          max-width: 90vw;
+        }
+        .names-container .name-input-group {
+          flex-direction: column;
+        }
+        .remove-name-btn {
+          padding: 10px;
+          width: 100%;
+          border-radius: 12px;
+        }
+        .user-type-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 400px) {
+        .card-body { padding: 1rem; }
+        .card-header { padding: 1.5rem 1rem; }
+        .card-header h2 { font-size: 1.4rem; }
+        .card-header p { font-size: 0.8rem; }
+        .form-control { font-size: 16px; }
+        .btn-primary { font-size: 0.9rem; padding: 12px; min-height: 44px; }
+        .auth-links { font-size: 0.85rem; }
+        .names-container .name-input-group { gap: 0.3rem; }
+      }
+
+    
+
+      
+
+          /* Mobile polish */
+
+          @media (max-width: 767px) {
+
+            .device-mobile body { padding: 12px; }
+
+            .device-mobile .bg-shape:nth-child(n+3) { display: none; }
+
+            .device-mobile .card-header { padding-bottom: 1.25rem; }
+
+            .device-mobile .card-footer { padding: 1rem; }
+
+          }
+
+      </style>
+      <link rel="stylesheet" href="/static/css/responsive.css" />
+    <link rel="stylesheet" href="/static/css/base.css" />
+    <script src="/static/js/device.js"></script>
+    <link rel="manifest" href="/static/manifest.json" />
+    <meta name="theme-color" content="#8B6543" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+  <body>
+    <!-- Page Loader -->
+    <div class="page-loader" id="pageLoader">
+      <div class="loader-spinner"></div>
+      <div class="loader-text">Dã́ngme Kãnélɔ</div>
+      <div class="loader-progress">
+        <div class="loader-progress-bar"></div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Background Shapes -->
+    <div class="bg-shapes">
+      <div class="bg-shape"></div>
+      <div class="bg-shape"></div>
+      <div class="bg-shape"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Create Account</h2>
+        <p>Join the Dã́ngme language learning community</p>
+      </div>
+      <div class="card-body">
+        <!-- Flash Messages -->
+        <div id="flashContainer">
+          {% with messages = get_flashed_messages(with_categories=true) %} {% if
+          messages %} {% for category, message in messages %}
+          <div class="flash-message {{ category }}">
+            <i
+              class="fas {% if category == 'success' %}fa-check-circle{% elif category == 'error' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"
+            ></i>
+            <span>{{ message }}</span>
+            <button class="flash-close" onclick="this.parentElement.remove()">
+              &times;
+            </button>
+          </div>
+          {% endfor %} {% endif %} {% endwith %}
+        </div>
+
+        <form
+          method="POST"
+          action="{{ url_for('register') }}"
+          id="registerForm"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input
+              type="text"
+              class="form-control"
+              id="username"
+              name="username"
+              required
+              placeholder="Choose a unique username"
+              autocomplete="username"
+            />
+            <div class="invalid-feedback" id="usernameError">
+              Please choose a username
+            </div>
+          </div>
+
+          <!-- Multiple Names Section -->
+          <div class="mb-3">
+            <label class="form-label">Full Name(s)</label>
+            <div class="names-container" id="namesContainer">
+              <div class="name-input-group">
+                <input
+                  type="text"
+                  class="form-control"
+                  name="names[]"
+                  placeholder="Enter your full name"
+                  required
+                />
+                <button
+                  type="button"
+                  class="remove-name-btn"
+                  style="display: none"
+                >
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+            <button type="button" class="add-name-btn" id="addNameBtn">
+              <i class="fas fa-plus"></i> Add Another Name
+            </button>
+          </div>
+
+          <!-- Account Type Selection -->
+          <div class="mb-4">
+            <label class="form-label d-block">I am a...</label>
+            <div class="user-type-grid">
+              <label class="user-type-card" id="studentCard">
+                <input type="radio" name="user_type" value="student" class="user-type-radio" checked>
+                <div class="user-type-content">
+                  <div class="user-type-icon"><i class="fas fa-graduation-cap"></i></div>
+                  <div class="user-type-label">Student</div>
+                  <div class="user-type-desc">Organised by subjects with structured learning paths</div>
+                </div>
+              </label>
+              <label class="user-type-card" id="generalCard">
+                <input type="radio" name="user_type" value="general" class="user-type-radio">
+                <div class="user-type-content">
+                  <div class="user-type-icon"><i class="fas fa-user"></i></div>
+                  <div class="user-type-label">General Learner</div>
+                  <div class="user-type-desc">Full access to all games and features without subject grouping</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label">Email Address</label>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              name="email"
+              required
+              placeholder="Enter your email address"
+              autocomplete="email"
+            />
+            <div class="invalid-feedback" id="emailError">
+              Please enter a valid email address
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <div class="password-container">
+              <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                required
+                placeholder="Create a strong password"
+                autocomplete="new-password"
+                minlength="8"
+              />
+              <button
+                class="toggle-password"
+                type="button"
+                aria-label="Toggle password visibility"
+              >
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <div class="password-strength" id="passwordStrength">
+              <div class="password-strength-bar" id="passwordStrengthBar"></div>
+            </div>
+            <div class="password-strength-text" id="passwordStrengthText">
+              Password strength: Weak
+            </div>
+            <div class="invalid-feedback" id="passwordError">
+              Password must be at least 8 characters
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="confirm_password" class="form-label"
+              >Confirm Password</label
+            >
+            <div class="password-container">
+              <input
+                type="password"
+                class="form-control"
+                id="confirm_password"
+                name="confirm_password"
+                required
+                placeholder="Confirm your password"
+                autocomplete="new-password"
+              />
+              <button
+                class="toggle-password"
+                type="button"
+                aria-label="Toggle password visibility"
+              >
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <div class="invalid-feedback" id="confirmError">
+              Passwords do not match
+            </div>
+          </div>
+
+          <label class="terms-check" for="termsCheck">
+            <input type="checkbox" id="termsCheck" name="terms" required />
+            <span>
+              I have read and agree to the
+              <a href="{{ url_for('terms') }}" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a>
+              and the
+              <a href="{{ url_for('privacy') }}" target="_blank" rel="noopener noreferrer">Privacy Policy</a>,
+              including how my data is handled.
+            </span>
+          </label>
+
+          <button type="submit" class="btn btn-primary" id="registerBtn">
+            <i class="fas fa-user-plus"></i> Create Account
+          </button>
+        </form>
+
+        <div class="divider">already have an account?</div>
+
+        <div class="auth-links">
+          <a href="{{ url_for('login') }}">Sign in here</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Page Loader
+      window.addEventListener('load', function() {
+    // hide loader as soon as the page is genuinely ready (min display 350ms)
+    setTimeout(function() {
+      var loader = document.getElementById('pageLoader');
+      if (loader) {
+        loader.classList.add('hidden');
+        setTimeout(function() { loader.style.display = 'none'; }, 600);
+      }
+    }, 350);
+  });
+  // hard fallback so a stuck resource never traps the user
+  setTimeout(function() {
+    var loader = document.getElementById('pageLoader');
+    if (loader && !loader.classList.contains('hidden')) {
+      loader.classList.add('hidden');
+      loader.style.display = 'none';
+    }
+  }, 4000);
+
+      // Toast System
+      function showToast(message, type = "info", duration = 3000) {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = `toast-notification ${type}`;
+
+        const icons = {
+          success: '<i class="fas fa-check-circle"></i>',
+          error: '<i class="fas fa-times-circle"></i>',
+          warning: '<i class="fas fa-exclamation-triangle"></i>',
+          info: '<i class="fas fa-info-circle"></i>',
+        };
+
+        toast.innerHTML = `
+        <span class="toast-icon">${icons[type] || '<i class="fas fa-info-circle"></i>'}</span>
+        <span class="toast-message">${message}</span>
+        <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+      `;
+
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          toast.style.transform = "translateX(50px)";
+          setTimeout(() => {
+            if (toast.parentElement) toast.remove();
+          }, 300);
+        }, duration);
+      }
+
+      // Auto-dismiss flash messages
+      document.addEventListener("DOMContentLoaded", function () {
+        const flashMessages = document.querySelectorAll(".flash-message");
+        flashMessages.forEach(function (msg) {
+          setTimeout(function () {
+            msg.style.opacity = "0";
+            msg.style.transform = "translateY(-10px)";
+            msg.style.transition = "all 0.5s ease";
+            setTimeout(function () {
+              if (msg.parentElement) msg.remove();
+            }, 500);
+          }, 5000);
+        });
+      });
+
+      // Password toggle
+      document.querySelectorAll(".toggle-password").forEach(function (button) {
+        button.addEventListener("click", function () {
+          const input = this.parentElement.querySelector(
+            'input[type="password"], input[type="text"]',
+          );
+          const icon = this.querySelector("i");
+
+          if (input.type === "password") {
+            input.type = "text";
+            icon.classList.replace("fa-eye", "fa-eye-slash");
+          } else {
+            input.type = "password";
+            icon.classList.replace("fa-eye-slash", "fa-eye");
+          }
+        });
+      });
+
+      // Password strength meter
+      document
+        .getElementById("password")
+        .addEventListener("input", function () {
+          const password = this.value;
+          const strengthBar = document.getElementById("passwordStrengthBar");
+          const strengthText = document.getElementById("passwordStrengthText");
+
+          let strength = 0;
+          if (password.length >= 8) strength += 1;
+          if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength += 1;
+          if (/\d/.test(password)) strength += 1;
+          if (/[^a-zA-Z0-9]/.test(password)) strength += 1;
+
+          const percentages = [0, 25, 50, 75, 100];
+          const colors = [
+            "#e74c3c",
+            "#e67e22",
+            "#f1c40f",
+            "#2ecc71",
+            "#27ae60",
+          ];
+          const labels = ["Very Weak", "Weak", "Fair", "Strong", "Very Strong"];
+
+          const index = Math.min(strength, 4);
+          strengthBar.style.width = percentages[index] + "%";
+          strengthBar.style.background = colors[index];
+          strengthText.textContent = `Password strength: ${labels[index]}`;
+          strengthText.style.color = colors[index];
+        });
+
+      // User type card selection
+      document.querySelectorAll('.user-type-card').forEach(function(card) {
+        card.addEventListener('click', function() {
+          document.querySelectorAll('.user-type-card').forEach(function(c) {
+            c.classList.remove('selected');
+          });
+          this.classList.add('selected');
+          this.querySelector('.user-type-radio').checked = true;
+        });
+      });
+      document.addEventListener('DOMContentLoaded', function() {
+        const checked = document.querySelector('.user-type-radio:checked');
+        if (checked) checked.closest('.user-type-card').classList.add('selected');
+      });
+
+      // Multiple names functionality
+      const namesContainer = document.getElementById("namesContainer");
+      const addNameBtn = document.getElementById("addNameBtn");
+
+      addNameBtn.addEventListener("click", function () {
+        const nameGroup = document.createElement("div");
+        nameGroup.className = "name-input-group";
+        nameGroup.innerHTML = `
+        <input type="text" class="form-control" name="names[]" placeholder="Enter another name" required>
+        <button type="button" class="remove-name-btn">
+          <i class="fas fa-times"></i>
+        </button>
+      `;
+        namesContainer.appendChild(nameGroup);
+        updateRemoveButtons();
+      });
+
+      namesContainer.addEventListener("click", function (e) {
+        if (e.target.closest(".remove-name-btn")) {
+          const nameGroup = e.target.closest(".name-input-group");
+          if (namesContainer.children.length > 1) {
+            nameGroup.remove();
+            updateRemoveButtons();
+          }
+        }
+      });
+
+      function updateRemoveButtons() {
+        const nameGroups = namesContainer.querySelectorAll(".name-input-group");
+        nameGroups.forEach((group, index) => {
+          const removeBtn = group.querySelector(".remove-name-btn");
+          removeBtn.style.display = index === 0 ? "none" : "block";
+        });
+      }
+
+      // Initialize remove buttons
+      document.addEventListener("DOMContentLoaded", function () {
+        updateRemoveButtons();
+      });
+
+      // Form validation
+      document
+        .getElementById("registerForm")
+        .addEventListener("submit", function (e) {
+          const username = document.getElementById("username");
+          const email = document.getElementById("email");
+          const password = document.getElementById("password");
+          const confirmPassword = document.getElementById("confirm_password");
+          let isValid = true;
+
+          // Reset errors
+          document
+            .querySelectorAll(".form-control")
+            .forEach((el) => el.classList.remove("error"));
+
+          if (!username.value.trim()) {
+            username.classList.add("error");
+            document.getElementById("usernameError").style.display = "block";
+            isValid = false;
+          } else {
+            document.getElementById("usernameError").style.display = "none";
+          }
+
+          if (!email.value.trim() || !email.value.includes("@")) {
+            email.classList.add("error");
+            document.getElementById("emailError").style.display = "block";
+            isValid = false;
+          } else {
+            document.getElementById("emailError").style.display = "none";
+          }
+
+          if (!password.value.trim() || password.value.length < 8) {
+            password.classList.add("error");
+            document.getElementById("passwordError").style.display = "block";
+            isValid = false;
+          } else {
+            document.getElementById("passwordError").style.display = "none";
+          }
+
+          if (password.value !== confirmPassword.value) {
+            confirmPassword.classList.add("error");
+            document.getElementById("confirmError").style.display = "block";
+            isValid = false;
+          } else {
+            document.getElementById("confirmError").style.display = "none";
+          }
+
+          // Check if any name fields are empty
+          const nameInputs = document.querySelectorAll('input[name="names[]"]');
+          nameInputs.forEach((input) => {
+            if (!input.value.trim()) {
+              input.classList.add("error");
+              isValid = false;
+            }
+          });
+
+          // Terms & Conditions must be accepted
+          const termsCheck = document.getElementById("termsCheck");
+          if (termsCheck && !termsCheck.checked) {
+            isValid = false;
+          }
+
+          if (!isValid) {
+            e.preventDefault();
+            showToast("Please fix all errors before continuing", "warning");
+          } else {
+            const btn = document.getElementById("registerBtn");
+            btn.classList.add("btn-loading");
+            btn.innerHTML = "Creating Account...";
+          }
+        });
+
+      // Show error from URL params
+      document.addEventListener("DOMContentLoaded", function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const error = urlParams.get("error");
+        if (error) {
+          showToast(decodeURIComponent(error), "error");
+        }
+      });
+    </script>
+  <script>localStorage.removeItem('user_role');</script>
+<script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
+</body>
+</html>

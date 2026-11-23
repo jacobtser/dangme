@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <rect width="80" height="80" rx="12" fill="#F5EDE0"/>
+  <rect x="12" y="30" width="56" height="28" rx="4" fill="none" stroke="#A67B5B" stroke-width="2"/>
+  <rect x="17" y="36" width="8" height="8" rx="1.5" fill="#A67B5B" opacity="0.15"/>
+  <rect x="28" y="36" width="8" height="8" rx="1.5" fill="#A67B5B" opacity="0.15"/>
+  <rect x="39" y="36" width="8" height="8" rx="1.5" fill="#A67B5B" opacity="0.15"/>
+  <rect x="50" y="36" width="8" height="8" rx="1.5" fill="#A67B5B" opacity="0.15"/>
+  <rect x="22" y="47" width="8" height="8" rx="1.5" fill="#8B6543" opacity="0.25"/>
+  <rect x="33" y="47" width="8" height="8" rx="1.5" fill="#8B6543" opacity="0.25"/>
+  <rect x="44" y="47" width="8" height="8" rx="1.5" fill="#8B6543" opacity="0.25"/>
+  <text x="21" y="42" text-anchor="middle" font-family="monospace" font-size="7" fill="#8B6543">ɛ</text>
+  <text x="32" y="42" text-anchor="middle" font-family="monospace" font-size="7" fill="#8B6543">ɔ</text>
+  <text x="43" y="42" text-anchor="middle" font-family="monospace" font-size="7" fill="#8B6543">ŋ</text>
+  <text x="54" y="42" text-anchor="middle" font-family="monospace" font-size="7" fill="#8B6543">n</text>
+  <path d="M24 24l-4 6M40 20v10M56 24l4 6" stroke="#A67B5B" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+</svg>

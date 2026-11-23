@@ -1,0 +1,398 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   Dã́ngme Kãnélɔ — Premium Design System (v2)
+   ----------------------------------------------------------------------------
+   • Geometric-sans UI type (Plus Jakarta Sans body / Inter display)
+   • Elevates the clay / gold / kente cultural identity
+   • Full light + dark themes (class-based, no flash)
+   • Dialect text (.dialect) is pinned to Times New Roman — non-negotiable
+   • Depth: layered shadows, micro-borders, glass, organic radii
+   ========================================================================== */
+
+/* Class-based dark mode: `dark:` utilities key off `.dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   1. Brand scales + static design tokens
+   ========================================================================== */
+@theme {
+  /* Clay — primary brand (elevated orig #b4612f) */
+  --color-clay-50: #fbf2ea;
+  --color-clay-100: #f6e3d3;
+  --color-clay-200: #ecc6a8;
+  --color-clay-300: #dea278;
+  --color-clay-400: #cd7f4c;
+  --color-clay-500: #b4612f;
+  --color-clay-600: #9a4e23;
+  --color-clay-700: #7c3e1d;
+  --color-clay-800: #5f3017;
+  --color-clay-900: #472411;
+
+  /* Gold — accent / highlights */
+  --color-gold-100: #fdf3dc;
+  --color-gold-200: #f8e3b3;
+  --color-gold-300: #efcf87;
+  --color-gold-400: #e4b75a;
+  --color-gold-500: #d6a03a;
+  --color-gold-600: #b98420;
+
+  /* Ink — warm neutrals */
+  --color-ink-400: #8a7a64;
+  --color-ink-500: #6d5f4e;
+  --color-ink-600: #5c4e3e;
+  --color-ink-700: #463a2c;
+  --color-ink-800: #33291e;
+  --color-ink-900: #251d15;
+
+  /* Sand — surfaces */
+  --color-sand-50: #fdfbf7;
+  --color-sand-100: #f9f4eb;
+  --color-sand-200: #f1e8d9;
+  --color-sand-300: #e7d9c4;
+  --color-sand-400: #d8c6ab;
+
+  /* Semantic hues */
+  --color-kente-400: #2a9a63;
+  --color-kente-500: #1f7a4d;
+  --color-kente-600: #196540;
+  --color-info-500: #2f6fa8;
+  --color-danger-500: #bb3a2b;
+  --color-warning-500: #c07a12;
+
+  /* Type: geometric sans for all UI + headings; Times New Roman for dialect. */
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --font-display: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --font-dangme: "Times New Roman", "Charis SIL", "Gentium Plus", "Noto Serif",
+    Times, Georgia, serif;
+
+  /* Organic radii */
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+
+  /* Layered depth */
+  --shadow-soft: 0 1px 2px rgba(37, 29, 21, 0.04),
+    0 8px 24px -12px rgba(37, 29, 21, 0.18);
+  --shadow-card: 0 2px 6px rgba(37, 29, 21, 0.05),
+    0 18px 40px -22px rgba(37, 29, 21, 0.28);
+  --shadow-float: 0 24px 60px -24px rgba(37, 29, 21, 0.42);
+  --shadow-glow: 0 12px 34px -10px rgba(180, 97, 47, 0.55);
+  --shadow-glow-gold: 0 12px 34px -10px rgba(214, 160, 58, 0.5);
+
+  /* Easing */
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-floaty: floaty 7s var(--ease-premium) infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-pulse-ring: pulse-ring 2.4s var(--ease-premium) infinite;
+}
+
+/* ==========================================================================
+   2. Semantic theme tokens (light default, .dark override)
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --canvas: #f9f4eb;
+  --surface: #ffffff;
+  --surface-2: #fdfbf7;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --fg: #251d15;
+  --fg-muted: #5c4e3e;
+  --fg-subtle: #8a7a64;
+  --line: #ece0cd;
+  --line-strong: #d8c6ab;
+  --accent: #b4612f;
+  --accent-strong: #7c3e1d;
+  --on-accent: #ffffff;
+  --accent-soft: #f6e3d3;
+  --ring: rgba(180, 97, 47, 0.45);
+  --shadow-tint: 37 29 21;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #13100b;
+  --surface: #1c1710;
+  --surface-2: #241d14;
+  --surface-glass: rgba(28, 23, 16, 0.66);
+  --fg: #f6ede0;
+  --fg-muted: #c3b49e;
+  --fg-subtle: #9a8b76;
+  --line: #322819;
+  --line-strong: #4a3a26;
+  --accent: #e09a63;
+  --accent-strong: #b4612f;
+  --on-accent: #1a120a;
+  --accent-soft: #3a2a1a;
+  --ring: rgba(224, 154, 99, 0.5);
+  --shadow-tint: 0 0 0;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 10px 26px -14px rgba(0, 0, 0, 0.75);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.55),
+    0 22px 48px -26px rgba(0, 0, 0, 0.9);
+  --shadow-float: 0 28px 70px -28px rgba(0, 0, 0, 0.95);
+  --shadow-glow: 0 12px 36px -10px rgba(224, 154, 99, 0.45);
+}
+
+/* Map semantic tokens to Tailwind color utilities (bg-surface, text-fg, …). */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-elevated: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+}
+
+/* ==========================================================================
+   3. Base
+   ========================================================================== */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--fg);
+    /* Decorative glows intentionally bleed past the viewport edge. Clip the
+       document instead of letting them turn into a horizontal scrollbar. */
+    overflow-x: clip;
+    background-color: var(--canvas);
+    background-image:
+      radial-gradient(
+        1100px 560px at 100% -10%,
+        color-mix(in oklab, var(--accent) 15%, transparent),
+        transparent 62%
+      ),
+      radial-gradient(
+        980px 520px at -12% 0%,
+        color-mix(in oklab, #1f7a4d 11%, transparent),
+        transparent 58%
+      ),
+      radial-gradient(
+        900px 620px at 50% 118%,
+        color-mix(in oklab, #d6a03a 12%, transparent),
+        transparent 60%
+      );
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.4s var(--ease-premium),
+      color 0.4s var(--ease-premium);
+  }
+
+  img,
+  video {
+    max-width: 100%;
+  }
+
+  a,
+  button,
+  [role="button"],
+  summary,
+  label,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 34%, transparent);
+  }
+}
+
+/* ==========================================================================
+   4. Component utilities
+   ========================================================================== */
+@layer components {
+  /* ---- DIALECT (non-negotiable) -------------------------------------------
+     Every Dangme string carries .dialect (or lang="ada"). Times New Roman is
+     required for dialect accuracy / print standards. The `!important` guards
+     against the display-font base rule and any legacy serif forcing so the
+     dialect face always wins — but it is scoped to this class only, never global. */
+  .dialect,
+  [lang="ada"],
+  [data-dialect] {
+    font-family: "Times New Roman", "Charis SIL", "Gentium Plus", "Noto Serif",
+      Times, Georgia, serif !important;
+    letter-spacing: 0;
+    /* Long tone-marked words must never force a card wider than the screen. */
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- Glass surfaces ----------------------------------------------------- */
+  .glass {
+    background-color: var(--surface-glass);
+    backdrop-filter: blur(18px) saturate(1.5);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  }
+
+  /* ---- Gradient text ------------------------------------------------------ */
+  .text-gradient {
+    background-image: linear-gradient(
+      120deg,
+      var(--accent) 0%,
+      #d6a03a 55%,
+      var(--accent-strong) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---- Hairline divider --------------------------------------------------- */
+  .hairline {
+    border-color: color-mix(in oklab, var(--line) 90%, transparent);
+  }
+}
+
+/* ==========================================================================
+   5. Motion primitives
+   ========================================================================== */
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 40%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-rise {
+  animation: rise 0.6s var(--ease-premium) both;
+}
+
+/* Speech studio: a small equaliser that dances while a clip plays. */
+@keyframes equalize {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.eq-bar {
+  transform-origin: center bottom;
+  animation: equalize 0.85s var(--ease-premium) infinite;
+}
+
+/* ==========================================================================
+   6. Scrollbar + reduced motion
+   ========================================================================== */
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+  background-clip: content-box;
+}
+
+/* ==========================================================================
+   6b. Touch / small-screen polish
+   ========================================================================== */
+
+/* A fixed multi-layer background repaints on every scroll frame on phones. */
+@media (max-width: 1023px), (hover: none) {
+  body {
+    background-attachment: scroll;
+  }
+}
+
+@media (max-width: 639px) {
+  /* iOS Safari zooms the whole page when a control smaller than 16px is
+     focused. Keep compact typography on larger screens, but not on phones. */
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea:not(.text-2xl) {
+    font-size: 16px !important;
+  }
+
+  /* Full-strength glass is expensive to composite on mobile GPUs. */
+  .glass {
+    backdrop-filter: blur(12px) saturate(1.25);
+    -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

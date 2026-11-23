@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <rect width="80" height="80" rx="12" fill="#F5EDE0"/>
+  <text x="40" y="30" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="22" font-weight="bold" fill="#A67B5B">+</text>
+  <text x="22" y="55" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="bold" fill="#8B6543">−</text>
+  <text x="40" y="55" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="bold" fill="#8B6543">×</text>
+  <text x="58" y="55" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="18" font-weight="bold" fill="#8B6543">÷</text>
+</svg>

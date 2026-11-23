@@ -1,0 +1,1 @@
+- [Currency System Update](memory/currency-system-update.md) — Updated game_currency.py to implement historically accurate Dangme currency system with cowries, farthings, pennies, strings, tɔkpoo units and conversion methods.

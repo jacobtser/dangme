@@ -1,0 +1,218 @@
+Scanned 1351 entries across 14 categories
+Found 43 entries that need fixing
+
+Category: ANIMALS (MAMMALS)
+  BEFORE: dangme='ngãmĩ', english='kpótoō bushpig'
+  AFTER:  dangme='ngãmĩ kpótoō', english='bushpig'
+  Change: Extracted 'kpótoō' from English → Dangme field
+
+Category: ANIMALS (MAMMALS)
+  BEFORE: dangme='ngã̄', english='gbé genet'
+  AFTER:  dangme='ngã̄ gbé', english='genet'
+  Change: Extracted 'gbé' from English → Dangme field
+
+Category: ANIMALS (MAMMALS)
+  BEFORE: dangme='ngã̄mĩ', english='gbé genet'
+  AFTER:  dangme='ngã̄mĩ gbé', english='genet'
+  Change: Extracted 'gbé' from English → Dangme field
+
+Category: ANIMALS (MAMMALS)
+  BEFORE: dangme='ngã̄mĩ̄', english='gbé coyote'
+  AFTER:  dangme='ngã̄mĩ̄ gbé', english='coyote'
+  Change: Extracted 'gbé' from English → Dangme field
+
+Category: ANIMALS (MAMMALS)
+  BEFORE: dangme='òdàbɔ́', english='black-fronted duiker'
+  AFTER:  dangme='òdàbɔ́ black-fronted', english='duiker'
+  Change: Extracted 'black-fronted' from English → Dangme field
+
+Category: BIRDS
+  BEFORE: dangme='bɛ̄sĩtsūtsúi', english='black-throated coucal'
+  AFTER:  dangme='bɛ̄sĩtsūtsúi black-throated', english='coucal'
+  Change: Extracted 'black-throated' from English → Dangme field
+
+Category: BIRDS
+  BEFORE: dangme='kpĺà blɛ̀', english='fóngú francolin'
+  AFTER:  dangme='kpĺà blɛ̀ fóngú', english='francolin'
+  Change: Extracted 'fóngú' from English → Dangme field
+
+Category: BIRDS
+  BEFORE: dangme='kpĺà', english='ngūa blackcap babbler'
+  AFTER:  dangme='kpĺà ngūa blackcap', english='babbler'
+  Change: Extracted 'ngūa blackcap' from English → Dangme field
+
+Category: BIRDS
+  BEFORE: dangme='káyó-pātā', english='black-shouldered kite'
+  AFTER:  dangme='káyó-pātā black-shouldered', english='kite'
+  Change: Extracted 'black-shouldered' from English → Dangme field
+
+Category: BIRDS
+  BEFORE: dangme='òwám', english='black-casqued hornbill'
+  AFTER:  dangme='òwám black-casqued', english='hornbill'
+  Change: Extracted 'black-casqued' from English → Dangme field
+
+Category: BODY PARTS
+  BEFORE: dangme='tītāmĩ̄', english='lúngú molar tooth'
+  AFTER:  dangme='tītāmĩ̄ lúngú', english='molar tooth'
+  Change: Extracted 'lúngú' from English → Dangme field
+
+Category: FISHES AND SEA CREATURES
+  BEFORE: dangme='ngā', english='gbé jackal'
+  AFTER:  dangme='ngā gbé', english='jackal'
+  Change: Extracted 'gbé' from English → Dangme field
+
+Category: FISHES AND SEA CREATURES
+  BEFORE: dangme='tà', english='kùtsá chewing sponge'
+  AFTER:  dangme='tà kùtsá', english='chewing sponge'
+  Change: Extracted 'kùtsá' from English → Dangme field
+
+Category: FISHES AND SEA CREATURES
+  BEFORE: dangme='bāsám', english='plètsí climbing perch'
+  AFTER:  dangme='bāsám plètsí', english='climbing perch'
+  Change: Extracted 'plètsí' from English → Dangme field
+
+Category: FISHES AND SEA CREATURES
+  BEFORE: dangme='gbōōlue', english='Blacknose Shark'
+  AFTER:  dangme='gbōōlue Blacknose', english='Shark'
+  Change: Extracted 'Blacknose' from English → Dangme field
+
+Category: FISHES AND SEA CREATURES
+  BEFORE: dangme='gbōōlue', english='Blacktip Shark'
+  AFTER:  dangme='gbōōlue Blacktip', english='Shark'
+  Change: Extracted 'Blacktip' from English → Dangme field
+
+Category: FISHES AND SEA CREATURES
+  BEFORE: dangme='kóbi', english='Florida Pompano'
+  AFTER:  dangme='kóbi Florida', english='Pompano'
+  Change: Extracted 'Florida' from English → Dangme field
+
+Category: FISHES AND SEA CREATURES
+  BEFORE: dangme='kùɔ', english='wì Lusitanian toadfish'
+  AFTER:  dangme='kùɔ wì', english='Lusitanian toadfish'
+  Change: Extracted 'wì' from English → Dangme field
+
+Category: FISHES AND SEA CREATURES
+  BEFORE: dangme='kùɔ', english='wì toadfish'
+  AFTER:  dangme='kùɔ wì', english='toadfish'
+  Change: Extracted 'wì' from English → Dangme field
+
+Category: FISHES AND SEA CREATURES
+  BEFORE: dangme='làgá', english='Flathead Grey Mullet'
+  AFTER:  dangme='làgá Flathead', english='Grey Mullet'
+  Change: Extracted 'Flathead' from English → Dangme field
+
+Category: FISHES AND SEA CREATURES
+  BEFORE: dangme='lòé', english='Blackchin Tilapia'
+  AFTER:  dangme='lòé Blackchin', english='Tilapia'
+  Change: Extracted 'Blackchin' from English → Dangme field
+
+Category: FISHES AND SEA CREATURES
+  BEFORE: dangme='sìkásìká', english='Bluestriped Grunt'
+  AFTER:  dangme='sìkásìká Bluestriped', english='Grunt'
+  Change: Extracted 'Bluestriped' from English → Dangme field
+
+Category: FISHES AND SEA CREATURES
+  BEFORE: dangme='zùmòé', english='zùmùí fiddler crab'
+  AFTER:  dangme='zùmòé zùmùí', english='fiddler crab'
+  Change: Extracted 'zùmùí' from English → Dangme field
+
+Category: FOOD AND DRINK
+  BEFORE: dangme='kpóngmlò', english='ó palm frond'
+  AFTER:  dangme='kpóngmlò', english='palm frond'
+  Change: Extracted 'ó' from English → Dangme field
+
+Category: FOOD AND DRINK
+  BEFORE: dangme='tátálé', english='plantain fritter'
+  AFTER:  dangme='tátálé plantain', english='fritter'
+  Change: Extracted 'plantain' from English → Dangme field
+
+Category: INSECTS AND ARACHNIDS
+  BEFORE: dangme='pɔluɛ', english='tsetse fly'
+  AFTER:  dangme='pɔluɛ tsetse', english='fly'
+  Change: Extracted 'tsetse' from English → Dangme field
+
+Category: INSECTS AND ARACHNIDS
+  BEFORE: dangme='ànã̀nı', english='blàkótó scorpion'
+  AFTER:  dangme='ànã̀nı blàkótó', english='scorpion'
+  Change: Extracted 'blàkótó' from English → Dangme field
+
+Category: INSECTS AND ARACHNIDS
+  BEFORE: dangme='ànũ̀nũ̀ĩ', english='ngmāne large fly'
+  AFTER:  dangme='ànũ̀nũ̀ĩ ngmāne', english='large fly'
+  Change: Extracted 'ngmāne' from English → Dangme field
+
+Category: INSECTS AND ARACHNIDS
+  BEFORE: dangme='sūwō', english='blood-sucking maggot'
+  AFTER:  dangme='sūwō blood-sucking', english='maggot'
+  Change: Extracted 'blood-sucking' from English → Dangme field
+
+Category: NATURE AND ELEMENTS
+  BEFORE: dangme='òfɔ́bí', english='òkpàbí stonebreaker'
+  AFTER:  dangme='òfɔ́bí òkpàbí', english='stonebreaker'
+  Change: Extracted 'òkpàbí' from English → Dangme field
+
+Category: OBJECTS AND TOOLS
+  BEFORE: dangme='ayɛfló', english='tadé wedding dress'
+  AFTER:  dangme='ayɛfló tadé', english='wedding dress'
+  Change: Extracted 'tadé' from English → Dangme field
+
+Category: OBJECTS AND TOOLS
+  BEFORE: dangme='méle', english='dúku handkerchief'
+  AFTER:  dangme='méle dúku', english='handkerchief'
+  Change: Extracted 'dúku' from English → Dangme field
+
+Category: OBJECTS AND TOOLS
+  BEFORE: dangme='nyũ̄mũ̄', english='tadé shirt'
+  AFTER:  dangme='nyũ̄mũ̄ tadé', english='shirt'
+  Change: Extracted 'tadé' from English → Dangme field
+
+Category: OBJECTS AND TOOLS
+  BEFORE: dangme='nĩ́kpɛmĩ̄', english='abuí knitting needle'
+  AFTER:  dangme='nĩ́kpɛmĩ̄ abuí', english='knitting needle'
+  Change: Extracted 'abuí' from English → Dangme field
+
+Category: OBJECTS AND TOOLS
+  BEFORE: dangme='pìsà', english="planter's hoe"
+  AFTER:  dangme="pìsà planter's", english='hoe'
+  Change: Extracted 'planter's' from English → Dangme field
+
+Category: OBJECTS AND TOOLS
+  BEFORE: dangme='sukuu', english='tadé uniform'
+  AFTER:  dangme='sukuu tadé', english='uniform'
+  Change: Extracted 'tadé' from English → Dangme field
+
+Category: OBJECTS AND TOOLS
+  BEFORE: dangme='súsūmĩ', english='kplú measuring cup'
+  AFTER:  dangme='súsūmĩ kplú', english='measuring cup'
+  Change: Extracted 'kplú' from English → Dangme field
+
+Category: OBJECTS AND TOOLS
+  BEFORE: dangme='sĩwɔmĩ̄', english='tadé pajamas'
+  AFTER:  dangme='sĩwɔmĩ̄ tadé', english='pajamas'
+  Change: Extracted 'tadé' from English → Dangme field
+
+Category: OBJECTS AND TOOLS
+  BEFORE: dangme='sĩ̄sĩ̄', english='agbotúé underwear'
+  AFTER:  dangme='sĩ̄sĩ̄ agbotúé', english='underwear'
+  Change: Extracted 'agbotúé' from English → Dangme field
+
+Category: OBJECTS AND TOOLS
+  BEFORE: dangme='yo', english='tadé dress'
+  AFTER:  dangme='yo tadé', english='dress'
+  Change: Extracted 'tadé' from English → Dangme field
+
+Category: PLANTS
+  BEFORE: dangme='dòódòó', english='tsìlē water lily'
+  AFTER:  dangme='dòódòó tsìlē', english='water lily'
+  Change: Extracted 'tsìlē' from English → Dangme field
+
+Category: PLANTS
+  BEFORE: dangme='tíngmé', english='flat-crown albizia'
+  AFTER:  dangme='tíngmé flat-crown', english='albizia'
+  Change: Extracted 'flat-crown' from English → Dangme field
+
+Category: PLANTS
+  BEFORE: dangme='zani', english='tso date palm'
+  AFTER:  dangme='zani tso', english='date palm'
+  Change: Extracted 'tso' from English → Dangme field
+

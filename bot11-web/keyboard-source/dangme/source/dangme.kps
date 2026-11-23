@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package>
+  <System>
+    <KeymanDeveloperVersion>18.0</KeymanDeveloperVersion>
+    <FileVersion>7.0</FileVersion>
+  </System>
+  <Options>
+    <ReadMeFile>readme.htm</ReadMeFile>
+    <LicenseFile>..\LICENSE.md</LicenseFile>
+  </Options>
+  <Info>
+    <Name>Dangme</Name>
+    <Copyright>2026 Dangme Language Project</Copyright>
+    <Author>Dangme Language Project</Author>
+    <Version>1.0</Version>
+    <Description>Dangme keyboard with tones, nasal vowels, ŋ, ɛ, ɔ and the cedi symbol.</Description>
+  </Info>
+  <Files>
+    <File>
+      <Name>..\build\dangme.js</Name>
+      <Description>Dangme web and mobile keyboard</Description>
+      <CopyLocation>0</CopyLocation>
+      <FileType>.js</FileType>
+    </File>
+    <File>
+      <Name>..\build\dangme.kmx</Name>
+      <Description>Dangme desktop keyboard</Description>
+      <CopyLocation>0</CopyLocation>
+      <FileType>.kmx</FileType>
+    </File>
+    <File>
+      <Name>dangme.keyman-touch-layout</Name>
+      <Description>Dangme touch layout</Description>
+      <CopyLocation>0</CopyLocation>
+      <FileType>.keyman-touch-layout</FileType>
+    </File>
+    <File>
+      <Name>cowry.bmp</Name>
+      <Description>Dangme keyboard icon</Description>
+      <CopyLocation>0</CopyLocation>
+      <FileType>.bmp</FileType>
+    </File>
+    <File>
+      <Name>welcome\welcome.htm</Name>
+      <Description>Welcome page</Description>
+      <CopyLocation>0</CopyLocation>
+      <FileType>.htm</FileType>
+    </File>
+    <File>
+      <Name>readme.htm</Name>
+      <Description>Read me</Description>
+      <CopyLocation>0</CopyLocation>
+      <FileType>.htm</FileType>
+    </File>
+    <File>
+      <Name>..\LICENSE.md</Name>
+      <Description>License</Description>
+      <CopyLocation>0</CopyLocation>
+      <FileType>.md</FileType>
+    </File>
+  </Files>
+  <Keyboards>
+    <Keyboard>
+      <Name>Dangme</Name>
+      <ID>dangme</ID>
+      <Version>1.0</Version>
+      <Languages>
+        <Language ID="ada">Dangme</Language>
+      </Languages>
+    </Keyboard>
+  </Keyboards>
+</Package>

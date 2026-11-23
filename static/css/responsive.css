@@ -1,0 +1,684 @@
+/* ============================================================
+   DEVICE-AWARE RESPONSIVE LAYER v2
+   Uses device classes from device.js for intelligent, context-aware
+   UI adjustments. Classes: device-phone, device-tablet, device-laptop,
+   device-desktop, device-tv, input-touch, input-pointer, input-coarse,
+   input-fine, has-hover, no-hover, pwa-standalone, device-foldable,
+   orient-portrait, orient-landscape, size-xs through size-xxl,
+   dpr-1 through dpr-4, net-slow, net-medium, net-fast, save-data
+   ============================================================ */
+
+/* ── CSS Custom Properties (set by device.js) ── */
+:root {
+  --min-touch-target: 44px;
+  --device-font-scale: 1;
+}
+
+/* ── Global base (all devices) ── */
+html {
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(52, 152, 219, 0.65);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Touch targets: universal minimum based on input type ── */
+.input-coarse button,
+.input-coarse .btn,
+.input-touch button,
+.input-touch .btn {
+  min-height: var(--min-touch-target);
+  touch-action: manipulation;
+}
+
+.input-coarse a,
+.input-touch a {
+  touch-action: manipulation;
+}
+
+/* ── Hover behavior: only apply hover effects on devices that support it ── */
+.no-hover .subject-card:hover,
+.no-hover .game-card:hover,
+.no-hover .card:hover {
+  transform: none;
+  box-shadow: inherit;
+}
+
+/* ── Safe areas: notched phones (any device with safe-area support) ── */
+@supports (padding: env(safe-area-inset-bottom)) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .topbar, .top-bar {
+    padding-top: calc(10px + env(safe-area-inset-top));
+  }
+  .container {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* ── PWA / Standalone mode: extra top padding for status bar ── */
+.pwa-standalone .topbar,
+.pwa-standalone .top-bar {
+  padding-top: calc(12px + env(safe-area-inset-top));
+}
+
+/* ============================================================
+   DEVICE-PHONE: Small screens, touch-primary, portrait-dominant
+   ============================================================ */
+.device-phone {
+  /* Prevent text size inflation on mobile */
+  -webkit-text-size-adjust: 100%;
+}
+
+.device-phone body {
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Phone: single column everything */
+.device-phone .subjects-grid {
+  grid-template-columns: 1fr;
+  gap: 0.8rem;
+}
+
+.device-phone .games-grid {
+  grid-template-columns: 1fr;
+  gap: 0.8rem;
+}
+
+/* Phone: compact card spacing */
+.device-phone .card {
+  padding: 1.2rem;
+  margin-bottom: 1.2rem;
+}
+
+.device-phone .subject-card,
+.device-phone .game-card {
+  padding: 1rem 0.9rem;
+}
+
+/* Phone: readable font sizes (prevent iOS zoom) */
+.device-phone input,
+.device-phone select,
+.device-phone textarea {
+  font-size: 16px !important;
+  max-width: 100%;
+}
+
+/* Phone: text overflow protection */
+.device-phone h1,
+.device-phone h2,
+.device-phone h3 {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Phone: game display sizing */
+.device-phone .game-current-word div[style*="font-size: 2.5rem"],
+.device-phone .game-current-word div[style*="font-size: 3rem"],
+.device-phone div[style*="font-size:2.5rem"],
+.device-phone div[style*="font-size:3rem"],
+.device-phone div[style*="font-size: 2.5rem"],
+.device-phone div[style*="font-size: 3rem"] {
+  font-size: 1.6rem !important;
+  letter-spacing: normal !important;
+  word-break: break-word;
+}
+
+.device-phone .game-option {
+  padding: 12px;
+  font-size: 1.1rem;
+}
+
+.device-phone .game-options {
+  gap: 10px;
+}
+
+.device-phone .stat {
+  min-width: 70px;
+  padding: 8px 12px;
+}
+
+.device-phone .stat-value {
+  font-size: 1.2rem;
+}
+
+.device-phone .chat-container-modern {
+  height: 55vh;
+}
+
+/* Phone: game containers */
+.device-phone .game-container {
+  padding: 1.2rem;
+}
+
+.device-phone .game-feedback {
+  min-height: 40px;
+  margin-bottom: 12px;
+  padding: 10px;
+  font-size: 0.95rem;
+}
+
+.device-phone .game-current-word {
+  margin-bottom: 15px;
+}
+
+.device-phone .game-btn {
+  padding: 10px 18px;
+  font-size: 1rem;
+}
+
+.device-phone .game-controls {
+  gap: 8px;
+}
+
+.device-phone .game-stats {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Phone: memory board */
+.device-phone #memory-board {
+  grid-template-columns: repeat(2, 1fr) !important;
+}
+
+/* Phone: matching race */
+.device-phone .matching-race-board {
+  gap: 12px;
+}
+
+.device-phone .matching-race-column {
+  gap: 8px;
+}
+
+.device-phone .race-tile {
+  padding: 10px 12px;
+  font-size: 0.95rem;
+}
+
+/* Phone: picture game */
+.device-phone .picture-image-container {
+  min-height: 180px !important;
+  padding: 12px !important;
+}
+
+/* Phone: crossword / boggle */
+.device-phone .crossword-grid {
+  gap: 6px;
+}
+
+.device-phone .boggle-grid {
+  gap: 4px;
+}
+
+/* Phone: hangman */
+.device-phone #hangman-display {
+  font-size: 1.5rem !important;
+  letter-spacing: 3px !important;
+  word-break: break-word;
+}
+
+.device-phone #hangman-drawing {
+  font-size: 0.7rem;
+}
+
+/* Phone: flashcard */
+.device-phone .flashcard-container {
+  min-height: 180px;
+}
+
+/* Phone: leaderboard tabs */
+.device-phone .leaderboard-tabs button {
+  font-size: 0.8rem !important;
+  padding: 6px 10px !important;
+}
+
+/* Phone: consonant/speak buttons */
+.device-phone .consonant-btn {
+  min-width: 38px;
+  min-height: 38px;
+}
+
+.device-phone .speak-btn {
+  min-width: 38px;
+  min-height: 38px;
+}
+
+/* Phone: currency */
+.device-phone .currency-fg {
+  min-width: 100% !important;
+}
+
+.device-phone .currency-tabs {
+  overflow-x: auto;
+}
+
+/* Phone: word list input */
+.device-phone #wl-input {
+  width: 100% !important;
+  max-width: 100%;
+}
+
+/* Phone: canvas */
+.device-phone #mention-visualizer {
+  width: 100% !important;
+  max-width: 400px;
+  height: auto;
+}
+
+/* ============================================================
+   SMALL PHONES (size-xs, size-sm): extra compact
+   ============================================================ */
+.device-phone.size-xs,
+.device-phone.size-sm {
+  .card {
+    padding: 0.8rem;
+  }
+  .subject-card,
+  .game-card {
+    padding: 0.8rem;
+  }
+  .game-option {
+    padding: 10px;
+    font-size: 0.95rem;
+  }
+  .stat {
+    min-width: 60px;
+    padding: 6px 8px;
+  }
+  .stat-value {
+    font-size: 1rem;
+  }
+  .stat-label {
+    font-size: 0.65rem;
+  }
+  .browse-btn {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+  }
+  .play-btn {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+  }
+  .game-container {
+    padding: 0.8rem !important;
+  }
+  .game-feedback {
+    min-height: 30px;
+    margin-bottom: 8px;
+    padding: 8px;
+    font-size: 0.85rem;
+  }
+  .game-current-word {
+    margin-bottom: 10px;
+  }
+  .game-btn {
+    padding: 8px 14px;
+    font-size: 0.9rem;
+  }
+  .matching-race-board {
+    gap: 8px;
+  }
+  .race-tile {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+  .picture-image-container {
+    min-height: 150px !important;
+    padding: 8px !important;
+  }
+  .flashcard-container {
+    min-height: 140px;
+  }
+}
+
+/* ============================================================
+   DEVICE-TABLET: Medium screens, may have touch or pointer
+   ============================================================ */
+.device-tablet {
+  /* Tablet: 2-column grids */
+  .subjects-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  .games-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  .theme-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .category-games {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Tablet: moderate spacing */
+  .card {
+    padding: 1.5rem;
+  }
+  .game-container {
+    padding: 1.5rem;
+  }
+  .game-option {
+    padding: 16px;
+    font-size: 1.2rem;
+  }
+  .matching-race-board {
+    gap: 16px;
+  }
+  .picture-image-container {
+    min-height: 220px;
+  }
+
+  .container {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}
+
+/* Tablet landscape: use the extra width */
+.device-tablet.orient-landscape {
+  .subjects-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .games-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ============================================================
+   DEVICE-LAPTOP: 1024-1366px, pointer-primary
+   ============================================================ */
+.device-laptop {
+  .subjects-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+  }
+  .games-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+}
+
+/* ============================================================
+   DEVICE-DESKTOP: >1366px, pointer-primary, large screen
+   ============================================================ */
+.device-desktop {
+  .subjects-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2rem;
+  }
+  .games-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+}
+
+/* ============================================================
+   DEVICE-TV: large screen, far interaction, 10-foot UI
+   ============================================================ */
+.device-tv {
+  /* TV: extra large text and targets for 10-foot viewing */
+  .subjects-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+  .games-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+  .card {
+    padding: 2.5rem;
+    font-size: 1.2rem;
+  }
+  .subject-card,
+  .game-card {
+    padding: 2rem;
+    font-size: 1.1rem;
+  }
+  .subject-header h2,
+  .game-card h3 {
+    font-size: 1.4rem;
+  }
+  .browse-btn,
+  .play-btn {
+    padding: 12px 24px;
+    font-size: 1rem;
+  }
+}
+
+/* ============================================================
+   FOLDABLE DEVICES: adjust for fold/unfold states
+   ============================================================ */
+.device-foldable {
+  /* Foldable: slightly more generous spacing when unfolded */
+  .subjects-grid {
+    gap: 1.4rem;
+  }
+  .games-grid {
+    gap: 1.2rem;
+  }
+}
+
+.device-phone.device-foldable {
+  .subjects-grid,
+  .games-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+}
+
+/* ============================================================
+   ORIENTATION: portrait vs landscape adjustments
+   ============================================================ */
+.orient-landscape .hero {
+  padding: 1.5rem 1rem 1rem;
+}
+
+.orient-landscape .hero h1 {
+  font-size: 1.5rem;
+}
+
+/* Landscape phone: taller chat, prevent modal overflow */
+@media (max-height: 480px) and (orientation: landscape) {
+  .device-phone .chat-container-modern {
+    height: 70vh;
+  }
+  .device-phone .modal-dialog {
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+}
+
+/* Landscape tablet */
+.device-tablet.orient-landscape .hero {
+  padding: 1.5rem 2rem 1rem;
+}
+
+/* ============================================================
+   DPR-AWARE: high-DPR screens (Retina, 4K)
+   ============================================================ */
+/* High-DPR phones: slightly tighter letter-spacing for crisp text */
+.device-phone.dpr-3,
+.device-phone.dpr-4 {
+  .game-current-word {
+    letter-spacing: -0.5px;
+  }
+}
+
+/* ============================================================
+   NETWORK-AWARE: adapt for slow connections
+   ============================================================ */
+.net-slow .particle {
+  display: none !important;
+}
+
+.net-slow .welcome-banner::before {
+  animation: none;
+}
+
+.save-data .particle {
+  display: none !important;
+}
+
+/* ============================================================
+   TOUCH vs POINTER: different interaction patterns
+   ============================================================ */
+/* Touch devices: larger, more forgiving targets */
+.input-touch .game-card {
+  min-height: 100px;
+}
+
+.input-touch .browse-btn,
+.input-touch .play-btn {
+  min-height: var(--min-touch-target);
+  padding: 8px 18px;
+}
+
+.input-touch .option-play-btn,
+.input-touch .option-speaker-btn {
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+}
+
+.input-touch .sidebar-close,
+.input-touch .modal-close {
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+}
+
+.input-touch .crossword-char-btn {
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+}
+
+/* Pointer devices: can use smaller, denser UI */
+.input-fine .games-grid {
+  gap: 0.8rem;
+}
+
+.input-fine .game-card {
+  min-height: auto;
+}
+
+/* ============================================================
+   HAS-HOVER: only animate on hover when supported
+   ============================================================ */
+.has-hover .browse-btn:hover {
+  box-shadow: 0 3px 12px rgba(166, 123, 91, 0.3);
+}
+
+.has-hover .play-btn:hover {
+  box-shadow: 0 3px 12px rgba(166, 123, 91, 0.3);
+}
+
+/* ============================================================
+   REDUCED MOTION: accessibility
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .particle, .bg-shape, .confetti-piece {
+    display: none !important;
+  }
+}
+
+/* ============================================================
+   HIGH CONTRAST: accessibility
+   ============================================================ */
+@media (prefers-contrast: high) {
+  .subject-card,
+  .game-card {
+    border-width: 2px;
+    border-color: var(--text-dark, #2c2c2c);
+  }
+  .play-btn,
+  .browse-btn {
+    border: 2px solid currentColor;
+  }
+}
+
+/* ============================================================
+   DARK MODE: prevent flash, respect system preference
+   ============================================================ */
+@media (prefers-color-scheme: dark) {
+  html {
+    color-scheme: light;
+  }
+}
+
+/* ============================================================
+   PRINT: clean output
+   ============================================================ */
+@media print {
+  .topbar,
+  .top-bar,
+  .fs-exit-btn,
+  .page-loader,
+  .onboarding-overlay {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .card,
+  .subject-card,
+  .game-card {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    break-inside: avoid;
+  }
+}
+
+/* ============================================================
+   INPUT FONT SIZE: 16px prevents iOS zoom (phone-specific)
+   ============================================================ */
+.device-phone input[type="text"],
+.device-phone input[type="email"],
+.device-phone input[type="password"],
+.device-phone input[type="number"],
+.device-phone input[type="tel"],
+.device-phone input[type="search"],
+.device-phone input[type="url"],
+.device-phone textarea,
+.device-phone select {
+  font-size: 16px !important;
+}
+
+/* ============================================================
+   LANDSCAPE PHONE: compact layout
+   ============================================================ */
+@media (max-height: 500px) and (max-width: 900px) {
+  .device-phone .chat-container-modern {
+    height: 70vh;
+  }
+}

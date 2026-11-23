@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIService Demo — Puter.js Integration</title>
+    <script src="/static/js/crypto-polyfill.js?v=20260908d"></script>
+    <script src="https://js.puter.com/v2/"></script>
+    <script src="/static/js/aiService.js"></script>
+    <style>
+        :root {
+            --primary: #1b4332;
+            --primary-light: #2d6a4f;
+            --accent: #d4a373;
+            --bg: #f0f7f4;
+            --card: #ffffff;
+            --text: #1a1a1a;
+            --muted: #4a5568;
+            --border: #d1ddd6;
+            --success: #2d6a4f;
+            --error: #c0392b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg), #e8f0eb);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 720px; width: 100%; }
+        h1 { font-size: 1.8rem; margin-bottom: 0.5rem; color: var(--primary); }
+        .subtitle { color: var(--muted); margin-bottom: 2rem; }
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+        .card h2 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--primary); }
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: var(--bg);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        .status-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: #ccc;
+            flex-shrink: 0;
+        }
+        .status-dot.online { background: var(--success); }
+        .status-dot.offline { background: var(--error); }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-light); }
+        .btn-danger { background: var(--error); color: white; }
+        .btn-danger:hover { opacity: 0.9; }
+        .btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        textarea, input, select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: white;
+            color: var(--text);
+            margin-bottom: 0.75rem;
+            resize: vertical;
+        }
+        textarea:focus, input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(27,67,50,0.1);
+        }
+        label { display: block; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.85rem; color: var(--muted); }
+        .response-box {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 1rem;
+            min-height: 60px;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            border: 1px solid var(--border);
+        }
+        .response-box.empty { color: var(--muted); font-style: italic; }
+        .response-box.error { background: #fff0f0; border-color: #e8c0c0; color: var(--error); }
+        .hidden { display: none !important; }
+        code {
+            background: rgba(0,0,0,0.06);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        pre {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            margin: 0.75rem 0;
+        }
+        pre .kw { color: #7dd3fc; }
+        pre .fn { color: #a5f3fc; }
+        pre .str { color: #86efac; }
+        pre .cmt { color: #64748b; }
+        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .feature { padding: 1rem; background: var(--bg); border-radius: 10px; text-align: center; }
+        .feature i { font-size: 1.5rem; color: var(--primary); margin-bottom: 0.5rem; }
+        .feature h3 { font-size: 0.9rem; margin-bottom: 0.3rem; }
+        .feature p { font-size: 0.8rem; color: var(--muted); }
+        @media (max-width: 600px) { body { padding: 1rem 0.5rem; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>AIService Module Demo</h1>
+    <p class="subtitle">Centralized Puter.js AI integration — User-Pays model, zero API costs</p>
+
+    <!-- Status Card -->
+    <div class="card">
+        <h2>1. Authentication Status</h2>
+        <div class="status-bar">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Checking...</span>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-primary" id="loginBtn" onclick="doLogin()" disabled>
+                <i class="fas fa-sign-in-alt"></i> Sign In with Puter
+            </button>
+            <button class="btn btn-danger hidden" id="logoutBtn" onclick="doLogout()">
+                <i class="fas fa-sign-out-alt"></i> Sign Out
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Text Generation -->
+    <div class="card">
+        <h2>2. Quick Text Generation</h2>
+        <label for="quickPrompt">Prompt</label>
+        <textarea id="quickPrompt" rows="2" placeholder="e.g. Translate 'Hello, how are you?' to Dangme...">Translate "Hello, how are you?" to Dangme and explain each word.</textarea>
+        <label for="quickModel">Model (optional)</label>
+        <select id="quickModel">
+            <option value="gpt-5-nano">GPT-5 Nano (fast, default)</option>
+            <option value="gpt-5.6-luna">GPT-5.6 Luna</option>
+            <option value="claude-sonnet-4-6">Claude Sonnet 4.6</option>
+            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+        </select>
+        <button class="btn btn-primary" id="generateBtn" onclick="doGenerate()" disabled>
+            <i class="fas fa-bolt"></i> Generate
+        </button>
+        <div style="margin-top:0.75rem;">
+            <label>Response</label>
+            <div class="response-box empty" id="quickResponse">Response will appear here...</div>
+        </div>
+    </div>
+
+    <!-- Multi-turn Chat -->
+    <div class="card">
+        <h2>3. Multi-Turn Chat (askAI)</h2>
+        <div id="chatMessages" style="max-height:300px;overflow-y:auto;margin-bottom:1rem;"></div>
+        <div style="display:flex;gap:8px;">
+            <input id="chatInput" placeholder="Ask something..." style="margin-bottom:0;flex:1;" onkeydown="if(event.key==='Enter')doChat()">
+            <button class="btn btn-primary" id="chatBtn" onclick="doChat()" disabled style="white-space:nowrap;">
+                <i class="fas fa-paper-plane"></i> Send
+            </button>
+        </div>
+    </div>
+
+    <!-- Usage Examples -->
+    <div class="card">
+        <h2>4. Code Examples</h2>
+        <p style="font-size:0.9rem;color:var(--muted);margin-bottom:1rem;">Use <code>AIService</code> anywhere in your codebase:</p>
+
+        <p style="font-size:0.85rem;font-weight:600;margin-bottom:0.5rem;">Initialize & Login:</p>
+<pre><span class="cmt">// On page load</span>
+<span class="kw">await</span> <span class="fn">AIService</span>.initAI();
+
+<span class="cmt">// On button click (must be user-triggered)</span>
+<span class="kw">await</span> <span class="fn">AIService</span>.login();</pre>
+
+        <p style="font-size:0.85rem;font-weight:600;margin:0.75rem 0 0.5rem;">Single-Shot Generation:</p>
+<pre><span class="kw">const</span> text = <span class="kw">await</span> <span class="fn">AIService</span>.generateText(
+  <span class="str">'Translate "water" to Dangme'</span>,
+  { model: <span class="str">'gpt-5-nano'</span>, temperature: 0.7 }
+);
+console.log(text);</pre>
+
+        <p style="font-size:0.85rem;font-weight:600;margin:0.75rem 0 0.5rem;">Multi-Turn Chat:</p>
+<pre><span class="kw">const</span> result = <span class="kw">await</span> <span class="fn">AIService</span>.askAI([
+  { role: <span class="str">'system'</span>, content: <span class="str">'You are a Dangme tutor.'</span> },
+  { role: <span class="str">'user'</span>,   content: <span class="str">'How do I say hello?'</span> }
+], { model: <span class="str">'gpt-5-nano'</span> });
+
+console.log(result.content);   <span class="cmt">// The AI response</span>
+console.log(result.provider);  <span class="cmt">// Which vendor served it</span></pre>
+
+        <p style="font-size:0.85rem;font-weight:600;margin:0.75rem 0 0.5rem;">Streaming:</p>
+<pre><span class="kw">const</span> fullText = <span class="kw">await</span> <span class="fn">AIService</span>.chatStream(
+  [{ role: <span class="str">'user'</span>, content: <span class="str">'Tell me about Ghana'</span> }],
+  { model: <span class="str">'gpt-5-nano'</span> },
+  (chunk) => { <span class="cmt">// Called for each text chunk</span>
+    document.body.innerHTML += chunk;
+  }
+);</pre>
+
+        <p style="font-size:0.85rem;font-weight:600;margin:0.75rem 0 0.5rem;">Error Handling:</p>
+<pre><span class="kw">try</span> {
+  <span class="kw">await</span> <span class="fn">AIService</span>.generateText(<span class="str">'Hello'</span>);
+} <span class="kw">catch</span> (err) {
+  <span class="kw">if</span> (err.code === <span class="str">'NOT_SIGNED_IN'</span>) {
+    <span class="cmt">// Show login prompt</span>
+  } <span class="kw">else if</span> (err.code === <span class="str">'RATE_LIMITED'</span>) {
+    <span class="cmt">// Show "try again tomorrow"</span>
+  } <span class="kw">else</span> {
+    <span class="cmt">// Generic error</span>
+  }
+}</pre>
+    </div>
+
+    <!-- Features -->
+    <div class="card">
+        <h2>Module Features</h2>
+        <div class="features">
+            <div class="feature">
+                <i class="fas fa-user-shield"></i>
+                <h3>User-Pays</h3>
+                <p>Users authenticate with their own free Puter accounts</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-key"></i>
+                <h3>Zero API Keys</h3>
+                <p>No API keys or backend infrastructure needed</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-layer-group"></i>
+                <h3>500+ Models</h3>
+                <p>GPT, Claude, Gemini, Llama, and more</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-bolt"></i>
+                <h3>Streaming</h3>
+                <p>Real-time response streaming support</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Error Codes</h3>
+                <p>Clean error codes: NOT_SIGNED_IN, RATE_LIMITED, etc.</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-code"></i>
+                <h3>Modular</h3>
+                <p>Singleton pattern, importable anywhere</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const chatHistory = [];
+
+async function updateUI() {
+    const dot = document.getElementById('statusDot');
+    const text = document.getElementById('statusText');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const genBtn = document.getElementById('generateBtn');
+    const chatBtn = document.getElementById('chatBtn');
+
+    try {
+        const signedIn = await AIService.isAuthenticated();
+        if (signedIn) {
+            const user = await AIService.getUser();
+            dot.className = 'status-dot online';
+            text.innerHTML = '<strong>Signed in</strong> as ' + (user?.username || user?.email || 'Puter user');
+            loginBtn.classList.add('hidden');
+            logoutBtn.classList.remove('hidden');
+            genBtn.disabled = false;
+            chatBtn.disabled = false;
+        } else {
+            dot.className = 'status-dot offline';
+            text.innerHTML = '<strong>Not signed in</strong> — Click "Sign In" to unlock AI features';
+            loginBtn.classList.remove('hidden');
+            loginBtn.disabled = false;
+            logoutBtn.classList.add('hidden');
+            genBtn.disabled = true;
+            chatBtn.disabled = true;
+        }
+    } catch (e) {
+        dot.className = 'status-dot offline';
+        text.innerHTML = '<strong>Puter.js not available</strong> — ' + e.message;
+        loginBtn.disabled = true;
+    }
+}
+
+async function doLogin() {
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+    try {
+        await AIService.login();
+        await updateUI();
+    } catch (err) {
+        alert('Sign-in failed: ' + err.message);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In with Puter';
+    }
+}
+
+async function doLogout() {
+    await AIService.logout();
+    await updateUI();
+}
+
+async function doGenerate() {
+    const prompt = document.getElementById('quickPrompt').value.trim();
+    const model = document.getElementById('quickModel').value;
+    const responseBox = document.getElementById('quickResponse');
+    const btn = document.getElementById('generateBtn');
+
+    if (!prompt) return;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+    responseBox.className = 'response-box';
+    responseBox.textContent = 'Thinking...';
+
+    try {
+        const text = await AIService.generateText(prompt, { model, temperature: 0.7 });
+        responseBox.textContent = text;
+    } catch (err) {
+        responseBox.className = 'response-box error';
+        responseBox.textContent = 'Error [' + err.code + ']: ' + err.message;
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-bolt"></i> Generate';
+}
+
+async function doChat() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    const container = document.getElementById('chatMessages');
+    const btn = document.getElementById('chatBtn');
+    input.value = '';
+    btn.disabled = true;
+
+    // Show user message
+    container.innerHTML += '<div style="text-align:right;margin:0.5rem 0;"><span style="background:var(--primary);color:white;padding:8px 14px;border-radius:12px 12px 2px 12px;display:inline-block;max-width:80%;font-size:0.9rem;">' + escapeHTML(msg) + '</span></div>';
+
+    // Add to history
+    chatHistory.push({ role: 'user', content: msg });
+
+    try {
+        const result = await AIService.askAI(chatHistory, { model: 'gpt-5-nano', temperature: 0.7 });
+        chatHistory.push({ role: 'assistant', content: result.content });
+        container.innerHTML += '<div style="text-align:left;margin:0.5rem 0;"><span style="background:var(--bg);color:var(--text);padding:8px 14px;border-radius:12px 12px 12px 2px;display:inline-block;max-width:80%;font-size:0.9rem;border:1px solid var(--border);">' + escapeHTML(result.content) + '</span><div style="font-size:0.7rem;color:var(--muted);margin-top:2px;">' + result.provider + '</div></div>';
+    } catch (err) {
+        container.innerHTML += '<div style="text-align:left;margin:0.5rem 0;"><span style="background:#fff0f0;color:var(--error);padding:8px 14px;border-radius:12px;display:inline-block;font-size:0.85rem;">Error: ' + escapeHTML(err.message) + '</span></div>';
+    }
+
+    btn.disabled = false;
+    container.scrollTop = container.scrollHeight;
+}
+
+function escapeHTML(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+}
+
+// Init on load
+updateUI();
+</script>
+</body>
+</html>

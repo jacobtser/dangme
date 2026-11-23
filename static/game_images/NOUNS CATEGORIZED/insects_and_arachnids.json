@@ -1,0 +1,414 @@
+[
+  {
+    "dangme": "ablɛ̄",
+    "english": "butterfly"
+  },
+  {
+    "dangme": "adodongmatsĩ́ tsũ",
+    "english": "wasp nest"
+  },
+  {
+    "dangme": "adodongmatsĩ́",
+    "english": "wasp"
+  },
+  {
+    "dangme": "anãnũ",
+    "english": "fly"
+  },
+  {
+    "dangme": "anã̄nĩ̄",
+    "english": "spider"
+  },
+  {
+    "dangme": "anĩnĩ́",
+    "english": "dragonfly"
+  },
+  {
+    "dangme": "anũnũ̄",
+    "english": "fly"
+  },
+  {
+    "dangme": "ataplɛ̄",
+    "english": "cockroach"
+  },
+  {
+    "dangme": "ã̄gɛhlɛm",
+    "english": "centipede"
+  },
+  {
+    "dangme": "baba",
+    "english": "termite"
+  },
+  {
+    "dangme": "bàbà",
+    "english": "wingless termite"
+  },
+  {
+    "dangme": "bàá!sákĩ́",
+    "english": "small brown scorpion"
+  },
+  {
+    "dangme": "bāsākĩ́",
+    "english": "scorpion"
+  },
+  {
+    "dangme": "bāālɛ̄",
+    "english": "locust"
+  },
+  {
+    "dangme": "dã̀ã́tòtó",
+    "english": "sausage ant"
+  },
+  {
+    "dangme": "dètsɛ́",
+    "english": "tusked potter wasp"
+  },
+  {
+    "dangme": "dípá",
+    "english": "guinea worm"
+  },
+  {
+    "dangme": "dòmã́mòkumã̄ku",
+    "english": "praying mantis"
+  },
+  {
+    "dangme": "fĩnɔ̃",
+    "english": "pyralid moth"
+  },
+  {
+    "dangme": "fĩ̄tlōlɔ̄",
+    "english": "beetle"
+  },
+  {
+    "dangme": "fōfolífō",
+    "english": "large red ant"
+  },
+  {
+    "dangme": "fōlífō",
+    "english": "large red ant"
+  },
+  {
+    "dangme": "gbèslè",
+    "english": "red ant"
+  },
+  {
+    "dangme": "gbèsè ngã̀ nyɛ̀",
+    "english": "winged red ant"
+  },
+  {
+    "dangme": "gbèsè",
+    "english": "red ant"
+  },
+  {
+    "dangme": "gbèsì",
+    "english": "red ant"
+  },
+  {
+    "dangme": "gàzò",
+    "english": "cockroach"
+  },
+  {
+    "dangme": "hwō",
+    "english": "bee"
+  },
+  {
+    "dangme": "jōhlūi",
+    "english": "soldier ant"
+  },
+  {
+    "dangme": "kã́kã́té",
+    "english": "ladybird beetle"
+  },
+  {
+    "dangme": "kã̄ngã̄",
+    "english": "black ant"
+  },
+  {
+    "dangme": "kikã",
+    "english": "winged black ant"
+  },
+  {
+    "dangme": "kpɔ́mī",
+    "english": "mosquito"
+  },
+  {
+    "dangme": "kutu",
+    "english": "butterfly"
+  },
+  {
+    "dangme": "kékléjí",
+    "english": "ensign wasp"
+  },
+  {
+    "dangme": "kùlúkùlú",
+    "english": "ant lion"
+  },
+  {
+    "dangme": "lasulasu",
+    "english": "firefly"
+  },
+  {
+    "dangme": "lolongmō",
+    "english": "leech"
+  },
+  {
+    "dangme": "loolue",
+    "english": "mosquito larvae"
+  },
+  {
+    "dangme": "làló ngã̀ nyɛ̃̀",
+    "english": "carpenter bee"
+  },
+  {
+    "dangme": "lùélùé",
+    "english": "mosquito larvae"
+  },
+  {
+    "dangme": "mã̀ã́ngua",
+    "english": "butterfly"
+  },
+  {
+    "dangme": "mlã́yó",
+    "english": "carpenter ant"
+  },
+  {
+    "dangme": "mòmòé",
+    "english": "weevil"
+  },
+  {
+    "dangme": "mùmùí",
+    "english": "weevil"
+  },
+  {
+    "dangme": "mɔtɔ",
+    "english": "small wasp"
+  },
+  {
+    "dangme": "nã̀nì",
+    "english": "spider"
+  },
+  {
+    "dangme": "nyũ̄fĩnyũ̄fĩ̄",
+    "english": "water bug"
+  },
+  {
+    "dangme": "nyũ̄tsɛ́nyũ̄tsɛ́",
+    "english": "dragonfly"
+  },
+  {
+    "dangme": "nyēēnyē",
+    "english": "weevil"
+  },
+  {
+    "dangme": "nípònípò",
+    "english": "click beetle"
+  },
+  {
+    "dangme": "pũ̄kũ̄tũ̄",
+    "english": "cicada"
+  },
+  {
+    "dangme": "pàmgbé",
+    "english": "mole cricket"
+  },
+  {
+    "dangme": "pàsepase",
+    "english": "giant water bug"
+  },
+  {
+    "dangme": "pàslepasle",
+    "english": "giant water bug"
+  },
+  {
+    "dangme": "púmū",
+    "english": "mosquito"
+  },
+  {
+    "dangme": "pũmĩ",
+    "english": "mosquito"
+  },
+  {
+    "dangme": "pũɔɔ̃́mĩ",
+    "english": "mosquito"
+  },
+  {
+    "dangme": "pɔluɛ",
+    "english": "tsetse fly"
+  },
+  {
+    "dangme": "pɔpɔlì",
+    "english": "worm"
+  },
+  {
+    "dangme": "pɔ́m",
+    "english": "mosquito"
+  },
+  {
+    "dangme": "pɔ́mī",
+    "english": "mosquito"
+  },
+  {
+    "dangme": "sangmō",
+    "english": "bedbug"
+  },
+  {
+    "dangme": "sã̀ã́ngmlìkìtí",
+    "english": "centipede"
+  },
+  {
+    "dangme": "sũ̀mlũ̀umũ̀",
+    "english": "ant lion"
+  },
+  {
+    "dangme": "sùkùsùkù",
+    "english": "shield ant"
+  },
+  {
+    "dangme": "tātu",
+    "english": "ant"
+  },
+  {
+    "dangme": "tɔkpòtò",
+    "english": "maggot"
+  },
+  {
+    "dangme": "tɔ̃́ngbètɔ̃́ngbè",
+    "english": "rhinoceros beetle"
+  },
+  {
+    "dangme": "tɛ̀ɛ́nã̀plã̀m",
+    "english": "water bug"
+  },
+  {
+    "dangme": "wɔ́yēwɔ́yē",
+    "english": "iridescent insect"
+  },
+  {
+    "dangme": "yīsɛ̄yīsɛ̄",
+    "english": "mantis"
+  },
+  {
+    "dangme": "àdòngó",
+    "english": "scarab"
+  },
+  {
+    "dangme": "àgã̀nànì",
+    "english": "tarantula"
+  },
+  {
+    "dangme": "ànã̀nı blàkótó",
+    "english": "scorpion"
+  },
+  {
+    "dangme": "ànã̀nı",
+    "english": "spider"
+  },
+  {
+    "dangme": "ànũ̀nũ̀",
+    "english": "housefly"
+  },
+  {
+    "dangme": "ànũ̀nũ̀ĩ",
+    "english": "housefly"
+  },
+  {
+    "dangme": "ànũ̀nũ̀ĩ ngmāne",
+    "english": "large fly"
+  },
+  {
+    "dangme": "àtlìídítsɛ̄",
+    "english": "moth"
+  },
+  {
+    "dangme": "àtɛ́plɛ̀ɛ́",
+    "english": "cockroach"
+  },
+  {
+    "dangme": "àtɛ̃́ngɛ̃̀nı",
+    "english": "scarab beetle"
+  },
+  {
+    "dangme": "ágbɛ̀ɛ́tɛ̀",
+    "english": "praying mantis"
+  },
+  {
+    "dangme": "òflíkítí",
+    "english": "winged termite"
+  },
+  {
+    "dangme": "òtũ̀kpɛ́tũ̀kpɛ́",
+    "english": "spittle bug"
+  },
+  {
+    "dangme": "d̃ɔ̃m tã̀tṹ",
+    "english": "trap-jaw ant"
+  },
+  {
+    "dangme": "hō huɔtsɛ̄",
+    "english": "long-tongued bee"
+  },
+  {
+    "dangme": "kpòótì",
+    "english": "black snail"
+  },
+  {
+    "dangme": "kīkã̀ã́sé",
+    "english": "earwig"
+  },
+  {
+    "dangme": "ngonglo",
+    "english": "shell of a snail"
+  },
+  {
+    "dangme": "sūwō",
+    "english": "blood-sucking maggot"
+  },
+  {
+    "dangme": "tāābúlī",
+    "english": "army ant"
+  },
+  {
+    "dangme": "zɔɔní",
+    "english": "tiny land snail"
+  },
+  {
+    "dangme": "àhúà",
+    "english": "snail"
+  },
+  {
+    "dangme": "kũ̀ãngmō",
+    "english": "silk cotton tree bug"
+  },
+  {
+    "dangme": "mã́utòbí",
+    "english": "cotton stainer"
+  },
+  {
+    "dangme": "nyèényē",
+    "english": "grain weevil"
+  },
+  {
+    "dangme": "àsɛ̀mɛ̀yò",
+    "english": "palm tree beetle"
+  },
+  {
+    "dangme": "àdòdò",
+    "english": "green grasshopper"
+  },
+  {
+    "dangme": "àmã̀nègblèkú",
+    "english": "large grasshopper"
+  },
+  {
+    "dangme": "ápã̄",
+    "english": "grasshopper"
+  },
+  {
+    "dangme": "òtũkpɛ́",
+    "english": "grasshopper"
+  },
+  {
+    "dangme": "lāngōlāngō",
+    "english": "blister beetle"
+  }
+]

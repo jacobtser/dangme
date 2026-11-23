@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="kb_bg">#F9F4EB</color>
+    <color name="kb_surface">#FFFFFF</color>
+    <color name="kb_key_bg">#FFFFFF</color>
+    <color name="kb_key_bg_action">#F1E8D9</color>
+    <color name="kb_key_text">#251D15</color>
+    <color name="kb_key_subtext">#6D5F4E</color>
+    <color name="kb_accent">#B4612F</color>
+    <color name="kb_accent_soft">#F6E3D3</color>
+    <color name="kb_border">#D8C6AB</color>
+    <color name="kb_candidate_bg">#FFFDF9</color>
+    <color name="kb_candidate_text">#251D15</color>
+    <color name="kb_candidate_meaning">#8A7A64</color>
+</resources>

@@ -17,6 +17,7 @@ import {
 import { downloadReady, notify, speechReady } from "@/lib/feedback";
 import { Reveal } from "@/components/motion";
 import { Badge, Button, Card, ErrorCard, IconTile, Loader, cn } from "@/components/ui";
+import WordSuggestions from "../../components/word-suggestions";
 
 /* ================================================================== data === */
 
@@ -119,6 +120,7 @@ export default function SpeechPage() {
 
   const [text, setText] = useState("Mo hēe");
   const [lang, setLang] = useState<Lang>("dangme");
+  const [upper, setUpper] = useState(false);
   const [voice, setVoice] = useState("adult-female");
   const [speed, setSpeed] = useState(1);
   const [englishVoices, setEnglishVoices] = useState([
@@ -377,6 +379,13 @@ export default function SpeechPage() {
                     <span className="text-xs font-medium text-subtle">
                       {wordCount} {wordCount === 1 ? "word" : "words"} · {text.length} chars
                     </span>
+                    <button type="button" onClick={() => speak(text, voice, speed, lang)} aria-label="Speak typed text" className="ml-2 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent hover:bg-accent/20">🔊 Speak</button>
+                    <WordSuggestions
+                      value={text}
+                      languagePair="dangme-english"
+                      onSelect={(s) => setText(s.from)}
+                      className="ml-2 inline-block"
+                    />
                   </div>
 
                   <textarea
@@ -390,8 +399,8 @@ export default function SpeechPage() {
                     spellCheck={false}
                     placeholder={
                       lang === "dangme"
-                        ? "Moo ngmã Dã́ngme nɔ́ kɔ nɛ́ mã́ tsɛ…"
-                        : "Type English to hear how it sounds in the Dangme voice engine…"
+                        ? "Moo ngmã Dã́ngme nɔ́ kɔ nɛ́ mã́ tsɛ… Please, make sure to use the right vowels with the correct intonation marks to get the right pronunciations"
+                        : "Please write your English texts here and I will pronounce or read it with your prefered voice…"
                     }
                     className={cn(
                       "w-full resize-y border-0 bg-surface px-5 py-5 text-2xl text-fg outline-none placeholder:text-subtle/60",
@@ -404,17 +413,32 @@ export default function SpeechPage() {
                       <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-subtle">
                         Dangme characters
                       </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {SPECIAL_CHARS.map((ch) => (
-                          <button
-                            key={ch}
-                            type="button"
-                            onClick={() => insertChar(ch)}
-                            className="dialect h-9 min-w-9 rounded-lg border border-line bg-elevated px-2 text-base font-semibold text-fg transition-all hover:-translate-y-0.5 hover:border-accent hover:text-accent"
-                          >
-                            {ch}
-                          </button>
-                        ))}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {SPECIAL_CHARS.map((ch) => {
+                          const shown = upper ? ch.toUpperCase() : ch;
+                          return (
+                            <button
+                              key={ch}
+                              type="button"
+                              onClick={() => insertChar(shown)}
+                              className="dialect h-9 min-w-9 rounded-lg border border-line bg-elevated px-2 text-base font-semibold text-fg transition-all hover:-translate-y-0.5 hover:border-accent hover:text-accent"
+                            >
+                              {shown}
+                            </button>
+                          );
+                        })}
+                        <button
+                          type="button"
+                          onClick={() => setUpper(!upper)}
+                          aria-pressed={upper}
+                          title={upper ? "Insert lowercase" : "Insert uppercase"}
+                          className={cn(
+                            "h-9 rounded-lg border px-2 text-xs font-bold transition-all",
+                            upper ? "border-accent bg-accent-soft text-accent" : "border-line bg-elevated text-muted hover:border-accent hover:text-accent",
+                          )}
+                        >
+                          {upper ? "aA" : "Aa"}
+                        </button>
                       </div>
                     </div>
                   )}

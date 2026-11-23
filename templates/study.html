@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Dãngme — Dã́ngme Kãnélɔ</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --primary: #23303e;
+      --primary-dark: #16202b;
+      --accent: #b4551d;
+      --accent-light: #f7e4d2;
+      --bg: #f6f1e8;
+      --card: #ffffff;
+      --muted: #5c554a;
+      --border-color: #ddd3c2;
+      --text-muted: #5c554a;
+      --text-dark: #241f18;
+      --gradient-start: #c96a26;
+      --gradient-end: #a03d24;
+      --success: #1e7e46;
+      --danger: #bb3527;
+      /* Serif stack chosen so every Dangme tone mark renders correctly */
+      --font-dangme: 'Times New Roman', Times, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-dangme);
+      font-size: 16px;
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    /* Browsers do not let form controls inherit the body font — force
+       Times New Roman everywhere, including buttons/inputs/selects.
+       (Font Awesome <i> icons are unaffected: their own class rule wins.) */
+    button, input, select, textarea, optgroup, option,
+    .btn, .form-control, .tab-btn, .currency-tab, .back-btn, .speak-btn {
+      font-family: var(--font-dangme);
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #1f2d3d, #2c3e50);
+      color: #fff;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+    }
+    .topbar .back-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      
+      transition: all 0.15s;
+    }
+    .topbar .back-btn:hover { background: rgba(255,255,255,0.25); }
+    .topbar h1 { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; }
+    .topbar h1 i { color: var(--accent); margin-right: 8px; }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 18px 16px 60px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .tab-btn {
+      border: 1px solid var(--border-color);
+      background: #fff;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .study-section { display: none; }
+    .study-section.active { display: block; }
+
+    .study-card {
+      background: #f8f6f1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-color);
+    }
+    .study-card h3 {
+      font-size: 1.18rem;
+      margin: 0 0 4px 0;
+      color: var(--gradient-start);
+    }
+    .study-card .sub { font-size: 0.93rem; color: var(--muted); margin: 0 0 8px 0; }
+    .study-grid-label {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .click-chip {
+      font-size: 1.2rem;
+      padding: 2px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      background: white;
+      cursor: pointer;
+      
+      transition: all 0.15s;
+    }
+    .click-chip:hover { border-color: var(--accent); }
+    .click-chip.flash { background: #d4edda; border-color: var(--success); }
+
+    .consonant-wrap { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+    .consonant-btn {
+      font-size: 1.3rem;
+      padding: 2px 10px;
+      min-width: 38px;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      background: white;
+      cursor: pointer;
+      
+    }
+    .consonant-btn.flash { background: #d4edda; border-color: var(--success); }
+    .consonant-lbl { font-size: 0.74rem; color: var(--muted); text-align: center; line-height: 1.1; }
+
+    .num-card {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .num-card:hover { border-color: var(--accent); }
+    .num-card .num { font-weight: 700; font-size: 1.08rem; color: var(--primary); }
+    .num-card .word { font-size: 0.97rem; color: var(--gradient-start); font-weight: 500; }
+    .num-card.flash { background: #fff3cd; border-color: #ffc107; }
+    .num-card .expand-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    /* ===== Number explorer (accordion collapse) ===== */
+    .exp-branch { margin-bottom: 4px; }
+    .exp-head.exp-chevron-holder, .exp-head { position: relative; user-select: none; -webkit-user-select: none; }
+    .exp-head.open { border-left: 3px solid var(--accent); background: #fffdf8; }
+    .exp-chevron {
+      color: #b9ab97;
+      font-size: 0.78rem;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .exp-head.open > .expand-row .exp-chevron,
+    .exp-head.open .exp-chevron { transform: rotate(90deg); color: var(--accent); }
+    .exp-sub { margin-top: 6px; contain: layout style; }
+    .anchor-col { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 2px solid #e7dfd2; }
+    .sub-head { padding: 5px 8px; font-size: 0.85rem; background: #fffdf8; }
+    .sub-head .num { font-size: 0.95rem; }
+    .leaf-anchor:hover .num { color: var(--accent); }
+    .leaf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 4px;
+      padding-left: 12px;
+      border-left: 2px solid #eee6d8;
+    }
+    .leaf-l1 { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+    .leaf-card {
+      background: #fffdf8;
+      border: 1px solid #eee6d8;
+      border-radius: 5px;
+      padding: 3px 6px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .leaf-card:hover { border-color: var(--accent); background: #fff; }
+    .leaf-num { font-weight: 700; color: var(--primary); font-size: 0.8rem; line-height: 1.25; }
+    .leaf-word { color: var(--gradient-start); font-size: 0.72rem; word-break: break-word; line-height: 1.3; }
+    .exp-loading, .exp-error {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .exp-error { color: var(--danger); }
+
+    .ex-card {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ex-card:hover { border-color: var(--accent); }
+    .ex-card .dg { font-size: 1.08rem; font-weight: 600; color: var(--gradient-start); }
+    .ex-card .en { font-size: 0.93rem; color: var(--primary); text-align: right; }
+    .ex-card.flash { background: #fff3cd; border-color: #ffc107; }
+    .speak-btn {
+      border: 1px solid var(--border-color);
+      background: #fff;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      color: var(--accent);
+      font-size: 0.85rem;
+    }
+    .speak-btn:hover { background: var(--accent-light); }
+
+    .pattern-box {
+      font-size: 0.92rem;
+      background: #fff8e1;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      border-left: 3px solid #ffc107;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 1rem;
+      background: #fff;
+    }
+    .form-control:focus { outline: none; border-color: var(--accent); }
+
+    .btn {
+      border: 1px solid var(--border-color);
+      background: #fff;
+      color: var(--text-dark);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.97rem;
+      cursor: pointer;
+      
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-outline-primary { color: var(--accent); border-color: var(--accent); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    .study-number-result {
+      padding: 12px;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      display: none;
+    }
+    .study-number-result .dangme { font-weight: 700; font-size: 1.2rem; color: var(--gradient-start); }
+
+    /* ===== CURRENCY ===== */
+    .currency-tabs { display: flex; gap: 2px; margin-bottom: 1rem; }
+    .currency-tab {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.15s;
+      
+    }
+    .currency-tab:first-child { border-radius: 8px 0 0 8px; }
+    .currency-tab:last-child { border-radius: 0 8px 8px 0; }
+    .currency-tab.active {
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+      color: #fff;
+      border-color: transparent;
+    }
+    .currency-tab:hover:not(.active) { background: #f1f5f9; }
+    .currency-tab-content { display: none; }
+    .currency-tab-content.active { display: block; }
+    .currency-card {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 1.2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .currency-form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    .currency-fg { flex: 1; min-width: 120px; }
+    .currency-fg-btn { flex: 0 0 auto; min-width: 0; }
+    .currency-fg label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .currency-fg input, .currency-fg select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      
+      background: #fff;
+    }
+    .currency-fg input:focus, .currency-fg select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(230,126,34,0.15);
+    }
+    .currency-result {
+      margin-top: 12px;
+      padding: 14px;
+      background: #fdf8f4;
+      border-radius: 8px;
+      border: 1px solid #e8ddd0;
+    }
+    .currency-result.hidden { display: none; }
+    .currency-result-big { font-size: 1.5rem; font-weight: 700; color: var(--gradient-start); margin-bottom: 6px; }
+    .currency-result-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .currency-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .currency-table th {
+      text-align: left;
+      padding: 7px 8px;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      border-bottom: 2px solid var(--border-color);
+      font-weight: 600;
+    }
+    .currency-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-color); }
+    .currency-table tr:hover td { background: #faf8f7; }
+    .currency-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .currency-explain { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border-color); }
+    .currency-explain-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin: 8px 0 6px 0;
+    }
+    .currency-steps { margin: 0 0 4px 18px; padding: 0; font-size: 0.94rem; line-height: 1.55; }
+    .currency-steps li { margin-bottom: 4px; }
+    .currency-compare { width: 100%; border-collapse: collapse; font-size: 0.93rem; margin-top: 2px; }
+    .currency-compare th {
+      text-align: left;
+      padding: 6px 8px;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      border-bottom: 2px solid var(--border-color);
+      font-weight: 600;
+    }
+    .currency-compare td { padding: 7px 8px; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+    .currency-compare td:first-child { white-space: nowrap; font-weight: 600; }
+    .cat-dot {
+      display: inline-block;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: baseline;
+    }
+    .currency-note { font-size: 0.88rem; color: var(--muted); margin-top: 8px; font-style: italic; }
+    .currency-cat-badge {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 10px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .currency-section-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 14px 0 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .currency-section-title:first-child { margin-top: 0; }
+    .currency-summary {
+      margin-top: 10px;
+      padding: 10px;
+      background: #faf8f7;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: var(--text-dark);
+      word-wrap: break-word;
+      line-height: 1.7;
+    }
+    .currency-summary strong { color: var(--gradient-start); }
+    .currency-dangme-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 0 6px;
+      border-radius: 4px;
+    }
+
+    /* ===== PICTURES (new study mode) ===== */
+    .pic-cat-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pic-chip {
+      border: 1px solid var(--border-color);
+      background: #fff;
+      border-radius: 22px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 700;
+      
+      color: var(--text-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .pic-chip:hover { border-color: var(--accent); }
+    .pic-chip.active {
+      background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .pic-search-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .pic-search-row .form-control { max-width: 320px; }
+
+    .pic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .pic-card {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .pic-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+    .pic-card .thumb {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      background: #f1ece4;
+      display: block;
+    }
+    .pic-card .thumb-fallback {
+      width: 100%;
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f1ece4;
+      color: #bbb;
+      font-size: 2.2rem;
+    }
+    .pic-card .meta { padding: 8px 10px 10px; }
+    .pic-card .meta .row1 { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .pic-card .dangme { font-weight: 700; font-size: 1rem; color: var(--primary); }
+    .pic-card .english { font-size: 0.8rem; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+
+    .loading-box { text-align: center; padding: 30px; color: var(--muted); }
+    .loading-box i { font-size: 2rem; color: var(--accent); }
+
+    @media (max-width: 640px) {
+      .topbar h1 { font-size: 17px; }
+      .pic-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    }
+
+    /* ===== Mobile refinements (device.js class + media) ===== */
+    @media (max-width: 767px) {
+      .device-mobile .topbar { padding: 10px 12px; gap: 10px; flex-wrap: wrap; }
+      .device-mobile .topbar h1 { font-size: 16px; }
+      .device-mobile .container { padding: 12px 10px 50px; }
+      .device-mobile .tabs { padding: 8px; gap: 6px; }
+      .device-mobile .tab-btn { padding: 8px 10px; font-size: 0.78rem; }
+      .device-mobile .study-card { padding: 12px; }
+      .device-mobile .study-card h3 { font-size: 0.95rem; }
+      .device-mobile .speak-btn { min-width: 34px; min-height: 34px; }
+      .device-mobile .currency-tabs { overflow-x: auto; }
+      .device-mobile .currency-form-row { gap: 8px; }
+      .device-mobile .currency-fg { min-width: 100%; }
+      .device-mobile .pic-search-row { flex-wrap: wrap; }
+      .device-mobile .pic-search-row .form-control { max-width: 100%; }
+      .device-mobile .pic-grid { gap: 8px; }
+      .device-mobile .ex-card .en { text-align: left; }
+      .device-mobile .num-card .word { font-size: 0.82rem; }
+      .device-mobile .study-number-result { font-size: 0.95rem; }
+    }
+
+    @media (max-width: 420px) {
+      .device-mobile .pic-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+      .device-mobile .click-chip { font-size: 1.05rem; }
+    }
+  </style>
+    <link rel="stylesheet" href="/static/css/responsive.css" />
+    <link rel="stylesheet" href="/static/css/base.css" />
+    <script src="/static/js/device.js"></script>
+    <link rel="manifest" href="/static/manifest.json" />
+    <meta name="theme-color" content="#8B6543" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+</head>
+<body>
+
+  <div class="topbar">
+    <button class="back-btn" onclick="location.href='/app'"><i class="fas fa-arrow-left"></i> Back</button>
+    <h1><i class="fas fa-graduation-cap"></i> Study Dãngme</h1>
+  </div>
+
+  <div class="container">
+    <div class="tabs" id="studyTabs">
+      <button class="tab-btn active" data-section="phonetics"><i class="fas fa-font"></i> Phonetics</button>
+      <button class="tab-btn" data-section="numbering"><i class="fas fa-hashtag"></i> Numbering</button>
+      <button class="tab-btn" data-section="examples"><i class="fas fa-book"></i> Examples</button>
+      <button class="tab-btn" data-section="currency"><i class="fas fa-coins"></i> Currency</button>
+      <button class="tab-btn" data-section="pictures"><i class="fas fa-image"></i> Pictures</button>
+    </div>
+
+    <!-- ===== PHONETICS ===== -->
+    <div class="study-section active" id="study-phonetics">
+      <p class="sub" style="margin-bottom:10px;">Click any character or word <i class="fas fa-volume-up" style="color:var(--gradient-start);"></i> to hear it spoken in Dangme.</p>
+
+      <div class="study-card">
+        <h3>Dangme Vowels</h3>
+        <p class="sub">Dangme has <strong>7 basic vowels</strong>. A vowel can carry different tone marks: <strong>high (´)</strong> sends your voice up, <strong>level (¯)</strong> holds it steady, and <strong>nasal (˜)</strong> sends air through your nose. A plain vowel and the same vowel with a <strong>low mark (`)</strong> sound exactly the same — writers use the two spellings interchangeably, so they are shown together below.</p>
+
+        <div class="study-grid-label">Plain / Low Tone — one sound, two spellings</div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px;" id="study-vow-plainlow"></div>
+
+        <div class="study-grid-label">High Tone (´) — voice goes UP</div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px;" id="study-vow-high"></div>
+
+        <div class="study-grid-label">Macron (¯) — voice stays LEVEL</div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px;" id="study-vow-macron"></div>
+
+        <div class="study-grid-label">Nasal (˜) — air through NOSE</div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px;" id="study-vow-nasal"></div>
+
+        <div class="study-grid-label">Nasal + High Tone (˜ + ´)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px;" id="study-vow-nasalhigh"></div>
+
+        <div class="study-grid-label">Nasal + Macron (˜ + ¯) — nasal + level</div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px;" id="study-vow-nasalbar"></div>
+      </div>
+
+      <div class="study-card">
+        <h3>Dangme Consonants &amp; Onset Clusters</h3>
+        <p class="sub">Dangme uses <strong>18 single consonants</strong> plus <strong>12 multi-letter onsets</strong>. Most single consonants sound like their English counterparts. The special ones are <strong>ŋ</strong> (like the <em>ng</em> in "si<u>ng</u>") and <strong>ɲ</strong> (like the <em>ny</em> in "ca<u>nyo</u>n").</p>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;" id="study-cons"></div>
+        <div class="study-grid-label" style="margin-top:10px;">Multi-letter onsets</div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;" id="study-cons-clusters"></div>
+      </div>
+
+      <div class="study-card">
+        <h3>Complete Dangme Phonetics — Layman</h3>
+        <p class="sub">The full chart from <strong>Dangme Phonetics.xlsx</strong>: <strong>30 onsets × 48 vowel spellings = 1,440 syllables</strong>, grouped by onset. A plain vowel and its low-tone (grave) spelling are the same sound, so the 48 spellings collapse to 1,080 unique recordings. Click any syllable <i class="fas fa-volume-up" style="color:var(--gradient-start);"></i> to play it.</p>
+        <div id="study-phon-rec" aria-label="Complete Layman Dangme phonetics" role="region" style="display:none;">
+          <div class="loading-box" id="study-phon-loading"><i class="fas fa-spinner fa-spin"></i> Loading the complete phonetics chart...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== NUMBERING ===== -->
+    <div class="study-section" id="study-numbering">
+      <p class="sub" style="margin-bottom:10px;">Click any number <i class="fas fa-volume-up" style="color:var(--gradient-start);"></i> to hear it spoken, and work through the lessons in order.</p>
+
+      <div class="study-card">
+        <h3>Lesson 1: Counting 1 to 10</h3>
+        <p class="sub">These are the <strong>building blocks</strong> of all Dangme numbers. Notice how numbers 2-6 start with <strong>e-</strong>, and 7-8 start with <strong>kpaa-</strong>. Say them aloud after clicking!</p>
+        <div id="study-num-basic" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:5px;"></div>
+      </div>
+
+      <div class="study-card">
+        <h3>Lesson 2: Teens — 11 to 19</h3>
+        <p class="sub">To make the teen numbers, Dangme says <strong>"nyɔ̃ngmã́ kɛ"</strong> (meaning <em>"ten and"</em>) followed by the unit. So 11 = "ten and one", 12 = "ten and two", and so on.</p>
+        <div class="pattern-box">
+          <strong>Pattern:</strong> nyɔ̃ngmã́ + kɛ + unit number<br>
+          <em>Example:</em> 11 = nyɔ̃ngmã́ kɛ kákē = "ten and one"
+        </div>
+        <div id="study-num-teens" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:5px;"></div>
+      </div>
+
+      <div class="study-card">
+        <h3>Lesson 3: Tens — 20, 30, 40 ... 90</h3>
+        <p class="sub">For the tens (20-90), Dangme uses the word <strong>"nyĩngmí"</strong> (meaning <em>"tens"</em>) followed by the multiplier. <strong>Click any anchor to expand</strong> and see every number in that range!</p>
+        <div class="pattern-box">
+          <strong>Pattern:</strong> nyĩngmí + number (2-9)<br>
+          <em>Example:</em> 20 = nyĩngmí ényɔ̃ = "tens two", 30 = nyĩngmí étɛ̃̄ = "tens three"<br>
+          <em>Click 20 → see 20, 21, 22 ... 29. Click any sub-number to hear it!</em>
+        </div>
+        <div id="study-num-tens" style="display:flex;flex-direction:column;gap:3px;"></div>
+      </div>
+
+      <div class="study-card">
+        <h3>Lesson 4: Hundreds — 100 to 999</h3>
+        <p class="sub">The Dangme word for hundred is <strong>"lafá"</strong>. For 200, say "lafá ényɔ̃" (hundred two). Click any hundred to expand into tens, then click a ten to see every number!</p>
+        <div class="pattern-box">
+          <strong>100:</strong> lafá &nbsp;|&nbsp; <strong>200:</strong> lafá ényɔ̃ &nbsp;|&nbsp; <strong>101:</strong> lafá kɛ kákē<br>
+          <em>Click 100 → see 110, 120 ... 190. Click 120 → see 120, 121 ... 129!</em>
+        </div>
+        <div id="study-num-hundreds" style="display:flex;flex-direction:column;gap:2px;"></div>
+      </div>
+
+      <div class="study-card">
+        <h3>Lesson 5: Thousands — 1,000 to 1,000,000</h3>
+        <p class="sub">The Dangme word for thousand is <strong>"akpé"</strong>. For 2000, say "akpé ényɔ̃". For numbers between thousands, add <strong>"kɛ e nyã"</strong> (meaning "and then"). Click to expand down to every single number!</p>
+        <div class="pattern-box">
+          <strong>1000:</strong> akpé &nbsp;|&nbsp; <strong>2000:</strong> akpé ényɔ̃ &nbsp;|&nbsp; <strong>1,000,000:</strong> ayɔ<br>
+          <em>Click 1000 → see 1100, 1200 ... 1900. Click 1100 → see 1110, 1120 ... 1190. Click 1110 → see every number 1110-1119!</em>
+        </div>
+        <div id="study-num-thousands" style="display:flex;flex-direction:column;gap:2px;"></div>
+      </div>
+
+      <div class="study-card">
+        <h3>Lesson 6: Number Practice</h3>
+        <p class="sub">Type any number (whole or decimal, e.g. 42 or 9.9) below to see how it's written in Dangme and hear its pronunciation! Decimals are read digit by digit with <strong>ngmlóbí</strong> as the point, e.g. 9.9 = nɛ̃̄ɛ̃̄ kɛ ngmlóbí nɛ̃̄ɛ̃̄ (for numbers less than one, like 0.5, the kɛ is dropped: ngmlóbí núú).</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <input type="number" id="study-number-input" class="form-control" placeholder="Enter any number (e.g. 42 or 9.9)" style="max-width:200px;font-size:0.85rem;">
+          <button class="btn btn-primary btn-sm" onclick="window.studyApp.convertNumber()"><i class="fas fa-exchange-alt"></i> Translate</button>
+        </div>
+        <div id="study-number-result" class="study-number-result">
+          <div style="font-size:0.78rem;color:#888;">Dangme:</div>
+          <div class="dangme" id="study-number-dangme"></div>
+          <div style="font-size:0.78rem;color:#888;margin-top:6px;">English:</div>
+          <div style="font-size:0.9rem;" id="study-number-english"></div>
+          <button class="btn btn-sm btn-outline-primary" style="margin-top:8px;" onclick="window.studyApp.speakNumber()"><i class="fas fa-volume-up"></i> Hear pronunciation</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== EXAMPLES ===== -->
+    <div class="study-section" id="study-examples">
+      <p class="sub" style="margin-bottom:10px;">Common Dangme words with pronunciation. Click <i class="fas fa-volume-up" style="color:var(--gradient-start);"></i> to hear each word.</p>
+
+      <div class="study-card">
+        <h3>Common Verbs</h3>
+        <div id="study-ex-verbs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:5px;"></div>
+      </div>
+
+      <div class="study-card">
+        <h3>Everyday Words</h3>
+        <div id="study-ex-everyday" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:5px;"></div>
+      </div>
+
+      <div class="study-card">
+        <h3>Body Parts &amp; Family</h3>
+        <div id="study-ex-body" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:5px;"></div>
+      </div>
+    </div>
+
+    <!-- ===== CURRENCY ===== -->
+    <div class="study-section" id="study-currency">
+      <p class="sub" style="margin-bottom:10px;">Learn the historical Dangme currency system from the Dangme-English Dictionary (M.E. Kropp Dakubu).</p>
+
+      <div style="margin-bottom:10px;">
+        <div class="currency-tabs">
+          <button class="currency-tab active" data-ctab="convert">Convert</button>
+          <button class="currency-tab" data-ctab="showall">Show All</button>
+          <button class="currency-tab" data-ctab="table">Reference</button>
+        </div>
+
+        <div id="stab-convert" class="currency-tab-content active">
+          <div class="currency-card">
+            <div class="currency-form-row">
+              <div class="currency-fg">
+                <label>Amount</label>
+                <input type="number" id="sc-amount" value="1" step="any" min="0">
+              </div>
+              <div class="currency-fg">
+                <label>From</label>
+                <select id="sc-from"></select>
+              </div>
+              <div class="currency-fg">
+                <label>To</label>
+                <select id="sc-to"></select>
+              </div>
+              <div class="currency-fg currency-fg-btn">
+                <label>&nbsp;</label>
+                <button class="btn btn-primary" id="sc-convert-btn">Convert</button>
+              </div>
+            </div>
+            <div id="sc-result" class="currency-result hidden"></div>
+          </div>
+        </div>
+
+        <div id="stab-showall" class="currency-tab-content">
+          <div class="currency-card">
+            <div class="currency-form-row">
+              <div class="currency-fg">
+                <label>Amount</label>
+                <input type="number" id="ss-amount" value="1" step="any" min="0">
+              </div>
+              <div class="currency-fg">
+                <label>Unit</label>
+                <select id="ss-unit"></select>
+              </div>
+              <div class="currency-fg currency-fg-btn">
+                <label>&nbsp;</label>
+                <button class="btn btn-primary" id="ss-show-btn">Show All</button>
+              </div>
+            </div>
+            <div id="ss-result" class="currency-result hidden"></div>
+          </div>
+        </div>
+
+        <div id="stab-table" class="currency-tab-content">
+          <div class="currency-card">
+            <p style="color:var(--muted);font-size:0.82rem;font-style:italic;margin-bottom:0.8rem;">1 string = 40 cowries. All units from the Dangme-English Dictionary.</p>
+            <div id="st-table-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <p style="font-size:0.72rem;color:var(--muted);text-align:center;margin-top:0.8rem;padding-top:0.6rem;border-top:1px solid var(--border-color);">
+        Units sourced from the Dangme-English Dictionary by M.E. Kropp Dakubu. Some values are approximate due to historical variation.
+      </p>
+    </div>
+
+    <!-- ===== PICTURES (new) ===== -->
+    <div class="study-section" id="study-pictures">
+      <p class="sub" style="margin-bottom:10px;">Learn nouns by browsing real pictures. Pick a category, then click any card to hear the Dangme word. The English meaning is shown side by side.</p>
+
+      <div class="pic-cat-chips" id="picChips"></div>
+      <div class="pic-search-row">
+        <input type="text" id="picSearch" class="form-control" placeholder="Filter words in this category (e.g. fish)">
+      </div>
+      <div id="picGrid" class="pic-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA CONSTANTS ====================
+    const VOWEL_BASIC    = ['a','e','ɛ','i','o','ɔ','u'];
+    const VOWEL_HIGH     = ['á','é','ɛ́','í','ó','ɔ́','ú'];
+    const VOWEL_LOW      = ['à','è','ɛ̀','ì','ò','ɔ̀','ù'];
+    const VOWEL_MACRON   = ['ā','ē','ɛ̄','ī','ō','ɔ̄','ū'];
+    const VOWEL_NASAL    = ['ã','ɛ̃','ĩ','ɔ̃','ũ'];
+    const VOWEL_NASALHIGH = ['ã́','ɛ̃́','ĩ́','ɔ̃́','ṹ'];
+    const VOWEL_NASALBAR = ['ã̄','ɛ̃̄','ĩ̄','ɔ̃̄','ũ̄'];
+    // A plain vowel and its low-tone (grave) spelling sound identical, so
+    // they are taught as one chip: "a / à".
+    const VOWEL_PLAINLOW = VOWEL_BASIC.map((b, i) => b + ' / ' + VOWEL_LOW[i]);
+    const VOWEL_GROUP_NAMES = [
+      ['study-vow-plainlow', VOWEL_PLAINLOW, 'Plain'],
+      ['study-vow-high', VOWEL_HIGH, 'High tone'],
+      ['study-vow-macron', VOWEL_MACRON, 'Level tone'],
+      ['study-vow-nasal', VOWEL_NASAL, 'Nasal'],
+      ['study-vow-nasalhigh', VOWEL_NASALHIGH, 'Nasal + high'],
+      ['study-vow-nasalbar', VOWEL_NASALBAR, 'Nasal + level']
+    ];
+
+    const CONSONANTS = ['b','d','f','g','h','j','k','l','m','n','p','r','s','t','v','w','y','z'];
+    const CONSONANT_DESC = {
+      b:'as in "bed"', d:'as in "dog"', f:'as in "fun"', g:'as in "go"',
+      h:'as in "hat"', j:'as in "jump"', k:'as in "kite"', l:'as in "love"',
+      m:'as in "man"', n:'as in "no"', p:'as in "pen"', r:'as in "run"',
+      s:'as in "sun"', t:'as in "top"', v:'as in "van"', w:'as in "we"',
+      y:'as in "yes"', z:'as in "zoo"'
+    };
+
+    const BASE_NUMS = [
+      {num:1, word:'kákē'},{num:2, word:'ényɔ̃'},{num:3, word:'étɛ̃̄'},
+      {num:4, word:'éywiɛ'},{num:5, word:'énũɔ̃̄'},{num:6, word:'ékpa'},
+      {num:7, word:'kpaagō'},{num:8, word:'kpaanyɔ̃'},{num:9, word:'nɛ̃̄ɛ̃̄'},
+      {num:10, word:'nyɔ̃ngmã́'}
+    ];
+
+    const TENS_LIST = [
+      {num:20, word:'nyĩngmí ényɔ̃'},{num:30, word:'nyĩngmí étɛ̃̄'},{num:40, word:'nyĩngmí éywiɛ'},
+      {num:50, word:'nyĩngmí énũɔ̃'},{num:60, word:'nyĩngmí ékpa'},{num:70, word:'nyĩngmí kpaagō'},
+      {num:80, word:'nyĩngmí kpaanyɔ̃'},{num:90, word:'nyĩngmí nɛ̃̄ɛ̃̄'}
+    ];
+
+    const EXAMPLE_VERBS = [
+      {dg:'bá', en:'come'},{dg:'hō', en:'go / leave'},{dg:'de', en:'say / tell'},
+      {dg:'ye', en:'eat'},{dg:'dã', en:'drink'},{dg:'je', en:'remove / take off'},
+      {dg:'pee', en:'do / make'},{dg:'nu', en:'hear'},{dg:'le', en:'know'},
+      {dg:'sɔle', en:'pray'},{dg:'tsɔɔ', en:'show / teach'},{dg:'hã́', en:'give'},
+      {dg:'gbe', en:'beat / kill'},{dg:'tsɛ́', en:'call'},{dg:'kpe', en:'gather / meet'},
+      {dg:'fɔ́', en:'greet'},{dg:'do', en:'dance'},{dg:'nyɛ̃ɛ̃', en:'walk'},
+      {dg:'bi', en:'ask'},{dg:'hla', en:'search / seek'},{dg:'ngma', en:'write'},
+      {dg:'ka', en:'tempt / try / test'},{dg:'ká', en:'dry'},{dg:'kpá', en:'close / stop / finish'},
+      {dg:'sɛ', en:'announce'},{dg:'gba', en:'divide / narrate / tell'},{dg:'tu fo', en:'flee / run'}
+    ];
+
+    const EXAMPLE_EVERYDAY = [
+      {dg:'we', en:'home / house'},{dg:'nyũ̄', en:'water'},{dg:'tso', en:'tree / wood'},
+      {dg:'la', en:'fire'},{dg:'ngɛ', en:'be at / exist / have'},{dg:'kpakpa', en:'fine / good'},
+      {dg:'sika', en:'money'},{dg:'tsũ̄', en:'room'},{dg:'mã', en:'town / country'},
+      {dg:'ngo', en:'salt'},{dg:'hĩ', en:'be good / good'},{dg:'muɔ̄', en:'blood'},
+      {dg:'agbo', en:'big / large'},{dg:'tsuo', en:'all / entirely'},{dg:'nɔ́ fɛɛ nɔ́', en:'everybody / everything'}
+    ];
+
+    const EXAMPLE_BODY = [
+      {dg:'yī', en:'head'},{dg:'hɛngmɛ', en:'eye'},{dg:'nya', en:'mouth'},
+      {dg:'tue', en:'ear'},{dg:'nine', en:'arm / hand'},{dg:'nane', en:'foot / leg'},
+      {dg:'tsui', en:'heart'},{dg:'he womi', en:'skin'},{dg:'lilɛ', en:'tongue'},
+      {dg:'nyɛ̃', en:'mother'},{dg:'tsɛ̄', en:'father / owner'},{dg:'nyɛminyumu', en:'brother'},
+      {dg:'nyɛmiyo', en:'sister'},{dg:'binyumu', en:'son'},{dg:'biyo', en:'daughter'},
+      {dg:'weku', en:'family'},{dg:'huno', en:'husband'},{dg:'kɔni', en:'shoulder'}
+    ];
+
+    // ==================== AUDIO ====================
+    let audioCtx = null;
+    function flashEl(el) {
+      if (!el) return;
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 400);
+    }
+
+    async function speakDangme(text) {
+      if (!text) return;
+      try {
+        const response = await fetch('/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, speed: 1.0, voiceType: 'adult-female' })
+        });
+        if (!response.ok) throw new Error('TTS request failed');
+        const blob = await response.blob();
+        const audio = new Audio(URL.createObjectURL(blob));
+        await audio.play();
+      } catch (e) {
+        console.error('Dangme TTS error:', e);
+      }
+    }
+
+    // ==================== STUDY APP ====================
+    class StudyApp {
+      constructor() {
+        this._initTabs();
+        this._initPhonetics();
+        this._initRecordedPhonetics();
+        this._initNumbering();
+        this._initExamples();
+        this._initConverter();
+      }
+
+      speak(chunk) { speakDangme(chunk); }
+
+      _initTabs() {
+        document.querySelectorAll('.tab-btn').forEach(tab => {
+          tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            document.querySelectorAll('.study-section').forEach(s => s.classList.remove('active'));
+            const section = document.getElementById('study-' + tab.dataset.section);
+            if (section) section.classList.add('active');
+            if (tab.dataset.section === 'pictures') initPictures();
+            window.scrollTo({ top: 0 });
+          });
+        });
+      }
+
+      _initPhonetics() {
+        VOWEL_GROUP_NAMES.forEach(([id, chars]) => this._buildVowGrid(id, chars));
+        this._buildConsGrid('study-cons', CONSONANTS);
+      }
+
+      _initRecordedPhonetics() {
+        const el = document.getElementById('study-phon-rec');
+        if (!el) return;
+        el.style.display = 'block';
+        const loading = document.getElementById('study-phon-loading');
+        if (loading) loading.style.display = 'block';
+
+        fetch('/api/study/phonetics')
+          .then(r => r.json())
+          .then(d => {
+            if (!d.success) throw new Error(d.error || 'Failed to load recorded phonetics');
+            const loading = document.getElementById('study-phon-loading');
+            if (loading) loading.style.display = 'none';
+            el.style.display = 'block';
+            el.innerHTML = '';
+            const allStems = [];
+            d.groups.forEach(g => {
+              const label = document.createElement('div');
+              label.className = 'study-grid-label';
+              label.textContent = g.onset === 'Vowels' ? 'Vowels (recorded)' : g.onset + ' — recorded syllables';
+              el.appendChild(label);
+              const row = document.createElement('div');
+              row.style.cssText = 'display:flex;flex-wrap:wrap;gap:3px;margin-bottom:10px;';
+              g.items.forEach(it => {
+                const btn = document.createElement('button');
+                btn.textContent = it.label;
+                btn.title = 'Play recording: ' + it.label;
+                btn.className = 'click-chip';
+                btn.addEventListener('click', () => {
+                  this.speakRecording(it.play);
+                  flashEl(btn);
+                });
+                row.appendChild(btn);
+                allStems.push(it.play);
+              });
+              el.appendChild(row);
+            });
+            this._preloadRecordings(allStems);
+          })
+          .catch(e => {
+            const loading = document.getElementById('study-phon-loading');
+            if (loading) {
+              loading.style.display = 'none';
+              loading.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Failed to load recorded phonetics: ' + e.message;
+            }
+          });
+      }
+
+      getRecordingAudio(stem) {
+        if (!this._audioCache) this._audioCache = new Map();
+        let a = this._audioCache.get(stem);
+        if (!a) {
+          a = new Audio('/audio_files/' + encodeURIComponent(stem) + '.wav');
+          a.preload = 'auto';
+          this._audioCache.set(stem, a);
+        }
+        return a;
+      }
+
+      speakRecording(stem) {
+        this.getRecordingAudio(stem).play().catch(() => this.speak(stem));
+      }
+
+      _preloadRecordings(stems) {
+        // Buffer recordings in the background, a few at a time, so the
+        // first click on any syllable plays instantly.
+        let i = 0;
+        const step = () => {
+          stems.slice(i, i + 8).forEach(s => this.getRecordingAudio(s));
+          i += 8;
+          if (i < stems.length) setTimeout(step, 300);
+        };
+        setTimeout(step, 800);
+      }
+
+      _buildVowGrid(id, chars) {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.built) return;
+        el.dataset.built = '1';
+        chars.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.textContent = ch;
+          btn.title = ch;
+          btn.className = 'click-chip';
+          btn.addEventListener('click', () => {
+            this.speak(ch.split(' / ')[0]);
+            flashEl(btn);
+          });
+          el.appendChild(btn);
+        });
+      }
+
+      _buildConsGrid(id, chars) {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.built) return;
+        el.dataset.built = '1';
+        chars.forEach(ch => {
+          const wrap = document.createElement('div');
+          wrap.className = 'consonant-wrap';
+          const btn = document.createElement('button');
+          btn.textContent = ch;
+          btn.className = 'consonant-btn';
+          btn.title = CONSONANT_DESC[ch] || ch;
+          const lbl = document.createElement('div');
+          lbl.className = 'consonant-lbl';
+          lbl.textContent = ch === 'ŋ' ? 'ng' : ch === 'ɲ' ? 'ny' : ch;
+          btn.addEventListener('click', () => {
+            this.speak(ch);
+            flashEl(btn);
+          });
+          wrap.appendChild(btn);
+          wrap.appendChild(lbl);
+          el.appendChild(wrap);
+        });
+      }
+
+      _initNumbering() {
+        this._buildNumGrid('study-num-basic', BASE_NUMS);
+        const teens = [];
+        for (let i = 11; i <= 19; i++) {
+          const unit = BASE_NUMS[i - 11];
+          teens.push({num:i, word:`nyɔ̃ngmã́ kɛ ${unit.word}`});
+        }
+        this._buildNumGrid('study-num-teens', teens);
+        this._buildExpandableGrid('study-num-tens', TENS_LIST, 1);
+        const hundredAnchors = [];
+        for (let h = 100; h <= 900; h += 100)
+          hundredAnchors.push({num: h, word: h === 100 ? 'lafá' : `lafá ${['ényɔ̃','étɛ̃̄','éywiɛ','énũɔ̃̄','ékpa','kpaagō','kpaanyɔ̃','nɛ̃̄ɛ̃̄'][h/100-2]}`});
+        this._buildExpandableGrid('study-num-hundreds', hundredAnchors, 2);
+        const thousandAnchors = [
+          {num: 1000, word: 'akpé'},{num: 2000, word: 'akpé ényɔ̃'},{num: 3000, word: 'akpé étɛ̃̄'},
+          {num: 4000, word: 'akpé éywiɛ'},{num: 5000, word: 'akpé énũɔ̃̄'},{num: 6000, word: 'akpé ékpa'},
+          {num: 7000, word: 'akpé kpaagō'},{num: 8000, word: 'akpé kpaanyɔ̃'},{num: 9000, word: 'akpé nɛ̃̄ɛ̃̄'},
+          {num: 10000, word: 'akpé nyɔ̃ngmã́'},{num: 100000, word: 'akpé lafá'},{num: 1000000, word: 'ayɔ'}
+        ];
+        this._buildExpandableGrid('study-num-thousands', thousandAnchors, 3);
+      }
+
+      _buildNumGrid(id, items) {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.built) return;
+        el.dataset.built = '1';
+        items.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'num-card';
+          card.innerHTML = `<div class="num">${item.num}</div><div class="word">${item.word}</div>`;
+          card.addEventListener('click', () => {
+            this.speak(item.word);
+            flashEl(card);
+          });
+          el.appendChild(card);
+        });
+      }
+
+      /* ============================================================
+         NUMBER EXPLORER — collapse performance engine
+         ------------------------------------------------------------
+         The old renderer left every expanded subtree in the DOM and
+         painted hundreds of nodes synchronously, so opening several
+         anchors froze the page. This engine fixes that with:
+           1. ACCORDION   — only one branch stays open per level.
+           2. PRUNING     — closing a branch removes its generated
+                            nodes from the DOM (fetched data remains
+                            cached), so node count stays bounded no
+                            matter how much is explored.
+           3. CHUNKING    — leaf rows are painted in animation-frame
+                            batches, never blocking the UI thread.
+           4. FETCH CACHE — every number range is requested once.
+         ============================================================ */
+
+      _initBranchState() {
+        if (!this._branchGroups) this._branchGroups = new Map(); // sibling group -> open branch
+        if (!this._rangeCache)   this._rangeCache   = new Map(); // 'start-end' -> items
+      }
+
+      _makeAnchorCard(num, word, expandable) {
+        const card = document.createElement('div');
+        card.className = 'num-card exp-head' + (expandable ? '' : ' leaf-anchor');
+        card.innerHTML = `<div class="expand-row"><div><div class="num">${num.toLocaleString()}</div>` +
+          (word ? `<div class="word">${word}</div>` : '') +
+          `</div>${expandable ? '<i class="fas fa-chevron-right exp-chevron"></i>' : ''}</div>`;
+        return card;
+      }
+
+      _buildExpandableGrid(id, anchors, level) {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.built) return;
+        el.dataset.built = '1';
+        this._initBranchState();
+        anchors.forEach(a => {
+          const step = Math.pow(10, level);
+          const expandable = (a.num + step - 1) > a.num;
+          const wrapper = document.createElement('div');
+          wrapper.className = 'exp-branch';
+          const card = this._makeAnchorCard(a.num, a.word, expandable);
+          const sub = document.createElement('div');
+          sub.className = 'exp-sub';
+          sub.style.display = 'none';
+          if (expandable) {
+            const branch = { groupEl: el, card, sub, level,
+                             start: a.num, end: a.num + step - 1,
+                             loaded: false, loading: false, open: false };
+            card.addEventListener('click', (e) => { e.stopPropagation(); this._toggleBranch(branch); });
+          } else {
+            card.addEventListener('click', () => { this.speak(a.word); flashEl(card); });
+          }
+          wrapper.appendChild(card);
+          wrapper.appendChild(sub);
+          el.appendChild(wrapper);
+        });
+      }
+
+      _toggleBranch(branch) {
+        this._initBranchState();
+        if (branch.loading) return;               // ignore clicks mid-load
+        if (branch.open) { this._closeBranch(branch); return; }
+        const prev = this._branchGroups.get(branch.groupEl);
+        if (prev && prev !== branch) this._closeBranch(prev);   // accordion
+        this._branchGroups.set(branch.groupEl, branch);
+        branch.open = true;
+        branch.card.classList.add('open');
+        branch.sub.style.display = 'block';
+        if (!branch.loaded) this._fillBranch(branch);
+      }
+
+      _closeBranch(branch) {
+        branch.open = false;
+        branch.loading = false;
+        branch.card.classList.remove('open');
+        branch.sub.style.display = 'none';
+        branch.sub.innerHTML = '';                 // prune generated nodes
+        branch.loaded = false;                     // rebuilt from cache next time
+        const cur = this._branchGroups.get(branch.groupEl);
+        if (cur === branch) this._branchGroups.delete(branch.groupEl);
+      }
+
+      async _fetchRange(start, end) {
+        const key = start + '-' + end;
+        if (this._rangeCache.has(key)) return this._rangeCache.get(key);
+        const r = await fetch(`/api/study/number-translate-range?start=${start}&end=${end}`);
+        const d = await r.json();
+        if (!d.success) throw new Error(d.error || 'Failed to load numbers');
+        this._rangeCache.set(key, d.results);
+        return d.results;
+      }
+
+      _renderLeafRows(branch, grid, items, offset) {
+        const CHUNK = 30;
+        let i = offset;
+        const paint = () => {
+          if (!branch.open) return;                // branch closed mid-render: stop
+          const frag = document.createDocumentFragment();
+          const stop = Math.min(i + CHUNK, items.length);
+          for (; i < stop; i++) {
+            const item = items[i];
+            const card = document.createElement('div');
+            card.className = 'leaf-card';
+            card.innerHTML = `<span class="leaf-num">${item.number.toLocaleString()}</span>` +
+                             `<span class="leaf-word">${item.dangme}</span>`;
+            card.addEventListener('click', (e) => { e.stopPropagation(); this.speak(item.dangme); flashEl(card); });
+            frag.appendChild(card);
+          }
+          grid.appendChild(frag);
+          if (i < items.length) requestAnimationFrame(paint);
+        };
+        requestAnimationFrame(paint);
+      }
+
+      async _fillBranch(branch) {
+        const { sub, level, start, end } = branch;
+        branch.loading = true;
+        sub.innerHTML = '<div class="exp-loading"><i class="fas fa-spinner fa-spin"></i> Loading\u2026</div>';
+
+        if (level === 1) {
+          // Leaf level — fetch real Dangme words and render chunked.
+          try {
+            const items = await this._fetchRange(start, end);
+            if (!branch.open) { branch.loading = false; return; }
+            sub.innerHTML = '';
+            const grid = document.createElement('div');
+            grid.className = 'leaf-grid leaf-l1';
+            sub.appendChild(grid);
+            this._renderLeafRows(branch, grid, items, 0);
+            branch.loaded = true;
+          } catch (e) {
+            sub.innerHTML = `<div class="exp-error"><i class="fas fa-exclamation-triangle"></i> Could not load numbers: ${e.message}</div>`;
+          }
+          branch.loading = false;
+          return;
+        }
+
+        // Intermediate level — build sub-anchors client-side (no fetch).
+        sub.innerHTML = '';
+        const col = document.createElement('div');
+        col.className = 'anchor-col';
+        const subStep = Math.pow(10, level - 1);
+        for (let n = start; n <= end; n += subStep) {
+          const wrap = document.createElement('div');
+          wrap.className = 'exp-branch sub';
+          const head = this._makeAnchorCard(n, '', true);
+          head.classList.add('sub-head');
+          const subBox = document.createElement('div');
+          subBox.className = 'exp-sub';
+          subBox.style.display = 'none';
+          const subEnd = Math.min(n + subStep - 1, end);
+          const subBranch = { groupEl: col, card: head, sub: subBox,
+                              level: level - 1, start: n, end: subEnd,
+                              loaded: false, loading: false, open: false };
+          head.addEventListener('click', (e) => { e.stopPropagation(); this._toggleBranch(subBranch); });
+          wrap.appendChild(head);
+          wrap.appendChild(subBox);
+          col.appendChild(wrap);
+        }
+        sub.appendChild(col);
+        branch.loaded = true;
+        branch.loading = false;
+      }
+
+      _initExamples() {
+        this._buildExGrid('study-ex-verbs', EXAMPLE_VERBS);
+        this._buildExGrid('study-ex-everyday', EXAMPLE_EVERYDAY);
+        this._buildExGrid('study-ex-body', EXAMPLE_BODY);
+      }
+
+      _buildExGrid(id, items) {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.built) return;
+        el.dataset.built = '1';
+        items.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'ex-card';
+          const left = document.createElement('div');
+          left.style.cssText = 'display:flex;flex-direction:column;flex:1;';
+          const dgWord = document.createElement('div');
+          dgWord.className = 'dg';
+          dgWord.textContent = item.dg;
+          left.appendChild(dgWord);
+          const right = document.createElement('div');
+          right.style.cssText = 'display:flex;align-items:center;gap:6px;';
+          const en = document.createElement('div');
+          en.className = 'en';
+          en.textContent = item.en;
+          const audioBtn = document.createElement('button');
+          audioBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+          audioBtn.className = 'speak-btn';
+          audioBtn.title = 'Hear pronunciation';
+          audioBtn.addEventListener('click', (e) => { e.stopPropagation(); this.speak(item.dg); });
+          right.appendChild(en);
+          right.appendChild(audioBtn);
+          card.appendChild(left);
+          card.appendChild(right);
+          card.addEventListener('click', () => {
+            this.speak(item.dg);
+            flashEl(card);
+          });
+          el.appendChild(card);
+        });
+      }
+
+      _initConverter() {
+        const input = document.getElementById('study-number-input');
+        if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') this.convertNumber(); });
+      }
+
+      async convertNumber() {
+        const input = document.getElementById('study-number-input');
+        const val = input.value.trim();
+        if (!val) return;
+        const dangmeEl = document.getElementById('study-number-dangme');
+        const englishEl = document.getElementById('study-number-english');
+        const resultEl = document.getElementById('study-number-result');
+        try {
+          const r = await fetch('/api/study/number-translate?number=' + encodeURIComponent(val));
+          const d = await r.json();
+          if (d.success) {
+            dangmeEl.textContent = d.dangme;
+            englishEl.textContent = `${d.english} (${d.number})`;
+            resultEl.style.display = 'block';
+          } else {
+            dangmeEl.textContent = 'Error: ' + (d.error || 'unknown');
+            resultEl.style.display = 'block';
+          }
+        } catch (e) {
+          dangmeEl.textContent = 'Error: ' + e.message;
+          resultEl.style.display = 'block';
+        }
+      }
+
+      speakNumber() {
+        const word = document.getElementById('study-number-dangme').textContent;
+        if (word && !word.startsWith('Error')) this.speak(word);
+      }
+    }
+
+    window.studyApp = new StudyApp();
+
+    // ==================== CURRENCY CONVERTER ====================
+    (function() {
+      const CAT_COLORS = {"C":"#6b7280","D":"#059669","B":"#2563eb","G":"#d97706"};
+      const CAT_NAMES = {"C":"Cowry","D":"Dangme Traditional","B":"British Colonial","G":"Ghanaian (old)"};
+      let units = [];
+
+      function init() {
+        fetch('/api/currency/units')
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            units = data.units;
+            populateSelects();
+            populateTable();
+          });
+        document.querySelectorAll('.currency-tab').forEach(function(tab) {
+          tab.addEventListener('click', function() {
+            document.querySelectorAll('.currency-tab').forEach(function(t) { t.classList.remove('active'); });
+            document.querySelectorAll('.currency-tab-content').forEach(function(tc) { tc.classList.remove('active'); });
+            this.classList.add('active');
+            var target = document.getElementById('stab-' + this.dataset.ctab);
+            if (target) target.classList.add('active');
+            if (this.dataset.ctab === 'table') populateTable();
+          });
+        });
+        document.getElementById('sc-convert-btn').addEventListener('click', doStudyConvert);
+        document.getElementById('sc-amount').addEventListener('keydown', function(e) { if (e.key === 'Enter') doStudyConvert(); });
+        document.getElementById('ss-show-btn').addEventListener('click', doStudyShowAll);
+        document.getElementById('ss-amount').addEventListener('keydown', function(e) { if (e.key === 'Enter') doStudyShowAll(); });
+      }
+
+      function populateSelects() {
+        ['sc-from', 'sc-to', 'ss-unit'].forEach(function(id) {
+          var sel = document.getElementById(id);
+          sel.innerHTML = buildOptions(id.indexOf('-to') !== -1 ? 'B' : 'D');
+        });
+      }
+
+      function buildOptions(defCat) {
+        var groups = {};
+        units.forEach(function(u) {
+          var cat = CAT_NAMES[u.cat_key] || u.cat_key;
+          if (!groups[cat]) groups[cat] = [];
+          var dangme = u.dangme && u.dangme !== '-' ? ' (' + u.dangme + ')' : '';
+          groups[cat].push('<option value="' + u.name + '">' + u.name + dangme + '</option>');
+        });
+        var html = '';
+        var keys = Object.keys(groups);
+        for (var i = 0; i < keys.length; i++) {
+          html += '<optgroup label="' + keys[i] + '">' + groups[keys[i]].join('') + '</optgroup>';
+        }
+        return html;
+      }
+
+      function doStudyConvert() {
+        var amount = parseFloat(document.getElementById('sc-amount').value);
+        var from = document.getElementById('sc-from').value;
+        var to = document.getElementById('sc-to').value;
+        if (!amount || amount <= 0) { showStudyConvertResult('Enter a positive amount', true); return; }
+        if (from === to) { showStudyConvertResult('Source and target are the same unit', true); return; }
+        fetch('/api/currency/convert', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({amount: amount, from: from, to: to})
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.error) { showStudyConvertResult(data.error, true); return; }
+          showStudyConvertResult(
+            '',
+            false,
+            {
+              amount: data.amount,
+              from: data.from,
+              to: data.to,
+              result: data.result,
+              total_cowries: data.total_cowries
+            }
+          );
+        })
+        .catch(function() { showStudyConvertResult('Network error', true); });
+      }
+
+      function showStudyConvertResult(msg, isError, extra) {
+        var el = document.getElementById('sc-result');
+        el.classList.remove('hidden');
+        if (isError) {
+          el.style.background = '#fef2f2';
+          el.style.borderColor = '#fecaca';
+          el.style.color = '#991b1b';
+          el.innerHTML = '<div class="currency-result-label">Error</div><div>' + msg + '</div>';
+          return;
+        }
+        el.style.background = '#fdf8f4';
+        el.style.borderColor = '#e8ddd0';
+        el.style.color = 'inherit';
+
+        function trimNum(n) {
+          var r = Math.round(n * 100) / 100;
+          return r.toLocaleString(undefined, {maximumFractionDigits: 2});
+        }
+
+        var amount = extra ? Number(extra.amount) : 0;
+        var fromU = extra ? String(extra.from) : '';
+        var toU = extra ? String(extra.to) : '';
+        var result = extra ? Number(extra.result) : 0;
+        var cowries = extra && extra.total_cowries != null ? Number(extra.total_cowries) : 0;
+
+        var html = '<div class="currency-result-label">Conversion</div>' +
+          '<div class="currency-result-big">' + trimNum(amount) + ' ' + fromU + ' = ' + trimNum(result) + ' ' + toU + '</div>';
+
+        if (cowries > 0) {
+          html += '<div class="currency-explain">' +
+            '<div class="currency-explain-title">How this was worked out</div>' +
+            '<ol class="currency-steps">' +
+            '<li><strong>' + trimNum(amount) + ' ' + fromU + '</strong> &rarr; cowries: every unit has a fixed value in cowries, so ' + trimNum(amount) + ' ' + fromU + ' equals <strong>' + trimNum(cowries) + ' cowries</strong>.</li>' +
+            '<li><strong>Cowries &rarr; ' + toU + '</strong>: divide by the cowrie value of one ' + toU + '. That gives <strong>' + trimNum(result) + ' ' + toU + '</strong>.</li>' +
+            '</ol>' +
+            '<div class="currency-explain-title">The same value in all four systems</div>' +
+            '<table class="currency-compare">' +
+            '<tr><th>System</th><th>Equivalent</th></tr>' +
+            '<tr><td><span class="cat-dot" style="background:#6b7280"></span>Cowry</td><td>' + trimNum(cowries) + ' cowries</td></tr>' +
+            '<tr><td><span class="cat-dot" style="background:#059669"></span>Dangme Traditional</td><td>' +
+              trimNum(cowries / 40) + ' strings (jets) &middot; ' +
+              trimNum(cowries / 24) + ' taakpoo &middot; ' +
+              trimNum(cowries / 20) + ' ta &middot; ' +
+              trimNum(cowries / 12) + ' meu &middot; ' +
+              trimNum(cowries / 2) + ' ages</td></tr>' +
+            '<tr><td><span class="cat-dot" style="background:#2563eb"></span>British Colonial</td><td>' +
+              trimNum(cowries / 38400) + ' pounds &middot; ' +
+              trimNum(cowries / 1920) + ' shillings &middot; ' +
+              trimNum(cowries / 160) + ' pence &middot; ' +
+              trimNum(cowries / 40) + ' farthings</td></tr>' +
+            '<tr><td><span class="cat-dot" style="background:#d97706"></span>Ghanaian (old)</td><td>' +
+              trimNum(cowries / 19200) + ' cedis &middot; ' +
+              trimNum(cowries / 192) + ' pesewas</td></tr>' +
+            '</table>' +
+            '<div class="currency-note">Cowries were the common ground between all these systems, so every conversion goes through them first.</div>' +
+            '</div>';
+        }
+
+        el.innerHTML = html;
+      }
+
+      function doStudyShowAll() {
+        var amount = parseFloat(document.getElementById('ss-amount').value);
+        var unit = document.getElementById('ss-unit').value;
+        if (!amount || amount <= 0) { showStudyAllError('Enter a positive amount'); return; }
+        fetch('/api/currency/show', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({amount: amount, unit: unit})
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.error) { showStudyAllError(data.error); return; }
+          renderStudyShowAll(data);
+        })
+        .catch(function() { showStudyAllError('Network error'); });
+      }
+
+      function showStudyAllError(msg) {
+        var el = document.getElementById('ss-result');
+        el.classList.remove('hidden');
+        el.innerHTML = '<div class="currency-result" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;">' + msg + '</div>';
+      }
+
+      function renderStudyShowAll(data) {
+        var el = document.getElementById('ss-result');
+        el.classList.remove('hidden');
+        var html = '<div class="currency-result" style="overflow-x:auto;">';
+        html += '<div class="currency-result-label">' + fmt(data.amount) + ' ' + data.unit +
+          (data.dangme_label ? ' (' + data.dangme_label + ')' : '') + '</div>';
+        html += '<div class="currency-result-big">' + fmt(data.total_cowries) + ' cowries</div>';
+
+        html += '<div class="currency-section-title">All Units</div>';
+        html += '<table class="currency-table"><tr><th>Unit</th><th class="num">Value</th><th>Dangme</th><th>Category</th><th>Note</th></tr>';
+        for (var i = 0; i < data.rows.length; i++) {
+          var row = data.rows[i];
+          if (row.value < 0.0001) continue;
+          html += '<tr><td><strong>' + row.name + '</strong></td><td class="num">' + fmt(row.value) + '</td>' +
+            '<td><span class="currency-dangme-tag">' + row.dangme + '</span></td>' +
+            '<td><span class="currency-cat-badge" style="background:' + (CAT_COLORS[row.cat_key] || '#6b7280') + '">' + row.category + '</span></td>' +
+            '<td style="color:var(--muted);font-size:0.78rem;">' + row.note + '</td></tr>';
+        }
+        html += '</table>';
+
+        html += '<div class="currency-section-title">Dangme String Multiples</div>';
+        html += '<table class="currency-table"><tr><th>Dangme</th><th class="num">Strings</th><th class="num">Cowries</th><th class="num">Value</th><th>Equivalent</th></tr>';
+        for (var j = 0; j < data.string_rows.length; j++) {
+          var sm = data.string_rows[j];
+          html += '<tr><td><strong>' + sm.name + '</strong></td><td class="num">' + sm.strings + '</td><td class="num">' + sm.cowries + '</td>' +
+            '<td class="num">' + fmt(sm.value) + '</td><td style="color:var(--muted);font-size:0.78rem;">' + sm.note + '</td></tr>';
+        }
+        html += '</table>';
+
+        var s = data.summary;
+        html += '<div class="currency-summary"><strong>' + fmt(s.cowries) + '</strong> cowries = ' +
+          '<strong>' + fmt(s.age) + '</strong> age = <strong>' + fmt(s.meu) + '</strong> meu = ' +
+          '<strong>' + fmt(s.strings) + '</strong> strings = <strong>' + fmt(s.pence) + '</strong> pence = ' +
+          '<strong>' + fmt(s.shillings) + '</strong> shillings = <strong>' + fmt(s.pounds) + '</strong> pounds</div>';
+
+        html += '</div>';
+        el.innerHTML = html;
+      }
+
+      function populateTable() {
+        fetch('/api/currency/table')
+          .then(function(r) { return r.json(); })
+          .then(function(data) { renderTable(data); });
+      }
+
+      function renderTable(data) {
+        var el = document.getElementById('st-table-container');
+        if (!el) return;
+        var html = '';
+        html += '<div class="currency-section-title">All Units (1 string = 40 cowries)</div>';
+        html += '<table class="currency-table"><tr><th>Unit</th><th class="num">Cowries</th><th>Dangme</th><th>Category</th><th>Note</th></tr>';
+        for (var i = 0; i < data.units.length; i++) {
+          var u = data.units[i];
+          html += '<tr><td><strong>' + u.name + '</strong></td><td class="num">' + u.cowries + '</td>' +
+            '<td><span class="currency-dangme-tag">' + u.dangme + '</span></td>' +
+            '<td><span class="currency-cat-badge" style="background:' + (CAT_COLORS[u.cat_key] || '#6b7280') + '">' + u.category + '</span></td>' +
+            '<td style="color:var(--muted);font-size:0.78rem;">' + u.note + '</td></tr>';
+        }
+        html += '</table>';
+
+        html += '<div class="currency-section-title">Dangme String Multiples</div>';
+        html += '<table class="currency-table"><tr><th>Dangme</th><th class="num">Strings</th><th class="num">Cowries</th><th>British Equivalent</th></tr>';
+        for (var j = 0; j < data.string_mults.length; j++) {
+          var sm = data.string_mults[j];
+          html += '<tr><td><strong>' + sm.name + '</strong></td><td class="num">' + sm.strings + '</td><td class="num">' + sm.cowries + '</td>' +
+            '<td style="color:var(--muted);font-size:0.78rem;">' + sm.note + '</td></tr>';
+        }
+        html += '</table>';
+        el.innerHTML = html;
+      }
+
+      function getUnitInfo(name) {
+        for (var i = 0; i < units.length; i++) {
+          if (units[i].name === name) return units[i];
+        }
+        return null;
+      }
+
+      function fmt(n) {
+        if (typeof n !== 'number') return n;
+        if (Number.isInteger(n)) return n.toString();
+        if (Math.abs(n) >= 100) return n.toFixed(2);
+        if (Math.abs(n) >= 1) return n.toFixed(4);
+        return n.toFixed(6);
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+
+    // ==================== PICTURES STUDY MODE ====================
+    let picState = {
+      categories: [],
+      nouns: [],
+      activeCategory: null,
+      nounsLoaded: false
+    };
+
+    async function initPictures() {
+      const chips = document.getElementById('picChips');
+      if (picState.categories.length === 0) {
+        chips.innerHTML = '<div class="loading-box"><i class="fas fa-spinner fa-spin"></i> Loading categories...</div>';
+        try {
+          const r = await fetch('/api/picture-game/categories');
+          const d = await r.json();
+          if (!d.success || !d.categories) throw new Error(d.error || 'Failed to load');
+          picState.categories = d.categories;
+        } catch (e) {
+          chips.innerHTML = '<div style="color:var(--danger);padding:10px;">Failed to load categories: ' + e.message + '</div>';
+          return;
+        }
+      }
+      if (picState.nouns.length === 0 && !picState.nounsLoaded) {
+        try {
+          const r = await fetch('/api/picture-game/nouns');
+          const d = await r.json();
+          if (!d.success || !d.nouns) throw new Error(d.error || 'Failed to load');
+          picState.nouns = d.nouns;
+        } catch (e) {
+          chips.innerHTML = '<div style="color:var(--danger);padding:10px;">Failed to load nouns: ' + e.message + '</div>';
+          return;
+        }
+      }
+      picState.nounsLoaded = true;
+
+      chips.innerHTML = '';
+      const all = document.createElement('button');
+      all.className = 'pic-chip' + (picState.activeCategory === null ? ' active' : '');
+      all.innerHTML = '<i class="fas fa-shapes"></i> All Categories';
+      all.onclick = () => { picState.activeCategory = null; renderChips(); renderGrid(); };
+      chips.appendChild(all);
+
+      picState.categories.forEach(cat => {
+        const chip = document.createElement('button');
+        chip.className = 'pic-chip' + (picState.activeCategory === cat.key ? ' active' : '');
+        chip.dataset.key = cat.key;
+        chip.textContent = cat.label;
+        chip.onclick = () => { picState.activeCategory = cat.key; renderChips(); renderGrid(); };
+        chips.appendChild(chip);
+      });
+
+      renderGrid();
+    }
+
+    function renderChips() {
+      const chips = document.getElementById('picChips');
+      Array.from(chips.children).forEach(ch => {
+        const isAll = !ch.dataset.key;
+        ch.classList.toggle('active', isAll ? picState.activeCategory === null : picState.activeCategory === ch.dataset.key);
+      });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('picGrid');
+      const query = document.getElementById('picSearch').value.trim().toLowerCase();
+      let items = picState.activeCategory === null
+        ? picState.nouns
+        : picState.nouns.filter(n => n.category_key === picState.activeCategory);
+      if (query) {
+        items = items.filter(n =>
+          n.dangme.toLowerCase().includes(query) || n.english.toLowerCase().includes(query));
+      }
+      if (items.length === 0) {
+        grid.innerHTML = '<div class="loading-box"><i class="fas fa-image"></i><div style="margin-top:8px;">No words found.</div></div>';
+        return;
+      }
+      grid.innerHTML = '';
+      items.forEach(n => {
+        const card = document.createElement('div');
+        card.className = 'pic-card';
+        card.title = `${n.dangme} — ${n.english}`;
+        const thumb = document.createElement('img');
+        thumb.className = 'thumb';
+        thumb.loading = 'lazy';
+        thumb.src = n.image_url;
+        thumb.alt = n.english;
+        thumb.onerror = () => { thumb.style.display = 'none'; };
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.innerHTML = `<div class="row1"><span class="dangme">${n.dangme}</span><button class="speak-btn" title="Hear pronunciation"><i class="fas fa-volume-up"></i></button></div><div class="english">${n.english}</div>`;
+        meta.querySelector('.speak-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakDangme(n.dangme);
+        });
+        card.appendChild(thumb);
+        card.appendChild(meta);
+        card.addEventListener('click', () => speakDangme(n.dangme));
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('picSearch').addEventListener('input', () => {
+      if (picState.categories.length > 0) renderGrid();
+    });
+  </script>
+<script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
+</body>
+</html>

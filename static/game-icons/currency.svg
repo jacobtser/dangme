@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <rect width="80" height="80" rx="12" fill="#F5EDE0"/>
+  <circle cx="40" cy="35" r="14" fill="#A67B5B" opacity="0.3"/>
+  <circle cx="40" cy="35" r="10" fill="none" stroke="#A67B5B" stroke-width="2"/>
+  <text x="40" y="39" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="12" font-weight="bold" fill="#8B6543">₵</text>
+  <ellipse cx="28" cy="48" rx="10" ry="5" fill="#A67B5B" opacity="0.5"/>
+  <ellipse cx="52" cy="48" rx="10" ry="5" fill="#A67B5B" opacity="0.5"/>
+  <circle cx="40" cy="50" r="4" fill="#A67B5B" opacity="0.7"/>
+  <circle cx="32" cy="52" r="3" fill="#A67B5B" opacity="0.4"/>
+  <circle cx="50" cy="52" r="3" fill="#A67B5B" opacity="0.4"/>
+</svg>

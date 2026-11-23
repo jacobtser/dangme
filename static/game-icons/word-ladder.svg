@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <rect width="80" height="80" rx="12" fill="#F5EDE0"/>
+  <line x1="20" y1="14" x2="20" y2="66" stroke="#A67B5B" stroke-width="3" stroke-linecap="round"/>
+  <line x1="60" y1="14" x2="60" y2="66" stroke="#A67B5B" stroke-width="3" stroke-linecap="round"/>
+  <line x1="20" y1="22" x2="60" y2="22" stroke="#8B6543" stroke-width="2" opacity="0.6"/>
+  <line x1="20" y1="30" x2="60" y2="30" stroke="#8B6543" stroke-width="2" opacity="0.6"/>
+  <line x1="20" y1="38" x2="60" y2="38" stroke="#8B6543" stroke-width="2" opacity="0.6"/>
+  <line x1="20" y1="46" x2="60" y2="46" stroke="#8B6543" stroke-width="2" opacity="0.6"/>
+  <line x1="20" y1="54" x2="60" y2="54" stroke="#8B6543" stroke-width="2" opacity="0.6"/>
+  <text x="30" y="20" text-anchor="middle" font-family="monospace" font-size="7" fill="#8B6543">C</text>
+  <text x="50" y="20" text-anchor="middle" font-family="monospace" font-size="7" fill="#A67B5B" opacity="0.5">A</text>
+  <text x="30" y="28" text-anchor="middle" font-family="monospace" font-size="7" fill="#8B6543">O</text>
+  <text x="50" y="28" text-anchor="middle" font-family="monospace" font-size="7" fill="#A67B5B" opacity="0.5">T</text>
+  <path d="M38 22h-4M38 30h-4M38 38h-4M38 46h-4" stroke="#8B6543" stroke-width="1" opacity="0.4"/>
+</svg>

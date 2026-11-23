@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dangme Learning Platform — Brand Package</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --estuary-deep:#2C565D;   /* primary ink, dark band */
+    --seafoam:#6F969B;        /* accents, borders, secondary */
+    --teal-mist:#EAF1F1;      /* light surfaces, cards */
+    --sunset-gold:#CF9027;    /* the rule line, accent */
+    --gold-deep:#A46424;      /* hover / emphasis */
+    --sand:#E2E0D3;           /* warm neutral grounds */
+    --clay:#8D7353;           /* muted supporting text */
+    --charcoal:#1F2F31;       /* body text */
+    --white:#FFFFFF;
+
+    --serif:"Fraunces", Georgia, "Times New Roman", serif;
+    --sans:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --hairline:1px solid rgba(111,150,155,.35);
+    --shadow-soft:0 14px 34px rgba(31,47,49,.10), 0 3px 10px rgba(31,47,49,.05);
+    --shadow-lift:0 22px 48px rgba(31,47,49,.16), 0 4px 12px rgba(31,47,49,.06);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ -webkit-text-size-adjust:100%; }
+
+  body{
+    font-family:var(--sans);
+    color:var(--charcoal);
+    background:
+      radial-gradient(1200px 520px at 18% -6%, rgba(226,224,211,.55), transparent 62%),
+      radial-gradient(1000px 560px at 96% 2%, rgba(234,241,241,.9), transparent 60%),
+      #F7F6F1;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    line-height:1.5;
+  }
+
+  .eyebrow{
+    font-family:var(--sans);
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:var(--clay);
+  }
+  .eyebrow--gold{ color:var(--gold-deep); }
+
+  .page{ max-width:1180px; margin:0 auto; padding:0 28px 96px; }
+
+  /* ---------- toolbar (screen only) ---------- */
+  .toolbar{
+    position:fixed;
+    top:18px;
+    right:22px;
+    z-index:50;
+    display:flex;
+    gap:8px;
+  }
+  .tb-btn{
+    font-family:var(--sans);
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.06em;
+    color:var(--teal-mist);
+    background:var(--estuary-deep);
+    border:1px solid rgba(234,241,241,.28);
+    border-radius:8px;
+    padding:10px 16px;
+    cursor:pointer;
+    box-shadow:0 8px 22px rgba(31,47,49,.22);
+    transition:transform .14s ease, background .14s ease, color .14s ease;
+  }
+  .tb-btn:hover{ background:var(--charcoal); transform:translateY(-1px); }
+  .tb-btn:active{ transform:translateY(0); }
+  .tb-btn:focus-visible{ outline:2px solid var(--sunset-gold); outline-offset:2px; }
+
+  /* =========================================================
+     PART A — A4 APPLICATION COVER
+     ========================================================= */
+  .sheet-cover{
+    position:relative;
+    width:210mm;
+    height:297mm;
+    margin:34px auto 0;
+    background:var(--white);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    box-shadow:0 30px 80px rgba(31,47,49,.18), 0 8px 26px rgba(31,47,49,.08);
+    print-color-adjust:exact;
+    -webkit-print-color-adjust:exact;
+  }
+
+  /* registration ticks — subtle print-style crop marks */
+  .cover-tick{ position:absolute; width:14px; height:14px; opacity:.55; pointer-events:none; }
+  .cover-tick b{ position:absolute; background:var(--seafoam); }
+  .cover-tick--tl{ top:10px; left:10px; }
+  .cover-tick--tl b:first-child{ top:0; left:0; width:14px; height:1px; }
+  .cover-tick--tl b:last-child{ top:0; left:0; width:1px; height:14px; }
+  .cover-tick--tr{ top:10px; right:10px; }
+  .cover-tick--tr b:first-child{ top:0; right:0; width:14px; height:1px; }
+  .cover-tick--tr b:last-child{ top:0; right:0; width:1px; height:14px; }
+  .cover-tick--bl{ bottom:10px; left:10px; }
+  .cover-tick--bl b:first-child{ bottom:0; left:0; width:14px; height:1px; }
+  .cover-tick--bl b:last-child{ bottom:0; left:0; width:1px; height:14px; }
+  .cover-tick--br{ bottom:10px; right:10px; }
+  .cover-tick--br b:first-child{ bottom:0; right:0; width:14px; height:1px; }
+  .cover-tick--br b:last-child{ bottom:0; right:0; width:1px; height:14px; }
+
+  .cover-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    padding:30px 52px 0;
+  }
+  .cover-top .eyebrow:last-child{ text-align:right; }
+  .cover-rule{
+    height:1px;
+    margin:18px 52px 0;
+    background:rgba(111,150,155,.32);
+  }
+
+  .cover-body{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:space-evenly;
+    text-align:center;
+    padding:30px 0 0;
+    min-height:0;
+  }
+
+  .cover-hero{ width:100%; padding:0 52px; }
+  .cover-kicker{ margin-bottom:18px; }
+
+  .cover-name{
+    font-family:var(--serif);
+    font-weight:600;
+    font-variation-settings:"opsz" 144;
+    font-size:44px;
+    line-height:1.08;
+    color:var(--estuary-deep);
+    letter-spacing:.005em;
+  }
+
+  .cover-goldrule{
+    display:block;
+    width:46px;
+    height:3px;
+    margin:20px auto 0;
+    background:var(--sunset-gold);
+    border-radius:2px;
+  }
+
+  .cover-desc{
+    margin-top:18px;
+    font-family:var(--sans);
+    font-weight:500;
+    font-size:15px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--charcoal);
+  }
+
+  /* soft-edged logo card dipping into the estuary band */
+  .logo-card{
+    position:relative;
+    z-index:2;
+    background:var(--white);
+    border:1px solid rgba(111,150,155,.22);
+    border-radius:18px;
+    padding:14px 14px 12px;
+    box-shadow:var(--shadow-soft);
+    margin-bottom:-30px;
+  }
+  .logo-card img{
+    display:block;
+    width:208px;
+    height:auto;
+    border-radius:10px;
+  }
+
+  .estuary{
+    position:relative;
+    z-index:1;
+    width:100%;
+    text-align:center;
+    background:
+      radial-gradient(140% 130% at 50% -30%, rgba(234,241,241,.10), transparent 55%),
+      var(--estuary-deep);
+  }
+  .estuary-wave{
+    display:block;
+    width:100%;
+    height:22px;
+    margin-top:-1px;
+  }
+  .estuary-quote{
+    padding:30px 56px 40px;
+    font-family:var(--serif);
+    font-weight:500;
+    font-style:italic;
+    font-variation-settings:"opsz" 40;
+    font-size:22px;
+    line-height:1.45;
+    color:#F4F8F7;
+  }
+  .estuary-quote::before{ content:"“"; color:var(--sunset-gold); }
+  .estuary-quote::after{ content:"”"; color:var(--sunset-gold); }
+
+  .cover-foot{
+    width:100%;
+    padding:26px 52px 24px;
+  }
+  .cover-foot-hairline{
+    height:1px;
+    background:rgba(111,150,155,.32);
+    margin-bottom:22px;
+  }
+  .cover-foot-grid{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:36px;
+  }
+  .team .eyebrow, .org .eyebrow{ margin-bottom:12px; }
+  .team-list{ list-style:none; }
+  .team-list li{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    padding:5px 0;
+  }
+  .team-name{
+    font-family:var(--sans);
+    font-weight:600;
+    font-size:13.5px;
+    color:var(--charcoal);
+    white-space:nowrap;
+  }
+  .team-dash{ flex:none; width:18px; height:1px; background:var(--sunset-gold); }
+  .team-role{ font-weight:400; font-size:13px; color:var(--clay); text-align:left; }
+  .org{ text-align:right; }
+  .org p{ font-size:13px; line-height:1.6; }
+  .org-name{ font-weight:600; color:var(--charcoal); }
+  .org-city{ color:var(--clay); }
+
+  .cover-mini{
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+    width:100%;
+    padding:18px 52px 22px;
+    border-top:1px solid rgba(111,150,155,.22);
+    font-size:10px;
+    font-weight:500;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--clay);
+  }
+
+  /* =========================================================
+     PART B — BRAND BOARD
+     ========================================================= */
+  .brand-board{ margin-top:120px; }
+
+  .board-head{
+    position:relative;
+    padding-bottom:34px;
+    border-bottom:var(--hairline);
+  }
+  .board-eyebrow{ display:flex; align-items:center; gap:14px; margin-bottom:22px; }
+  .board-eyebrow::before{
+    content:"";
+    width:34px;
+    height:2px;
+    background:var(--sunset-gold);
+  }
+  .board-title{
+    font-family:var(--serif);
+    font-weight:600;
+    font-variation-settings:"opsz" 144;
+    font-size:52px;
+    line-height:1.06;
+    color:var(--estuary-deep);
+    max-width:15em;
+  }
+  .board-sub{
+    margin-top:16px;
+    font-size:15px;
+    color:var(--clay);
+    max-width:46em;
+  }
+  .board-foot{
+    display:flex;
+    justify-content:space-between;
+    gap:16px;
+    margin-top:64px;
+    padding-top:20px;
+    border-top:var(--hairline);
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--clay);
+  }
+
+  .board-grid{ margin-top:30px; }
+
+  /* subtle editorial column grid behind the board */
+  .bgrid{
+    position:relative;
+  }
+  .bgrid::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      linear-gradient(90deg, transparent calc(50% - 1px), rgba(111,150,155,.07) 50%, transparent calc(50% + 1px)),
+      linear-gradient(90deg, transparent calc(25% - 1px), rgba(111,150,155,.045) 50%, transparent calc(25% + 1px)),
+      linear-gradient(90deg, transparent calc(75% - 1px), rgba(111,150,155,.045) 50%, transparent calc(75% + 1px));
+    pointer-events:none;
+  }
+  .bsection-wrap{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(12, 1fr);
+    gap:26px;
+    align-items:start;
+  }
+  .bsection{
+    position:relative;
+    margin-top:64px;
+  }
+
+  .bsec-head{
+    display:flex;
+    align-items:baseline;
+    gap:16px;
+    margin-bottom:26px;
+  }
+  .bsec-num{
+    font-family:var(--serif);
+    font-weight:700;
+    font-variation-settings:"opsz" 144;
+    font-size:17px;
+    color:var(--sunset-gold);
+    letter-spacing:.04em;
+  }
+  .bsec-label{
+    font-family:var(--sans);
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--estuary-deep);
+  }
+  .bsec-rule{ flex:1; height:1px; background:rgba(111,150,155,.35); }
+
+  /* ---- 01 Logo usage ---- */
+  .usage-panels{ display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .usage-panel{
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:var(--shadow-soft);
+    background:var(--white);
+  }
+  .usage-panel-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px 20px 14px;
+    border-bottom:var(--hairline);
+  }
+  .usage-panel-head .eyebrow{ font-size:10px; }
+  .usage-tile{
+    height:252px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .usage-tile--light{ background:var(--teal-mist); }
+  .usage-tile--dark{ background:var(--estuary-deep); }
+  .clearspace{
+    position:absolute;
+    border:1px dashed rgba(111,150,155,.7);
+    border-radius:12px;
+    padding:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .clearspace--light{ border-color:rgba(111,150,155,.7); }
+  .clearspace--dark{ border-color:rgba(234,241,241,.7); }
+  .clearspace img{ width:140px; height:auto; display:block; border-radius:8px; }
+  .usage-note{
+    padding:16px 20px 20px;
+    font-size:13px;
+    line-height:1.65;
+    color:var(--clay);
+  }
+  .usage-note b{ font-weight:600; color:var(--charcoal); }
+  .dos-donts{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:12px;
+    margin-top:22px;
+  }
+  .dd{
+    background:var(--white);
+    border:1px solid rgba(111,150,155,.25);
+    border-radius:12px;
+    padding:14px 16px;
+    font-size:12.5px;
+    line-height:1.5;
+    color:var(--charcoal);
+    transition:transform .14s ease, box-shadow .14s ease;
+  }
+  .dd:hover{ transform:translateY(-2px); box-shadow:var(--shadow-soft); }
+  .dd-mark{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    font-size:12px;
+    font-weight:600;
+    margin-right:8px;
+  }
+  .dd-mark--ok{ background:rgba(111,150,155,.16); color:var(--estuary-deep); }
+  .dd-mark--no{ background:rgba(207,144,39,.16); color:var(--gold-deep); }
+  .dd-copy{ display:inline; }
+
+  /* ---- 02 Primary palette ---- */
+  .palette{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:18px;
+  }
+  .swatch{
+    border-radius:14px;
+    overflow:hidden;
+    background:var(--white);
+    box-shadow:var(--shadow-soft);
+    transition:transform .14s ease, box-shadow .14s ease;
+  }
+  .swatch:hover{ transform:translateY(-3px); box-shadow:var(--shadow-lift); }
+  .swatch-chip{
+    height:96px;
+    position:relative;
+  }
+  .swatch-chip .hex-on{
+    position:absolute;
+    left:14px;
+    bottom:10px;
+    font-family:var(--sans);
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.04em;
+  }
+  .swatch-inf{
+    padding:13px 14px 15px;
+  }
+  .swatch-name{
+    font-family:var(--sans);
+    font-size:13px;
+    font-weight:600;
+    color:var(--charcoal);
+  }
+  .swatch-role{
+    margin-top:3px;
+    font-size:11.5px;
+    line-height:1.5;
+    color:var(--clay);
+  }
+
+  /* ---- 03 Typography ---- */
+  .type-grid{ display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  .type-panel{
+    background:var(--white);
+    border:1px solid rgba(111,150,155,.25);
+    border-radius:16px;
+    padding:26px 28px 24px;
+    transition:transform .14s ease, box-shadow .14s ease;
+  }
+  .type-panel:hover{ transform:translateY(-2px); box-shadow:var(--shadow-soft); }
+  .type-label{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding-bottom:14px;
+    border-bottom:var(--hairline);
+    margin-bottom:22px;
+  }
+  .type-family{ font-family:var(--serif); font-size:26px; font-weight:700; color:var(--estuary-deep); }
+  .type-family--sans{ font-family:var(--sans); font-weight:600; }
+  .type-cat{ font-size:10.5px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:var(--gold-deep); }
+  .type-aa{
+    font-family:var(--serif);
+    font-weight:700;
+    font-variation-settings:"opsz" 144;
+    font-size:88px;
+    line-height:1;
+    color:var(--charcoal);
+    letter-spacing:-.01em;
+  }
+  .type-aa--sans{ font-family:var(--sans); font-weight:600; font-size:96px; }
+  .type-specimen{
+    margin-top:20px;
+    font-family:var(--serif);
+    font-weight:600;
+    font-variation-settings:"opsz" 60;
+    font-size:34px;
+    line-height:1.2;
+    color:var(--estuary-deep);
+  }
+  .type-specimen--sans{ font-family:var(--sans); font-weight:500; color:var(--charcoal); }
+  .type-weight-row{
+    display:flex;
+    gap:14px;
+    margin-top:22px;
+    overflow:hidden;
+  }
+  .type-w{
+    flex:1;
+    border:1px solid rgba(111,150,155,.25);
+    border-radius:10px;
+    padding:10px 8px;
+    text-align:center;
+  }
+  .type-w .w-meta{ display:block; font-size:10px; color:var(--clay); letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px; }
+  .type-w .w-gylph{ font-family:var(--serif); font-size:22px; color:var(--charcoal); }
+  .type-w .w-gylph--sans{ font-family:var(--sans); font-weight:600; }
+  .type-nums{
+    margin-top:16px;
+    font-family:var(--serif);
+    font-size:20px;
+    letter-spacing:.08em;
+    color:var(--clay);
+  }
+  .type-nums--sans{ font-family:var(--sans); font-weight:400; }
+  .type-note{ margin-top:18px; font-size:13px; line-height:1.65; color:var(--clay); }
+  .type-note b{ color:var(--charcoal); font-weight:600; }
+
+  /* ---- 04 Brand voice ---- */
+  .voice{
+    border-radius:20px;
+    background:
+      radial-gradient(120% 160% at 90% -20%, rgba(207,144,39,.10), transparent 55%),
+      var(--sand);
+    padding:46px 48px 42px;
+    position:relative;
+    overflow:hidden;
+  }
+  .voice::after{
+    content:"";
+    position:absolute;
+    right:-40px;
+    bottom:-46px;
+    width:190px;
+    height:190px;
+    border-radius:50%;
+    background:radial-gradient(circle at 50% 50%, rgba(234,241,241,.55), rgba(234,241,241,0) 70%);
+  }
+  .voice-quote{
+    position:relative;
+    max-width:26em;
+    font-family:var(--serif);
+    font-style:italic;
+    font-weight:500;
+    font-variation-settings:"opsz" 60;
+    font-size:30px;
+    line-height:1.42;
+    color:var(--charcoal);
+  }
+  .voice-quote::before{
+    content:"“";
+    display:block;
+    font-family:var(--serif);
+    font-size:64px;
+    line-height:.5;
+    color:var(--sunset-gold);
+    margin-bottom:10px;
+  }
+  .voice-chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:28px;
+  }
+  .chip{
+    font-family:var(--sans);
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--charcoal);
+    border:1px solid rgba(141,115,83,.45);
+    border-radius:24px;
+    padding:8px 16px;
+    background:rgba(255,255,255,.4);
+  }
+  .voice-tone{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:26px;
+    margin-top:38px;
+    position:relative;
+  }
+  .tone-col h4{
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+    margin-bottom:12px;
+  }
+  .tone-col ul{ list-style:none; }
+  .tone-col li{
+    padding:6px 0;
+    font-size:13.5px;
+    line-height:1.5;
+    color:var(--charcoal);
+    border-bottom:1px solid rgba(141,115,83,.18);
+  }
+  .tone-col li:last-child{ border-bottom:none; }
+  .tone-no li{ color:var(--clay); }
+  .voice-tagline{
+    margin-top:34px;
+    padding-top:22px;
+    border-top:1px solid rgba(141,115,83,.3);
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+  }
+  .voice-tagline .rule{
+    flex:none;
+    width:30px;
+    height:2px;
+    background:var(--sunset-gold);
+  }
+  .voice-tagline p{
+    font-family:var(--serif);
+    font-size:17px;
+    font-style:italic;
+    color:var(--estuary-deep);
+  }
+
+  /* =========================================================
+     LAYOUT POSITIONS WITHIN THE BOARD GRID
+     ========================================================= */
+  .s01{ grid-column: 1 / 8; }
+  .s02{ grid-column: 8 / 13; }
+  .s03{ grid-column: 1 / 13; }
+  .s04{ grid-column: 1 / 13; }
+
+  .voice-notes{
+    margin-top:34px;
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:18px;
+  }
+  .vnote{
+    border-left:2px solid var(--sunset-gold);
+    padding:2px 0 2px 16px;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--clay);
+  }
+  .vnote b{ color:var(--charcoal); font-weight:600; }
+
+  /* =========================================================
+     PRINT — keep only the A4 cover
+     ========================================================= */
+  body.print-cover .brand-board,
+  body.print-cover .toolbar,
+  body.print-cover .page > *:not(.sheet-cover){ display:none !important; }
+
+  @media print{
+    @page{ size:A4 portrait; margin:0; }
+    html, body{ background:#fff !important; }
+    .toolbar, .brand-board{ display:none !important; }
+    .sheet-cover{
+      width:210mm;
+      height:297mm;
+      margin:0;
+      box-shadow:none;
+      page-break-after:auto;
+    }
+  }
+
+  /* =========================================================
+     RESPONSIVE
+     ========================================================= */
+  @media (max-width: 1000px){
+    .sheet-cover{ transform:scale(.92); transform-origin:top center; margin-bottom:-40px; }
+  }
+  @media (max-width: 860px){
+    .page{ padding:0 18px 72px; }
+    .sheet-cover{ width:210mm; transform:scale(.78); transform-origin:top center; margin-bottom:-110px; }
+    .bsection-wrap{ grid-template-columns:1fr; }
+    .s01, .s02, .s03, .s04{ grid-column:1; }
+    .usage-panels, .type-grid{ grid-template-columns:1fr; }
+    .palette{ grid-template-columns:repeat(2, 1fr); }
+    .dos-donts{ grid-template-columns:repeat(2, 1fr); }
+    .voice-tone{ grid-template-columns:1fr; }
+    .board-title{ font-size:40px; }
+  }
+  @media (max-width: 540px){
+    .sheet-cover{ transform:scale(.52); transform-origin:top center; margin-bottom:-330px; }
+    .palette{ grid-template-columns:1fr 1fr; }
+    .cover-mini{ flex-direction:column; align-items:center; text-align:center; }
+    .voice{ padding:32px 24px 28px; }
+    .voice-quote{ font-size:24px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <button class="tb-btn" id="btnPrintCover" type="button">Print A4 cover</button>
+  </div>
+
+  <main class="page">
+
+    <!-- ================= PART A : A4 COVER ================= -->
+    <section class="sheet-cover" id="sheet-cover" aria-label="Application cover — A4">
+      <span class="cover-tick cover-tick--tl"><b></b><b></b></span>
+      <span class="cover-tick cover-tick--tr"><b></b><b></b></span>
+      <span class="cover-tick cover-tick--bl"><b></b><b></b></span>
+      <span class="cover-tick cover-tick--br"><b></b><b></b></span>
+
+      <header class="cover-top">
+        <p class="eyebrow eyebrow--gold">Resolution Project — Social Venture Challenge 2026</p>
+        <p class="eyebrow">Application Cover · 2026</p>
+      </header>
+      <div class="cover-rule" role="presentation"></div>
+
+      <div class="cover-body">
+        <div class="cover-hero">
+          <p class="kicker eyebrow">A digital home for the Dangme language</p>
+          <h1 class="cover-name">Dangme Learning Platform</h1>
+          <span class="cover-goldrule" aria-hidden="true"></span>
+          <p class="cover-desc">Learn · Translate · Speak Dangme</p>
+        </div>
+
+        <figure class="logo-card">
+          <img src="Logo.jpg" alt="Dangme Learning Platform — logo">
+        </figure>
+
+        <div class="estuary">
+          <svg class="estuary-wave" viewBox="0 0 1440 24" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 12 Q90 24 180 12 T360 12 T540 12 T720 12 T900 12 T1080 12 T1260 12 T1440 12 V24 H0 Z" fill="rgba(234,241,241,0.12)"></path>
+          </svg>
+          <p class="estuary-quote">Bringing a 1.4-million-voice language into the digital age.</p>
+        </div>
+
+        <footer class="cover-foot">
+          <div class="cover-foot-hairline" role="presentation"></div>
+          <div class="cover-foot-grid">
+            <div class="team">
+              <p class="eyebrow">The Team</p>
+              <ul class="team-list">
+                <li><span class="team-name">Jacob Tser Doku</span><span class="team-dash"></span><span class="team-role">Founder &amp; Programmer</span></li>
+                <li><span class="team-name">Mercy</span><span class="team-dash"></span><span class="team-role">Co-Founder, Community &amp; Advocacy</span></li>
+                <li><span class="team-name">Luis</span><span class="team-dash"></span><span class="team-role">Co-Founder, Curriculum &amp; Content</span></li>
+              </ul>
+            </div>
+            <div class="org">
+              <p class="eyebrow">Host Institution</p>
+              <p class="org-name">Kwame Nkrumah University of Science and Technology (KNUST)</p>
+              <p class="org-city">Kumasi, Ghana</p>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <div class="cover-mini">
+        <span>Dangme Learning Platform</span>
+        <span>Resolution Project — Social Venture Challenge 2026</span>
+        <span>KNUST · Kumasi · Ghana</span>
+      </div>
+    </section>
+
+    <!-- ================= PART B : BRAND BOARD ================= -->
+    <section class="brand-board bgrid" aria-label="Brand board">
+      <header class="board-head">
+        <div class="board-eyebrow">
+          <span class="eyebrow">Brand Identity Package · 2026</span>
+        </div>
+        <h2 class="board-title">Dangme Learning Platform — Brand Board</h2>
+        <p class="board-sub">A shared visual language for a 1.4-million-voice language entering the digital age — logo system, palette, typography, and voice.</p>
+        <span class="cover-goldrule" style="margin:24px 0 0;" aria-hidden="true"></span>
+      </header>
+
+      <div class="board-grid">
+
+        <!-- 01 LOGO USAGE -->
+        <section class="bsection s01" aria-label="Logo usage">
+          <div class="bsec-head">
+            <span class="bsec-num">01</span>
+            <span class="bsec-label">Logo Usage</span>
+            <span class="bsec-rule"></span>
+          </div>
+
+          <div class="usage-panels">
+            <article class="usage-panel">
+              <div class="usage-panel-head">
+                <span class="eyebrow">On light</span>
+                <span class="eyebrow eyebrow--gold">Preferred</span>
+              </div>
+              <div class="usage-tile usage-tile--light">
+                <span class="clearspace clearspace--light">
+                  <img src="Logo.jpg" alt="Dangme logo on a light tile">
+                </span>
+              </div>
+              <p class="usage-note"><b>Light ground.</b> Seal the mark at rest on white or Teal Mist. The dashed zone marks the recommended clear space — keep it free of type and imagery.</p>
+            </article>
+
+            <article class="usage-panel">
+              <div class="usage-panel-head">
+                <span class="eyebrow">On dark</span>
+                <span class="eyebrow eyebrow--gold">Seated on a light tile</span>
+              </div>
+              <div class="usage-tile usage-tile--dark">
+                <span class="clearspace clearspace--dark">
+                  <img src="Logo.jpg" alt="Dangme logo on a light tile over dark ground">
+                </span>
+              </div>
+              <p class="usage-note"><b>Dark ground.</b> The mark is delivered as a light-ground artwork, so on deep grounds seat it on a white or Teal Mist card — never, ever on bare dark.</p>
+            </article>
+          </div>
+
+          <div class="dos-donts">
+            <div class="dd"><span class="dd-mark dd-mark--ok">✓</span><span class="dd-copy"><b>Clear space first.</b> Give the mark room — about half the width of the logo's basket motif.</span></div>
+            <div class="dd"><span class="dd-mark dd-mark--no">✕</span><span class="dd-copy"><b>Don't stretch.</b> Never scale non-uniformly; keep the artwork proportional.</span></div>
+            <div class="dd"><span class="dd-mark dd-mark--no">✕</span><span class="dd-copy"><b>Don't recolor.</b> Leave the logo's own teal, sand and gold untouched.</span></div>
+            <div class="dd"><span class="dd-mark dd-mark--no">✕</span><span class="dd-copy"><b>Don't decorate.</b> No drop shadows, filters or busy photography behind the mark.</span></div>
+          </div>
+        </section>
+
+        <!-- 02 PRIMARY PALETTE -->
+        <section class="bsection s02" aria-label="Primary palette">
+          <div class="bsec-head">
+            <span class="bsec-num">02</span>
+            <span class="bsec-label">Primary Palette</span>
+            <span class="bsec-rule"></span>
+          </div>
+
+          <div class="palette">
+            <article class="swatch">
+              <div class="swatch-chip" style="background:#2C565D;">
+                <span class="hex-on" style="color:#F4F8F7;">#2C565D</span>
+              </div>
+              <div class="swatch-inf">
+                <p class="swatch-name">Estuary Deep</p>
+                <p class="swatch-role">Primary ink · headings, dark band</p>
+              </div>
+            </article>
+            <article class="swatch">
+              <div class="swatch-chip" style="background:#6F969B;">
+                <span class="hex-on" style="color:#F4F8F7;">#6F969B</span>
+              </div>
+              <div class="swatch-inf">
+                <p class="swatch-name">Seafoam</p>
+                <p class="swatch-role">Primary accent · borders, secondary elements</p>
+              </div>
+            </article>
+            <article class="swatch">
+              <div class="swatch-chip" style="background:#EAF1F1;">
+                <span class="hex-on" style="color:#1F2F31;">#EAF1F1</span>
+              </div>
+              <div class="swatch-inf">
+                <p class="swatch-name">Teal Mist</p>
+                <p class="swatch-role">Light tint · section backgrounds, cards</p>
+              </div>
+            </article>
+            <article class="swatch">
+              <div class="swatch-chip" style="background:#CF9027;">
+                <span class="hex-on" style="color:#1F2F31;">#CF9027</span>
+              </div>
+              <div class="swatch-inf">
+                <p class="swatch-name">Sunset Gold</p>
+                <p class="swatch-role">Accent · the rule line, Resolution label</p>
+              </div>
+            </article>
+            <article class="swatch">
+              <div class="swatch-chip" style="background:#A46424;">
+                <span class="hex-on" style="color:#F4F8F7;">#A46424</span>
+              </div>
+              <div class="swatch-inf">
+                <p class="swatch-name">Gold Deep</p>
+                <p class="swatch-role">Emphasis · small labels, hover states</p>
+              </div>
+            </article>
+            <article class="swatch">
+              <div class="swatch-chip" style="background:#E2E0D3;">
+                <span class="hex-on" style="color:#1F2F31;">#E2E0D3</span>
+              </div>
+              <div class="swatch-inf">
+                <p class="swatch-name">Sand</p>
+                <p class="swatch-role">Warm neutral · grounds, voice cards</p>
+              </div>
+            </article>
+            <article class="swatch">
+              <div class="swatch-chip" style="background:#8D7353;">
+                <span class="hex-on" style="color:#F4F8F7;">#8D7353</span>
+              </div>
+              <div class="swatch-inf">
+                <p class="swatch-name">Clay</p>
+                <p class="swatch-role">Muted supporting text, captions</p>
+              </div>
+            </article>
+            <article class="swatch">
+              <div class="swatch-chip" style="background:#1F2F31;">
+                <span class="hex-on" style="color:#F4F8F7;">#1F2F31</span>
+              </div>
+              <div class="swatch-inf">
+                <p class="swatch-name">Charcoal</p>
+                <p class="swatch-role">Body text · long-form reading</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 03 TYPOGRAPHY -->
+        <section class="bsection s03" aria-label="Typography">
+          <div class="bsec-head">
+            <span class="bsec-num">03</span>
+            <span class="bsec-label">Typography</span>
+            <span class="bsec-rule"></span>
+          </div>
+
+          <div class="type-grid">
+            <article class="type-panel">
+              <div class="type-label">
+                <span class="type-family">Fraunces</span>
+                <span class="type-cat">Display</span>
+              </div>
+              <p class="type-aa">Aa</p>
+              <p class="type-specimen">Dangme Learning Platform</p>
+              <div class="type-weight-row">
+                <span class="type-w"><span class="w-meta">Medium 500</span><span class="w-gylph">Ag</span></span>
+                <span class="type-w"><span class="w-meta">Semibold 600</span><span class="w-gylph">Ag</span></span>
+                <span class="type-w"><span class="w-meta">Bold 700</span><span class="w-gylph">Ag</span></span>
+              </div>
+              <p class="type-nums">0123456789</p>
+              <p class="type-note"><b>Warm editorial serif</b> with optical sizing (9–144). Reserved for the venture name, section titles and pull-quotes — anywhere the voice needs weight.</p>
+            </article>
+
+            <article class="type-panel">
+              <div class="type-label">
+                <span class="type-family type-family--sans">Inter</span>
+                <span class="type-cat">Sans / UI</span>
+              </div>
+              <p class="type-aa type-aa--sans">Aa</p>
+              <p class="type-specimen type-specimen--sans">Learn · Translate · Speak Dangme</p>
+              <div class="type-weight-row">
+                <span class="type-w"><span class="w-meta">Regular 400</span><span class="w-gylph w-gylph--sans">Ag</span></span>
+                <span class="type-w"><span class="w-meta">Medium 500</span><span class="w-gylph w-gylph--sans">Ag</span></span>
+                <span class="type-w"><span class="w-meta">Semibold 600</span><span class="w-gylph w-gylph--sans">Ag</span></span>
+              </div>
+              <p class="type-nums type-nums--sans">0123456789</p>
+              <p class="type-note"><b>Clean modern sans</b> for body, interface and small-caps eyebrows. Letter-spacing lifts labels; tight tracking keeps long reading calm.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 04 BRAND VOICE -->
+        <section class="bsection s04" aria-label="Brand voice">
+          <div class="bsec-head">
+            <span class="bsec-num">04</span>
+            <span class="bsec-label">Brand Voice</span>
+            <span class="bsec-rule"></span>
+          </div>
+
+          <div class="voice">
+            <p class="voice-quote">Warm, honest, dignified. We speak with the respect our language is due — not academic jargon, not hype.</p>
+
+            <div class="voice-chips">
+              <span class="chip">Warm</span>
+              <span class="chip">Honest</span>
+              <span class="chip">Dignified</span>
+              <span class="chip">Accessible</span>
+            </div>
+
+            <div class="voice-tone">
+              <div class="tone-col">
+                <h4>We are</h4>
+                <ul>
+                  <li>Plain-spoken and precise</li>
+                  <li>Proud of heritage, forward in outlook</li>
+                  <li>Learner-first — beginner to mother-tongue speaker</li>
+                </ul>
+              </div>
+              <div class="tone-col tone-no">
+                <h4>We are not</h4>
+                <ul>
+                  <li>Academic jargon in service of itself</li>
+                  <li>Marketing hype or over-promise</li>
+                  <li>Distant or clinical about culture</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="voice-tagline">
+              <span class="rule" aria-hidden="true"></span>
+              <p>Bringing a 1.4-million-voice language into the digital age.</p>
+            </div>
+          </div>
+
+          <div class="voice-notes">
+            <p class="vnote"><b>Do</b>&nbsp; — show, don't claim. Small, true details over superlatives.</p>
+            <p class="vnote"><b>Say the learner's name.</b> Speak to a person who both teaches and learns.</p>
+            <p class="vnote"><b>Cash in the coastal mood.</b> Warm, layered, unhurried — like home on the estuary.</p>
+          </div>
+        </section>
+
+      </div>
+
+      <footer class="board-foot">
+        <span>Dangme Learning Platform · Brand Board 2026</span>
+        <span>Type — Fraunces + Inter</span>
+        <span>Palette derived from the logo</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <script>
+    (function(){
+      var btn = document.getElementById('btnPrintCover');
+      if(!btn) return;
+      btn.addEventListener('click', function(){
+        document.body.classList.add('print-cover');
+        window.print();
+      });
+      window.addEventListener('afterprint', function(){
+        document.body.classList.remove('print-cover');
+      });
+    })();
+  </script>
+</body>
+</html>

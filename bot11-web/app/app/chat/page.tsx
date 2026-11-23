@@ -159,6 +159,7 @@ function SendIcon() {
 export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const [upperVowels, setUpperVowels] = useState(false);
   const [inputLang, setInputLang] = useState<LanguageChoice>("auto");
   const [respLang, setRespLang] = useState<LanguageChoice>("auto");
   const [busy, setBusy] = useState(false);
@@ -942,6 +943,15 @@ export default function ChatPage() {
                 }
                 className="max-h-52 min-h-[64px] flex-1 resize-none rounded-2xl border border-line bg-surface px-4 py-3.5 text-base leading-relaxed text-fg placeholder:text-muted focus:border-accent focus:outline-none sm:min-h-[76px] sm:px-5 sm:text-lg"
               />
+              <button
+                type="button"
+                onClick={() => { if (input.trim()) { void ttsClip(input.trim(), "adult-female").then(c => { const a = document.createElement("audio"); a.src = c.url; a.play().catch(() => {}); }); } }}
+                aria-label="Speak typed message"
+                className="!h-12 shrink-0 !rounded-2xl border border-line bg-surface text-muted hover:text-accent transition-colors flex items-center justify-center"
+                title="Listen"
+              >
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M16 9a4 4 0 0 1 0 6" /></svg>
+              </button>
               <Button
                 onClick={() => void send()}
                 disabled={busy || !input.trim()}
@@ -977,16 +987,31 @@ export default function ChatPage() {
 
             {showKeyboard && (
               <div className="mt-2 flex flex-wrap gap-1 border-t border-line pt-2">
-                {VOWELS.map((vowel) => (
-                  <button
-                    key={vowel}
-                    type="button"
-                    onClick={() => insertVowel(vowel)}
-                    className="h-9 w-9 rounded-lg border border-line bg-surface text-base text-fg transition-colors hover:border-accent hover:bg-elevated hover:text-accent"
-                  >
-                    {vowel}
-                  </button>
-                ))}
+                {VOWELS.map((vowel) => {
+                  const shown = upperVowels ? vowel.toUpperCase() : vowel;
+                  return (
+                    <button
+                      key={vowel}
+                      type="button"
+                      onClick={() => insertVowel(shown)}
+                      className="h-9 min-w-9 rounded-lg border border-line bg-surface px-1 text-base text-fg transition-colors hover:border-accent hover:bg-elevated hover:text-accent"
+                    >
+                      {shown}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => setUpperVowels(!upperVowels)}
+                  aria-pressed={upperVowels}
+                  title={upperVowels ? "Insert lowercase" : "Insert uppercase"}
+                  className={cn(
+                    "h-9 rounded-lg border px-2 text-xs font-bold transition-colors",
+                    upperVowels ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface text-muted hover:border-accent hover:text-accent",
+                  )}
+                >
+                  {upperVowels ? "aA" : "Aa"}
+                </button>
               </div>
             )}
           </div>

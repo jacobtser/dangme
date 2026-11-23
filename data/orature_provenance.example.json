@@ -1,0 +1,12 @@
+{
+  "note": "Example only. Copy to data/orature_provenance.json and fill in the real values. The real file is private, gitignored, and must never be served. Do not add third-party source channels or YouTube references.",
+  "generated": "YYYY-MM-DD",
+  "collection": "Orature - Dangme folk stories told by Kenney Nyanya",
+  "stories": [
+    {
+      "id": "story-id",
+      "title": "Story title",
+      "storyteller": "Storyteller name"
+    }
+  ]
+}

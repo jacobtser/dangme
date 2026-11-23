@@ -1,0 +1,1227 @@
+// Client-side helpers for talking to the (proxied) Flask backend.
+//
+// Every failure funnels through `toError()` so the UI reads *why* something
+// failed instead of a bare "Request failed (503)":
+//   · Flask unreachable (Next's middleware answers 503) → BackendOfflineError
+//     carrying the middleware's own "how to start it" instructions;
+//   · redirect / HTML body / HTTP 401 → AuthError (session expired);
+//   · anything else → Error carrying the server's own message.
+
+/** The Flask session is gone: the backend answered with /login or an HTML page. */
+export class AuthError extends Error {}
+
+/** The Flask backend behind the Next proxy (see next.config.mjs) isn't reachable. */
+export class BackendOfflineError extends Error {}
+
+const SESSION_EXPIRED = "Your session has expired — please sign in again.";
+
+const OFFLINE_HINT =
+  "The app server isn't running. Start it by double-clicking start-app.bat in the " +
+  "project root (the folder that contains app.py), wait for " +
+  "“Running on http://127.0.0.1:10000”, then try again.";
+
+const GENERIC_FALLBACK = "Could not complete that request — please try again.";
+
+/** True when the failure is "the backend is down" (so the UI can show the fix). */
+export function isOffline(error: unknown): error is BackendOfflineError {
+  return error instanceof BackendOfflineError;
+}
+
+/** Turn any thrown value into a message that is safe to show a user. */
+export function errorMessage(error: unknown, fallback = GENERIC_FALLBACK): string {
+  if (error instanceof Error && error.message.trim()) return error.message.trim();
+  return fallback;
+}
+
+type Parsed = {
+  status: number;
+  ok: boolean;
+  redirected: boolean;
+  json: Record<string, unknown> | null;
+  /** Body text, for the non-JSON error pages Flask/Werkzeug render (e.g. CSRF). */
+  text: string | null;
+};
+
+/** Read a response once: JSON when it is JSON, otherwise the body text. */
+async function parse(r: Response): Promise<Parsed> {
+  const isJson = (r.headers.get("content-type") || "").toLowerCase().includes("application/json");
+  let json: Record<string, unknown> | null = null;
+  let text: string | null = null;
+  if (isJson) {
+    try {
+      const data: unknown = await r.json();
+      if (data && typeof data === "object") json = data as Record<string, unknown>;
+    } catch {
+      json = null;
+    }
+  } else {
+    try {
+      text = (await r.text()).slice(0, 4000) || null;
+    } catch {
+      text = null;
+    }
+  }
+  return { status: r.status, ok: r.ok, redirected: r.redirected, json, text };
+}
+
+/** Pull the sentence out of Werkzeug's `<p>…</p>` error page. */
+function htmlSentence(text: string | null): string | null {
+  const match = text?.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+  if (!match) return null;
+  const sentence = match[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+  return sentence || null;
+}
+
+/** The most human-readable explanation a response offers, if any. */
+function messageOf(p: Parsed): string | null {
+  for (const key of ["message", "error_description", "detail", "error"]) {
+    const value = p.json?.[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+  }
+  return htmlSentence(p.text);
+}
+
+/** Next's middleware answers 503 with `{error:"backend_offline"}` when Flask is down. */
+function isOfflineResponse(p: Parsed): boolean {
+  return p.status === 503 || p.json?.error === "backend_offline";
+}
+
+function mentionsCsrf(p: Parsed): boolean {
+  if (p.status !== 400 && p.status !== 403) return false;
+  return /csrf|token is (invalid|missing|expired)/i.test(messageOf(p) || "");
+}
+
+/** Build the error a person should actually read from a failed response. */
+function toError(p: Parsed, fallback: string): Error {
+  if (isOfflineResponse(p)) {
+    // Only the middleware's JSON carries the actionable "start it like this" text.
+    return new BackendOfflineError((p.json && messageOf(p)) || OFFLINE_HINT);
+  }
+  if (mentionsCsrf(p)) {
+    return new Error("The security token expired — please reload the page and try again.");
+  }
+  if (p.status === 429) {
+    return new Error(
+      messageOf(p) || "You're doing that too quickly — wait a few seconds and try again.",
+    );
+  }
+  if (p.status === 401 || p.status === 403) return new AuthError(SESSION_EXPIRED);
+  if (p.json) return new Error(messageOf(p) || `${fallback} (HTTP ${p.status})`);
+  if (p.status === 404) return new Error("That server feature is missing — the backend may be out of date.");
+  if (p.redirected || p.status < 500) return new AuthError(SESSION_EXPIRED);
+  return new Error(`${fallback} — the server answered ${p.status}.`);
+}
+
+/** fetch() that reports a dead proxy the same way a dead Flask backend is reported. */
+async function safeFetch(url: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    throw new BackendOfflineError(OFFLINE_HINT);
+  }
+}
+
+let csrfCache: string | null = null;
+let csrfPending: Promise<string> | null = null;
+
+/**
+ * Fetch a session CSRF token (Flask-WTF). Works as both a header and a form field.
+ * Concurrent callers share one request, and `force` clears a stale token.
+ */
+export async function getCsrf(force = false): Promise<string> {
+  if (force) csrfCache = null;
+  if (csrfCache) return csrfCache;
+  if (csrfPending) return csrfPending;
+
+  csrfPending = (async () => {
+    const p = await parse(await safeFetch("/bot11/api/csrf", { credentials: "include", cache: "no-store" }));
+    if (!p.ok) throw toError(p, "Could not load the security token");
+    const raw = p.json?.csrf_token;
+    const token = typeof raw === "string" ? raw.trim() : "";
+    if (!token) throw new Error("Could not load the security token — please reload the page.");
+    csrfCache = token;
+    return token;
+  })();
+
+  try {
+    return await csrfPending;
+  } finally {
+    csrfPending = null;
+  }
+}
+
+/**
+ * POST with the CSRF header. A rejected token (Flask restarted, session
+ * rotated under us) invalidates the cache and is retried exactly once.
+ */
+async function csrfPost(url: string, payload: unknown, retried = false): Promise<Response> {
+  const csrf = await getCsrf();
+  const r = await safeFetch(url, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
+    body: JSON.stringify(payload),
+  });
+
+  if (!retried && (r.status === 400 || r.status === 403)) {
+    const probe = await parse(r.clone());
+    if (mentionsCsrf(probe)) {
+      csrfCache = null;
+      return csrfPost(url, payload, true);
+    }
+  }
+  return r;
+}
+
+/**
+ * POST a multi-part form with the CSRF header. `Content-Type` is deliberately
+ * left for the browser to set so the multipart boundary is correct.
+ */
+async function csrfFormPost(url: string, form: FormData, retried = false): Promise<Response> {
+  const csrf = await getCsrf();
+  const r = await safeFetch(url, {
+    method: "POST",
+    credentials: "include",
+    headers: { "X-CSRFToken": csrf },
+    body: form,
+  });
+
+  if (!retried && (r.status === 400 || r.status === 403)) {
+    const probe = await parse(r.clone());
+    if (mentionsCsrf(probe)) {
+      csrfCache = null;
+      return csrfFormPost(url, form, true);
+    }
+  }
+  return r;
+}
+
+export async function postJson<T = unknown>(url: string, body: unknown): Promise<T> {
+  const p = await parse(await csrfPost(url, body));
+  if (!p.ok || !p.json) throw toError(p, GENERIC_FALLBACK);
+  return p.json as T;
+}
+
+/** POST a FormData body (file uploads) with the same CSRF handling as JSON. */
+export async function postForm<T = unknown>(url: string, form: FormData): Promise<T> {
+  const p = await parse(await csrfFormPost(url, form));
+  if (!p.ok || !p.json) throw toError(p, GENERIC_FALLBACK);
+  return p.json as T;
+}
+
+/**
+ * Like postJson, but tolerates a JSON error body on 4xx responses so callers
+ * can surface the server's own message (used by the currency endpoints).
+ */
+export async function postJsonRaw<T = unknown>(url: string, body: unknown): Promise<T> {
+  const p = await parse(await csrfPost(url, body));
+  if (!p.json) throw toError(p, GENERIC_FALLBACK);
+  return p.json as T;
+}
+
+export async function getJson<T = unknown>(url: string): Promise<T> {
+  const p = await parse(await safeFetch(url, { credentials: "include", cache: "no-store" }));
+  if (!p.ok || !p.json) throw toError(p, GENERIC_FALLBACK);
+  return p.json as T;
+}
+
+/** A synthesised clip: an `<audio>`-ready object URL plus the raw bytes. */
+export type AudioClip = { url: string; blob: Blob; type: string };
+
+/**
+ * POST and receive raw audio (WAV).
+ *
+ * Returns the object URL *and* the blob so callers can play it and offer a
+ * download. Remember to `URL.revokeObjectURL(clip.url)` when finished.
+ */
+async function audioPost(url: string, payload: unknown): Promise<AudioClip> {
+  const fallback = "Audio not available for this text";
+  const r = await csrfPost(url, payload);
+  const ct = (r.headers.get("content-type") || "").toLowerCase();
+
+  if (ct.startsWith("audio/") || ct.includes("octet-stream")) {
+    const blob = await r.blob();
+    if (blob.size > 0) {
+      return { url: URL.createObjectURL(blob), blob, type: blob.type || "audio/wav" };
+    }
+    throw new Error(fallback);
+  }
+
+  const p = await parse(r);
+  if (p.ok) throw new Error(fallback);
+  throw toError(p, fallback);
+}
+
+/** Speak a single word (recorded corpus). Returns an object URL for `<audio>`. */
+export async function pronounce(word: string): Promise<string> {
+  return (await audioPost("/api/game/pronounce", { word })).url;
+}
+
+/**
+ * Synthesise speech and keep the raw WAV too (used by the Text-to-Speech
+ * studio, which plays, scrubs and downloads the clip).
+ *
+ * Numbers are handled by the backend's dedicated number engine
+ * (`parse_and_generate_dangme_number_wav` / `generate_wav_sequence`), which is
+ * accurate for every figure — integers, teens, tens, hundreds, thousands,
+ * decimals and negatives.
+ */
+export async function ttsClip(text: string, voiceType = "adult-female", speed = 1.0): Promise<AudioClip> {
+  return audioPost("/tts", { text, voiceType, speed });
+}
+
+/** Default English neural voice: warm Nigerian English female. */
+export const DEFAULT_ENGLISH_VOICE = "en-NG-EzinneNeural";
+
+export type EnglishVoice = { key: string; label: string };
+
+/**
+ * Natural English speech (edge-tts / gTTS fallback). Kept separate from the
+ * Dangme corpus engine so English never goes through Dangme phonetics.
+ */
+export async function englishTtsClip(
+  text: string,
+  voice = DEFAULT_ENGLISH_VOICE,
+  speed = 1.0,
+): Promise<AudioClip> {
+  return audioPost("/api/tts/english", { text, voice, speed });
+}
+
+export async function englishTtsVoices(): Promise<{ success: boolean; default: string; voices: EnglishVoice[] }> {
+  return getJson("/api/tts/english/voices");
+}
+
+/**
+ * POST to the backend TTS endpoint and receive raw audio (WAV) as an object
+ * URL. Used by the Study page for word and number audio.
+ */
+export async function tts(text: string, voiceType = "adult-female", speed = 1.0): Promise<string> {
+  return (await ttsClip(text, voiceType, speed)).url;
+}
+
+export type TranslateResult = {
+  success: boolean;
+  original?: string;
+  translated_text?: string;
+  from_language?: string;
+  to_language?: string;
+  method?: string;
+  error?: string;
+};
+
+export function translate(text: string, from: string, to: string) {
+  return postJson<TranslateResult>("/api/translate", {
+    text,
+    from_language: from,
+    to_language: to,
+  });
+}
+
+export type SpeechTranscription = {
+  success: boolean;
+  /** The English words the backend heard in the recording. */
+  text?: string;
+  language?: string;
+  model?: string;
+  error?: string;
+};
+
+/**
+ * Transcribe a short English microphone recording.
+ *
+ * The browser records the clip with MediaRecorder, and the backend forwards it
+ * to Groq Whisper. This helper stops at speech-to-text: callers send the
+ * returned text through `translate()` so the trained English→Dangme model and
+ * the proper-noun guard are used exactly as they are for typed input.
+ */
+export function transcribeAudio(audio: Blob, language = "en") {
+  const type = (audio.type || "").toLowerCase();
+  const extension = type.includes("ogg")
+    ? "ogg"
+    : type.includes("mp4")
+      ? "m4a"
+      : type.includes("wav")
+        ? "wav"
+        : "webm";
+  const form = new FormData();
+  form.append("audio", audio, `voice-note.${extension}`);
+  form.append("language", language);
+  return postForm<SpeechTranscription>("/api/speech/transcribe", form);
+}
+
+export type LookTellResult = {
+  success: boolean;
+  /** English object name returned by the vision model. */
+  label?: string;
+  english_label?: string;
+  /** The object name translated through the Dangme pipeline. */
+  dangme_label?: string;
+  translation_method?: string;
+  error?: string;
+};
+
+/**
+ * Identify the object in a camera frame. The image is uploaded as multipart
+ * form data; the backend owns the vision + translation keys so none are
+ * exposed to the browser.
+ */
+export function lookTell(image: Blob) {
+  const form = new FormData();
+  form.append("image", image, "look-tell.jpg");
+  return postForm<LookTellResult>("/api/look-tell", form);
+}
+
+export type ChatResult = {
+  success: boolean;
+  routed?: boolean;
+  answer?: string;
+  formatted_answer?: string;
+  english_response?: string;
+  input_language?: string;
+  response_language?: string;
+  input_translation_method?: string | null;
+  response_translation_method?: string | null;
+  translation_method?: string | null;
+  original?: string;
+  translated_text?: string;
+  from_language?: string;
+  to_language?: string;
+  provider?: string;
+  reason?: string;
+  source?: string;
+  error?: string;
+};
+
+/**
+ * Ask the Dangme language chatbot (backend fallback).
+ *
+ * The backend translates Dangme input to English before calling the AI and
+ * translates the English answer back to Dangme when requested, mirroring the
+ * main app's `/api/chat` behaviour. The chat page tries Puter.js (user-pays)
+ * first and only falls back to this endpoint.
+ */
+export function chat(
+  message: string,
+  inputLanguage: string,
+  responseLanguage: string,
+  context?: string,
+) {
+  return postJsonRaw<ChatResult>("/api/chat", {
+    message,
+    input_language: inputLanguage,
+    response_language: responseLanguage,
+    ...(context ? { context } : {}),
+  });
+}
+
+/**
+ * Translation preflight for the chat page.
+ *
+ * Returns `routed: false` for ordinary conversation. When the learner asks for
+ * a translation, `routed: true` and the answer comes from `/api/translate`'s
+ * translation service — never from the AI.
+ */
+export function chatRoute(
+  message: string,
+  inputLanguage: string,
+  responseLanguage: string,
+  context?: string,
+) {
+  return postJsonRaw<ChatResult>("/api/chat/route", {
+    message,
+    input_language: inputLanguage,
+    response_language: responseLanguage,
+    ...(context ? { context } : {}),
+  });
+}
+
+export type VocabQuestion = {
+  success: boolean;
+  dangme: string;
+  correct_answer: string;
+  options: string[];
+  error?: string;
+};
+
+export function vocabQuestion(difficulty = "medium") {
+  return getJson<VocabQuestion>(`/api/vocab-game/question?difficulty=${difficulty}`);
+}
+
+export function vocabCheck(answer: string, correct_answer: string, dangme: string, difficulty = "medium") {
+  return postJson<{ success: boolean; correct: boolean; points: number }>("/api/vocab-game/check", {
+    answer,
+    correct_answer,
+    dangme,
+    difficulty,
+  });
+}
+
+/* ---------------------------------------------------------------- Picture */
+
+export type PictureOption = { english: string; dangme: string; image_url: string };
+export type PictureQuestion = {
+  success: boolean;
+  mode: "p2w" | "w2p";
+  dangme: string;
+  english: string;
+  category?: string;
+  category_key?: string;
+  image_url?: string;
+  options: string[] | PictureOption[];
+  correct_index: number;
+  exclude_key: string;
+  error?: string;
+};
+export type PictureCategory = { key: string; label: string; count: number; emoji: string; color: string; image_url: string | null };
+
+export const pictureCategories = () => getJson<{ success: boolean; categories: PictureCategory[] }>("/api/picture-game/categories");
+export const pictureQuestion = async (mode: "p2w" | "w2p" = "p2w", categories = "all"): Promise<PictureQuestion> => {
+  const r = await getJson<{ success: boolean; question?: PictureQuestion } & Partial<PictureQuestion>>(
+    `/api/picture-game/question?mode=${mode}&categories=${encodeURIComponent(categories)}`
+  );
+  return (r.question ?? (r as unknown as PictureQuestion));
+};
+export const pictureCheck = (answer: string, question_key: string) =>
+  postJson<{ success: boolean; is_correct: boolean; correct_answer: string }>("/api/picture-game/check", { answer, question_key });
+
+/* ----------------------------------------------------------------- Number */
+
+export type NumberQuestion = {
+  success: boolean;
+  number: number;
+  dangme: string;
+  english: string;
+  prompt_display: string;
+  prompt_audio_text?: string;
+  prompt_audio_lang?: "dangme" | "english";
+  correct_answer: string;
+  options: string[];
+  level: number;
+  mode: string;
+  instructions?: string;
+  multiplier: number;
+  error?: string;
+};
+
+export const numberQuestion = (mode = "visual_english_to_dangme", level = 1) =>
+  getJson<NumberQuestion>(`/api/number-game/question?mode=${mode}&level=${level}`);
+export const numberCheck = (answer: string, correct_answer: string, level: number, multiplier: number, mode: string) =>
+  postJson<{ success: boolean; is_correct: boolean; correct_answer: string; score: number; streak: number }>(
+    "/api/number-game/check",
+    { answer, correct_answer, level, multiplier, mode }
+  );
+
+/* ------------------------------------------------------------------- Math */
+
+export type MathQuestion = {
+  success: boolean;
+  question: string;
+  correct_answer: string;
+  options: string[];
+  level: number;
+  operation: string;
+  display: string;
+  answer: number;
+  error?: string;
+};
+
+export const mathQuestion = (level = 1, display: "english" | "dangme" = "english") =>
+  getJson<MathQuestion>(`/api/math-game/question?level=${level}&display=${display}`);
+export const mathCheck = (selected: string, correct: string, level: number) =>
+  postJson<{ success: boolean; is_correct: boolean; correct_answer: string; score: number; streak: number; current_level: number; level_up: boolean }>(
+    "/api/math-game/check",
+    { selected, correct, level }
+  );
+
+/* ----------------------------------------------------------------- Boggle */
+
+export type BoggleBoard = { success: boolean; board: string[][]; size: number; possible_count: number; error?: string };
+export const boggleGenerate = (size = 4) => postJson<BoggleBoard>("/api/boggle/generate", { size });
+export const boggleCheck = (word: string) =>
+  postJson<{ is_valid: boolean; score: number; reason?: string }>("/api/boggle/check", { word });
+
+/* ----------------------------------------------------------------- Memory */
+
+export type MemoryCard = { id: number; type: "dangme" | "english"; content: string; pair_id: number };
+export type MemoryBoard = { success: boolean; cards: MemoryCard[]; total_pairs: number; total_cards: number };
+export const memoryBoard = (pairs = 6) => getJson<MemoryBoard>(`/api/memory/board?pairs=${pairs}`);
+
+/* ---------------------------------------------------------------- Hangman */
+
+export type HangmanQuestion = {
+  success: boolean;
+  word: string;
+  display: string;
+  hint: string;
+  word_length: number;
+  max_wrong: number;
+  difficulty: string;
+  error?: string;
+};
+export const hangmanQuestion = (difficulty = "medium") =>
+  getJson<HangmanQuestion>(`/api/hangman/question?difficulty=${difficulty}`);
+export const hangmanGuess = (word: string, guess: string, current_display: string) =>
+  postJson<{ is_correct_guess: boolean; display: string }>("/api/hangman/guess", { word, guess, current_display });
+
+/* --------------------------------------------------------------- Currency */
+
+export type CurrencyQuestion = {
+  success: boolean;
+  question: string;
+  correct_answer: string;
+  options: string[];
+  level: number;
+  error?: string;
+};
+export const currencyQuestion = (level = 1, format = "numerals") =>
+  getJson<CurrencyQuestion>(`/api/currency/game/question?level=${level}&format=${format}`);
+export const currencyCheck = (answer: string, correct_answer: string, level: number, format = "numerals") =>
+  postJson<{ success: boolean; is_correct: boolean; correct_answer: string; score: number; streak: number; level_up: boolean }>(
+    "/api/currency/game/check",
+    { answer, correct_answer, level, format }
+  );
+
+/* ------------------------------------------------------------- Leaderboard */
+
+export type LeaderRow = {
+  rank: number;
+  username: string;
+  avatar_url?: string | null;
+  total_score: number;
+  plays: number;
+  avg_accuracy: number;
+  best_score: number;
+  last_played: string | null;
+};
+
+export type Leaderboard = {
+  success: boolean;
+  overall?: LeaderRow[];
+  per_game: Record<string, LeaderRow[]>;
+  current_user: string;
+  error?: string;
+};
+
+/** Overall standings + per-game tables (single call returns both). */
+export const leaderboard = (game = "overall", limit = 50) =>
+  getJson<Leaderboard>(`/api/leaderboard?game=${encodeURIComponent(game)}&limit=${limit}`);
+
+export type UserStats = {
+  success: boolean;
+  username: string;
+  overall: {
+    total_plays: number;
+    total_score: number;
+    avg_accuracy: number;
+    games_unlocked: number;
+  };
+  error?: string;
+};
+
+/** The signed-in player's own aggregate stats. */
+export const myStats = () => getJson<UserStats>("/api/leaderboard/user");
+
+export type GameSessionResult = {
+  success: boolean;
+  id?: number;
+  level?: number;
+  auto?: boolean;
+  level_up?: boolean;
+  promoted_to?: number | null;
+  accuracy?: number;
+  error?: string;
+};
+
+/**
+ * Record one completed round so it feeds the leaderboard, teacher dashboard
+ * and the persisted 1–5 level. Best-effort: a failure must never break
+ * gameplay. Await the result when you want to show a level-up message.
+ */
+export function recordSession(
+  game_type: string,
+  score: number,
+  total_questions = 1,
+  correct_answers: number | null = null,
+  options?: { level?: number; auto?: boolean },
+): Promise<GameSessionResult> {
+  const correct = correct_answers === null ? (score > 0 ? 1 : 0) : correct_answers;
+  return postJson<GameSessionResult>("/api/game/session", {
+    game_type,
+    score: Math.max(0, Math.round(score)),
+    total_questions,
+    correct_answers: correct,
+    ...(options?.level ? { level: options.level } : {}),
+    ...(options && typeof options.auto === "boolean" ? { auto: options.auto } : {}),
+  }).catch(() => ({ success: false }));
+}
+
+/* ------------------------------------------------------------- Game levels */
+
+export type GameLevel = {
+  success: boolean;
+  game_type: string;
+  level: number;
+  auto: boolean;
+  best_score?: number;
+  plays?: number;
+  max_level: number;
+  error?: string;
+};
+
+/** The signed-in learner's saved level for one game (defaults to 1 / auto). */
+export const gameLevel = (gameType: string) =>
+  getJson<GameLevel>(`/api/game-level?game_type=${encodeURIComponent(gameType)}`);
+
+/** Every saved level, keyed by game type. */
+export const gameLevels = () =>
+  getJson<{ success: boolean; max_level: number; levels: Record<string, { level: number; auto: boolean }> }>(
+    "/api/game-levels",
+  );
+
+/** Pin a level, or set `auto: true` to let strong rounds promote the learner. */
+export const setGameLevel = (gameType: string, level: number, auto = false) =>
+  postJson<GameLevel>("/api/game-level", { game_type: gameType, level, auto });
+
+/** Clear the Flask session and return to the landing page. */
+export function signOut(): void {
+  // GET /auth/logout proxies through to Flask's /logout, which clears the
+  // session and redirects home.
+  window.location.href = "/auth/logout";
+}
+
+/* --------------------------------------------------------------- Session */
+
+export type CurrentUser = {
+  id: number;
+  username: string;
+  full_names?: string[];
+  is_admin?: boolean;
+  avatar_url?: string | null;
+};
+
+/** The signed-in user (throws AuthError when the session has expired). */
+export const currentUser = () => getJson<CurrentUser>("/api/user");
+
+/* ----------------------------------------------------------------- Study */
+
+export type PhoneticItem = { label: string; play: string };
+export type PhoneticGroup = { onset: string; items: PhoneticItem[] };
+
+/** Recorded syllables grouped by their onset (from the audio corpus). */
+export const studyPhonetics = () =>
+  getJson<{ success: boolean; groups: PhoneticGroup[]; count: number }>("/api/study/phonetics");
+
+export type NumberWords = {
+  success: boolean;
+  number: string | number;
+  dangme: string;
+  english: string;
+  error?: string;
+};
+
+/** Turn a single number (e.g. "42" or "3.14") into Dangme words. */
+export const studyNumber = (value: string) =>
+  getJson<NumberWords>(`/api/study/number-translate?number=${encodeURIComponent(value)}`);
+
+export type NumberRangeRow = { number: number; dangme: string };
+
+/** Turn a contiguous number range into Dangme words (max span 1000). */
+export const studyNumberRange = (start: number, end: number) =>
+  getJson<{ success: boolean; results: NumberRangeRow[]; error?: string }>(
+    `/api/study/number-translate-range?start=${start}&end=${end}`
+  );
+
+/* ----------------------------------------------- Currency (study tables) */
+
+export type CurrencyUnit = {
+  name: string;
+  cowries: number;
+  dangme: string;
+  note: string;
+  category: string;
+  cat_key: string;
+};
+
+export const currencyUnits = () =>
+  getJson<{
+    units: CurrencyUnit[];
+    categories: Record<string, string>;
+    cat_colors: Record<string, string>;
+  }>("/api/currency/units");
+
+export type CurrencyConversion = {
+  success?: boolean;
+  result: number;
+  amount: number;
+  from: string;
+  to: string;
+  total_cowries: number;
+  from_category?: string;
+  to_category?: string;
+  error?: string;
+};
+
+export const currencyConvert = (amount: number, from: string, to: string) =>
+  postJsonRaw<CurrencyConversion>("/api/currency/convert", { amount, from, to });
+
+export type CurrencyRow = {
+  name: string;
+  value: number;
+  dangme: string;
+  note: string;
+  category?: string;
+  cat_key?: string;
+  strings?: number;
+  cowries?: number;
+};
+
+export type CurrencyShow = {
+  amount: number;
+  unit: string;
+  dangme_label?: string;
+  total_cowries: number;
+  rows: CurrencyRow[];
+  string_rows: CurrencyRow[];
+  summary: {
+    cowries: number;
+    age: number;
+    meu: number;
+    strings: number;
+    pence: number;
+    shillings: number;
+    pounds: number;
+  };
+  error?: string;
+};
+
+/** Break an amount down into every historic unit (shells, strings, pence…). */
+export const currencyShow = (amount: number, unit: string) =>
+  postJsonRaw<CurrencyShow>("/api/currency/show", { amount, unit });
+
+export type CurrencyTable = {
+  units: {
+    name: string;
+    cowries: number;
+    dangme: string;
+    note: string;
+    category: string;
+    cat_key: string;
+  }[];
+  string_mults: { name: string; strings: number; cowries: number; note: string }[];
+  categories: Record<string, string>;
+  cat_colors: Record<string, string>;
+};
+
+export const currencyTable = () => getJson<CurrencyTable>("/api/currency/table");
+
+/* ------------------------------------------------- Picture nouns (study) */
+
+export type PictureNoun = {
+  dangme: string;
+  english: string;
+  category: string;
+  category_key: string;
+  key: string;
+  image_url: string;
+};
+
+export const pictureNouns = () =>
+  getJson<{ success: boolean; nouns: PictureNoun[] }>("/api/picture-game/nouns");
+
+/* ------------------------------------------------------ Orature (stories) */
+
+export type OratureMedia = {
+  audio?: string;
+  transcript_dangme?: string;
+  transcript_english?: string;
+  subtitles_dangme?: string;
+  subtitles_english?: string;
+};
+
+export type OratureLanguage = "dangme" | "english";
+
+export type TranscriptStatus = "final" | "draft" | "pending" | "missing";
+
+export type OratureTranscript = {
+  status: TranscriptStatus;
+  available?: boolean;
+  /** Transcript text — only returned by the single-story endpoint. */
+  text?: string;
+  /** Optional timed transcript (SRT) — single-story response only. */
+  timed?: string;
+};
+
+/** Public story metadata; provenance lives in data/orature_provenance.json. */
+export type OratureStory = {
+  id: string;
+  title: string;
+  title_dangme?: string;
+  storyteller?: string;
+  tags: string[];
+  moral?: string;
+  media: OratureMedia;
+  transcripts: Record<OratureLanguage, OratureTranscript>;
+};
+
+export type OratureStoryDetail = OratureStory;
+
+/** The full Kenney Nyanya story collection (manifest metadata only). */
+export const oratureStories = () =>
+  getJson<{ success: boolean; count: number; stories: OratureStory[] }>("/api/orature/stories");
+
+/** One story together with its transcript text. */
+export const oratureStory = (id: string) =>
+  getJson<{ success: boolean; story: OratureStoryDetail; error?: string }>(
+    `/api/orature/story/${encodeURIComponent(id)}`,
+  );
+
+/* ============================================================ More games ==
+ * Endpoints ported from the main Flask app. Every response carries
+ * `success` (except the small check endpoints) so the shared quiz UI can use
+ * one error path.
+ */
+
+export type OptionQuestion = {
+  success: boolean;
+  options: string[];
+  correct_answer: string;
+  error?: string;
+};
+
+const q = (value: string) => encodeURIComponent(value);
+
+/* ------------------------------------------------------------- Scramble */
+
+export type ScrambleQuestion = OptionQuestion & {
+  scrambled: string;
+  english: string;
+  difficulty: string;
+};
+export const scrambleQuestion = (difficulty = "medium") =>
+  getJson<ScrambleQuestion>(`/api/scramble/question?difficulty=${difficulty}`);
+export const scrambleCheck = (answer: string, correct_answer: string) =>
+  postJson<{ is_correct: boolean }>("/api/scramble/check", { answer, correct_answer });
+
+/* --------------------------------------------------------------- Typing */
+
+export type TypingQuestion = {
+  success: boolean;
+  words: string[];
+  total_words: number;
+  difficulty: string;
+  error?: string;
+};
+export const typingQuestion = (difficulty = "medium") =>
+  getJson<TypingQuestion>(`/api/typing/question?difficulty=${difficulty}`);
+
+/* ----------------------------------------------------------- Word ladder */
+
+export type WordLadderQuestion = {
+  success: boolean;
+  start_word: string;
+  target_word: string;
+  start_english?: string;
+  target_english?: string;
+  diff_index: number;
+  steps: number;
+  difficulty: string;
+  error?: string;
+};
+export const wordLadderQuestion = (difficulty = "medium") =>
+  getJson<WordLadderQuestion>(`/api/wordladder/question?difficulty=${difficulty}`);
+export const wordLadderCheck = (current: string, next_word: string) =>
+  postJson<{ valid_step: boolean }>("/api/wordladder/check", { current, next_word });
+
+/* ------------------------------------------------------------ Flashcards */
+
+export type FlashcardQuestion = OptionQuestion & {
+  prompt: string;
+  direction: "dangme_to_english" | "english_to_dangme";
+  word: string;
+  card?: Record<string, unknown>;
+};
+export const flashcardQuestion = () => getJson<FlashcardQuestion>("/api/flashcard/question");
+export const flashcardReview = (word: string, quality: number) =>
+  postJson<{ success: boolean; next_review?: string; error?: string }>("/api/flashcard/review", {
+    word,
+    quality,
+  });
+
+/* --------------------------------------------------------- Time & seasons */
+
+export type TimeQuestion = OptionQuestion & {
+  question: string;
+  category: string;
+  difficulty: string;
+  english?: string;
+  dangme?: string;
+};
+export const timeQuestion = (
+  category = "mixed",
+  difficulty = "medium",
+  direction = "english_to_dangme",
+) =>
+  getJson<TimeQuestion>(
+    `/api/time-game/question?category=${q(category)}&difficulty=${q(difficulty)}&direction=${q(direction)}`,
+  );
+export const timeCheck = (answer: string, correct_answer: string) =>
+  postJson<{ success: boolean; is_correct: boolean; score: number; streak: number }>(
+    "/api/time-game/check",
+    { answer, correct_answer },
+  );
+
+/* ------------------------------------------------------- Sentence builder */
+
+export type SentenceQuestion = {
+  success: boolean;
+  scrambled_words: string[];
+  correct_answer: string;
+  english: string;
+  word_count: number;
+  difficulty: string;
+  error?: string;
+};
+export const sentenceQuestion = (difficulty = "medium") =>
+  getJson<SentenceQuestion>(`/api/sentence/question?difficulty=${difficulty}`);
+export const sentenceCheck = (answer: string, correct_answer: string) =>
+  postJson<{ is_correct: boolean }>("/api/sentence/check", { answer, correct_answer });
+
+/* ----------------------------------------------------------- Fill blank */
+
+export type FillBlankQuestion = OptionQuestion & {
+  sentence: string;
+  missing_word: string;
+  english: string;
+  difficulty: string;
+};
+export const fillBlankQuestion = (difficulty = "medium") =>
+  getJson<FillBlankQuestion>(`/api/fillblank/question?difficulty=${difficulty}`);
+export const fillBlankCheck = (answer: string, correct_answer: string) =>
+  postJson<{ is_correct: boolean }>("/api/fillblank/check", { answer, correct_answer });
+
+/* -------------------------------------------------------- Minimal pairs */
+
+export type MinimalPairsQuestion = OptionQuestion & {
+  prompt_word: string;
+  description: string;
+  english: string;
+  family_root: string;
+  all_members: string[];
+  difficulty: string;
+};
+export const minimalPairsQuestion = (difficulty = "medium") =>
+  getJson<MinimalPairsQuestion>(`/api/minimalpairs/question?difficulty=${difficulty}`);
+export const minimalPairsCheck = (answer: string, correct_answer: string) =>
+  postJson<{ is_correct: boolean }>("/api/minimalpairs/check", { answer, correct_answer });
+
+/* --------------------------------------------------------------- Antonym */
+
+export type AntonymQuestion = OptionQuestion & {
+  prompt?: string;
+  prompt_english?: string;
+  correct_english?: string;
+  word?: string;
+  meanings?: string;
+  mode: "antonym" | "homonym";
+  difficulty: string;
+};
+export const antonymQuestion = (mode = "antonym", difficulty = "medium") =>
+  getJson<AntonymQuestion>(`/api/antonym/question?mode=${q(mode)}&difficulty=${q(difficulty)}`);
+
+/* ----------------------------------------------------------- Preposition */
+
+export type PrepositionQuestion = OptionQuestion & {
+  sentence: string;
+  translation: string;
+  prep_meaning: string;
+  difficulty: string;
+};
+export const prepositionQuestion = (difficulty = "medium") =>
+  getJson<PrepositionQuestion>(`/api/preposition/question?difficulty=${difficulty}`);
+export const prepositionCheck = (answer: string, correct_answer: string) =>
+  postJson<{ is_correct: boolean }>("/api/preposition/check", { answer, correct_answer });
+
+/* --------------------------------------------------------- Marketplace */
+
+export type MarketplaceOption = { text: string; is_correct?: boolean; feedback?: string };
+export type MarketplaceQuestion = {
+  success: boolean;
+  title: string;
+  context: string;
+  options: MarketplaceOption[];
+  correct_answer: string;
+  difficulty: string;
+  error?: string;
+};
+export const marketplaceQuestion = (difficulty = "medium") =>
+  getJson<MarketplaceQuestion>(`/api/marketplace/question?difficulty=${difficulty}`);
+export const marketplaceCheck = (answer: string) =>
+  postJson<{ is_correct: boolean; feedback: string }>("/api/marketplace/check", { answer });
+
+/* ------------------------------------------------------- Word families */
+
+export type WordFamilyQuestion = OptionQuestion & {
+  word: string;
+  english: string;
+  theme: string;
+  theme_label: string;
+  difficulty: string;
+};
+export type WordFamilyTheme = { label: string; count: number };
+export const wordFamilyThemes = () =>
+  getJson<{ success: boolean; themes: Record<string, WordFamilyTheme> }>(
+    "/api/wordfamilies/themes",
+  );
+export const wordFamilyQuestion = (theme = "food", difficulty = "medium") =>
+  getJson<WordFamilyQuestion>(
+    `/api/wordfamilies/question?theme=${q(theme)}&difficulty=${q(difficulty)}`,
+  );
+
+/* ------------------------------------------------------------- Compound */
+
+export type CompoundQuestion = OptionQuestion & {
+  word: string;
+  question: string;
+  root: string;
+  affix: string;
+  english: string;
+  root_meaning: string;
+  difficulty: string;
+};
+export const compoundQuestion = (difficulty = "medium") =>
+  getJson<CompoundQuestion>(`/api/compound/question?difficulty=${difficulty}`);
+
+/* ---------------------------------------------------------------- Verbs */
+
+export type VerbQuestion = OptionQuestion & {
+  verb: string;
+  verb_english: string;
+  tense: string;
+  tense_label: string;
+  difficulty: string;
+};
+export const verbQuestion = (difficulty = "medium") =>
+  getJson<VerbQuestion>(`/api/verb/question?difficulty=${difficulty}`);
+export const verbCheck = (answer: string, correct_answer: string) =>
+  postJson<{ is_correct: boolean }>("/api/verb/check", { answer, correct_answer });
+
+/* ----------------------------------------------------------- Noun class */
+
+export type NounClassQuestion = OptionQuestion & {
+  word: string;
+  english: string;
+  plural_pattern: string;
+  examples: [string, string][];
+  difficulty: string;
+};
+export const nounClassQuestion = (difficulty = "medium") =>
+  getJson<NounClassQuestion>(`/api/nounclass/question?difficulty=${difficulty}`);
+
+/* ------------------------------------------------------------- Synonyms */
+
+export type SynonymQuestion = OptionQuestion & { word: string };
+export const synonymQuestion = () => getJson<SynonymQuestion>("/api/game/synonyms/question");
+
+/* ----------------------------------------------------------- Daily quiz */
+
+export type DailyChallenge = {
+  success: boolean;
+  mode: string;
+  date: string;
+  hint: string;
+  correct_answer: string;
+  question?: string;
+  sentence?: string;
+  word?: string;
+  english?: string;
+  audio_word?: string;
+  options?: string[];
+  error?: string;
+};
+export const dailyChallenge = (mode?: string) =>
+  getJson<DailyChallenge>(`/api/dailychallenge${mode ? `?mode=${q(mode)}` : ""}`);
+
+/* ------------------------------------------------------ Crossword puzzle */
+
+export type CrosswordWord = {
+  word: string;
+  row: number;
+  col: number;
+  direction: "across" | "down";
+  clue: string;
+  clue_num: number;
+  length: number;
+};
+export type CrosswordPuzzle = {
+  success: boolean;
+  puzzle_id: string;
+  size: number;
+  grid: string[][];
+  words: CrosswordWord[];
+  word_count: number;
+  difficulty: string;
+  error?: string;
+};
+export const crosswordGenerate = (difficulty = "easy") =>
+  postJson<CrosswordPuzzle>("/api/crossword/generate", { difficulty });
+export const crosswordCheck = (puzzle_id: string, filled_grid: string[][]) =>
+  postJson<{
+    success: boolean;
+    correct: number;
+    total: number;
+    score: number;
+    percentage: number;
+    message: string;
+  }>("/api/crossword/check", { puzzle_id, filled_grid });
+export const crosswordHint = (puzzle_id: string, row: number, col: number) =>
+  postJson<{ success: boolean; letter?: string; word?: string; clue?: string }>(
+    "/api/crossword/hint",
+    { puzzle_id, row, col, type: "letter" },
+  );
+
+/* ------------------------------------------------- Pronunciation / mention */
+
+export type MentionQuestion = { success: boolean; word: string; error?: string };
+export const mentionQuestion = () => getJson<MentionQuestion>("/api/game/mention/question");
+export type MentionResult = {
+  success: boolean;
+  is_correct: boolean;
+  accuracy_score: number;
+  pitch_feedback: string;
+  user_pitch: number;
+  ref_pitch: number;
+  error?: string;
+};
+export const mentionCompare = (word: string, audioDataUrl: string) =>
+  postJson<MentionResult>("/api/game/mention/compare", { word, audio: audioDataUrl });
+
+/* -------------------------------------------------------- Number matching */
+
+export type NumberRacePair = {
+  pair_id: string;
+  dangme: string;
+  numeral: string;
+};
+export type NumberRaceBoard = {
+  success: boolean;
+  level: number;
+  multiplier: number;
+  pairs: NumberRacePair[];
+  dangme_column: { pair_id: string; label: string }[];
+  numeral_column: { pair_id: string; label: string }[];
+  time_limit_seconds: number;
+  error?: string;
+};
+export const numberMatchingRace = (level = 1, pairs = 6) =>
+  getJson<NumberRaceBoard>(`/api/number-game/matching-race?level=${level}&pairs=${pairs}`);
+export const numberMatchingRaceComplete = (payload: {
+  level: number;
+  matched: number;
+  total_pairs: number;
+  time_taken_seconds: number;
+  multiplier: number;
+}) =>
+  postJson<{ success: boolean; points_earned: number; total_score: number; high_score: number }>(
+    "/api/number-game/matching-race/complete",
+    payload,
+  );

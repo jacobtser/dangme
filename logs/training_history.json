@@ -1,0 +1,121 @@
+[
+  {
+    "epoch": 5,
+    "train_loss": 2.6529,
+    "val_loss": 2.6223,
+    "bleu": 29.8681,
+    "chrf": 46.1597
+  },
+  {
+    "epoch": 6,
+    "train_loss": 2.5012,
+    "val_loss": 2.5411,
+    "bleu": 32.3135,
+    "chrf": 48.3453
+  },
+  {
+    "epoch": 7,
+    "train_loss": 2.3727,
+    "val_loss": 2.4874,
+    "bleu": 33.2491,
+    "chrf": 49.2501
+  },
+  {
+    "epoch": 8,
+    "train_loss": 2.2427,
+    "val_loss": 2.4482,
+    "bleu": 34.8689,
+    "chrf": 51.0571
+  },
+  {
+    "epoch": 9,
+    "train_loss": 2.1603,
+    "val_loss": 2.4282,
+    "bleu": 35.7256,
+    "chrf": 51.5489
+  },
+  {
+    "epoch": 10,
+    "train_loss": 2.0979,
+    "val_loss": 2.4195,
+    "bleu": 35.9682,
+    "chrf": 51.8343
+  },
+  {
+    "epoch": 11,
+    "train_loss": 2.0584,
+    "val_loss": 2.4192,
+    "bleu": 35.9929,
+    "chrf": 51.8073
+  },
+  {
+    "epoch": 12,
+    "train_loss": 2.0378,
+    "val_loss": 2.4185,
+    "bleu": 35.8344,
+    "chrf": 51.6054
+  },
+  {
+    "epoch": 13,
+    "train_loss": 2.029,
+    "val_loss": 2.421,
+    "bleu": 36.1159,
+    "chrf": 51.7291
+  },
+  {
+    "epoch": 14,
+    "train_loss": 2.0957,
+    "val_loss": 2.4259,
+    "bleu": 35.6734,
+    "chrf": 51.1325
+  },
+  {
+    "epoch": 15,
+    "train_loss": 2.035,
+    "val_loss": 2.4207,
+    "bleu": 36.3928,
+    "chrf": 51.5175
+  },
+  {
+    "epoch": 16,
+    "train_loss": 1.9732,
+    "val_loss": 2.4217,
+    "bleu": 37.5317,
+    "chrf": 52.8258
+  },
+  {
+    "epoch": 17,
+    "train_loss": 1.9166,
+    "val_loss": 2.4256,
+    "bleu": 37.7737,
+    "chrf": 52.8071
+  },
+  {
+    "epoch": 1,
+    "train_loss": 1.8471,
+    "val_loss": 2.4208,
+    "bleu": 37.6142,
+    "chrf": 53.1942
+  },
+  {
+    "epoch": 2,
+    "train_loss": 1.8604,
+    "val_loss": 2.437,
+    "bleu": 36.143,
+    "chrf": 52.8665
+  },
+  {
+    "epoch": 3,
+    "train_loss": 1.8783,
+    "val_loss": 2.4682,
+    "bleu": 34.8609,
+    "chrf": 50.5257
+  },
+  {
+    "epoch": 4,
+    "train_loss": 1.8912,
+    "val_loss": 2.5032,
+    "bleu": 36.0819,
+    "chrf": 51.9516
+  }
+]

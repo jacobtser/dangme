@@ -1,0 +1,48 @@
+services:
+  backend:
+    build:
+      context: .
+    env_file:
+      - .env
+    environment:
+      FLASK_ENV: production
+      DATABASE_URI: sqlite:////data/site.db
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:3100}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      REDIS_URL: redis://redis:6379/0
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
+      AUDIO_DIR: /app/static/audio_files
+    volumes:
+      - backend-data:/data
+      - audio-cache:/app/audio_cache
+    depends_on:
+      redis:
+        condition: service_started
+    ports:
+      - "10000:10000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./bot11-web
+      args:
+        NEXT_PUBLIC_SITE_URL: ${PUBLIC_APP_URL:-http://localhost:3100}
+    environment:
+      # Runtime origin used by middleware for proxying to Flask.
+      FLASK_ORIGIN: http://backend:10000
+      NEXT_PUBLIC_SITE_URL: ${PUBLIC_APP_URL:-http://localhost:3100}
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "3100:3100"
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    restart: unless-stopped
+
+volumes:
+  backend-data:
+  audio-cache:

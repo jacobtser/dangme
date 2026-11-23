@@ -1,0 +1,55 @@
+    @keyframes pulse-ring {
+        0% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(1.5); opacity: 0; }
+    }
+    .typing-indicator {
+        display: flex;
+        gap: 5px;
+        padding: 0.6rem 0;
+        align-items: center;
+        justify-content: center;
+    }
+    .typing-indicator span {
+        width: 8px;
+        height: 8px;
+        background: var(--gradient-start);
+        border-radius: 50%;
+        animation: typingBounce 1.4s ease-in-out infinite;
+    }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingBounce {
+        0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+        30% { transform: translateY(-6px); opacity: 1; }
+    }
+
+    /* Chat Suggestion Chips */
+    .chat-suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0.5rem 0 0.25rem;
+        animation: msgSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .chat-suggestion-chip {
+        padding: 8px 16px;
+        border: 1px solid var(--border-color, #ddd3c2);
+        border-radius: 20px;
+        background: white;
+        color: var(--text-dark, #241f18);
+        font-size: 0.82rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-family: inherit;
+        white-space: nowrap;
+    }
+    .chat-suggestion-chip:hover {
+        background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+        color: white;
+        border-color: transparent;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(166,123,91,0.25);
+    }
+    .chat-suggestion-chip:active {
+        transform: translateY(0);
+    }
