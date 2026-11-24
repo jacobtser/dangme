@@ -7,7 +7,8 @@ change log (§8) in the same change. Stale context here is a bug.
 ## 1. Current state — last updated 2026-11-24
 
 **Phase:** new architecture foundation is built and verified locally. Nothing is deployed yet.
-Nothing is committed yet (first commit pending PO go-ahead).
+Foundation committed on branch `feat/foundation` (pushed; no PR yet).
+The PO can use the **whole system on localhost**: new stack + legacy `bot3tts` side by side (§4a).
 **Next:** the PO lists the improvements/features to add; agent builds them on the new stack.
 
 | Area | Status |
@@ -19,7 +20,8 @@ Nothing is committed yet (first commit pending PO go-ahead).
 | CI `.github/workflows/ci.yml` (api + web jobs) | written, not yet run on GitHub |
 | Redis / real Celery worker | ❌ not provisioned; local runs tasks eagerly in-process |
 | Deploy (Vercel web, Render API/worker), Sentry DSN, Clerk, R2, Doppler | ❌ not started |
-| `bot3tts/` legacy Flask app | untouched, still the live product; features not yet ported |
+| `bot3tts/` legacy Flask app + `bot11-web` SPA | code untouched; runnable locally via `scripts/dev-all.ps1` (Python 3.12 `.venv`, local `.env`, SQLite `instance/site.db` — all gitignored). Features not yet ported. Trained NMT checkpoint `models_professional/best_translator.pt` is **missing** on this laptop → neural translation limited until restored |
+| Sign-in | only in the legacy app (Flask-Login; register an account at the learner app). New stack has no auth yet (Clerk planned) |
 
 Verified end to end (2026-11-24): browser → Next BFF → FastAPI → Celery task → Neon → `succeeded`;
 same `Idempotency-Key` returns the same job.
@@ -56,6 +58,19 @@ packages/api-client/     openapi.json (exported) + src/schema.d.ts (GENERATED) +
 bot3tts/         legacy Flask app + NMT model + games — frozen, reference only
 platform-ops/    original brief, stack, integration register, phase log (planning docs)
 ```
+
+## 4a. Run the whole system on localhost
+`powershell -ExecutionPolicy Bypass -File scripts\dev-all.ps1` opens one window per server:
+
+| Part | URL | Notes |
+|---|---|---|
+| New web (hub) | http://localhost:3200 | home page links to every other part |
+| New API | http://localhost:8000/docs | interactive API docs |
+| Legacy learner app (bot11-web) | http://localhost:3100 | all current features; register + sign in here |
+| Legacy Flask (original UI + backend) | http://localhost:10000 | bot11-web proxies `/api`, `/auth`, `/tts`, `/orature` here |
+
+Port **3000 is reserved** for another app on this laptop (kept alive by the "Bless Books Phone Tunnel" scheduled task). PO said leave it.
+Legacy SPA rebuild: `cd bot3tts/bot11-web && npx next build --no-lint` (lint is skipped because the repo-root ESLint 9 / react-hooks v6 rules flag legacy code; do not fix by editing bot3tts).
 
 ## 4. Commands (run from repo root unless noted)
 | Task | Command |
@@ -97,4 +112,5 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-24 — Whole system runnable on localhost: legacy bot3tts env set up (no code changes), `scripts/dev-all.ps1`, "Full system" links panel on the new home page.
 - 2026-11-24 — Foundation built: Neon dev branch + `dangme` DB, `apps/api`, `apps/web`, `packages/api-client`, CI, this file.

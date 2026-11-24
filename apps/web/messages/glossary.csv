@@ -7,3 +7,10 @@ Home.apiDown,Unreachable,,Status value,needs-translation
 Home.runCheck,Run worker check,,Button,needs-translation
 Home.running,Running…,,Button busy state,needs-translation
 Home.jobResult,Job {status},,Result line; keep {status},needs-translation
+System.title,"Full system (localhost)",,System panel,needs-translation
+System.legacyApp.label,"Learner app",,System panel,needs-translation
+System.legacyApp.description,"all current features: sign in, translation, TTS, games, orature (legacy, being ported)",,System panel,needs-translation
+System.legacyFlask.label,"Original Flask app",,System panel,needs-translation
+System.legacyFlask.description,"the untouched baseline UI and backend",,System panel,needs-translation
+System.apiDocs.label,"New API docs",,System panel,needs-translation
+System.apiDocs.description,"try every new API endpoint in the browser",,System panel,needs-translation

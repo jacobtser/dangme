@@ -8,5 +8,20 @@
     "runCheck": "Run worker check",
     "running": "Running…",
     "jobResult": "Job {status}"
+  },
+  "System": {
+    "title": "Full system (localhost)",
+    "legacyApp": {
+      "label": "Learner app",
+      "description": "all current features: sign in, translation, TTS, games, orature (legacy, being ported)"
+    },
+    "legacyFlask": {
+      "label": "Original Flask app",
+      "description": "the untouched baseline UI and backend"
+    },
+    "apiDocs": {
+      "label": "New API docs",
+      "description": "try every new API endpoint in the browser"
+    }
   }
 }

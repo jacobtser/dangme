@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { SystemLinks } from "@/components/system-links";
 import { WorkerCheck } from "@/components/worker-check";
 import { api } from "@/lib/api";
 
@@ -29,6 +30,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         </span>
       </p>
       <WorkerCheck />
+      <SystemLinks />
     </main>
   );
 }
