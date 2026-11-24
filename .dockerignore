@@ -1,0 +1,36 @@
+# Docker build context = repo root (Render: deploy/legacy-api/Dockerfile).
+# Send ONLY bot3tts/ and deploy/legacy-api/, minus bot3tts's own exclusions.
+*
+!bot3tts
+!deploy/legacy-api
+**/.venv
+bot3tts/__pycache__
+bot3tts/*.pyc
+bot3tts/*.pyo
+bot3tts/.env
+bot3tts/.env.*
+bot3tts/.git
+bot3tts/.gitignore
+bot3tts/.github
+bot3tts/*.md
+bot3tts/tests/
+bot3tts/data/orature_provenance.json
+bot3tts/test_*.py
+bot3tts/.pytest_cache/
+bot3tts/audio_cache/
+bot3tts/*.log
+bot3tts/*.db
+bot3tts/*.sqlite
+bot3tts/*.sqlite3
+bot3tts/instance/
+bot3tts/.idea/
+bot3tts/.vscode/
+bot3tts/node_modules/
+bot3tts/bot11-web/node_modules/
+bot3tts/bot11-web/.next/
+bot3tts/bot11-web/tsconfig.tsbuildinfo
+bot3tts/checkpoints/
+bot3tts/calude/
+bot3tts/.DS_Store
+bot3tts/Dangme Phonetics.xlsx
+bot3tts/DANGME TTS SOFTWARE.xlsx

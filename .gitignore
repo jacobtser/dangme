@@ -22,3 +22,4 @@ __pycache__/
 bot3tts/MODEL TRAINER.json
 bot3tts/site.db*
 .dev-mail/
+.secrets/
