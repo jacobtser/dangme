@@ -47,3 +47,4 @@ gunicorn>=23.0.0
 
 # Testing
 pytest>=9.2.0
+openpyxl>=3.1.0  # tests import build_phonetics_data, which reads the source .xlsx
