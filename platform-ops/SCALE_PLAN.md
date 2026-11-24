@@ -60,10 +60,10 @@ Agents: before each phase, list the open items from this table that block it.
 | P1 | Fill `OWNER_INPUTS.md` blockers: BACKEND_MIGRATION, COMMERCIAL, BUDGET_MONTHLY_CEILING, DEPLOY_REGION, GITHUB_VISIBILITY, TARGET_LANGUAGES, TEAM_SIZE, PROD_APPROVERS | `OWNER_INPUTS.md` | open |
 | P2 | Type "approved" for `STACK.md` and `INTEGRATION_REGISTER.md` | chat | open |
 | P3 | Create accounts + billing: Vercel **Pro** team (invite teammates), Neon, Upstash, Render, Cloudflare (R2), Doppler, Sentry, Resend | vendor sites | open |
-| P4 | Install + log in CLIs on your machine: `vercel login`, `gh auth login` (gh not installed), `doppler login` | terminal | open |
+| P4 | Install + log in CLIs on your machine: `vercel login` (**done**), `gh auth login` (gh 2.105 installed 2026-11-24 — **login pending**), `doppler login` | terminal | partly done |
 | P5 | Domain: buy/choose it; add DNS records Vercel and Resend give you | registrar | open |
-| P6 | GitHub repo settings: visibility; branch protection on `main`; secret scanning + push protection; Dependabot; install CodeRabbit app; check Git LFS quota/billing | github.com → repo Settings | open |
-| P7 | Move the rotated GitHub token out of `platform-ops/.env.githubtoken` into Doppler (or your OS credential manager), then delete the file; update the Claude Code GitHub MCP config with it and run `/mcp` | Doppler, Claude Code | open |
+| P6 | GitHub repo settings: branch protection on `main` (**private repos need GitHub Pro or Team** — decide: upgrade, or keep the agent push rule); install CodeRabbit app; check Git LFS quota. Dependabot: **done**. Secret scanning/CodeQL: **done via CI** (gitleaks, CodeQL no-upload) | github.com → repo Settings | partly done |
+| P7 | Token file moved out of the repo on 2026-11-24 to `%USERPROFILE%\.secrets\dangme-github-token` (owner-only access). Remaining: move it into Doppler/Credential Manager when Doppler exists; update the Claude Code GitHub MCP config with it and run `/mcp` | Doppler, Claude Code | partly done |
 | P8 | Legal: privacy policy + terms for public users; data-residency check; licence/ToS decision for edge-tts/gTTS (C9) and model licence | lawyer / vendor terms | open |
 | P9 | Language + cultural data decisions: language variant, orthography, string approver; classification of orature/cultural material (C14) | `OWNER_INPUTS.md` | open |
 | P10 | Keep an offline backup of `models_professional/best_translator.pt` and any Android **release** signing key | your storage | open |
