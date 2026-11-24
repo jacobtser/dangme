@@ -19,7 +19,8 @@ The PO can use the **whole system on localhost**: new stack + legacy `bot3tts` s
 | Database: Neon project `calm-king-65599689`, branch **`dev`** (`br-misty-wildflower-b7hvhszp`), database **`dangme`**, pgvector on | ✅ migration `14c1594ceb95` (jobs, audit_log) applied |
 | CI `.github/workflows/ci.yml` (api + web jobs) | written, not yet run on GitHub |
 | Redis / real Celery worker | ✅ Render Key Value **`dangme-redis-dev`** (`red-dc30ufl6e07s738eukg0`, free, virginia). External access is IP-allow-listed to this laptop's public IP (129.122.56.193) — if the IP changes, update the allow-list in Render. `REDIS_URL` (rediss://) lives in `apps/api/.env`. Worker: `celery … worker --pool=solo` (Windows) |
-| Deploy (Vercel web, Render API/worker), Sentry DSN, Clerk, R2, Doppler | ❌ not started |
+| **Real-user deploy (in progress, 2026-11-24)** | PO chose: ship the **legacy app** to real users now; Render **free** (rules-only translation, no neural model); **Gmail app password** for email; free `*.vercel.app` / `*.onrender.com` URLs. Done: Neon DB `dangme_legacy` on branch `main` with dedicated role `dangme_app` (schema created, 13 tables); `deploy/legacy-api/Dockerfile` (context `./bot3tts`). **Blocked on PO:** (1) give Render's GitHub app access to private repo `jacobtser/dangme`, (2) approve Vercel team access, (3) Gmail app password. Then: Render service `dangme-legacy-api` (virginia, free, branch `feat/foundation`) and Vercel project `dangme-kanelo` (root `bot3tts/bot11-web`, build `next build --no-lint`, env `FLASK_ORIGIN`) |
+| New-stack staging deploy, Sentry DSN, Clerk, R2, Doppler | ❌ not started (after the legacy deploy) |
 | `bot3tts/` legacy Flask app + `bot11-web` SPA | code untouched; fully working locally via `scripts/dev-all.ps1`. Local-only, gitignored runtime files: `.venv` (Py 3.12), `.env`, SQLite `instance/site.db`, `MODEL TRAINER.json` (copy of tracked `data/MODEL_TRAINER.json`; rules load 12,930 pairs), `checkpoints/best/` (bidirectional MarianMT, copied from `Desktop/TESTING/bot3tts/checkpoints/best`). Features not yet ported |
 | Sign-in | only in the legacy app (register → confirmation email → sign in, verified end to end 2026-11-24). Emails go to the local mail catcher. New stack has no auth yet (Clerk planned) |
 
@@ -121,6 +122,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-24 — Started real-user deploy of legacy app: Neon `dangme_legacy` + role `dangme_app`, production Dockerfile; waiting on PO for Render/Vercel GitHub access + Gmail app password.
 - 2026-11-24 — Fixed local limitations: restored MarianMT checkpoint + rules file, pinned transformers<5 (weights were loading random), model warm-up/shared instance, Flask bound to 127.0.0.1, local mail catcher (register/confirm/sign-in verified), Render Redis + real Celery worker (verified).
 - 2026-11-24 — Whole system runnable on localhost: legacy bot3tts env set up (no code changes), `scripts/dev-all.ps1`, "Full system" links panel on the new home page.
 - 2026-11-24 — Foundation built: Neon dev branch + `dangme` DB, `apps/api`, `apps/web`, `packages/api-client`, CI, this file.
