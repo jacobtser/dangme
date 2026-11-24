@@ -22,4 +22,4 @@ def test_picture_categories_api(client, monkeypatch):
     labels = {category["key"]: category["label"] for category in categories}
     assert labels["plants"] == "Plants & Fruits"
     assert labels["insects_and_arachnids"] == "Insects & Small Creatures"
-    assert sum(category["count"] for category in categories) == 1350
+    assert sum(category["count"] for category in categories) == 1688
