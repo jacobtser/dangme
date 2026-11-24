@@ -34,6 +34,7 @@ Region / data residency: `<<FILL: DEPLOY_REGION>>`. All providers must be pinned
 | Render | API, workers | stg, prd | `RENDER_DEPLOY_HOOK_*` | Doppler → GitHub env secret | 90 days | PO (assumed) | — |
 | Neon | Postgres | stg, prd | `DATABASE_URL`, `DATABASE_URL_MIGRATOR`, `DATABASE_URL_READONLY` | Doppler | 90 days | PO (assumed) | — |
 | Upstash | Redis | stg, prd | `REDIS_URL` | Doppler | 90 days | PO (assumed) | — |
+| Render Key Value `dangme-redis-dev` | Redis (local dev broker) | dev | `REDIS_URL` | `apps/api/.env` (local, gitignored); IP allow-list = dev laptop | on IP change | PO | 2026-11-24 |
 | Cloudflare R2 | Objects, backups | all | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_*` | Doppler | 90 days | PO (assumed) | — |
 | Clerk | Auth | all | `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Doppler | on incident | PO (assumed) | — |
 | Resend | Email | stg, prd | `RESEND_API_KEY` | Doppler | 90 days | PO (assumed) | — |

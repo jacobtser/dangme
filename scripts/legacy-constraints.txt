@@ -1,0 +1,8 @@
+# Extra pins for the legacy bot3tts environment (bot3tts/requirements.txt is frozen).
+# Install: uv pip install --python bot3tts/.venv -r bot3tts/requirements.txt -c scripts/legacy-constraints.txt
+#   --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+#
+# checkpoints/best was saved with transformers 4.36 and stores one shared embedding
+# (model.shared.weight). transformers 5 does not tie it for this config, so the encoder/decoder
+# embeddings and lm_head load as RANDOM weights -> garbage translations. Keep 4.x.
+transformers>=4.36,<5
