@@ -2,3 +2,18 @@
 .env
 *.githubtoken.json
 platform-ops/.env.githubtoken.json
+.env.*
+!.env.example
+.mcp.json
+
+# Node / Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Python
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/

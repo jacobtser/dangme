@@ -1,0 +1,12 @@
+{
+  "Home": {
+    "title": "Dangme platform",
+    "subtitle": "New architecture: Next.js web + FastAPI API + Celery workers + Postgres.",
+    "apiStatus": "API status",
+    "apiUp": "Online ({environment}, v{version})",
+    "apiDown": "Unreachable",
+    "runCheck": "Run worker check",
+    "running": "Running…",
+    "jobResult": "Job {status}"
+  }
+}

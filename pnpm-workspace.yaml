@@ -1,0 +1,8 @@
+packages:
+  - "apps/web"
+  - "packages/*"
+
+# Dependency build scripts are blocked unless listed here (supply-chain safety).
+allowBuilds:
+  sharp: false
+  unrs-resolver: false

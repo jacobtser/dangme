@@ -1,0 +1,9 @@
+key,en,target,context,status
+Home.title,Dangme platform,,Home page heading,needs-translation
+Home.subtitle,"New architecture: Next.js web + FastAPI API + Celery workers + Postgres.",,Home page developer note,do-not-translate
+Home.apiStatus,API status,,Label,needs-translation
+Home.apiUp,"Online ({environment}, v{version})",,Status value; keep ICU placeholders,needs-translation
+Home.apiDown,Unreachable,,Status value,needs-translation
+Home.runCheck,Run worker check,,Button,needs-translation
+Home.running,Running…,,Button busy state,needs-translation
+Home.jobResult,Job {status},,Result line; keep {status},needs-translation

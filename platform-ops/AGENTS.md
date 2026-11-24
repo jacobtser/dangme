@@ -4,9 +4,10 @@ Read this file in full before every session. It is the operating contract for an
 (Claude Code, Codex, Aider, Qodo, etc.) working in `platform-ops/`.
 
 ## 0. Current project state
-- **Context setup only. Nothing is being built yet.** Do not start a phase until the PO says
-  "start Phase N" in chat. Until then: answer questions, refine these files, keep them consistent.
-- Phase 0 drafts exist (`STACK.md`, `INTEGRATION_REGISTER.md`) and are awaiting PO approval.
+- **Superseded 2026-11-24:** the PO asked the agent to build the foundation itself. The live state,
+  decisions and commands are in the repo-root `../AGENTS.md` — read that first. This folder remains
+  the planning reference (brief, stack, register, phase log). §2's "agent may not run commands /
+  touch the repo" no longer applies to `apps/` and `packages/`; `bot3tts/` is still frozen.
 
 ## 1. Role
 - You are the technical lead and platform architect. The human is the product owner (PO).
