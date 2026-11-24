@@ -193,18 +193,40 @@ function Test-OwnNextProcess {
   return ($cmd -match 'bot11-web' -and $cmd -match 'next')
 }
 
+function Test-PythonCanRunBackend([string]$Exe, [string[]]$Prefix) {
+  # Probe with a local error preference: under Windows PowerShell 5.1 a native
+  # command's stderr can throw when $ErrorActionPreference is 'Stop'.
+  $saved = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    # Core packages serve_backend.py needs at startup (not just Flask).
+    & $Exe @Prefix -c "import flask, flask_sqlalchemy, flask_login, flask_wtf, flask_limiter, flask_mail, torch, transformers" 2>$null | Out-Null
+    return ($LASTEXITCODE -eq 0)
+  } catch {
+    return $false
+  } finally {
+    $ErrorActionPreference = $saved
+  }
+}
+
 function Get-PythonLauncher {
-  $full = 'C:\Users\jacob\AppData\Local\Programs\Python\Python39\python.exe'
-  if (Test-Path $full) { return @{ Exe = $full; Prefix = @() } }
-  # Prefer the interpreter already on PATH. This machine may only have a
-  # newer Python installed, and `py -3.9` fails hard when 3.9 is absent.
+  # 1. Explicit override: set DANGME_PYTHON to the interpreter that has the
+  #    backend's dependencies installed (e.g. a venv's python.exe).
+  if ($env:DANGME_PYTHON -and (Test-Path $env:DANGME_PYTHON)) {
+    return @{ Exe = $env:DANGME_PYTHON; Prefix = @() }
+  }
+  # 2. The py launcher with the version the app targets (Dockerfile: 3.11).
+  #    The newest Python on PATH may not have Flask/torch installed.
+  $py = Get-Command py -ErrorAction SilentlyContinue
+  if ($py -and (Test-PythonCanRunBackend $py.Source @('-3.11'))) {
+    return @{ Exe = $py.Source; Prefix = @('-3.11') }
+  }
+  # 3. Whatever is on PATH, if it can import Flask.
   $python = Get-Command python -ErrorAction SilentlyContinue
-  if ($python -and (Get-Item $python.Source).Length -gt 0) {
+  if ($python -and (Get-Item $python.Source).Length -gt 0 -and (Test-PythonCanRunBackend $python.Source @())) {
     return @{ Exe = $python.Source; Prefix = @() }
   }
-  $py = Get-Command py -ErrorAction SilentlyContinue
-  if ($py) { return @{ Exe = $py.Source; Prefix = @() } }
-  throw 'Python 3 not found (checked the Python39 install, py, and python).'
+  throw 'No Python with the backend packages found. Set DANGME_PYTHON, or install requirements for Python 3.11 (py -3.11).'
 }
 
 function Get-LanIp {

@@ -1,7 +1,0 @@
-
-@keyframes logoSlideUp {
-  0% { opacity: 0; transform: translateY(18px) scale(0.92); }
-  60% { opacity: 1; transform: translateY(-4px) scale(1.01); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-.animate-logo-reveal { animation: logoSlideUp 0.9s cubic-bezier(0.22,1,0.36,1) both; }

@@ -4,9 +4,12 @@
 # Optional:
 #   -Sdk "C:\path\to\android-sdk" -Jdk "C:\path\to\jdk"
 
+#   Defaults: $env:ANDROID_SDK_ROOT / $env:ANDROID_HOME and $env:JAVA_HOME,
+#   falling back to ~/AndroidDev/sdk and ~/AndroidDev/jdk/current.
+
 param(
-    [string]$Sdk = "C:\Users\david\AndroidDev\sdk",
-    [string]$Jdk = "C:\Users\david\AndroidDev\jdk\current"
+    [string]$Sdk = $(if ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } elseif ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $HOME "AndroidDev\sdk" }),
+    [string]$Jdk = $(if ($env:JAVA_HOME) { $env:JAVA_HOME } else { Join-Path $HOME "AndroidDev\jdk\current" })
 )
 
 $ErrorActionPreference = "Stop"
