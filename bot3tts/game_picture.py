@@ -209,7 +209,11 @@ class CategorizedPictureGame:
             # A file that matches both halves of the label is a much stronger
             # signal than one that only starts with a shared Dangme word. This
             # matters for homonyms such as gbōōlue (three shark names).
-            score = max(exact_score, min(100, d_score + e_score))
+            # Partial matches cap at 99 so an exact "{dangme}_{english}" file
+            # always beats a longer name that merely starts and ends the same
+            # way (jatá_lion.jpg vs jatá_west_african_lion.jpg). Without the
+            # cap both score 100 and the winner depends on directory order.
+            score = max(exact_score, min(99, d_score + e_score))
             if score > best_score:
                 best_score = score
                 best_fn = fn

@@ -487,6 +487,78 @@
     {
       "dangme": "ngā gbé",
       "english": "jackal"
+    },
+    {
+      "dangme": "ngã̄mĩ̄ gbé",
+      "english": "African wild dog"
+    },
+    {
+      "dangme": "òslɛ̀lé",
+      "english": "carnivorous animal"
+    },
+    {
+      "dangme": "pũɛ̃́",
+      "english": "castrated goat"
+    },
+    {
+      "dangme": "pũɛ̃́",
+      "english": "castrated sheep"
+    },
+    {
+      "dangme": "òblítsì",
+      "english": "cow pilot"
+    },
+    {
+      "dangme": "mlɛ́, mlɛɛ́",
+      "english": "dog tick"
+    },
+    {
+      "dangme": "afūkpɔ́ngɔ́",
+      "english": "dromedary camel"
+    },
+    {
+      "dangme": "àgbòkú",
+      "english": "ram"
+    },
+    {
+      "dangme": "dṹ",
+      "english": "sow"
+    },
+    {
+      "dangme": "kposuɔ",
+      "english": "African bush elephant"
+    },
+    {
+      "dangme": "kposuɔ",
+      "english": "African forest elephant"
+    },
+    {
+      "dangme": "gbetee, ngãtsɛ̄",
+      "english": "African leopard"
+    },
+    {
+      "dangme": "jatá",
+      "english": "Asiatic lion"
+    },
+    {
+      "dangme": "òsísíblísì, òsísíbìsí",
+      "english": "bear"
+    },
+    {
+      "dangme": "gbetee, ngãtsɛ̄",
+      "english": "clouded leopard"
+    },
+    {
+      "dangme": "adowá",
+      "english": "deer"
+    },
+    {
+      "dangme": "jatá",
+      "english": "West African lion"
+    },
+    {
+      "dangme": "hɛɛja",
+      "english": "desert warthog"
     }
   ],
   "BIRDS": [
@@ -981,6 +1053,106 @@
     {
       "dangme": "òkpònyɛ̃̀",
       "english": "turtledove"
+    },
+    {
+      "dangme": "kɔle",
+      "english": "African fish eagle"
+    },
+    {
+      "dangme": "vavíotó",
+      "english": "African scops owl"
+    },
+    {
+      "dangme": "vavíotó",
+      "english": "barn owl"
+    },
+    {
+      "dangme": "kɔle",
+      "english": "bateleur eagle"
+    },
+    {
+      "dangme": "oká, káyó",
+      "english": "black hawk"
+    },
+    {
+      "dangme": "oká, káyó",
+      "english": "chicken hawk"
+    },
+    {
+      "dangme": "kɔle",
+      "english": "crowned eagle"
+    },
+    {
+      "dangme": "vavíotó",
+      "english": "eagle owl"
+    },
+    {
+      "dangme": "làhúɛ",
+      "english": "feral pigeon"
+    },
+    {
+      "dangme": "okpókú",
+      "english": "hooded vulture"
+    },
+    {
+      "dangme": "okpókú",
+      "english": "lappet-faced vulture"
+    },
+    {
+      "dangme": "kɔle",
+      "english": "martial eagle"
+    },
+    {
+      "dangme": "okpókú",
+      "english": "palm-nut vulture"
+    },
+    {
+      "dangme": "vavíotó",
+      "english": "pearl-spotted owl"
+    },
+    {
+      "dangme": "oká, káyó",
+      "english": "red-tailed hawk"
+    },
+    {
+      "dangme": "agbã̄ã̄",
+      "english": "ring-necked dove"
+    },
+    {
+      "dangme": "làhúɛ",
+      "english": "rock dove"
+    },
+    {
+      "dangme": "beleku-làhúɛ",
+      "english": "speckled pigeon"
+    },
+    {
+      "dangme": "agbã̄ã̄",
+      "english": "tambourine dove"
+    },
+    {
+      "dangme": "kɔle",
+      "english": "tawny eagle"
+    },
+    {
+      "dangme": "kɔle",
+      "english": "Verreaux's eagle"
+    },
+    {
+      "dangme": "vavíotó",
+      "english": "Verreaux's eagle owl"
+    },
+    {
+      "dangme": "agbã̄ã̄",
+      "english": "vinaceous dove"
+    },
+    {
+      "dangme": "okpókú",
+      "english": "white-backed vulture"
+    },
+    {
+      "dangme": "vavíotó",
+      "english": "white-faced owl"
     }
   ],
   "BODY PARTS": [
@@ -1299,6 +1471,66 @@
     {
       "dangme": "pɛ̄lī",
       "english": "wing"
+    },
+    {
+      "dangme": "kpã̀wé",
+      "english": "ankle"
+    },
+    {
+      "dangme": "nyɔ̃́",
+      "english": "breast"
+    },
+    {
+      "dangme": "àdòdò-kpé-pīɛ",
+      "english": "decayed tooth"
+    },
+    {
+      "dangme": "lāmlē, làmlè",
+      "english": "fingernail"
+    },
+    {
+      "dangme": "tsúíkpã",
+      "english": "heart ventricle"
+    },
+    {
+      "dangme": "já",
+      "english": "heel of the foot"
+    },
+    {
+      "dangme": "sīpá",
+      "english": "hip"
+    },
+    {
+      "dangme": "gṹĩ",
+      "english": "hips"
+    },
+    {
+      "dangme": "nàkútsō, nãkútsō",
+      "english": "knee"
+    },
+    {
+      "dangme": "dē",
+      "english": "palm of the hand"
+    },
+    {
+      "dangme": "tītāmĩ̄ lúngú",
+      "english": "premolar tooth"
+    },
+    {
+      "dangme": "kōnɔ̃̄wú",
+      "english": "shoulder blade"
+    },
+    {
+      "dangme": "kòtímī",
+      "english": "shoulder joint"
+    },
+    {
+      "dangme": "fiɔwú",
+      "english": "thigh bone"
+    },
+    {
+      "dangme": "tītamĩ̄wú",
+      "english": "zygomatic bone"
     }
   ],
   "DISEASES AND MEDICAL CONDITIONS": [
@@ -2547,6 +2779,94 @@
     {
       "dangme": "kpɔ́",
       "english": "squeaker"
+    },
+    {
+      "dangme": "fuɛngfuɛ, fɔ́fɔ",
+      "english": "African thread fish"
+    },
+    {
+      "dangme": "ogbóòlé",
+      "english": "Atlantic sharpnose shark"
+    },
+    {
+      "dangme": "hã̄ã̄wi",
+      "english": "blue crab"
+    },
+    {
+      "dangme": "boso, bōsō",
+      "english": "blue whale"
+    },
+    {
+      "dangme": "kpɛkpɛletɛ",
+      "english": "butterfly fish"
+    },
+    {
+      "dangme": "jìjì",
+      "english": "electric fish"
+    },
+    {
+      "dangme": "kòó!kóé, kòókóé",
+      "english": "globe fish"
+    },
+    {
+      "dangme": "wōmsinɔ̄",
+      "english": "half-banded snake eel"
+    },
+    {
+      "dangme": "hã̄ã̄wi",
+      "english": "horseshoe crab"
+    },
+    {
+      "dangme": "gbōōlue",
+      "english": "leopard shark"
+    },
+    {
+      "dangme": "abɔdṹ",
+      "english": "mantis shrimp"
+    },
+    {
+      "dangme": "lógókpā",
+      "english": "mouthbrooder"
+    },
+    {
+      "dangme": "hã̄ã̄wi",
+      "english": "mud crab"
+    },
+    {
+      "dangme": "afãnĩ́",
+      "english": "Pacific oyster"
+    },
+    {
+      "dangme": "hã̄ã̄wi",
+      "english": "red crab"
+    },
+    {
+      "dangme": "wōmsinɔ̄",
+      "english": "Richardson's snake eel"
+    },
+    {
+      "dangme": "boso, bōsō",
+      "english": "right whale"
+    },
+    {
+      "dangme": "òsà",
+      "english": "river prawn"
+    },
+    {
+      "dangme": "wòmkòókòé, wòmkùékùé",
+      "english": "smooth scorpion fish"
+    },
+    {
+      "dangme": "hã̄ã̄wi",
+      "english": "snow crab"
+    },
+    {
+      "dangme": "abɔ̄dṹ, bɔ̄dṹ",
+      "english": "tiger prawn"
+    },
+    {
+      "dangme": "làngmɛ̀ɛ́",
+      "english": "tufted ghost crab"
     }
   ],
   "FOOD AND DRINK": [
@@ -2825,6 +3145,74 @@
     {
       "dangme": "ámã́nã̀nē",
       "english": "imported pigs' feet packed in brine"
+    },
+    {
+      "dangme": "bíɛ̀",
+      "english": "beer"
+    },
+    {
+      "dangme": "bɔ́tà",
+      "english": "butter"
+    },
+    {
+      "dangme": "hwényũ̄",
+      "english": "chicken soup"
+    },
+    {
+      "dangme": "dã",
+      "english": "drink"
+    },
+    {
+      "dangme": "nɔ̃́donɔ̃́",
+      "english": "flour sieve"
+    },
+    {
+      "dangme": "àgìdí",
+      "english": "food made from corn"
+    },
+    {
+      "dangme": "àgbɛ̃̀ntɛ̀nyã̀",
+      "english": "food made from plantain"
+    },
+    {
+      "dangme": "hluí",
+      "english": "fried egg"
+    },
+    {
+      "dangme": "wò",
+      "english": "honey"
+    },
+    {
+      "dangme": "hluí",
+      "english": "poached egg"
+    },
+    {
+      "dangme": "hluí",
+      "english": "scrambled egg"
+    },
+    {
+      "dangme": "gatsí",
+      "english": "soup ladle"
+    },
+    {
+      "dangme": "sikli, sukpli",
+      "english": "sugar"
+    },
+    {
+      "dangme": "hã̄búɛ",
+      "english": "sugar apple"
+    },
+    {
+      "dangme": "atlɛ̄",
+      "english": "sugar baby watermelon"
+    },
+    {
+      "dangme": "abolo",
+      "english": "sweet maize bread"
+    },
+    {
+      "dangme": "dã̄",
+      "english": "white wine"
     }
   ],
   "INSECTS AND ARACHNIDS": [
@@ -3239,6 +3627,202 @@
     {
       "dangme": "lāngōlāngō",
       "english": "blister beetle"
+    },
+    {
+      "dangme": "dètsɛ́",
+      "english": "African tusk wasp"
+    },
+    {
+      "dangme": "pũmĩ, pũɔɔ̃́mĩ",
+      "english": "anopheles mosquito"
+    },
+    {
+      "dangme": "lāngōlāngō",
+      "english": "banded blister beetle"
+    },
+    {
+      "dangme": "mlã́yó",
+      "english": "black carpenter ant"
+    },
+    {
+      "dangme": "anã̄nĩ̄",
+      "english": "black widow spider"
+    },
+    {
+      "dangme": "anũnũ̄, anãnũ",
+      "english": "bluebottle fly"
+    },
+    {
+      "dangme": "anã̄nĩ̄",
+      "english": "brown recluse spider"
+    },
+    {
+      "dangme": "àtòklò",
+      "english": "brown wasp"
+    },
+    {
+      "dangme": "gblàágó",
+      "english": "caterpillar"
+    },
+    {
+      "dangme": "bùagló",
+      "english": "caterpillar of a moth"
+    },
+    {
+      "dangme": "mã̀ã́ngua, kūtū, kutu",
+      "english": "Christmas butterfly"
+    },
+    {
+      "dangme": "ablɛ̄",
+      "english": "clothes moth"
+    },
+    {
+      "dangme": "ápã̄",
+      "english": "cricket"
+    },
+    {
+      "dangme": "àbúbúabā",
+      "english": "cuckoo wasp"
+    },
+    {
+      "dangme": "pũmĩ, pũɔɔ̃́mĩ",
+      "english": "Culex mosquito"
+    },
+    {
+      "dangme": "hō huɔtsɛ̄",
+      "english": "digger bee"
+    },
+    {
+      "dangme": "fĩ̄tlōlɔ̄",
+      "english": "dung beetle"
+    },
+    {
+      "dangme": "ànũ̀nũ̀ĩ ngmāne",
+      "english": "flesh fly"
+    },
+    {
+      "dangme": "anã̄nĩ̄",
+      "english": "garden spider"
+    },
+    {
+      "dangme": "fĩ̄tlōlɔ̄",
+      "english": "ground beetle"
+    },
+    {
+      "dangme": "ablɛ̄",
+      "english": "gypsy moth"
+    },
+    {
+      "dangme": "mlã́yó",
+      "english": "honeypot ant"
+    },
+    {
+      "dangme": "anã̄nĩ̄",
+      "english": "huntsman spider"
+    },
+    {
+      "dangme": "fĩ̄tlōlɔ̄",
+      "english": "Japanese beetle"
+    },
+    {
+      "dangme": "anã̄nĩ̄",
+      "english": "jumping spider"
+    },
+    {
+      "dangme": "fĩ̄tlōlɔ̄",
+      "english": "ladybird"
+    },
+    {
+      "dangme": "ágbɛ̀ɛ́tɛ̀",
+      "english": "lantern fly"
+    },
+    {
+      "dangme": "àzìngmlàkótó",
+      "english": "large black scorpion"
+    },
+    {
+      "dangme": "ablɛ̄",
+      "english": "lawn moth"
+    },
+    {
+      "dangme": "tɔ̃́ngbètɔ̃́ngbè",
+      "english": "long-horned beetle"
+    },
+    {
+      "dangme": "fĩ̄tlōlɔ̄",
+      "english": "longhorn beetle"
+    },
+    {
+      "dangme": "àságbã́",
+      "english": "mason wasp"
+    },
+    {
+      "dangme": "ablɛ̄",
+      "english": "monarch butterfly"
+    },
+    {
+      "dangme": "adodongmatsĩ́",
+      "english": "mud wasp"
+    },
+    {
+      "dangme": "pàtàfó",
+      "english": "neon cuckoo bee"
+    },
+    {
+      "dangme": "adodongmatsĩ́",
+      "english": "paper wasp"
+    },
+    {
+      "dangme": "adodongmatsĩ́",
+      "english": "potter wasp"
+    },
+    {
+      "dangme": "d̃ɔ̃m tã̀tṹ",
+      "english": "red trap-jaw ant"
+    },
+    {
+      "dangme": "tātṹ",
+      "english": "safari ant"
+    },
+    {
+      "dangme": "ablɛ̄",
+      "english": "silkworm moth"
+    },
+    {
+      "dangme": "àdòdògbàjí",
+      "english": "small paper wasp"
+    },
+    {
+      "dangme": "bābā",
+      "english": "soldier termite"
+    },
+    {
+      "dangme": "ablɛ̄",
+      "english": "swallowtail butterfly"
+    },
+    {
+      "dangme": "ànũ̀nũ̀ĩ ngmāne",
+      "english": "tachinid fly"
+    },
+    {
+      "dangme": "adodongmatsĩ́",
+      "english": "thread-waisted wasp"
+    },
+    {
+      "dangme": "fĩ̄tlōlɔ̄",
+      "english": "tiger beetle"
+    },
+    {
+      "dangme": "anã̄nĩ̄",
+      "english": "wolf spider"
+    },
+    {
+      "dangme": "àzɛ̃́ngmɛ́",
+      "english": "yellow-banded wasp"
+    },
+    {
+      "dangme": "ápã̄",
+      "english": "field cricket"
     }
   ],
   "NATURE AND ELEMENTS": [
@@ -3405,6 +3989,66 @@
     {
       "dangme": "nĩ̄nĩ́",
       "english": "shadow"
+    },
+    {
+      "dangme": "pɔnū",
+      "english": "anointing oil"
+    },
+    {
+      "dangme": "akɔblee",
+      "english": "bronze"
+    },
+    {
+      "dangme": "mɔ̄sɔ̄",
+      "english": "clay"
+    },
+    {
+      "dangme": "ngmòngmò",
+      "english": "clayey soil"
+    },
+    {
+      "dangme": "bɔku",
+      "english": "cloud"
+    },
+    {
+      "dangme": "akɔblee",
+      "english": "copper"
+    },
+    {
+      "dangme": "snoo",
+      "english": "ice"
+    },
+    {
+      "dangme": "dade",
+      "english": "iron"
+    },
+    {
+      "dangme": "dàdé",
+      "english": "metal"
+    },
+    {
+      "dangme": "tɛ̄",
+      "english": "sharpening stone"
+    },
+    {
+      "dangme": "sika hiɔ",
+      "english": "silver"
+    },
+    {
+      "dangme": "dodoe",
+      "english": "star"
+    },
+    {
+      "dangme": "mé",
+      "english": "thunder"
+    },
+    {
+      "dangme": "nɔ̃́donɔ̃́",
+      "english": "water filter"
+    },
+    {
+      "dangme": "lɛ́",
+      "english": "wood"
     }
   ],
   "OBJECTS AND TOOLS": [
@@ -4027,6 +4671,226 @@
     {
       "dangme": "tɔ̄ts",
       "english": "flashlight"
+    },
+    {
+      "dangme": "pɛ̄ɛ̄",
+      "english": "baseball cap"
+    },
+    {
+      "dangme": "Àkpɛ̀kó",
+      "english": "cap gun"
+    },
+    {
+      "dangme": "kladúku",
+      "english": "cloth napkin"
+    },
+    {
+      "dangme": "gā",
+      "english": "engagement ring"
+    },
+    {
+      "dangme": "kuɛnĩ́",
+      "english": "gold necklace"
+    },
+    {
+      "dangme": "pɛ̄ɛ̄",
+      "english": "hat"
+    },
+    {
+      "dangme": "asúpátlē",
+      "english": "leather shoes"
+    },
+    {
+      "dangme": "kpàlángá",
+      "english": "money belt"
+    },
+    {
+      "dangme": "asúpátlē",
+      "english": "shoes"
+    },
+    {
+      "dangme": "pɛ̄ɛ̄",
+      "english": "sun hat"
+    },
+    {
+      "dangme": "nyũ̄mũ̄ tadé",
+      "english": "T-shirt"
+    },
+    {
+      "dangme": "hiɛ̄",
+      "english": "watch"
+    },
+    {
+      "dangme": "gā",
+      "english": "wedding ring"
+    },
+    {
+      "dangme": "hālɛ́",
+      "english": "wrapper"
+    },
+    {
+      "dangme": "sātsō",
+      "english": "bedstead"
+    },
+    {
+      "dangme": "dáka",
+      "english": "cardboard box"
+    },
+    {
+      "dangme": "we",
+      "english": "home"
+    },
+    {
+      "dangme": "tokotá",
+      "english": "house slippers"
+    },
+    {
+      "dangme": "kãné",
+      "english": "kerosene lamp"
+    },
+    {
+      "dangme": "kãné",
+      "english": "lantern"
+    },
+    {
+      "dangme": "sã́fuē",
+      "english": "lock key"
+    },
+    {
+      "dangme": "sáné",
+      "english": "pillow"
+    },
+    {
+      "dangme": "akpɛ́tɛ́, gōgá",
+      "english": "plastic bucket"
+    },
+    {
+      "dangme": "kpɛ̀ɛ́",
+      "english": "raffia basket"
+    },
+    {
+      "dangme": "agbugblá",
+      "english": "rocking chair"
+    },
+    {
+      "dangme": "tsũ̄",
+      "english": "room"
+    },
+    {
+      "dangme": "búa",
+      "english": "rough basket"
+    },
+    {
+      "dangme": "jàlè",
+      "english": "soap"
+    },
+    {
+      "dangme": "àyìsíao, àyìsíawó",
+      "english": "sponge"
+    },
+    {
+      "dangme": "àtlàákúe",
+      "english": "stairs"
+    },
+    {
+      "dangme": "sɛ̃́",
+      "english": "stool"
+    },
+    {
+      "dangme": "fĩ",
+      "english": "toilet"
+    },
+    {
+      "dangme": "tɔ̄ts",
+      "english": "torch"
+    },
+    {
+      "dangme": "kpàlángá",
+      "english": "waist bag"
+    },
+    {
+      "dangme": "ayihúɛ́",
+      "english": "wall mirror"
+    },
+    {
+      "dangme": "kusī, sōwē",
+      "english": "woven basket"
+    },
+    {
+      "dangme": "kɛ̃ɛ̃ mi bi",
+      "english": "arrow"
+    },
+    {
+      "dangme": "hã̄",
+      "english": "charcoal"
+    },
+    {
+      "dangme": "kã́duɔ̄",
+      "english": "clay bathing pot"
+    },
+    {
+      "dangme": "dudɔ",
+      "english": "clay pot"
+    },
+    {
+      "dangme": "òkpōlú",
+      "english": "dough bowl"
+    },
+    {
+      "dangme": "lìkɔkɔ",
+      "english": "drinking cup used in sanctuaries"
+    },
+    {
+      "dangme": "àbóngō",
+      "english": "eating bowl"
+    },
+    {
+      "dangme": "faka",
+      "english": "fork"
+    },
+    {
+      "dangme": "dudɔ",
+      "english": "iron pot"
+    },
+    {
+      "dangme": "dídɔ́, dúdɔ́́",
+      "english": "large water pot"
+    },
+    {
+      "dangme": "gɔjí",
+      "english": "mill"
+    },
+    {
+      "dangme": "flɔɔ́nɔɔ́",
+      "english": "oven"
+    },
+    {
+      "dangme": "pãĩ",
+      "english": "pan"
+    },
+    {
+      "dangme": "humũɛ̃́",
+      "english": "pot for cooking ampesi"
+    },
+    {
+      "dangme": "sákìsì",
+      "english": "scissors"
+    },
+    {
+      "dangme": "akplɔ",
+      "english": "spear"
+    },
+    {
+      "dangme": "awale",
+      "english": "spoon"
+    },
+    {
+      "dangme": "báísīkì",
+      "english": "bicycle"
+    },
+    {
+      "dangme": "kâ",
+      "english": "car"
     }
   ],
   "OTHER": [
@@ -4071,6 +4935,94 @@
     {
       "dangme": "oklebedu",
       "english": "drummer"
+    },
+    {
+      "dangme": "jokuɛwi",
+      "english": "children"
+    },
+    {
+      "dangme": "nɔ̃́kɔ̃́tɔ̃́mã̀, nɔ̃́kɔ̃́tã́mã̀",
+      "english": "elderly person"
+    },
+    {
+      "dangme": "weku",
+      "english": "family"
+    },
+    {
+      "dangme": "tsɛ̄",
+      "english": "father"
+    },
+    {
+      "dangme": "àlɛ̀ngmè",
+      "english": "girl"
+    },
+    {
+      "dangme": "nɛ̃́",
+      "english": "grandfather"
+    },
+    {
+      "dangme": "naa",
+      "english": "grandmother"
+    },
+    {
+      "dangme": "ádēsã̀",
+      "english": "human being"
+    },
+    {
+      "dangme": "mã̀mĩ́nyũ̄mũ̄",
+      "english": "man"
+    },
+    {
+      "dangme": "nɔ̃kɔ́tɔ́ma",
+      "english": "old person"
+    },
+    {
+      "dangme": "hulã",
+      "english": "woman"
+    },
+    {
+      "dangme": "yòfɛ́yò",
+      "english": "woman with children"
+    },
+    {
+      "dangme": "hīhēyó",
+      "english": "young man"
+    },
+    {
+      "dangme": "àtɛ̀ɛ́lòwɛ̀",
+      "english": "young person"
+    },
+    {
+      "dangme": "yìeyó",
+      "english": "young woman"
+    },
+    {
+      "dangme": "nɔ̃́ sãlɔ̄",
+      "english": "baker"
+    },
+    {
+      "dangme": "kapitɛ",
+      "english": "carpenter"
+    },
+    {
+      "dangme": "hōō",
+      "english": "cook"
+    },
+    {
+      "dangme": "ga ní tsulɔ",
+      "english": "craftsman"
+    },
+    {
+      "dangme": "dlàívà, dlá va, drávà, dlɛ̀và",
+      "english": "driver"
+    },
+    {
+      "dangme": "òsɔ́fō",
+      "english": "pastor"
+    },
+    {
+      "dangme": "fìɛ́lɔ̄",
+      "english": "preacher"
     }
   ],
   "PLACES AND BUILDINGS": [
@@ -4145,6 +5097,26 @@
     {
       "dangme": "lātɛ́",
       "english": "hearth"
+    },
+    {
+      "dangme": "tìtà",
+      "english": "courtyard"
+    },
+    {
+      "dangme": "ngmɔ̃̄",
+      "english": "farm"
+    },
+    {
+      "dangme": "àbɔɔ́",
+      "english": "garden"
+    },
+    {
+      "dangme": "dɔ̄kītà",
+      "english": "hospital"
+    },
+    {
+      "dangme": "blɔhũ",
+      "english": "open space in town"
     }
   ],
   "PLANTS": [
@@ -5127,6 +6099,214 @@
     {
       "dangme": "òfɔ́bí òkpàbí",
       "english": "stonebreaker"
+    },
+    {
+      "dangme": "dótī",
+      "english": "cotton"
+    },
+    {
+      "dangme": "kòkò",
+      "english": "sorghum"
+    },
+    {
+      "dangme": "sālɛ́",
+      "english": "baobab fruit"
+    },
+    {
+      "dangme": "àkplɛ̀kınyã̀kpã̀",
+      "english": "dragon fruit"
+    },
+    {
+      "dangme": "ágbã̄mí",
+      "english": "fig"
+    },
+    {
+      "dangme": "àfukpɛ́té",
+      "english": "grape"
+    },
+    {
+      "dangme": "mɛ̀mɛ́",
+      "english": "monkey fruit"
+    },
+    {
+      "dangme": "hlɔ̃",
+      "english": "palm fruit fibre"
+    },
+    {
+      "dangme": "álùgútùgú, álùgutũ̃̀, álùgũ̀utũ̀gũ̀u",
+      "english": "soursop"
+    },
+    {
+      "dangme": "gìgíntsō",
+      "english": "swamp star apple"
+    },
+    {
+      "dangme": "kòtòkòlí",
+      "english": "betel vine"
+    },
+    {
+      "dangme": "òtlòyé",
+      "english": "forest rothmannia"
+    },
+    {
+      "dangme": "ngmàkà",
+      "english": "graveyard flower"
+    },
+    {
+      "dangme": "pã̄nī",
+      "english": "leaf vein"
+    },
+    {
+      "dangme": "tsō",
+      "english": "plant"
+    },
+    {
+      "dangme": "zezle",
+      "english": "prickly pear cactus"
+    },
+    {
+      "dangme": "àtàkplài",
+      "english": "red flowers"
+    },
+    {
+      "dangme": "àklã̀dèfı",
+      "english": "shrub"
+    },
+    {
+      "dangme": "àhũ̀ã",
+      "english": "shrub or woody climber"
+    },
+    {
+      "dangme": "klàgbã́",
+      "english": "thorn plant"
+    },
+    {
+      "dangme": "nũ̀nũ̀",
+      "english": "trunk"
+    },
+    {
+      "dangme": "nga",
+      "english": "weed"
+    },
+    {
+      "dangme": "òhɛ́, ɔhɛ́",
+      "english": "African copaiba balsam tree"
+    },
+    {
+      "dangme": "klésìa",
+      "english": "African date palm"
+    },
+    {
+      "dangme": "òjùmã́",
+      "english": "Aga umbrella tree"
+    },
+    {
+      "dangme": "kīngá, kĩngá",
+      "english": "akee apple tree"
+    },
+    {
+      "dangme": "kpàdébà",
+      "english": "aniseed tree"
+    },
+    {
+      "dangme": "hàá, haátso",
+      "english": "bark-cloth tree"
+    },
+    {
+      "dangme": "flākuā",
+      "english": "cabbage palm tree"
+    },
+    {
+      "dangme": "flàákùa, flakwa",
+      "english": "cabbage tree"
+    },
+    {
+      "dangme": "klò",
+      "english": "camel's foot tree"
+    },
+    {
+      "dangme": "hã̄",
+      "english": "candlewood tree"
+    },
+    {
+      "dangme": "nyã̀bōa",
+      "english": "central frond of oil palm"
+    },
+    {
+      "dangme": "nyàbà",
+      "english": "coral tree"
+    },
+    {
+      "dangme": "mɛ̀mɛ́",
+      "english": "curry tree"
+    },
+    {
+      "dangme": "nyàbà",
+      "english": "fertility tree"
+    },
+    {
+      "dangme": "klò",
+      "english": "monkey bread tree"
+    },
+    {
+      "dangme": "agɔdá",
+      "english": "oil palm"
+    },
+    {
+      "dangme": "ngmàkà",
+      "english": "pagoda tree"
+    },
+    {
+      "dangme": "tã",
+      "english": "palmnut tree"
+    },
+    {
+      "dangme": "àkùadí",
+      "english": "physic nut tree"
+    },
+    {
+      "dangme": "duɔ",
+      "english": "poison tree"
+    },
+    {
+      "dangme": "àkũ̀dɛ̀ɛ́nē",
+      "english": "red-flowered silk cotton tree"
+    },
+    {
+      "dangme": "òtú",
+      "english": "scrambling shrub or small tree"
+    },
+    {
+      "dangme": "klésìa",
+      "english": "Senegal date palm"
+    },
+    {
+      "dangme": "nũ̄",
+      "english": "shi tree"
+    },
+    {
+      "dangme": "èmèré, èmèlé",
+      "english": "shinglewood tree"
+    },
+    {
+      "dangme": "dúdú!fó",
+      "english": "shrub or small tree"
+    },
+    {
+      "dangme": "flàákùa, flakwa",
+      "english": "soap tree"
+    },
+    {
+      "dangme": "Tso Mɔmɔhi",
+      "english": "Tree Flowers"
+    },
+    {
+      "dangme": "gbĺà",
+      "english": "tree fork"
+    },
+    {
+      "dangme": "agbitsa, àgblitsá",
+      "english": "garden eggs"
     }
   ],
   "REPTILES AND AMPHIBIANS": [
@@ -5425,6 +6605,178 @@
     {
       "dangme": "tsĩanā",
       "english": "Sharp-Nosed Grass Frog"
+    },
+    {
+      "dangme": "nyã̀ényɔ̃tsɛ̃",
+      "english": "African burrowing python"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "African side-necked turtle"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "African softshell turtle"
+    },
+    {
+      "dangme": "òglè",
+      "english": "African water snake"
+    },
+    {
+      "dangme": "kolué, alú, akokloto",
+      "english": "Aldabra giant tortoise"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "alligator snapping turtle"
+    },
+    {
+      "dangme": "tsĩanā, atsĩanā",
+      "english": "American toad"
+    },
+    {
+      "dangme": "aya, demi",
+      "english": "ball python"
+    },
+    {
+      "dangme": "òglè",
+      "english": "beauty snake"
+    },
+    {
+      "dangme": "nàngmɛ̀fĺɛ̃́",
+      "english": "black tree snake"
+    },
+    {
+      "dangme": "aya, demi",
+      "english": "blood python"
+    },
+    {
+      "dangme": "aya, demi",
+      "english": "Burmese python"
+    },
+    {
+      "dangme": "àgàmã̀",
+      "english": "chameleon"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "common box turtle"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "common snapping turtle"
+    },
+    {
+      "dangme": "tsĩanā, atsĩanā",
+      "english": "common toad"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "eastern snake-necked turtle"
+    },
+    {
+      "dangme": "tsĩanā, atsĩanā",
+      "english": "European toad"
+    },
+    {
+      "dangme": "nàngmɛ̀fĺɛ̃́",
+      "english": "file snake"
+    },
+    {
+      "dangme": "tsĩanā, atsĩanā",
+      "english": "fire-bellied toad"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "Florida softshell turtle"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "hawksbill sea turtle"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "leatherback sea turtle"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "loggerhead sea turtle"
+    },
+    {
+      "dangme": "tsĩanā, atsĩanā",
+      "english": "marine toad"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "mata mata turtle"
+    },
+    {
+      "dangme": "vé, mã́pãmĩ",
+      "english": "monitor lizard"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "mud turtle"
+    },
+    {
+      "dangme": "àkɔ́tɔ́ku",
+      "english": "nodding lizard"
+    },
+    {
+      "dangme": "aya, demi",
+      "english": "olive python"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "olive ridley sea turtle"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "painted turtle"
+    },
+    {
+      "dangme": "kolué, alú, akokloto",
+      "english": "red-footed tortoise"
+    },
+    {
+      "dangme": "aya, demi",
+      "english": "reticulated python"
+    },
+    {
+      "dangme": "nyã̄kā",
+      "english": "saltwater crocodile"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "side-necked turtle"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "snake-necked turtle"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "snapping turtle"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "softshell turtle"
+    },
+    {
+      "dangme": "kolué, alú, akokloto",
+      "english": "spider tortoise"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "stinkpot turtle"
+    },
+    {
+      "dangme": "hlāmĩ̄",
+      "english": "western painted turtle"
+    },
+    {
+      "dangme": "aya, demi",
+      "english": "woma python"
     }
   ]
 }
