@@ -7,8 +7,8 @@ Read this first, then the repo-root `AGENTS.md` (§1 is the live state contract)
 
 | Item | State |
 |---|---|
-| Local branch | `chore/handoff-toolkit`, commit `5973e9c`, pushed to origin |
-| PR | **#31 open**, `chore/handoff-toolkit` → `main`, mergeable. Last observed CI: 11 checks success, 1 still in progress. **Next agent: check #31, wait for green, squash-merge, delete the branch.** |
+| Local branch | `chore/handoff-toolkit`, pushed to origin. Verify the true head with `git ls-remote --heads origin chore/handoff-toolkit` — the GitHub PR API lagged behind the push during this session. |
+| PR | **#31 open**, `chore/handoff-toolkit` → `main`, mergeable. Last observed CI: 11 checks success, `CodeRabbit` check pending (not a required check; branch protection is off). **Next agent: check #31, confirm the head, squash-merge, delete the branch.** |
 | `main` head | `e0f2693` (PR #30), 13 checks success + 1 skipped |
 | `production` branch | `61a823f` — gates the live legacy Vercel app; intentionally behind `main` |
 | Live surfaces | all healthy; `scripts/phase9/verify.ps1` passes 6/6 |
