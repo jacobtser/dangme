@@ -8,7 +8,8 @@ Last updated: 2026-11-25
 |---|---|---|---|---|
 | Local | http://localhost:3200 | http://localhost:8000 | Neon `dev` branch, database `dangme` | working |
 | Staging | Vercel project `dangme-web` | Render `dangme-api-staging` | Neon `dev` branch, database `dangme_staging` | provisioned 2026-11-25 |
-| Production | not created | not created | Neon `main` is **reserved for another app**; a dedicated project/branch is required | pending |
+| Real-user (legacy, live) | Vercel `dangme-kanelo` | Render `dangme-legacy-api` | Neon `main` branch, database `dangme_legacy` | live 2026-11-24; email blocked |
+| Production (new stack) | not created | not created | Neon `main` is **reserved for another app**; a dedicated project/branch is required | pending |
 
 ### Staging details
 
@@ -23,6 +24,19 @@ Last updated: 2026-11-25
 | Vercel production branch | `main`; production deploys from `main` after PR #16 |
 | Web env | `API_URL=https://dangme-api-staging.onrender.com` |
 | Redis | Render Key Value `dangme-redis-dev` exists, but staging API runs `REDIS_URL=""` (Celery eager) until a paid background worker is approved |
+
+### Real-user legacy details
+
+| Item | Value |
+|---|---|
+| Render service | `dangme-legacy-api` · `srv-dc31v1rl550s73cina4g` · free · Virginia |
+| Render API URL | https://dangme-legacy-api.onrender.com |
+| Deploy policy | branch `main`, auto-deploy **off** (set 2026-11-25); manual deploy after approval |
+| Docker | context repo root, file `deploy/legacy-api/Dockerfile`, health check `/health` |
+| Vercel project | `dangme-kanelo` · `prj_bzpCDHsJzi0D3PDqtfksZajfq1iE` · root `bot3tts/bot11-web` |
+| Vercel production branch | `main` (production deployment `cf64310`, confirmed 2026-11-25) |
+| Database | Neon `main` branch, database `dangme_legacy`, role `dangme_app` |
+| Known blocker | Render free blocks outbound SMTP; email handled by Gmail API once OAuth env is set |
 
 ### API environment variables
 
@@ -45,8 +59,12 @@ Secrets are set in the Render/Vercel dashboards, never in the repo.
 3. Tag `vX.Y.Z` when the release is accepted.
 
 Current state: PR #16 squash-merged to `main` as `cf64310`; `main` CI/CodeQL/Secret scan are green.
-Branch protection and the CodeRabbit app are not yet enabled (PO/admin decision). Render
-`dangme-api-staging` and `dangme-legacy-api` now track `main`; the Vercel web app deploys from `main`.
+Branch protection and the CodeRabbit app are not yet enabled (PO/admin decision). Vercel production
+deployments come from `main` for both `dangme-web` and the legacy `dangme-kanelo` app (confirmed
+2026-11-25). Render `dangme-api-staging` tracks `main` with auto-deploy, which is appropriate for
+staging. `dangme-legacy-api` serves real learners, so its auto-deploy was **disabled 2026-11-25**:
+it still deploys from `main` but only on a manual, approved trigger, in line with the production
+approval policy.
 
 ## Migrations
 
