@@ -1,0 +1,51 @@
+language: en-US
+
+reviews:
+  profile: assertive
+  request_changes_workflow: true
+  high_level_summary: true
+  high_level_summary_placeholder: "@coderabbitai summary"
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+    ignore_title_keywords:
+      - "WIP"
+      - "DO NOT MERGE"
+  path_filters:
+    - "!**/node_modules/**"
+    - "!**/.next/**"
+    - "!**/.venv/**"
+    - "!**/pnpm-lock.yaml"
+    - "!**/uv.lock"
+    - "!packages/api-client/src/schema.d.ts"
+    - "!packages/api-client/openapi.json"
+    - "!bot3tts/**"
+    - "!bot3tts/bot11-web/**"
+    - "!**/*.min.*"
+  path_instructions:
+    - path: "apps/api/**"
+      instructions: |
+        FastAPI is the system of record. Enforce: Pydantic at the boundary, SQLAlchemy 2 models +
+        Alembic only, long work in Celery (never inline), idempotency key + retry policy + audit_log
+        for every external integration, no PII/secrets in logs, UUIDv7 ids, timestamptz columns.
+    - path: "apps/web/**"
+      instructions: |
+        Next.js is the web client + BFF. The browser must never call FastAPI, the database, or Google
+        Sheets directly. Validate at the boundary with Zod. Never hardcode copy: use next-intl and
+        messages/*.json. Never invent Dangme text; ada.json only gets PO-approved strings.
+    - path: "bot3tts/**"
+      instructions: |
+        Frozen legacy app (strangler pattern). Do not propose changes here; flag PRs that modify it.
+    - path: "platform-ops/**"
+      instructions: |
+        Planning and operations docs. Do not allow secrets, keys, passwords, or real PII in any file.
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  opt_out: false

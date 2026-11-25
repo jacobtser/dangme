@@ -33,6 +33,7 @@ same `Idempotency-Key` returns the same job.
 | Working mode | **Agent builds and runs commands itself** (replaces the BRIEF's "PO runs every command" gate loop). Still: confirm before destructive or outward-facing actions (deploys, prod DB, pushes). |
 | Backend migration | **Strangler**: new stack in `apps/`, `bot3tts/` frozen and kept running until parity, then retired. Do not modify `bot3tts/`. |
 | Language | Target **Dangme (ISO 639-3 `ada`)**, Latin script. UI locales **`en` + `ada`**. Never invent Dangme text — `messages/ada.json` gets only PO-approved strings; missing keys fall back to English. |
+| Users | **Multi-user product** (PO, 2026-11-25): more than one person will use it. Accounts, sign-up/sign-in, and per-user data isolation are foundation requirements — never assume a single shared user or shared data. |
 | Local DB | Neon `dev` branch (no Docker on this laptop). **Never** point local or tests at Neon `main` — it is the Vercel production branch and holds another app's tables (`orders`, `submissions`, `knowledge_*`). |
 | First pass scope | Foundation only; features come from the PO's list. |
 
