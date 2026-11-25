@@ -11,7 +11,7 @@ legacy app (`bot3tts/`), which stays running until parity.
 
 | Component | Model | Notes |
 |---|---|---|
-| Translation | MarianMT, bidirectional checkpoint | local `checkpoints/best`; requires transformers 4.x |
+| Translation | MarianMT, en2dag only (swapped 2026-11-24; backup `checkpoints/best_backup_20261124`) | local `checkpoints/best`; requires transformers 4.x; licences in `DATA_AND_MODEL_NOTICES.md` |
 | Rules | `MODEL TRAINER.json` | 12,930 pairs loaded locally |
 | TTS | legacy engines | see `bot3tts/` |
 
