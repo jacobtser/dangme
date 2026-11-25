@@ -17,10 +17,10 @@ Last updated: 2026-11-25
 | Render service | `dangme-api-staging` · `srv-dc332te7bikc73btigc0` · free · Virginia |
 | Render API URL | https://dangme-api-staging.onrender.com |
 | Render dashboard | https://dashboard.render.com/web/srv-dc332te7bikc73btigc0 |
-| Render branch | `feat/foundation`, auto-deploy on commit |
+| Render branch | `main`, auto-deploy on commit |
 | Docker | context `apps/api`, file `apps/api/Dockerfile`, health check `/health` |
 | Vercel project | `dangme-web` · `prj_gKUc6UYgbQVuOiXDp4WYdxWPfout` · root `apps/web` |
-| Vercel production branch | `main` (staging is currently a manual production-target deploy from `feat/foundation`) |
+| Vercel production branch | `main`; production deploys from `main` after PR #16 |
 | Web env | `API_URL=https://dangme-api-staging.onrender.com` |
 | Redis | Render Key Value `dangme-redis-dev` exists, but staging API runs `REDIS_URL=""` (Celery eager) until a paid background worker is approved |
 
@@ -44,9 +44,9 @@ Secrets are set in the Render/Vercel dashboards, never in the repo.
    merged branch.
 3. Tag `vX.Y.Z` when the release is accepted.
 
-Current state: PR #16 is green and mergeable; branch protection and the CodeRabbit app are not yet
-enabled (they need a PO/admin decision). Merging PR #16 will deploy the web app to production from
-`main` (Vercel production branch); the staging API keeps tracking `feat/foundation`.
+Current state: PR #16 squash-merged to `main` as `cf64310`; `main` CI/CodeQL/Secret scan are green.
+Branch protection and the CodeRabbit app are not yet enabled (PO/admin decision). Render
+`dangme-api-staging` and `dangme-legacy-api` now track `main`; the Vercel web app deploys from `main`.
 
 ## Migrations
 
