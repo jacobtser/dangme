@@ -110,4 +110,7 @@ Never rewrite `main` history to roll back. Revert with a new commit so the audit
 - Runtime store today: Render env vars and Vercel env vars. Target: Doppler as source of truth.
 - Local handoff folder: `%USERPROFILE%\.secrets\dangme\` (never inside the repo).
 - Rotation: create the new value, update Render/Vercel, redeploy, verify, then revoke the old value.
+- Handoff tooling: `scripts/handoff/` contains `check.ps1` (PRESENT/MISSING only) and dry-run-first
+  `apply-gmail.ps1`, `apply-clerk.ps1`, `apply-sentry.ps1`. Add `-Apply` to write values; no script
+  prints a secret. See `scripts/handoff/README.md`.
 - The repo must stay clean: `gitleaks` runs on every push and fails on a detected secret.

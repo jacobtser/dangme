@@ -1,0 +1,118 @@
+# SESSION_HANDOFF.md — takeover brief (2026-11-25)
+
+Read this first, then the repo-root `AGENTS.md` (§1 is the live state contract), then
+`platform-ops/PRODUCTION_RUNBOOK.md` and `platform-ops/DEPLOYMENT.md`.
+
+## 1. Where we stopped
+
+| Item | State |
+|---|---|
+| Local branch | `chore/handoff-toolkit`, pushed to origin. Verify the true head with `git ls-remote --heads origin chore/handoff-toolkit` — the GitHub PR API lagged behind the push during this session. |
+| PR | **#31 open**, `chore/handoff-toolkit` → `main`, mergeable. Last observed CI: 11 checks success, `CodeRabbit` check pending (not a required check; branch protection is off). **Next agent: check #31, confirm the head, squash-merge, delete the branch.** |
+| `main` head | `e0f2693` (PR #30), 13 checks success + 1 skipped |
+| `production` branch | `61a823f` — gates the live legacy Vercel app; intentionally behind `main` |
+| Live surfaces | all healthy; `scripts/phase9/verify.ps1` passes 6/6 |
+| Secrets | none handed over yet. `%USERPROFILE%\.secrets\dangme\` exists but is **empty**. No fake values remain anywhere. |
+| Repo cleanliness | PR #31 changes are committed/pushed; no uncommitted work in the workspace |
+
+## 2. Work completed in this session
+
+1. **Legacy deploy gate closed.** Vercel `dangme-kanelo` production branch changed from `main` to
+   `production` (undocumented `PATCH https://vercel.com/api/v9/projects/{id}/branch`, body
+   `{"branch":"production"}`). Verified via `GET https://vercel.com/api/v9/projects/{id}`:
+   `link.productionBranch=production`. Recent `main` pushes produced no production deployment on
+   `dangme-kanelo` (still `61a823f`); `dangme-web` deploys from `main` (now `e0f2693`).
+2. **Dependabot queue cleared.** Closed 8 PRs touching frozen `bot3tts/` (#10, #12, #14, #20–24);
+   merged #17, #18, #19, #25, #27; closed #26 (`@types/node` 26 ahead of Node 22) and #28
+   (TypeScript 7 fails `web (lint, typecheck, unit, build)`). Requested `@dependabot rebase` on the
+   ones that went dirty; merged them after rebase. **0 open PRs** before PR #31.
+3. **`.github/dependabot.yml`** scoped to npm root, uv `apps/api`, and root github-actions.
+   `bot3tts` ecosystems removed.
+4. **Android APK workflow** `Build Android APK (v1.3)` (workflow id `428406935`) disabled manually
+   (`state=disabled_manually`). Re-enable:
+   `PUT /repos/jacobtser/dangme/actions/workflows/428406935/enable`.
+5. **Stale branches deleted** locally and remotely: `feat/foundation`, `docs/post-merge-state`,
+   `chore/repo-hygiene`, and 11 stale Dependabot/merged branches. Before PR #31, remote had only
+   `main`, `production`, and the pre-existing user branch `feat/picture-nouns-from-translator` —
+   **do not touch that branch**. PR #31 adds its own `chore/handoff-toolkit` branch.
+6. **Docs added/updated**: `platform-ops/PRODUCTION_RUNBOOK.md` (release, rollback, incident,
+   production bring-up), `scripts/phase9/verify.ps1` (staging + legacy live smoke), and `AGENTS.md`
+   §1/§4/§7/§8 truth-ups.
+7. **PR #31 (this branch)**: `scripts/handoff/` — `check.ps1` (PRESENT/MISSING only) and dry-run-first
+   `apply-gmail.ps1`, `apply-clerk.ps1`, `apply-sentry.ps1` + `lib.ps1` + `README.md`. No script
+   prints a secret; errors report HTTP status only. All scripts parse; all dry runs tested with
+   dummy files that were then deleted.
+
+## 3. Verified facts (do not re-derive)
+
+- Staging API: https://dangme-api-staging.onrender.com — `/health` `status=ok`, `/health/db`
+  `pgvector=true`, idempotent `/jobs/ping` succeeds. Render service `srv-dc332te7bikc73btigc0`,
+  free, Virginia, `autoDeploy=yes`, currently live at `e0f2693`.
+- Staging web: https://dangme-web.vercel.app — project `prj_gKUc6UYgbQVuOiXDp4WYdxWPfout`,
+  production branch `main`, live at `e0f2693`. Env key: `API_URL`.
+- Legacy API: https://dangme-legacy-api.onrender.com — `srv-dc31v1rl550s73cina4g`, free,
+  `autoDeploy=no`, live at `f152e48`. `/health` returns `status=healthy` (not `ok`).
+- Legacy web: https://dangme-kanelo.vercel.app — project `prj_bzpCDHsJzi0D3PDqtfksZajfq1iE`,
+  production branch `production`, live at `61a823f`. Env key: `FLASK_ORIGIN`.
+- Vercel team: `team_42CKrpiBHsZdgDvcGdPRSCMx`. Vercel CLI token at
+  `%APPDATA%\com.vercel.cli\Data\auth.json` (never print it). `vercel whoami` → `jacobtser`.
+- Render API key is the **user** env var `RENDER_API_KEY` (never print it).
+- GitHub token: `git credential fill`; scopes `gist, repo, workflow`. `gh` CLI is installed but not
+  logged in. GitHub API via `Invoke-RestMethod`/`Invoke-WebRequest` works; use
+  `-ContentType 'application/json'` for POST/PATCH/PUT.
+- Missing local tools: `pg_dump`, `psql`, `neonctl`, `wrangler`, `doppler`, `sentry-cli`.
+- `bot3tts/` is frozen. Never modify it. Legacy DB `dangme_legacy` is on Neon `main`, shared with
+  another app; never point local or tests there.
+
+## 4. What the PO still must do (human-only)
+
+Full click-by-click steps were given in chat; condensed here.
+
+| Priority | Item | Handoff signal |
+|---|---|---|
+| P0 | Clerk app + keys → `clerk_publishable_key.txt`, `clerk_secret_key.txt` | `Clerk keys ready` |
+| P0 | Gmail API OAuth Desktop client, consent screen published, run `scripts/gmail_oauth.py` | `Gmail consent done` |
+| P0 | Neon API key → `neon_api_key.txt` (or console branch creation) | `Neon key ready` |
+| P0 | GitHub admin: branch protection on `main` (0 approvals while sole admin), CodeRabbit install, secret-scanning decision, environments `staging`/`production` | `GitHub admin done` |
+| P1 | Sentry DSNs → `sentry_api_dsn.txt`, `sentry_web_dsn.txt` | `Sentry ready` |
+| P1 | Cloudflare R2 bucket + token → `r2_staging.json` | `R2 ready` |
+| P1 | Render billing upgrade for a real Celery worker | `Render paid` |
+| P1 | Doppler project/configs/tokens → `doppler_stg.token`, `doppler_prd.token` | `Doppler ready` |
+| P1 | Fill `<<FILL: …>>` values in `platform-ops/OWNER_INPUTS.md` | `inputs updated` |
+| P2 | Domain, production infra approval, Google Sheets service account + specs, translation review | per item |
+
+All handoff files go in `%USERPROFILE%\.secrets\dangme\`, one value per line, never in chat or git.
+
+## 5. Exact next actions for the takeover agent
+
+1. **Finish PR #31** — poll check-runs for head `5973e9c`; if all green, squash-merge, then delete
+   `chore/handoff-toolkit` locally/remotely. If any check failed, fix on that branch. Do not merge
+   with a red check.
+2. **After merge** — confirm `main` checks green, Render staging deployed the merge commit, and
+   `dangme-kanelo` did **not** produce a production deployment (gate still working). Run
+   `powershell -ExecutionPolicy Bypass -File scripts\phase9\verify.ps1`.
+3. **If PO says "Clerk keys ready"** — run `scripts\handoff\apply-clerk.ps1` (dry run), then `-Apply`;
+   then implement Clerk auth on the new stack (read `apps/web/node_modules/next/dist/docs/` first:
+   Next 16 uses `src/proxy.ts`, not `middleware.ts`). Add `@clerk/nextjs`, protect BFF routes,
+   verify Clerk JWTs in FastAPI, add a `users` table keyed by Clerk `sub`, add ownership columns,
+   and prove two accounts cannot read each other's data. Do not invent Dangme strings.
+4. **If PO says "Gmail consent done"** — run `apply-gmail.ps1` dry run + `-Apply`, then ask PO to
+   approve a manual Render deploy of `dangme-legacy-api`; test register → email → sign-in.
+5. **If PO says "Neon key ready"** — create Neon branch `staging` from `dev`, repoint staging DB;
+   create branch `legacy` from `main`, **list and confirm** the foreign tables (`orders`,
+   `submissions`, `knowledge_*`) before dropping them inside that branch only; repoint legacy DB in
+   an approved maintenance window. Never modify Neon `main`.
+6. **If PO says "Sentry ready"** — run `apply-sentry.ps1` dry run + `-Apply`, redeploy, fire a test
+   error, confirm no PII.
+7. **Port legacy features one by one** only after the above: translation → TTS → games → orature.
+   PO must review Dangme output; the agent must not judge correctness.
+
+## 6. Hard constraints
+
+- Confirm before destructive or outward-facing actions (deploys, prod DB, pushes). The PO granted
+  "agent builds and runs commands itself", but approval still applies to production/live actions.
+- Multi-user is a foundation requirement: never assume a single shared user or data.
+- No secrets/PII in files, logs, commits, or chat. `gitleaks` runs on every push.
+- OpenAPI is the contract; regenerate `packages/api-client` after any API change.
+- Long work belongs in Celery with a `jobs` row and idempotency key.
+- Keep `AGENTS.md` §1 and §8 true in every change.
