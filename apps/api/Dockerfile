@@ -22,6 +22,8 @@ RUN useradd --create-home --uid 10001 appuser \
     && chown -R appuser:appuser /app
 USER appuser
 
+ENV PATH="/app/.venv/bin:$PATH"
+
 EXPOSE 8000
 
 # Render injects PORT; local docker uses 8000.
