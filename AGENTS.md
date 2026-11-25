@@ -134,6 +134,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-25 — Added `platform-ops/SESSION_HANDOFF.md`: takeover brief with the live state, verified facts, PO handoff list, and exact next actions for the next agent.
 - 2026-11-25 — Added `scripts/handoff/` (check + dry-run-first Gmail/Clerk/Sentry env appliers; value-free output) so PO key files become one command. Created the empty `%USERPROFILE%\.secrets\dangme\` folder. Deleted the 11 stale remote Dependabot/merged branches; only `main`, `production` and the existing `feat/picture-nouns-from-translator` remain.
 - 2026-11-25 — Gated the live learner app: created branch `production` (`61a823f`), set Vercel `dangme-kanelo` production branch to `production` so `main` pushes deploy previews only; added `platform-ops/PRODUCTION_RUNBOOK.md` (release, rollback, incident, production bring-up) and `scripts/phase9/verify.ps1` (staging + legacy smoke).
 - 2026-11-25 — Scoped Dependabot to the new stack (removed `bot3tts` pip/npm ecosystems), closed its 8 frozen-legacy PRs, merged #17/#25, closed #26 (@types/node 26) and #28 (TypeScript 7, red web build), disabled the failing legacy Android APK workflow, deleted `feat/foundation` and `docs/post-merge-state`.
