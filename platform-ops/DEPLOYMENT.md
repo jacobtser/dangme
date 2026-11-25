@@ -8,7 +8,8 @@ Last updated: 2026-11-25
 |---|---|---|---|---|
 | Local | http://localhost:3200 | http://localhost:8000 | Neon `dev` branch, database `dangme` | working |
 | Staging | Vercel project `dangme-web` | Render `dangme-api-staging` | Neon `dev` branch, database `dangme_staging` | provisioned 2026-11-25 |
-| Production | not created | not created | Neon `main` is **reserved for another app**; a dedicated project/branch is required | pending |
+| Real-user (legacy, live) | Vercel `dangme-kanelo` | Render `dangme-legacy-api` | Neon `main` branch, database `dangme_legacy` | live 2026-11-24; email blocked; shared DB branch and web deploy gate are open gaps (below) |
+| Production (new stack) | not created | not created | Neon `main` is **reserved for another app**; a dedicated project/branch is required | pending |
 
 ### Staging details
 
@@ -17,12 +18,25 @@ Last updated: 2026-11-25
 | Render service | `dangme-api-staging` · `srv-dc332te7bikc73btigc0` · free · Virginia |
 | Render API URL | https://dangme-api-staging.onrender.com |
 | Render dashboard | https://dashboard.render.com/web/srv-dc332te7bikc73btigc0 |
-| Render branch | `feat/foundation`, auto-deploy on commit |
+| Render branch | `main`, auto-deploy on commit |
 | Docker | context `apps/api`, file `apps/api/Dockerfile`, health check `/health` |
 | Vercel project | `dangme-web` · `prj_gKUc6UYgbQVuOiXDp4WYdxWPfout` · root `apps/web` |
-| Vercel production branch | `main` (staging is currently a manual production-target deploy from `feat/foundation`) |
+| Vercel production branch | `main`; production deploys from `main` after PR #16 |
 | Web env | `API_URL=https://dangme-api-staging.onrender.com` |
 | Redis | Render Key Value `dangme-redis-dev` exists, but staging API runs `REDIS_URL=""` (Celery eager) until a paid background worker is approved |
+
+### Real-user legacy details
+
+| Item | Value |
+|---|---|
+| Render service | `dangme-legacy-api` · `srv-dc31v1rl550s73cina4g` · free · Virginia |
+| Render API URL | https://dangme-legacy-api.onrender.com |
+| Deploy policy | branch `main`, auto-deploy **off** (set 2026-11-25); manual deploy after approval |
+| Docker | context repo root, file `deploy/legacy-api/Dockerfile`, health check `/health` |
+| Vercel project | `dangme-kanelo` · `prj_bzpCDHsJzi0D3PDqtfksZajfq1iE` · root `bot3tts/bot11-web` |
+| Vercel production branch | `main` (production deployment `cf64310`, confirmed 2026-11-25) |
+| Database | Neon `main` branch, database `dangme_legacy`, role `dangme_app` |
+| Known blocker | Render free blocks outbound SMTP; email handled by Gmail API once OAuth env is set |
 
 ### API environment variables
 
@@ -44,9 +58,24 @@ Secrets are set in the Render/Vercel dashboards, never in the repo.
    merged branch.
 3. Tag `vX.Y.Z` when the release is accepted.
 
-Current state: PR #16 is green and mergeable; branch protection and the CodeRabbit app are not yet
-enabled (they need a PO/admin decision). Merging PR #16 will deploy the web app to production from
-`main` (Vercel production branch); the staging API keeps tracking `feat/foundation`.
+Current state: PR #16 squash-merged to `main` as `cf64310`; `main` CI/CodeQL/Secret scan are green.
+Branch protection and the CodeRabbit app are not yet enabled (PO/admin decision). Vercel production
+deployments come from `main` for both `dangme-web` and the legacy `dangme-kanelo` app (confirmed
+2026-11-25). Render `dangme-api-staging` tracks `main` with auto-deploy, which is appropriate for
+staging. `dangme-legacy-api` serves real learners, so its auto-deploy was **disabled 2026-11-25**:
+it still deploys from `main` but only on a manual, approved trigger, in line with the production
+approval policy.
+
+## Open deployment gaps (recorded 2026-11-25)
+
+| Gap | Current state | Required action |
+|---|---|---|
+| Legacy database shares Neon `main` | Database `dangme_legacy` (used by the live legacy app) is on the Neon `main` branch, which also hosts another app's databases. Isolation is by database name, not by branch. | Create a dedicated Neon branch or project for the legacy app and migrate with a dump/restore in a maintenance window. PO approval required; do not migrate during a normal deploy. |
+| Legacy web has no manual production gate | Vercel `dangme-kanelo` promotes every push to `main` to production automatically. | Either disable Git production deploys for this project and promote deployments manually, or record a PO-approved exception with the approver and reason. |
+| Legacy API deploy gate | Auto-deploy disabled 2026-11-25; branch `main`, manual deploy only. | No action; deploy manually after approval. |
+
+These gaps predate PR #29 and are not introduced by the docs update. Until resolved, do not describe the
+legacy environment as compliant with the production approval policy.
 
 ## Migrations
 

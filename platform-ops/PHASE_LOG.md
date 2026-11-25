@@ -12,7 +12,7 @@ The agent updates this file after every gate. The PO only types "approved" in ch
 | 5 | AI/ML/NLP | — | — | — | — | — | — | Blocked on C8/C9/commercial/budget |
 | 6 | Review + security | — | — | — | ✅ configs verified in CI | ✅ PR #16: CodeQL, Secret scan, commits, build | — | Branch protection/GitHub secret scanning/CodeRabbit install need PO; legacy Android APK workflow fails on `main` (pre-existing) |
 | 7 | Integrations | — | — | — | — | — | — | Blocked on sheet URLs/tabs/headers |
-| 8 | Deployment | — | PO 2026-11-25 | agent ran | ✅ staging live (API + web + DB) | ✅ `scripts/phase8/verify.ps1` | ✅ `scripts/phase8/rollback.ps1` | Production, custom domain, worker, auth pending |
+| 8 | Deployment | — | PO 2026-11-25 | agent ran | ✅ staging live (API + web + DB); PR #16 merged | ✅ `scripts/phase8/verify.ps1` | ✅ `scripts/phase8/rollback.ps1` | Production, custom domain, worker, auth pending; Render staging/legacy track `main` |
 | 9 | Verification | — | — | — | — | — | — | Partial: staging smoke + restore drill pending |
 
 ## Deliverables tracker
@@ -41,3 +41,4 @@ The agent updates this file after every gate. The PO only types "approved" in ch
 2026-11-25 · 8 · production web `https://dangme-web.vercel.app/en` + BFF ping · "Online (staging, v0.1.0)", job succeeded · as expected · pass
 2026-11-25 · 6 · PR #16 checks: `api`, `web`, `e2e`, `commits`, legacy `backend`/`frontend`, CodeQL, Secret scan · all success on `cf65898` · as expected · pass
 2026-11-25 · 2 · `scripts/phase2/verify.ps1` on `dangme_staging` · revision `14c1594ceb95`, pgvector 0.8.7 · as expected · pass
+2026-11-25 · 8 · PR #16 squash-merge + `main` push · `main` CI, CodeQL, Secret scan green; web/legacy/API 200 · as expected · pass

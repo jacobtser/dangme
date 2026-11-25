@@ -9,7 +9,7 @@ Last updated: 2026-11-25
 | URL | https://github.com/jacobtser/dangme |
 | Visibility | private |
 | Default branch | `main` |
-| Working branch | `feat/foundation` (PR #16 open, CI green, mergeable) |
+| Working branch | `main` (PR #16 squash-merged as `cf64310`); `feat/foundation` retained until the Vercel legacy link is confirmed |
 | Squash merge | required by policy |
 
 ## Rules to enforce (admin UI / API)
@@ -34,8 +34,10 @@ Last updated: 2026-11-25
 - CodeRabbit is configured but the GitHub App must be installed through the GitHub UI by the PO.
 - The legacy `Build Android APK (v1.3)` workflow fails on `main` and every branch (pre-existing;
   not part of PR #16).
-- CI runs on PRs and pushes to `main`; PR #16 is green for `api`, `web`, `e2e`, `commits`, legacy
-  `backend`/`frontend`, CodeQL, and Secret scan.
+- CI runs on PRs and pushes to `main`; PR #16 merged green and `main` is green for `api`, `web`,
+  `e2e`, `commits`, legacy `backend`/`frontend`, CodeQL, and Secret scan.
+- Render `dangme-api-staging` and `dangme-legacy-api` now track `main`; their live deploys are
+  tree-identical to `cf64310`.
 
 ## Secrets
 
