@@ -97,6 +97,7 @@ Legacy SPA rebuild: `cd bot3tts/bot11-web && npx next build --no-lint` (lint is 
 | After any API change | `cd apps/api && uv run python -m scripts.export_openapi` then `pnpm api:client` (CI fails if these drift) |
 | API checks | `cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy app && uv run pytest -q` |
 | Web checks | `pnpm --filter @dangme/web lint && pnpm -r typecheck && pnpm --filter @dangme/web test && pnpm --filter @dangme/web build` |
+| PO secrets → staging | `powershell -ExecutionPolicy Bypass -File scripts\handoff\check.ps1`, then `apply-gmail.ps1` / `apply-clerk.ps1` / `apply-sentry.ps1` in `scripts\handoff\` (dry run by default; add `-Apply` to write; see `scripts\handoff\README.md`) |
 
 Env files: `apps/api/.env` and `apps/web/.env.local` (gitignored; templates in `.env.example`).
 Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/` before writing web code.
@@ -125,6 +126,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - **Staging DB** shares the Neon `dev` branch; create a dedicated Neon branch/project.
 - **Legacy DB** `dangme_legacy` sits on the Neon `main` branch shared with another app; migrate to a dedicated branch/project (PO approval, maintenance window).
 - **Legacy web deploy gate** ✅ resolved 2026-11-25: Vercel `dangme-kanelo` production branch is `production`, so `main` pushes are previews only. `dangme-legacy-api` auto-deploy is off; release steps in `platform-ops/PRODUCTION_RUNBOOK.md`.
+- **Handoff toolkit** ready in `scripts/handoff/` (readiness check + dry-run-first Gmail/Clerk/Sentry appliers); waiting for files in `%USERPROFILE%\.secrets\dangme\`. No value is ever printed.
 - **Dependabot** scoped to the new stack 2026-11-25; `bot3tts/` ecosystems removed and its 8 open PRs closed. Legacy Android APK workflow disabled manually.
 - Real outbound email (Gmail OAuth client from PO; legacy live sign-up still blocked).
 - PO to review translation quality (agent must not judge Dangme correctness). Local test accounts `tester*` exist in legacy SQLite.
@@ -132,6 +134,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-25 — Added `scripts/handoff/` (check + dry-run-first Gmail/Clerk/Sentry env appliers; value-free output) so PO key files become one command. Created the empty `%USERPROFILE%\.secrets\dangme\` folder. Deleted the 11 stale remote Dependabot/merged branches; only `main`, `production` and the existing `feat/picture-nouns-from-translator` remain.
 - 2026-11-25 — Gated the live learner app: created branch `production` (`61a823f`), set Vercel `dangme-kanelo` production branch to `production` so `main` pushes deploy previews only; added `platform-ops/PRODUCTION_RUNBOOK.md` (release, rollback, incident, production bring-up) and `scripts/phase9/verify.ps1` (staging + legacy smoke).
 - 2026-11-25 — Scoped Dependabot to the new stack (removed `bot3tts` pip/npm ecosystems), closed its 8 frozen-legacy PRs, merged #17/#25, closed #26 (@types/node 26) and #28 (TypeScript 7, red web build), disabled the failing legacy Android APK workflow, deleted `feat/foundation` and `docs/post-merge-state`.
 - 2026-11-25 — Disabled auto-deploy on `dangme-legacy-api` (live learner app) so `main` merges need a manual approved deploy; confirmed Vercel `dangme-kanelo` production deploys from `main`.
