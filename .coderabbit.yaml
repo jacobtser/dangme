@@ -1,19 +1,33 @@
-# CodeRabbit config — policy from platform-ops/AGENTS.md §7 and SCALE_PLAN.md §3.
+# CodeRabbit config — policy from AGENTS.md and platform-ops/AGENTS.md §7.
 # Takes effect once the CodeRabbit GitHub App is installed on this repo.
 language: en-US
+
 reviews:
   profile: assertive
   request_changes_workflow: true
   high_level_summary: true
+  high_level_summary_placeholder: "@coderabbitai summary"
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
   auto_review:
     enabled: true
+    auto_incremental_review: true
     drafts: false
+    ignore_title_keywords:
+      - "WIP"
+      - "DO NOT MERGE"
   path_filters:
+    - "!**/node_modules/**"
+    - "!**/.next/**"
+    - "!**/.venv/**"
+    - "!**/pnpm-lock.yaml"
+    - "!**/uv.lock"
     - "!**/package-lock.json"
     - "!**/*.lock"
-    - "!**/.next/**"
-    - "!**/node_modules/**"
-    - "!**/*.min.js"
+    - "!packages/api-client/src/schema.d.ts"
+    - "!packages/api-client/openapi.json"
+    - "!**/*.min.*"
     - "!**/public/keyboard/suggestions*.json"
     - "!**/native-keyboard/android/**/assets/**"
     - "!**/static/game_images/**"
@@ -22,6 +36,20 @@ reviews:
     - "!**/*.wav"
     - "!**/*.pt"
   path_instructions:
+    - path: "apps/api/**"
+      instructions: |
+        FastAPI is the system of record. Enforce: Pydantic at the boundary, SQLAlchemy 2 models +
+        Alembic only, long work in Celery (never inline), idempotency key + retry policy + audit_log
+        for every external integration, no PII/secrets in logs, UUIDv7 ids, timestamptz columns.
+    - path: "apps/web/**"
+      instructions: |
+        Next.js is the web client + BFF. The browser must never call FastAPI, the database, or Google
+        Sheets directly. Validate at the boundary with Zod. Never hardcode copy: use next-intl and
+        messages/*.json. Never invent Dangme text; ada.json only gets PO-approved strings.
+    - path: "bot3tts/**"
+      instructions: |
+        Frozen legacy app (strangler pattern). Do not propose refactors or new features here; flag
+        PRs that modify it. When it is changed, enforce the rules below.
     - path: "bot3tts/**/*.py"
       instructions: >-
         Flag: secrets or PII in code or logs; SQL built from strings; state kept on local disk
@@ -35,5 +63,12 @@ reviews:
         localized, and use of runtime = 'edge'.
     - path: ".github/workflows/**"
       instructions: Flag unpinned third-party actions and over-broad permissions.
+    - path: "platform-ops/**"
+      instructions: |
+        Planning and operations docs. Do not allow secrets, keys, passwords, or real PII in any file.
+
 chat:
   auto_reply: true
+
+knowledge_base:
+  opt_out: false

@@ -1,0 +1,141 @@
+# AGENTS.md — Dangme platform (read first, every session)
+
+Shared contract for every AI agent (Claude Code, Codex, Cursor, Aider…). **Keep §1 "Current state"
+true**: any agent that changes the setup, makes a decision, or finishes a task updates §1 and the
+change log (§8) in the same change. Stale context here is a bug.
+
+## 1. Current state — last updated 2026-11-25
+
+**Phase:** new-stack **staging is deployed** (FastAPI on Render + Next.js on Vercel + Neon
+`dangme_staging`). Production is not created. Auth (Clerk), Sentry, R2, Doppler, Google Sheets,
+and Gmail OAuth still need PO credentials/inputs. The PO can also use the **whole system on
+localhost** (§4a).
+**Next:** unblock the credential items below, then port legacy features one by one.
+
+| Area | Status |
+|---|---|
+| `apps/api` FastAPI + SQLAlchemy 2 + Alembic + Celery | ✅ local + **staging** https://dangme-api-staging.onrender.com (Render `dangme-api-staging`, `srv-dc332te7bikc73btigc0`, free, Docker `apps/api/Dockerfile`); `/health`, `/health/db` (pgvector true), idempotent `/jobs/ping` verified live |
+| `apps/web` Next.js 16 + next-intl (en, ada) + TanStack Query + Zod | ✅ local + **staging** Vercel project `dangme-web` (`prj_gKUc6UYgbQVuOiXDp4WYdxWPfout`, root `apps/web`); shows "Online (staging, v0.1.0)"; default local port **3200** |
+| `packages/api-client` typed client generated from OpenAPI | ✅ |
+| Database: Neon project `calm-king-65599689`, branch **`dev`** (`br-misty-wildflower-b7hvhszp`), databases **`dangme`** (local) + **`dangme_staging`** (staging), pgvector on | ✅ migration `14c1594ceb95` (jobs, audit_log) applied to both |
+| CI `.github/workflows/ci.yml` (legacy Flask + bot11-web build, plus api, web, E2E, commitlint) | merged into PR #16; first run pending after the merge push |
+| Redis / real Celery worker | ✅ Render Key Value **`dangme-redis-dev`** (`red-dc30ufl6e07s738eukg0`, free, virginia). External access is IP-allow-listed to this laptop's public IP (129.122.56.193) — if the IP changes, update the allow-list in Render. `REDIS_URL` (rediss://) lives in `apps/api/.env`. Worker: `celery … worker --pool=solo` (Windows) |
+| **Real-user deploy — LIVE 2026-11-24 (email blocked)** | Learner app **https://dangme-kanelo.vercel.app** (Vercel project `dangme-kanelo` / `prj_bzpCDHsJzi0D3PDqtfksZajfq1iE`, root `bot3tts/bot11-web`, build `next build --no-lint`, Vercel Authentication OFF so the public can open it, env `FLASK_ORIGIN`). Backend **https://dangme-legacy-api.onrender.com** (Render `srv-dc31v1rl550s73cina4g`, free, virginia, Docker `deploy/legacy-api/Dockerfile`, auto-deploys branch `feat/foundation`). DB: Neon `main` branch, database `dangme_legacy`, role `dangme_app`. Verified live: CSRF, login, rules-only translation, leaderboard. **Email does NOT work: Render free plan blocks outbound SMTP (25/465/587)** → sign-up hangs ~120 s then the account exists unconfirmed. PO chose **Gmail API** (free): `deploy/legacy-api/wsgi.py` (gunicorn entry) swaps `app.mail.send` for `gmail_mailer.GmailApiMailer` (HTTPS, retries, logs only message ids). Docker context is now the repo root (root `.dockerignore` sends only `bot3tts/` + `deploy/legacy-api/`). **Waiting on PO:** Google Cloud OAuth client (Desktop app, consent screen published 'In production') → run `scripts/gmail_oauth.py <client_secret.json>` → writes `.secrets/gmail_oauth.json` (gitignored) → set Render env `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`. Test account `livetest63662` exists in prod DB (confirmed by agent via SQL for testing) |
+| New-stack staging deploy | ✅ API + web live 2026-11-25. **Missing:** Clerk auth, Sentry DSN, R2, Doppler, paid Celery worker (Render workers are paid-only, so staging runs eager), production env, own Neon branch for staging |
+| CI / review / security | ✅ PR #16 green: `api`, `web`, `e2e`, `commits`, legacy `backend`/`frontend`, CodeQL (v4 SARIF artifact), Secret scan. `dependabot.yml`, `.coderabbit.yaml`, PR template, commitlint, `SECURITY.md` in place. ❌ branch protection, GitHub secret scanning/push protection, CodeRabbit app install need GitHub admin; legacy Android APK workflow fails on `main` (pre-existing) |
+| `bot3tts/` legacy Flask app + `bot11-web` SPA | code untouched; fully working locally via `scripts/dev-all.ps1`. Local-only, gitignored runtime files: `.venv` (Py 3.12), `.env`, SQLite `instance/site.db`, `MODEL TRAINER.json` (copy of tracked `data/MODEL_TRAINER.json`; rules load 12,930 pairs), `checkpoints/best/` (bidirectional MarianMT, copied from `Desktop/TESTING/bot3tts/checkpoints/best`). Features not yet ported |
+| Sign-in | only in the legacy app (register → confirmation email → sign in, verified end to end 2026-11-24). New stack has **no auth yet** (Clerk planned) — multi-user is a foundation requirement, so Clerk keys are a top blocker |
+
+Verified end to end (2026-11-24 local; 2026-11-25 staging): browser → Next BFF → FastAPI → Celery
+task → Neon → `succeeded`; same `Idempotency-Key` returns the same job. Staging API also passes
+`/health/db` with pgvector.
+
+## 2. PO decisions in force (2026-11-24)
+| Decision | Value |
+|---|---|
+| Working mode | **Agent builds and runs commands itself** (replaces the BRIEF's "PO runs every command" gate loop). Still: confirm before destructive or outward-facing actions (deploys, prod DB, pushes). |
+| Backend migration | **Strangler**: new stack in `apps/`, `bot3tts/` frozen and kept running until parity, then retired. Do not modify `bot3tts/`. |
+| Language | Target **Dangme (ISO 639-3 `ada`)**, Latin script. UI locales **`en` + `ada`**. Never invent Dangme text — `messages/ada.json` gets only PO-approved strings; missing keys fall back to English. |
+| Users | **Multi-user product** (PO, 2026-11-25): more than one person will use it. Accounts, sign-up/sign-in, and per-user data isolation are foundation requirements — never assume a single shared user or shared data. |
+| Local DB | Neon `dev` branch (no Docker on this laptop). **Never** point local or tests at Neon `main` — it is the Vercel production branch and holds another app's tables (`orders`, `submissions`, `knowledge_*`). |
+| First pass scope | Foundation only; features come from the PO's list. |
+
+## 3. Layout
+```
+apps/api/        FastAPI service + Celery worker (Python 3.12, uv)
+  app/main.py            app, routers, Sentry init
+  app/core/config.py     settings from env / .env
+  app/db/                Base (UUIDv7 ids, timestamptz), session
+  app/models/            SQLAlchemy models (import every model in __init__.py)
+  app/api/routes/        HTTP routes (set operation_id on every route — it names the TS client call)
+  app/worker/            Celery app + tasks
+  alembic/versions/      migrations (forward-only, reviewed)
+  scripts/export_openapi.py
+apps/web/        Next.js 16 app (pnpm)
+  src/app/[locale]/      pages (root layout lives here)
+  src/app/api/           BFF route handlers (browser -> these -> FastAPI)
+  src/proxy.ts           next-intl locale routing (Next 16 renamed middleware.ts -> proxy.ts)
+  src/i18n/              routing, request config, navigation
+  src/lib/api.ts         server-only API client
+  src/lib/schemas.ts     Zod boundary schemas
+  messages/              en.json, ada.json, glossary.csv (key,en,target,context,status)
+packages/api-client/     openapi.json (exported) + src/schema.d.ts (GENERATED) + wrapper
+bot3tts/         legacy Flask app + NMT model + games — frozen, reference only
+platform-ops/    original brief, stack, integration register, phase log (planning docs)
+```
+
+## 4a. Run the whole system on localhost
+`powershell -ExecutionPolicy Bypass -File scripts\dev-all.ps1` opens one window per server:
+
+| Part | URL | Notes |
+|---|---|---|
+| New web (hub) | http://localhost:3200 | home page links to every other part |
+| New API | http://localhost:8000/docs | interactive API docs |
+| Legacy learner app (bot11-web) | http://localhost:3100 | all current features; register + sign in here |
+| Legacy Flask (original UI + backend) | http://localhost:10000 | bound to 127.0.0.1 via `scripts/run_legacy_flask.py`; bot11-web proxies `/api`, `/auth`, `/tts`, `/orature`, `/confirm-email` here |
+| Celery worker | (window "dangme worker") | consumes jobs from Redis |
+| Mail catcher | (window "dangme mail") | SMTP 127.0.0.1:1025; prints confirmation/reset links; saves to `.dev-mail/` |
+
+Legacy gotchas (fixed by tooling outside `bot3tts/` — keep these fixes):
+- **transformers must stay 4.x** in `bot3tts/.venv` (`scripts/legacy-constraints.txt`). With 5.x the checkpoint's shared embedding is not tied → embeddings/lm_head load RANDOM → garbage translations.
+- `scripts/run_legacy_flask.py` must be the entry point (not `app.py`): binds 127.0.0.1, sets cwd for `MODEL TRAINER.json`, UTF-8 console (Dangme chars crash cp1252 print), imports transformers on the main thread, and hands routes' loaded model to `TranslationService` so the first `/api/translate` isn't >30 s (SPA proxy timeout → 500).
+- Legacy `.env` mail settings point at the catcher (`MAIL_SERVER=127.0.0.1`, `MAIL_PORT=1025`, `MAIL_USE_TLS=false`, `PUBLIC_APP_URL=http://localhost:3100`). For real email, set SMTP credentials (or Resend) instead.
+- Recreate the legacy env: `uv venv bot3tts/.venv --python 3.12` then `uv pip install --python bot3tts/.venv -r bot3tts/requirements.txt -c scripts/legacy-constraints.txt --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match`.
+
+Port **3000 is reserved** for another app on this laptop (kept alive by the "Bless Books Phone Tunnel" scheduled task). PO said leave it.
+Legacy SPA rebuild: `cd bot3tts/bot11-web && npx next build --no-lint` (lint is skipped because the repo-root ESLint 9 / react-hooks v6 rules flag legacy code; do not fix by editing bot3tts).
+
+## 4. Commands (run from repo root unless noted)
+| Task | Command |
+|---|---|
+| Install JS deps | `pnpm install` (pnpm 12 via corepack; shim in `~/.local/bin`) |
+| Install Python deps | `cd apps/api && uv sync` |
+| Run API | `cd apps/api && uv run uvicorn app.main:app --reload --port 8000` |
+| Run web | `pnpm dev:web` → http://localhost:3200 (port 3000 is used by another local app) |
+| New migration | `cd apps/api && uv run alembic revision --autogenerate -m "<msg>"` then review the file |
+| Apply migrations | `cd apps/api && uv run alembic upgrade head` |
+| After any API change | `cd apps/api && uv run python -m scripts.export_openapi` then `pnpm api:client` (CI fails if these drift) |
+| API checks | `cd apps/api && uv run ruff check . && uv run ruff format --check . && uv run mypy app && uv run pytest -q` |
+| Web checks | `pnpm --filter @dangme/web lint && pnpm -r typecheck && pnpm --filter @dangme/web test && pnpm --filter @dangme/web build` |
+
+Env files: `apps/api/.env` and `apps/web/.env.local` (gitignored; templates in `.env.example`).
+Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/` before writing web code.
+
+## 5. Architecture rules (from platform-ops/BRIEF.md — enforce)
+- Next.js = web client + BFF. FastAPI = system of record for business logic and AI.
+- Browser never touches the DB, FastAPI directly, or Google Sheets. Browser → Next route handler / Server Component → FastAPI.
+- OpenAPI is the contract; the TS client is generated, never hand-written.
+- Zod at the browser boundary, Pydantic inside the API.
+- Long work (TTS, translation, ingestion, exports, sheet sync) runs as Celery tasks with a `jobs` row, never inline in a request.
+- Every external integration: idempotency key + retry policy (`RETRY_POLICY`) + `audit_log` row.
+- One schema source: SQLAlchemy models + Alembic. snake_case, UUIDv7 ids, timestamptz. Embeddings store model + version.
+- Files go to R2 via signed URLs (not proxied through the API).
+- No PII or secrets in logs, code, or commits.
+- Approved stack is in `platform-ops/STACK.md`; don't add or swap tools without PO approval.
+
+## 6. Git
+- `main` stays releasable. Short-lived branches, Conventional Commits, squash merge.
+- Remote: `https://github.com/jacobtser/dangme`. Commit/push only when the PO asks.
+
+## 7. Open items / known gaps
+- **Clerk keys** (multi-user auth is required; nothing on the new stack is authenticated yet).
+- **Sentry DSN**, **R2 credentials**, **Doppler token** — none configured.
+- **GitHub admin**: PR/branch protection, secret scanning, CodeRabbit install (agent has push only).
+- **Render paid worker**: background workers require a paid plan; staging runs Celery eagerly.
+- **Staging DB** shares the Neon `dev` branch; create a dedicated Neon branch/project.
+- Real outbound email (Gmail OAuth client from PO; legacy live sign-up still blocked).
+- PO to review translation quality (agent must not judge Dangme correctness). Local test accounts `tester*` exist in legacy SQLite.
+- Still open in `platform-ops/OWNER_INPUTS.md`: commercial/non-commercial, budget, region, Sheets, team/owners.
+- Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
+
+## 8. Change log (newest first — append one line per change)
+- 2026-11-25 — Fixed `scripts/phase2/verify.ps1` to tolerate Alembic's stderr; verified staging DB revision `14c1594ceb95` + pgvector 0.8.7.
+- 2026-11-25 — PR #16 CI green on `cf65898` (new + legacy jobs, CodeQL, secret scan); PR mergeable. Legacy "Build Android APK" workflow fails on `main` too — pre-existing, outside this PR.
+- 2026-11-25 — Merged `origin/main` into `feat/foundation` (PR #16) preserving main's picture-game assets, root Android workflow, secret scan, and docs; CI now runs legacy `backend`/`frontend` plus new `api`/`web`/`e2e`/`commits`; CodeQL uses main's hardened v4 SARIF-artifact workflow; Dependabot covers npm/uv and the legacy pip/npm trees.
+- 2026-11-25 — New-stack staging LIVE: Render `dangme-api-staging` + Vercel `dangme-web` + Neon `dangme_staging`; Dockerfile, health/job checks. Added CodeQL, Dependabot, CodeRabbit, PR template, commitlint, Playwright E2E, SECURITY.md and ops docs. Recorded multi-user as a foundation requirement. Blocked: Clerk, Sentry, R2, Doppler, GitHub admin, paid worker, Gmail OAuth.
+- 2026-11-24 — Gmail API mail adapter deployed (inactive until GMAIL_* env is set).
+- 2026-11-24 — Legacy app LIVE on Vercel + Render free + Neon. Found Render free blocks SMTP → confirmation email cannot be sent; awaiting PO choice.
+- 2026-11-24 — Started real-user deploy of legacy app: Neon `dangme_legacy` + role `dangme_app`, production Dockerfile; waiting on PO for Render/Vercel GitHub access + Gmail app password.
+- 2026-11-24 — Fixed local limitations: restored MarianMT checkpoint + rules file, pinned transformers<5 (weights were loading random), model warm-up/shared instance, Flask bound to 127.0.0.1, local mail catcher (register/confirm/sign-in verified), Render Redis + real Celery worker (verified).
+- 2026-11-24 — Whole system runnable on localhost: legacy bot3tts env set up (no code changes), `scripts/dev-all.ps1`, "Full system" links panel on the new home page.
+- 2026-11-24 — Foundation built: Neon dev branch + `dangme` DB, `apps/api`, `apps/web`, `packages/api-client`, CI, this file.

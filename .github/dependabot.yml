@@ -1,24 +1,49 @@
 version: 2
-updates:
-  - package-ecosystem: pip
-    directory: /bot3tts
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      python-minor-patch:
-        update-types: [minor, patch]
 
-  - package-ecosystem: npm
-    directory: /bot3tts/bot11-web
+updates:
+  # New stack (apps/ + packages/).
+  - package-ecosystem: "npm"
+    directory: "/"
     schedule:
-      interval: weekly
+      interval: "weekly"
     open-pull-requests-limit: 5
     groups:
       npm-minor-patch:
-        update-types: [minor, patch]
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
 
-  - package-ecosystem: github-actions
-    directory: /
+  - package-ecosystem: "uv"
+    directory: "/apps/api"
     schedule:
-      interval: monthly
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      python-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # Legacy bot3tts: retained from main until the strangler retires it.
+  # The code itself is frozen; do not add new dependencies there.
+  - package-ecosystem: "pip"
+    directory: "/bot3tts"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      python-minor-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/bot3tts/bot11-web"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5

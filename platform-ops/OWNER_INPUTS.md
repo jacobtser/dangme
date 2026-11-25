@@ -12,27 +12,37 @@ Find every unanswered item:
 
 ---
 
+## 0. Working-mode override (PO, 2026-11-24)
+The PO instructed the agent to **set up the frameworks and architecture itself** instead of the
+BRIEF's "PO runs every command / approve each phase" loop. The agent now builds in `apps/` and
+`packages/` and runs commands directly. `bot3tts/` stays frozen (strangler). Local DB = Neon `dev`
+branch (no Docker). Current state is tracked in the repo-root `AGENTS.md`.
+
+**Multi-user decision (PO, 2026-11-25):** more than one person will use the platform. Accounts,
+sign-up/sign-in, and per-user data isolation are foundation requirements. Clerk is the planned
+provider; keys are the current blocker.
+
 ## 1. Blocking decisions (Phase 0)
 | Key | Your answer | Options / notes |
 |---|---|---|
-| BACKEND_MIGRATION | `<<FILL: BACKEND_MIGRATION>>` | `strangler` (default: Flask frozen, FastAPI built beside it) / `rewrite` / `keep-flask` (requires stack change) |
-| FLASK_FREEZE_RULE_STAYS | `<<FILL: FLASK_FREEZE_RULE_STAYS>>` | `yes` / `no` — the README rule "original backend never modified" |
+| BACKEND_MIGRATION | `strangler` (2026-11-24) | `strangler` (default: Flask frozen, FastAPI built beside it) / `rewrite` / `keep-flask` (requires stack change) |
+| FLASK_FREEZE_RULE_STAYS | `yes` (2026-11-24) | `yes` / `no` — the README rule "original backend never modified" |
 | GITHUB_PAGES_SITE | `<<FILL: GITHUB_PAGES_SITE>>` | `keep-static-only` / `retire` |
 
 ## 2. Language (never inferred — you must state it)
 | Key | Your answer | Notes |
 |---|---|---|
-| TARGET_LANGUAGES | `<<FILL: TARGET_LANGUAGES>>` | e.g. language name + ISO 639-3 code |
+| TARGET_LANGUAGES | `Dangme (ada)` (2026-11-24) | e.g. language name + ISO 639-3 code |
 | LANGUAGE_VARIANT | `<<FILL: LANGUAGE_VARIANT>>` | dialect / regional variant |
-| SCRIPT_ORTHOGRAPHY | `<<FILL: SCRIPT_ORTHOGRAPHY>>` | script, orthography standard, tone-mark policy |
-| UI_LOCALES | `<<FILL: UI_LOCALES>>` | locales the interface ships in (e.g. `en`, …) |
+| SCRIPT_ORTHOGRAPHY | `Latin script; existing app orthography` (2026-11-24) | script, orthography standard, tone-mark policy |
+| UI_LOCALES | `en`, `ada` (2026-11-24) | locales the interface ships in (e.g. `en`, …) |
 | STRING_APPROVER | `<<FILL: STRING_APPROVER>>` | who approves every translated string (default: PO) |
 
 ## 3. GitHub
 | Key | Your answer | Notes |
 |---|---|---|
-| GITHUB_REPO_URL | `<<FILL: GITHUB_REPO_URL>>` | none configured locally yet |
-| GITHUB_OWNER | `<<FILL: GITHUB_OWNER>>` | user or org |
+| GITHUB_REPO_URL | `https://github.com/jacobtser/dangme` | none configured locally yet |
+| GITHUB_OWNER | `jacobtser` (user) | user or org |
 | GITHUB_VISIBILITY | `<<FILL: GITHUB_VISIBILITY>>` | `private` / `public` — affects CodeQL, secret scanning, CodeRabbit, SonarQube cost |
 
 Paste into chat (not here): output of `git ls-files | head -200` and the contents of `.github/workflows/*.yml`.

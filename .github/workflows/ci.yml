@@ -14,8 +14,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  api:
+    name: api (lint, typecheck, unit, contract)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      ENVIRONMENT: test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: typecheck
+        run: uv run mypy app
+      - name: unit
+        run: uv run pytest -q
+      - name: OpenAPI contract is up to date
+        run: |
+          uv run python -m scripts.export_openapi
+          git diff --exit-code -- ../../packages/api-client/openapi.json
+
   backend:
-    name: Flask tests
+    name: Flask tests (legacy bot3tts)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -44,8 +69,32 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: pytest -q
 
+  web:
+    name: web (lint, typecheck, unit, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: generated API client is up to date
+        run: |
+          pnpm api:client
+          git diff --exit-code -- packages/api-client/src/schema.d.ts
+      - name: lint
+        run: pnpm --filter @dangme/web lint
+      - name: typecheck
+        run: pnpm -r typecheck
+      - name: unit
+        run: pnpm --filter @dangme/web test
+      - name: build
+        run: pnpm --filter @dangme/web build
+
   frontend:
-    name: Next.js build
+    name: Next.js build (legacy bot11-web)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -70,3 +119,35 @@ jobs:
 
       - name: Dependency audit
         run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    name: web (E2E smoke)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: pnpm --filter @dangme/web test:e2e
+
+  commits:
+    name: commits (conventional)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: commitlint
+        run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}

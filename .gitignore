@@ -3,3 +3,27 @@
 .env.*
 !.env.example
 *githubtoken*
+.mcp.json
+
+# Node / Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+
+# Python
+.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Legacy runtime files (local only)
+bot3tts/MODEL TRAINER.json
+bot3tts/site.db*
+.dev-mail/
+.secrets/

@@ -1,0 +1,77 @@
+# DEPLOYMENT.md — environments, releases, rollback
+
+Last updated: 2026-11-25
+
+## Environments
+
+| Environment | Web | API | Database | Status |
+|---|---|---|---|---|
+| Local | http://localhost:3200 | http://localhost:8000 | Neon `dev` branch, database `dangme` | working |
+| Staging | Vercel project `dangme-web` | Render `dangme-api-staging` | Neon `dev` branch, database `dangme_staging` | provisioned 2026-11-25 |
+| Production | not created | not created | Neon `main` is **reserved for another app**; a dedicated project/branch is required | pending |
+
+### Staging details
+
+| Item | Value |
+|---|---|
+| Render service | `dangme-api-staging` · `srv-dc332te7bikc73btigc0` · free · Virginia |
+| Render API URL | https://dangme-api-staging.onrender.com |
+| Render dashboard | https://dashboard.render.com/web/srv-dc332te7bikc73btigc0 |
+| Render branch | `feat/foundation`, auto-deploy on commit |
+| Docker | context `apps/api`, file `apps/api/Dockerfile`, health check `/health` |
+| Vercel project | `dangme-web` · `prj_gKUc6UYgbQVuOiXDp4WYdxWPfout` · root `apps/web` |
+| Vercel production branch | `main` (staging is currently a manual production-target deploy from `feat/foundation`) |
+| Web env | `API_URL=https://dangme-api-staging.onrender.com` |
+| Redis | Render Key Value `dangme-redis-dev` exists, but staging API runs `REDIS_URL=""` (Celery eager) until a paid background worker is approved |
+
+### API environment variables
+
+| Key | Staging value |
+|---|---|
+| `ENVIRONMENT` | `staging` |
+| `DATABASE_URL` | Neon `dangme_staging` (`postgresql+psycopg://…?sslmode=require`) |
+| `REDIS_URL` | empty (eager Celery) |
+| `CORS_ORIGINS` | the Vercel web origins |
+| `SENTRY_DSN` | empty until the PO provides a DSN |
+
+Secrets are set in the Render/Vercel dashboards, never in the repo.
+
+## Release flow (target)
+
+1. PR into `main`; CI (`api`, `web`, `e2e`, `commits`, legacy `backend`/`frontend`), CodeQL, and
+   Secret scan must pass.
+2. Squash merge. Vercel deploys the web app from `main`; Render deploys the API service tracking the
+   merged branch.
+3. Tag `vX.Y.Z` when the release is accepted.
+
+Current state: PR #16 is green and mergeable; branch protection and the CodeRabbit app are not yet
+enabled (they need a PO/admin decision). Merging PR #16 will deploy the web app to production from
+`main` (Vercel production branch); the staging API keeps tracking `feat/foundation`.
+
+## Migrations
+
+Free Render services have no pre-deploy command, so migrations are explicit:
+
+```powershell
+cd apps/api
+$env:DATABASE_URL = "<staging url>"
+uv run alembic upgrade head
+```
+
+Rules: forward-only, reviewed, run **after** a backup and **before** the new API instance.
+
+## Rollback
+
+| Layer | Action |
+|---|---|
+| Render API | Dashboard → Events → previous deploy → **Redeploy** |
+| Vercel web | Deployments → previous successful production deployment → **Promote to Production** |
+| Database | forward-fix with a new migration; restore only from a Neon backup/PITR after approval |
+
+## Known limits
+
+- Render free web services sleep and cold-start in ~30–60 s.
+- Render background workers require a paid plan, so staging runs Celery eagerly.
+- Staging and local share the Neon `dev` branch (separate databases). Move staging to its own Neon
+  branch before real-user testing.
+- No custom domain yet.
