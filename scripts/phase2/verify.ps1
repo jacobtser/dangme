@@ -8,8 +8,13 @@ try {
   if (-not $env:DATABASE_URL) { throw "Set DATABASE_URL for the target database first." }
 
   Write-Host "Alembic current revision"
-  $current = uv run alembic current 2>&1 | Out-String
+  # Alembic logs to stderr; capture stdout only so it cannot become a NativeCommandError.
+  $ErrorActionPreference = "Continue"
+  $current = uv run alembic current | Out-String
+  $alembicExit = $LASTEXITCODE
+  $ErrorActionPreference = "Stop"
   Write-Host $current
+  if ($alembicExit -ne 0) { throw "alembic current failed (exit $alembicExit)." }
   if ($current -notmatch $ExpectedRevision) { throw "Expected revision $ExpectedRevision is not applied." }
 
   Write-Host "pgvector extension"

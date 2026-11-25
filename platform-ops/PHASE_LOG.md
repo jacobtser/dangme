@@ -40,3 +40,4 @@ The agent updates this file after every gate. The PO only types "approved" in ch
 2026-11-25 · 8 · `scripts/phase8/verify.ps1` · API staging, pgvector, idempotent job, web 200 · as expected · pass
 2026-11-25 · 8 · production web `https://dangme-web.vercel.app/en` + BFF ping · "Online (staging, v0.1.0)", job succeeded · as expected · pass
 2026-11-25 · 6 · PR #16 checks: `api`, `web`, `e2e`, `commits`, legacy `backend`/`frontend`, CodeQL, Secret scan · all success on `cf65898` · as expected · pass
+2026-11-25 · 2 · `scripts/phase2/verify.ps1` on `dangme_staging` · revision `14c1594ceb95`, pgvector 0.8.7 · as expected · pass
