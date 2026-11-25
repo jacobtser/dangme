@@ -18,6 +18,10 @@ BRIEF's "PO runs every command / approve each phase" loop. The agent now builds 
 `packages/` and runs commands directly. `bot3tts/` stays frozen (strangler). Local DB = Neon `dev`
 branch (no Docker). Current state is tracked in the repo-root `AGENTS.md`.
 
+**Multi-user decision (PO, 2026-11-25):** more than one person will use the platform. Accounts,
+sign-up/sign-in, and per-user data isolation are foundation requirements. Clerk is the planned
+provider; keys are the current blocker.
+
 ## 1. Blocking decisions (Phase 0)
 | Key | Your answer | Options / notes |
 |---|---|---|

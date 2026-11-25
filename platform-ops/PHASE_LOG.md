@@ -6,29 +6,29 @@ The agent updates this file after every gate. The PO only types "approved" in ch
 |---|---|---|---|---|---|---|---|---|
 | 0 | Stack + integration register | n/a | implicit (PO: "set everything up", 2026-11-24) | n/a | n/a | n/a | n/a | STACK.md, INTEGRATION_REGISTER.md drafted 2026-11-23 |
 | 1 | Local baseline | — | — | — | — | — | — | |
-| 2 | Database + cache | — | PO 2026-11-24 | agent ran | ✅ Neon dev + pgvector + Alembic | — | — | Redis not yet; Docker not installed |
-| 3 | Frontend | — | PO 2026-11-24 | agent ran | ✅ lint/typecheck/unit/build | — | — | Next 16, next-intl, TanStack Query, Zod. Storybook/Playwright/shadcn not yet |
-| 4 | Backend + workers | — | PO 2026-11-24 | agent ran | ✅ health + job round trip | — | — | FastAPI, SQLAlchemy 2, Alembic, Celery (eager locally) |
-| 5 | AI/ML/NLP | — | — | — | — | — | — | |
-| 6 | Review + security | — | — | — | — | — | — | |
-| 7 | Integrations | — | — | — | — | — | — | |
-| 8 | Deployment | — | — | — | — | — | — | |
-| 9 | Verification | — | — | — | — | — | — | |
+| 2 | Database + cache | — | PO 2026-11-24 | agent ran | ✅ Neon dev + pgvector + Alembic; staging DB created 2026-11-25 | ✅ `scripts/phase2/verify.ps1` | — | Redis dev exists; staging runs eager until a paid worker |
+| 3 | Frontend | — | PO 2026-11-24 | agent ran | ✅ lint/typecheck/unit/build + Playwright E2E | ✅ E2E in CI | — | Next 16, next-intl, TanStack Query, Zod, Playwright. Storybook/shadcn pending UI work |
+| 4 | Backend + workers | — | PO 2026-11-24 | agent ran | ✅ health + job round trip (local + staging) | ✅ phase8 verify | — | FastAPI, SQLAlchemy 2, Alembic, Celery (eager: no paid worker) |
+| 5 | AI/ML/NLP | — | — | — | — | — | — | Blocked on C8/C9/commercial/budget |
+| 6 | Review + security | — | — | — | ⚠️ configs written | — | — | CodeQL, Dependabot, CodeRabbit config, PR template, commitlint, SECURITY.md. Branch protection/secret scanning/CodeRabbit install need GitHub admin |
+| 7 | Integrations | — | — | — | — | — | — | Blocked on sheet URLs/tabs/headers |
+| 8 | Deployment | — | PO 2026-11-25 | agent ran | ✅ staging live (API + web + DB) | ✅ `scripts/phase8/verify.ps1` | ✅ `scripts/phase8/rollback.ps1` | Production, custom domain, worker, auth pending |
+| 9 | Verification | — | — | — | — | — | — | Partial: staging smoke + restore drill pending |
 
 ## Deliverables tracker
 | Deliverable | Phase created | Status |
 |---|---|---|
-| STACK.md | 0 | draft |
-| INTEGRATION_REGISTER.md | 0 | draft |
-| SETUP.md | 1 | — |
-| DATABASE.md | 2 | — |
-| LOCALIZATION.md | 3 | — |
-| AI_PIPELINE.md | 5 | — |
-| CODE_REVIEW.md, SECURITY.md, GITHUB.md | 6 | — |
-| GOOGLE_SHEETS.md | 7 | — |
-| DEPLOYMENT.md | 8 | — |
-| artifacts/ (.coderabbit.yaml, docker-compose.yml, CI workflow, .env.example) | 2–8 | — |
-| scripts/phaseN/verify + rollback | each phase | — |
+| STACK.md | 0 | draft (PO approval pending) |
+| INTEGRATION_REGISTER.md | 0 | draft (PO approval pending) |
+| SETUP.md | 1 | ✅ written 2026-11-25 |
+| DATABASE.md | 2 | ✅ written 2026-11-25 |
+| LOCALIZATION.md | 3 | ✅ written 2026-11-25 |
+| AI_PIPELINE.md | 5 | ✅ written (status: not started) |
+| CODE_REVIEW.md, SECURITY.md, GITHUB.md | 6 | ✅ written 2026-11-25 |
+| GOOGLE_SHEETS.md | 7 | ✅ written (status: not started) |
+| DEPLOYMENT.md | 8 | ✅ written 2026-11-25 |
+| artifacts/ (.coderabbit.yaml, CI workflow, codeql, dependabot) | 6–8 | ✅ in repo; `.env.example` unchanged |
+| scripts/phaseN/verify + rollback | 2, 8 | ✅ phase 2 verify; phase 8 verify + rollback; others pending |
 
 ## Verified output log
 (Agent appends: date · phase · command · expected · observed · pass/fail)
@@ -36,3 +36,6 @@ The agent updates this file after every gate. The PO only types "approved" in ch
 2026-11-24 · 4 · `GET /health/db` · status ok, pgvector true · as expected · pass
 2026-11-24 · 4 · `POST /jobs/ping` twice, same Idempotency-Key · one job, succeeded · as expected · pass
 2026-11-24 · 3 · `pnpm build` + `GET :3200/en` · page shows "Online (local, v0.1.0)" · as expected · pass
+2026-11-25 · 3 · `pnpm --filter @dangme/web test:e2e` (Chromium) · 2 tests pass · as expected · pass
+2026-11-25 · 8 · `scripts/phase8/verify.ps1` · API staging, pgvector, idempotent job, web 200 · as expected · pass
+2026-11-25 · 8 · production web `https://dangme-web.vercel.app/en` + BFF ping · "Online (staging, v0.1.0)", job succeeded · as expected · pass

@@ -4,28 +4,31 @@ Shared contract for every AI agent (Claude Code, Codex, Cursor, Aider…). **Kee
 true**: any agent that changes the setup, makes a decision, or finishes a task updates §1 and the
 change log (§8) in the same change. Stale context here is a bug.
 
-## 1. Current state — last updated 2026-11-24
+## 1. Current state — last updated 2026-11-25
 
-**Phase:** new architecture foundation is built and verified locally. Nothing is deployed yet.
-Foundation committed on branch `feat/foundation` (pushed; no PR yet).
-The PO can use the **whole system on localhost**: new stack + legacy `bot3tts` side by side (§4a).
-**Next:** the PO lists the improvements/features to add; agent builds them on the new stack.
+**Phase:** new-stack **staging is deployed** (FastAPI on Render + Next.js on Vercel + Neon
+`dangme_staging`). Production is not created. Auth (Clerk), Sentry, R2, Doppler, Google Sheets,
+and Gmail OAuth still need PO credentials/inputs. The PO can also use the **whole system on
+localhost** (§4a).
+**Next:** unblock the credential items below, then port legacy features one by one.
 
 | Area | Status |
 |---|---|
-| `apps/api` FastAPI + SQLAlchemy 2 + Alembic + Celery | ✅ running locally; `/health`, `/health/db`, `/jobs/ping`, `/jobs/{id}` |
-| `apps/web` Next.js 16 + next-intl (en, ada) + TanStack Query + Zod | ✅ builds; BFF route `/api/jobs/ping`; default port **3200** |
+| `apps/api` FastAPI + SQLAlchemy 2 + Alembic + Celery | ✅ local + **staging** https://dangme-api-staging.onrender.com (Render `dangme-api-staging`, `srv-dc332te7bikc73btigc0`, free, Docker `apps/api/Dockerfile`); `/health`, `/health/db` (pgvector true), idempotent `/jobs/ping` verified live |
+| `apps/web` Next.js 16 + next-intl (en, ada) + TanStack Query + Zod | ✅ local + **staging** Vercel project `dangme-web` (`prj_gKUc6UYgbQVuOiXDp4WYdxWPfout`, root `apps/web`); shows "Online (staging, v0.1.0)"; default local port **3200** |
 | `packages/api-client` typed client generated from OpenAPI | ✅ |
-| Database: Neon project `calm-king-65599689`, branch **`dev`** (`br-misty-wildflower-b7hvhszp`), database **`dangme`**, pgvector on | ✅ migration `14c1594ceb95` (jobs, audit_log) applied |
-| CI `.github/workflows/ci.yml` (api + web jobs) | written, not yet run on GitHub |
+| Database: Neon project `calm-king-65599689`, branch **`dev`** (`br-misty-wildflower-b7hvhszp`), databases **`dangme`** (local) + **`dangme_staging`** (staging), pgvector on | ✅ migration `14c1594ceb95` (jobs, audit_log) applied to both |
+| CI `.github/workflows/ci.yml` (api, web, E2E, commitlint) | written, not yet run on GitHub (needs a PR or push to `main`) |
 | Redis / real Celery worker | ✅ Render Key Value **`dangme-redis-dev`** (`red-dc30ufl6e07s738eukg0`, free, virginia). External access is IP-allow-listed to this laptop's public IP (129.122.56.193) — if the IP changes, update the allow-list in Render. `REDIS_URL` (rediss://) lives in `apps/api/.env`. Worker: `celery … worker --pool=solo` (Windows) |
 | **Real-user deploy — LIVE 2026-11-24 (email blocked)** | Learner app **https://dangme-kanelo.vercel.app** (Vercel project `dangme-kanelo` / `prj_bzpCDHsJzi0D3PDqtfksZajfq1iE`, root `bot3tts/bot11-web`, build `next build --no-lint`, Vercel Authentication OFF so the public can open it, env `FLASK_ORIGIN`). Backend **https://dangme-legacy-api.onrender.com** (Render `srv-dc31v1rl550s73cina4g`, free, virginia, Docker `deploy/legacy-api/Dockerfile`, auto-deploys branch `feat/foundation`). DB: Neon `main` branch, database `dangme_legacy`, role `dangme_app`. Verified live: CSRF, login, rules-only translation, leaderboard. **Email does NOT work: Render free plan blocks outbound SMTP (25/465/587)** → sign-up hangs ~120 s then the account exists unconfirmed. PO chose **Gmail API** (free): `deploy/legacy-api/wsgi.py` (gunicorn entry) swaps `app.mail.send` for `gmail_mailer.GmailApiMailer` (HTTPS, retries, logs only message ids). Docker context is now the repo root (root `.dockerignore` sends only `bot3tts/` + `deploy/legacy-api/`). **Waiting on PO:** Google Cloud OAuth client (Desktop app, consent screen published 'In production') → run `scripts/gmail_oauth.py <client_secret.json>` → writes `.secrets/gmail_oauth.json` (gitignored) → set Render env `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`. Test account `livetest63662` exists in prod DB (confirmed by agent via SQL for testing) |
-| New-stack staging deploy, Sentry DSN, Clerk, R2, Doppler | ❌ not started (after the legacy deploy) |
+| New-stack staging deploy | ✅ API + web live 2026-11-25. **Missing:** Clerk auth, Sentry DSN, R2, Doppler, paid Celery worker (Render workers are paid-only, so staging runs eager), production env, own Neon branch for staging |
+| CI / review / security | ✅ `.github/workflows/ci.yml` (adds `commits` + Playwright `e2e`), `codeql.yml`, `dependabot.yml`, `.coderabbit.yaml`, PR template, commitlint, `SECURITY.md`. ❌ never run (no PR), branch protection + secret scanning + CodeRabbit install need GitHub admin |
 | `bot3tts/` legacy Flask app + `bot11-web` SPA | code untouched; fully working locally via `scripts/dev-all.ps1`. Local-only, gitignored runtime files: `.venv` (Py 3.12), `.env`, SQLite `instance/site.db`, `MODEL TRAINER.json` (copy of tracked `data/MODEL_TRAINER.json`; rules load 12,930 pairs), `checkpoints/best/` (bidirectional MarianMT, copied from `Desktop/TESTING/bot3tts/checkpoints/best`). Features not yet ported |
-| Sign-in | only in the legacy app (register → confirmation email → sign in, verified end to end 2026-11-24). Emails go to the local mail catcher. New stack has no auth yet (Clerk planned) |
+| Sign-in | only in the legacy app (register → confirmation email → sign in, verified end to end 2026-11-24). New stack has **no auth yet** (Clerk planned) — multi-user is a foundation requirement, so Clerk keys are a top blocker |
 
-Verified end to end (2026-11-24): browser → Next BFF → FastAPI → Celery task → Neon → `succeeded`;
-same `Idempotency-Key` returns the same job.
+Verified end to end (2026-11-24 local; 2026-11-25 staging): browser → Next BFF → FastAPI → Celery
+task → Neon → `succeeded`; same `Idempotency-Key` returns the same job. Staging API also passes
+`/health/db` with pgvector.
 
 ## 2. PO decisions in force (2026-11-24)
 | Decision | Value |
@@ -115,14 +118,18 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Remote: `https://github.com/jacobtser/dangme`. Commit/push only when the PO asks.
 
 ## 7. Open items / known gaps
-- Staging/production Redis (dev one exists). Real outbound email (SMTP creds or Resend key from PO).
+- **Clerk keys** (multi-user auth is required; nothing on the new stack is authenticated yet).
+- **Sentry DSN**, **R2 credentials**, **Doppler token** — none configured.
+- **GitHub admin**: PR/branch protection, secret scanning, CodeRabbit install (agent has push only).
+- **Render paid worker**: background workers require a paid plan; staging runs Celery eagerly.
+- **Staging DB** shares the Neon `dev` branch; create a dedicated Neon branch/project.
+- Real outbound email (Gmail OAuth client from PO; legacy live sign-up still blocked).
 - PO to review translation quality (agent must not judge Dangme correctness). Local test accounts `tester*` exist in legacy SQLite.
-- Deploy: Vercel (`apps/web`, env `API_URL`), Render (API + worker), Neon staging/prod databases.
-- Sentry DSN, Clerk auth, R2, Doppler not configured.
 - Still open in `platform-ops/OWNER_INPUTS.md`: commercial/non-commercial, budget, region, Sheets, team/owners.
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-25 — New-stack staging LIVE: Render `dangme-api-staging` + Vercel `dangme-web` + Neon `dangme_staging`; Dockerfile, health/job checks. Added CodeQL, Dependabot, CodeRabbit, PR template, commitlint, Playwright E2E, SECURITY.md and ops docs. Recorded multi-user as a foundation requirement. Blocked: Clerk, Sentry, R2, Doppler, GitHub admin, paid worker, Gmail OAuth.
 - 2026-11-24 — Gmail API mail adapter deployed (inactive until GMAIL_* env is set).
 - 2026-11-24 — Legacy app LIVE on Vercel + Render free + Neon. Found Render free blocks SMTP → confirmation email cannot be sent; awaiting PO choice.
 - 2026-11-24 — Started real-user deploy of legacy app: Neon `dangme_legacy` + role `dangme_app`, production Dockerfile; waiting on PO for Render/Vercel GitHub access + Gmail app password.
