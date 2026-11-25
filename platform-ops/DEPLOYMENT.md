@@ -38,12 +38,15 @@ Secrets are set in the Render/Vercel dashboards, never in the repo.
 
 ## Release flow (target)
 
-1. PR into `main`; CI (`api`, `web`, `e2e`, `commits`) and CodeQL must pass.
-2. Squash merge. Render `checksPass` / Vercel production deploy from `main`.
+1. PR into `main`; CI (`api`, `web`, `e2e`, `commits`, legacy `backend`/`frontend`), CodeQL, and
+   Secret scan must pass.
+2. Squash merge. Vercel deploys the web app from `main`; Render deploys the API service tracking the
+   merged branch.
 3. Tag `vX.Y.Z` when the release is accepted.
 
-Current state: branch protection, required checks, and the CodeRabbit app are not yet enabled
-(they need GitHub admin access). `main` is not auto-deployed yet.
+Current state: PR #16 is green and mergeable; branch protection and the CodeRabbit app are not yet
+enabled (they need a PO/admin decision). Merging PR #16 will deploy the web app to production from
+`main` (Vercel production branch); the staging API keeps tracking `feat/foundation`.
 
 ## Migrations
 

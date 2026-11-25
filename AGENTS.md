@@ -129,6 +129,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-25 — Fixed `scripts/phase2/verify.ps1` to tolerate Alembic's stderr; verified staging DB revision `14c1594ceb95` + pgvector 0.8.7.
 - 2026-11-25 — PR #16 CI green on `cf65898` (new + legacy jobs, CodeQL, secret scan); PR mergeable. Legacy "Build Android APK" workflow fails on `main` too — pre-existing, outside this PR.
 - 2026-11-25 — Merged `origin/main` into `feat/foundation` (PR #16) preserving main's picture-game assets, root Android workflow, secret scan, and docs; CI now runs legacy `backend`/`frontend` plus new `api`/`web`/`e2e`/`commits`; CodeQL uses main's hardened v4 SARIF-artifact workflow; Dependabot covers npm/uv and the legacy pip/npm trees.
 - 2026-11-25 — New-stack staging LIVE: Render `dangme-api-staging` + Vercel `dangme-web` + Neon `dangme_staging`; Dockerfile, health/job checks. Added CodeQL, Dependabot, CodeRabbit, PR template, commitlint, Playwright E2E, SECURITY.md and ops docs. Recorded multi-user as a foundation requirement. Blocked: Clerk, Sentry, R2, Doppler, GitHub admin, paid worker, Gmail OAuth.
