@@ -8,7 +8,7 @@ Last updated: 2026-11-25
 |---|---|---|---|---|
 | Local | http://localhost:3200 | http://localhost:8000 | Neon `dev` branch, database `dangme` | working |
 | Staging | Vercel project `dangme-web` | Render `dangme-api-staging` | Neon `dev` branch, database `dangme_staging` | provisioned 2026-11-25 |
-| Real-user (legacy, live) | Vercel `dangme-kanelo` | Render `dangme-legacy-api` | Neon `main` branch, database `dangme_legacy` | live 2026-11-24; email blocked |
+| Real-user (legacy, live) | Vercel `dangme-kanelo` | Render `dangme-legacy-api` | Neon `main` branch, database `dangme_legacy` | live 2026-11-24; email blocked; shared DB branch and web deploy gate are open gaps (below) |
 | Production (new stack) | not created | not created | Neon `main` is **reserved for another app**; a dedicated project/branch is required | pending |
 
 ### Staging details
@@ -65,6 +65,17 @@ deployments come from `main` for both `dangme-web` and the legacy `dangme-kanelo
 staging. `dangme-legacy-api` serves real learners, so its auto-deploy was **disabled 2026-11-25**:
 it still deploys from `main` but only on a manual, approved trigger, in line with the production
 approval policy.
+
+## Open deployment gaps (recorded 2026-11-25)
+
+| Gap | Current state | Required action |
+|---|---|---|
+| Legacy database shares Neon `main` | Database `dangme_legacy` (used by the live legacy app) is on the Neon `main` branch, which also hosts another app's databases. Isolation is by database name, not by branch. | Create a dedicated Neon branch or project for the legacy app and migrate with a dump/restore in a maintenance window. PO approval required; do not migrate during a normal deploy. |
+| Legacy web has no manual production gate | Vercel `dangme-kanelo` promotes every push to `main` to production automatically. | Either disable Git production deploys for this project and promote deployments manually, or record a PO-approved exception with the approver and reason. |
+| Legacy API deploy gate | Auto-deploy disabled 2026-11-25; branch `main`, manual deploy only. | No action; deploy manually after approval. |
+
+These gaps predate PR #29 and are not introduced by the docs update. Until resolved, do not describe the
+legacy environment as compliant with the production approval policy.
 
 ## Migrations
 

@@ -123,6 +123,8 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - **GitHub admin**: PR/branch protection, secret scanning, CodeRabbit install (agent has push only).
 - **Render paid worker**: background workers require a paid plan; staging runs Celery eagerly.
 - **Staging DB** shares the Neon `dev` branch; create a dedicated Neon branch/project.
+- **Legacy DB** `dangme_legacy` sits on the Neon `main` branch shared with another app; migrate to a dedicated branch/project (PO approval, maintenance window).
+- **Legacy web deploy gate** Vercel `dangme-kanelo` promotes every `main` push to production; either disable Git production deploys or record a PO-approved exception. `dangme-legacy-api` auto-deploy is off.
 - Real outbound email (Gmail OAuth client from PO; legacy live sign-up still blocked).
 - PO to review translation quality (agent must not judge Dangme correctness). Local test accounts `tester*` exist in legacy SQLite.
 - Still open in `platform-ops/OWNER_INPUTS.md`: commercial/non-commercial, budget, region, Sheets, team/owners.
