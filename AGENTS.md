@@ -119,6 +119,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Remote: `https://github.com/jacobtser/dangme`. Commit/push only when the PO asks.
 
 ## 7. Open items / known gaps
+- **Render cannot clone the repo (P0, PO-only)** — since 2026-11-25 ~15:55 UTC Render builds fail at `git clone` ("we don't have access to your repo"); repo `jacobtser/dangme` is **private**. Staging deploy `dep-dc3ga2ks728c7393capg` for `18e242d` = `build_failed`; staging keeps serving `e0f2693`. Manual `dangme-legacy-api` deploys will fail the same way. Fix: Render Dashboard → Account Settings → GitHub → configure the Render GitHub App to include `jacobtser/dangme` (or reconnect GitHub), then redeploy `dangme-api-staging`.
 - **Clerk keys** (multi-user auth is required; nothing on the new stack is authenticated yet).
 - **Sentry DSN**, **R2 credentials**, **Doppler token** — none configured.
 - **GitHub admin**: PR/branch protection, secret scanning, CodeRabbit install (agent has push only).
@@ -134,6 +135,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-25 — PR #31 (handoff toolkit) squash-merged to `main` (`18e242d`), branch deleted. Live smoke 6/6 PASS. Vercel gate held (`dangme-kanelo` made a preview only; production still `61a823f`). Render staging build for `18e242d` failed: Render lost GitHub access to the private repo — recorded in §7.
 - 2026-11-25 — Added `platform-ops/SESSION_HANDOFF.md`: takeover brief with the live state, verified facts, PO handoff list, and exact next actions for the next agent.
 - 2026-11-25 — Added `scripts/handoff/` (check + dry-run-first Gmail/Clerk/Sentry env appliers; value-free output) so PO key files become one command. Created the empty `%USERPROFILE%\.secrets\dangme\` folder. Deleted the 11 stale remote Dependabot/merged branches; only `main`, `production` and the existing `feat/picture-nouns-from-translator` remain.
 - 2026-11-25 — Gated the live learner app: created branch `production` (`61a823f`), set Vercel `dangme-kanelo` production branch to `production` so `main` pushes deploy previews only; added `platform-ops/PRODUCTION_RUNBOOK.md` (release, rollback, incident, production bring-up) and `scripts/phase9/verify.ps1` (staging + legacy smoke).
