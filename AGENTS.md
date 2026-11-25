@@ -119,6 +119,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Remote: `https://github.com/jacobtser/dangme`. Commit/push only when the PO asks.
 
 ## 7. Open items / known gaps
+- **Render repo access** ✅ resolved 2026-11-25: Render lost GitHub access to the private repo (staging build of `18e242d` failed at `git clone`); PO re-granted the Render GitHub App access to `jacobtser/dangme`. If builds fail at clone again, check https://github.com/settings/installations → Render.
 - **Clerk keys** (multi-user auth is required; nothing on the new stack is authenticated yet).
 - **Sentry DSN**, **R2 credentials**, **Doppler token** — none configured.
 - **GitHub admin**: PR/branch protection, secret scanning, CodeRabbit install (agent has push only).
@@ -134,6 +135,8 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-25 — PO restored Render GitHub App access; manual redeploy `dep-dc3gk8s9v7es73b3i3dg` of `dangme-api-staging` at `18e242d` is live; smoke 6/6 PASS.
+- 2026-11-25 — PR #31 (handoff toolkit) squash-merged to `main` (`18e242d`), branch deleted. Live smoke 6/6 PASS. Vercel gate held (`dangme-kanelo` made a preview only; production still `61a823f`). Render staging build for `18e242d` failed: Render lost GitHub access to the private repo — recorded in §7.
 - 2026-11-25 — Added `platform-ops/SESSION_HANDOFF.md`: takeover brief with the live state, verified facts, PO handoff list, and exact next actions for the next agent.
 - 2026-11-25 — Added `scripts/handoff/` (check + dry-run-first Gmail/Clerk/Sentry env appliers; value-free output) so PO key files become one command. Created the empty `%USERPROFILE%\.secrets\dangme\` folder. Deleted the 11 stale remote Dependabot/merged branches; only `main`, `production` and the existing `feat/picture-nouns-from-translator` remain.
 - 2026-11-25 — Gated the live learner app: created branch `production` (`61a823f`), set Vercel `dangme-kanelo` production branch to `production` so `main` pushes deploy previews only; added `platform-ops/PRODUCTION_RUNBOOK.md` (release, rollback, incident, production bring-up) and `scripts/phase9/verify.ps1` (staging + legacy smoke).
