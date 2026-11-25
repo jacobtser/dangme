@@ -9,7 +9,7 @@ Last updated: 2026-11-25
 | URL | https://github.com/jacobtser/dangme |
 | Visibility | private |
 | Default branch | `main` |
-| Working branch | `feat/foundation` (pushed; PR not opened yet) |
+| Working branch | `feat/foundation` (PR #16 open, CI green, mergeable) |
 | Squash merge | required by policy |
 
 ## Rules to enforce (admin UI / API)
@@ -26,11 +26,16 @@ Last updated: 2026-11-25
 
 ## Current blockers
 
-- The agent host has no authenticated GitHub CLI/API token. `git push` works through the stored
-  credential, but opening PRs, editing branch protection, enabling secret scanning, and installing
-  CodeRabbit need either `gh auth login` on this machine or the PO doing it in the GitHub UI.
-- CI has not run yet for the same reason: `.github/workflows/ci.yml` triggers on PRs and pushes to
-  `main` only.
+- Branch protection is deliberately **not enabled yet**: requiring 1 human approval would block the
+  sole human reviewer from merging (GitHub forbids self-approval). PO must decide the reviewer policy
+  and required-check names first.
+- GitHub secret scanning + push protection for a private repo need paid GitHub Secret Protection;
+  the `.github/workflows/secret-scan.yml` gitleaks job is the interim control and is green.
+- CodeRabbit is configured but the GitHub App must be installed through the GitHub UI by the PO.
+- The legacy `Build Android APK (v1.3)` workflow fails on `main` and every branch (pre-existing;
+  not part of PR #16).
+- CI runs on PRs and pushes to `main`; PR #16 is green for `api`, `web`, `e2e`, `commits`, legacy
+  `backend`/`frontend`, CodeQL, and Secret scan.
 
 ## Secrets
 

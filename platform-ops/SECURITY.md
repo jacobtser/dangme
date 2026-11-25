@@ -8,12 +8,13 @@ The repository-level policy is in [`../SECURITY.md`](../SECURITY.md). This file 
 
 | Control | Artifact | Status |
 |---|---|---|
-| CodeQL (Python, TypeScript) | `.github/workflows/codeql.yml` | written, not run yet |
-| Dependabot (Actions, npm, uv) | `.github/dependabot.yml` | written |
-| Secret scanning + push protection | GitHub repo settings | **not enabled** (needs admin) |
-| Branch protection on `main` | GitHub repo settings | **not enabled** (needs admin) |
+| CodeQL (Python, TypeScript, Actions) | `.github/workflows/codeql.yml` | ✅ run on PR #16: success (v4, SARIF artifact) |
+| Dependabot (Actions, npm, uv, legacy pip/npm) | `.github/dependabot.yml` | written |
+| Secret scanning + push protection | GitHub repo settings | **not enabled** — private repo needs paid Secret Protection; gitleaks workflow is the interim |
+| Gitleaks secret scan | `.github/workflows/secret-scan.yml` | ✅ run on PR #16: success |
+| Branch protection on `main` | GitHub repo settings | **not enabled** — PO must decide reviewer policy (self-approval would block the sole human) |
 | CodeRabbit | `.coderabbit.yaml` | config written; app not installed |
-| Conventional commits | `commitlint.config.mjs` + CI `commits` job | written |
+| Conventional commits | `commitlint.config.mjs` + CI `commits` job | ✅ run on PR #16: success |
 | Dependency review | — | planned |
 | Sentry | DSN hook in `apps/api/app/main.py` | no DSN yet |
 | Doppler | — | not configured; Render/Vercel env vars are the interim store |
