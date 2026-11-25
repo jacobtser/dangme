@@ -117,6 +117,9 @@ def test_chat_api_general_still_allows_ai(client, monkeypatch):
         calls.append(prompt)
         return {"success": True, "response": "Hello there", "provider": "Groq"}
     monkeypatch.setattr(routes, "call_groq", fake_call_groq)
+    # The route only calls Groq when a key is configured. CI has no .env, so
+    # set a dummy key; the fake above means no network call is made.
+    monkeypatch.setattr(routes, "GROQ_API_KEY", "test-key")
     monkeypatch.setattr(routes, "do_translate", lambda text, from_lang, to_lang: (text, "none"))
 
     response = _post(client, "/api/chat", {

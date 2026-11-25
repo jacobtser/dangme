@@ -1,9 +1,8 @@
 # Secrets
 .env
-*.githubtoken.json
-platform-ops/.env.githubtoken.json
 .env.*
 !.env.example
+*githubtoken*
 .mcp.json
 
 # Node / Next.js

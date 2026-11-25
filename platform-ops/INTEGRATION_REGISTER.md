@@ -11,7 +11,8 @@ No secrets in this file — only *where* each secret lives.
 | Owner (user/org) | `<<FILL: GITHUB_OWNER>>` |
 | Visibility | `<<FILL: GITHUB_VISIBILITY>>` (private repos: CodeQL + secret scanning need paid GitHub security add-ons — verify) |
 | Default branch | `main` (observed locally) |
-| Remote configured locally | No (observed) |
+| Remote configured locally | Yes — `origin` → `jacobtser/dangme` (observed 2026-11-23) |
+| Large files | Git LFS for `*.pt` (`.gitattributes` at repo root) |
 | Merge method | Squash only |
 | Branch protection on `main` | PR required · 1 human approval · CodeRabbit review · required checks green · no force push · no direct push · linear history |
 | Required checks | `lint`, `typecheck`, `unit`, `e2e-smoke`, `security-scan`, `build` |

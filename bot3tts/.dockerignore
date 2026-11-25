@@ -21,9 +21,11 @@ instance/
 .idea/
 .vscode/
 node_modules/
-bot11-web/node_modules/
-bot11-web/.next/
-bot11-web/tsconfig.tsbuildinfo
+# The Next.js web app (and keyboards/APKs) has its own Dockerfile; the API image never reads it.
+bot11-web/
+# Regenerated at runtime / build-time only
+english_tts_cache/
+scripts/
 checkpoints/
 calude/
 .DS_Store

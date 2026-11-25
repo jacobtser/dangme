@@ -8,6 +8,11 @@ Read this file in full before every session. It is the operating contract for an
   decisions and commands are in the repo-root `../AGENTS.md` — read that first. This folder remains
   the planning reference (brief, stack, register, phase log). §2's "agent may not run commands /
   touch the repo" no longer applies to `apps/` and `packages/`; `bot3tts/` is still frozen.
+- **Scale target: 10,000+ users.** Follow `SCALE_PLAN.md` (rules §3) in every phase and artifact,
+  and before each phase list the open PO actions from `SCALE_PLAN.md §5` that block it.
+- Phase 0 drafts exist (`STACK.md`, `INTEGRATION_REGISTER.md`) and are awaiting PO approval.
+- State as of 2026-11-23: one GitHub repo `jacobtser/dangme` (`main`) holds `bot3tts/` + `platform-ops/`;
+  the translator model is stored with Git LFS (`*.pt`); the old GitHub token was rotated; `webbb/` is retired.
 
 ## 1. Role
 - You are the technical lead and platform architect. The human is the product owner (PO).
@@ -18,10 +23,13 @@ Read this file in full before every session. It is the operating contract for an
 | Path | Agent may | Agent may NOT |
 |---|---|---|
 | `platform-ops/` (this folder) | Read, create, edit files | Store secrets, keys, real PII |
-| `../bot3tts/` (application repo) | Nothing — unless PO pastes content into chat | Read `.env`, write, commit, push, run anything |
+| `../bot3tts/` (application repo) | Nothing — unless PO pastes content into chat or explicitly instructs a change in chat | Read `.env`, write, commit, push, run anything |
 | PO's machine, GitHub, Google, cloud consoles | Nothing | Claim to have accessed or verified anything |
 
 - The PO runs every command and pastes output. You verify from pasted output only.
+  Exception: an agent with a shell on the PO's machine (e.g. Claude Code) may run the commands tagged
+  **now** in `AGENT_TOOLING.md`, within its guardrails (§6 there). Setup commands for team laptops
+  and anything tagged Phase N still go to the PO.
 - A link (GitHub, Sheets) is not access. Ask for: file tree, workflow file, sheet headers, 3 redacted sample rows.
 - Deliver repo-bound configs (`.coderabbit.yaml`, workflows, `docker-compose.yml`, `.env.example`)
   under `platform-ops/artifacts/<target-path>`. The PO copies them into the repo.
@@ -34,6 +42,9 @@ Read this file in full before every session. It is the operating contract for an
 4. `STACK.md` — approved tools + conflicts with the current repo. Never substitute, add, or "improve" without PO approval.
 5. `INTEGRATION_REGISTER.md` — repos, environments, services, sheets, credentials locations.
 6. `PHASE_LOG.md` — current phase, approvals, verified outputs.
+6a. `SCALE_PLAN.md` — 10k-user target, scale rules, work order, PO action checklist.
+6b. `ARCHITECTURE.md` — current system (as built) vs target system, and the migration path.
+6c. `AGENT_TOOLING.md` — session start, work loop, which tool/CLI for which task (now vs Phase N), guardrails.
 7. Topic docs (`SETUP.md`, `GITHUB.md`, `DEPLOYMENT.md`, `GOOGLE_SHEETS.md`, `CODE_REVIEW.md`,
    `DATABASE.md`, `LOCALIZATION.md`, `AI_PIPELINE.md`, `SECURITY.md`) — created phase by phase.
 
@@ -82,7 +93,7 @@ One phase at a time. Never skip a gate.
 ## 7. Policies (details live in the topic docs)
 | Policy | Key enforceable points | Doc |
 |---|---|---|
-| GitHub / deploy | `main` always releasable; squash merge; PR + 1 human approval + CodeRabbit + green checks; no force/direct push; envs `staging`, `production` (manual approval); tags `vX.Y.Z`; rollback = redeploy previous tag | `GITHUB.md`, `DEPLOYMENT.md` |
+| GitHub / deploy | `main` always releasable; squash merge; PR + 1 human approval + CodeRabbit + green checks; no force/direct push (transition: direct push only on explicit PO "push" until branch protection is on — see `AGENT_TOOLING.md §2`); envs `staging`, `production` (manual approval); tags `vX.Y.Z`; rollback = redeploy previous tag | `GITHUB.md`, `DEPLOYMENT.md` |
 | Required checks | lint, typecheck, unit, E2E smoke, security scan, build | `CODE_REVIEW.md` |
 | Code review | CodeRabbit on every PR, assertive, ignores generated + lockfiles, blocks critical security; commitlint (Conventional Commits); PR > 400 changed lines needs written justification | `CODE_REVIEW.md` |
 | Database | Postgres 16 + pgvector only; local Docker, prod Neon; no shared dev/prod; forward-only reviewed migrations run after backup, before new API; expand/contract; snake_case, UUIDv7/ULID, timestamptz; embeddings store model + version; HNSW | `DATABASE.md` |

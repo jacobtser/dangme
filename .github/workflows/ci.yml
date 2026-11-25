@@ -1,9 +1,10 @@
 name: CI
 
 on:
-  pull_request:
   push:
     branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -38,37 +39,35 @@ jobs:
           uv run python -m scripts.export_openapi
           git diff --exit-code -- ../../packages/api-client/openapi.json
 
-  commits:
-    name: commits (conventional)
-    if: github.event_name == 'pull_request'
+  backend:
+    name: Flask tests (legacy bot3tts)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: bot3tts
     steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: commitlint
-        run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
+      # No LFS download: tests run with DISABLE_MODEL_WARMUP and don't need the model.
+      - uses: actions/checkout@v7
 
-  e2e:
-    name: web (E2E smoke)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-python@v7
         with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-        working-directory: apps/web
-      - run: pnpm --filter @dangme/web test:e2e
+          python-version: "3.11" # matches bot3tts/Dockerfile
+          cache: pip
+          cache-dependency-path: bot3tts/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run pytest
+        env:
+          SECRET_KEY: ci-test-secret-not-for-production
+          PUBLIC_APP_URL: http://localhost:3100
+          DISABLE_MODEL_WARMUP: "1"
+          PYTHONIOENCODING: utf-8
+        run: pytest -q
 
   web:
     name: web (lint, typecheck, unit, build)
@@ -93,3 +92,62 @@ jobs:
         run: pnpm --filter @dangme/web test
       - name: build
         run: pnpm --filter @dangme/web build
+
+  frontend:
+    name: Next.js build (legacy bot11-web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: bot3tts/bot11-web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: bot3tts/bot11-web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check and build
+        run: |
+          npx tsc --noEmit
+          npm run build
+
+      - name: Dependency audit
+        run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    name: web (E2E smoke)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: pnpm --filter @dangme/web test:e2e
+
+  commits:
+    name: commits (conventional)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: commitlint
+        run: pnpm exec commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}

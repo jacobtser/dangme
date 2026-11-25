@@ -5,7 +5,6 @@ This folder contains a buildable Android IME project (`app/` module) plus a buil
 ## What's included
 
 - **Suggestion engine/index built from the available data**: `scripts/build_keyboard_suggestions.py` aggregates Dangme⇄English pairs from the available corpora. Outputs:
-  - `bot11-web/public/keyboard/suggestions.full.json` (full indexed dataset)
   - `bot11-web/public/keyboard/suggestions.json` (runtime-optimized set)
   - `app/src/main/assets/suggestions.json` (runtime set bundled in the APK)
 - **Word/phrase/sentence suggestions that narrow as you type**: prefix matching against both Dangme and English terms while composing.

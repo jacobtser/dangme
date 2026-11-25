@@ -4,8 +4,11 @@ import re
 import unicodedata
 from pathlib import Path
 
-BOT3 = Path(r"C:\Users\david\OneDrive\Desktop\pps\bot3tts\bot3tts")
-WS = Path(r"C:\Users\david\OneDrive\Desktop\pps\FINAL MODEL TRAINING")
+# App folder (bot3tts/), resolved from this file's location.
+BOT3 = Path(__file__).resolve().parents[1]
+# Training corpora workspace (outside the repo). Override with DANGME_TRAINING_DIR;
+# default: "FINAL MODEL TRAINING" next to the repo folder.
+WS = Path(os.environ.get("DANGME_TRAINING_DIR") or (BOT3.parents[1] / "FINAL MODEL TRAINING"))
 
 def norm(s):
     if s is None:

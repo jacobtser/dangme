@@ -1,12 +1,7 @@
 version: 2
 
 updates:
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-
+  # New stack (apps/ + packages/).
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -27,5 +22,28 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
 
-  # bot3tts/ and bot3tts/bot11-web are frozen (strangler). Do not add them here:
-  # dependency updates belong to the new stack only.
+  # Legacy bot3tts: retained from main until the strangler retires it.
+  # The code itself is frozen; do not add new dependencies there.
+  - package-ecosystem: "pip"
+    directory: "/bot3tts"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      python-minor-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "npm"
+    directory: "/bot3tts/bot11-web"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
