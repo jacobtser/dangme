@@ -24,7 +24,7 @@ flask-login>=0.6.0
 flask-migrate>=4.1.0
 flask-wtf>=1.2.0
 flask-limiter>=3.5.0
-python-dotenv>=1.0.0
+python-dotenv>=1.2.4
 werkzeug>=3.0.0
 
 # Audio
