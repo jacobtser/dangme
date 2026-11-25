@@ -13,7 +13,7 @@ The agent updates this file after every gate. The PO only types "approved" in ch
 | 6 | Review + security | — | — | — | ✅ configs verified in CI | ✅ PR #16: CodeQL, Secret scan, commits, build | — | Branch protection/GitHub secret scanning/CodeRabbit install need PO; legacy Android APK workflow fails on `main` (pre-existing) |
 | 7 | Integrations | — | — | — | — | — | — | Blocked on sheet URLs/tabs/headers |
 | 8 | Deployment | — | PO 2026-11-25 | agent ran | ✅ staging live (API + web + DB); PR #16 merged | ✅ `scripts/phase8/verify.ps1` | ✅ `scripts/phase8/rollback.ps1` | Production, custom domain, worker, auth pending; Render staging/legacy track `main` |
-| 9 | Verification | — | — | — | — | — | — | Partial: staging smoke + restore drill pending |
+| 9 | Verification | — | PO 2026-11-25 ("go") | agent ran | ✅ live smoke script written and run 2026-11-25 | ✅ `scripts/phase9/verify.ps1` | — | Covers staging API/DB/job/web plus legacy API/web. Restore drill still pending |
 
 ## Deliverables tracker
 | Deliverable | Phase created | Status |
@@ -27,8 +27,9 @@ The agent updates this file after every gate. The PO only types "approved" in ch
 | CODE_REVIEW.md, SECURITY.md, GITHUB.md | 6 | ✅ written 2026-11-25 |
 | GOOGLE_SHEETS.md | 7 | ✅ written (status: not started) |
 | DEPLOYMENT.md | 8 | ✅ written 2026-11-25 |
-| artifacts/ (.coderabbit.yaml, CI workflow, codeql, dependabot) | 6–8 | ✅ in repo; `.env.example` unchanged |
-| scripts/phaseN/verify + rollback | 2, 8 | ✅ phase 2 verify; phase 8 verify + rollback; others pending |
+| PRODUCTION_RUNBOOK.md | 8–9 | ✅ written 2026-11-25 (release, rollback, incident, production bring-up) |
+| artifacts/ (.coderabbit.yaml, CI workflow, codeql, dependabot) | 6–8 | ✅ in repo; Dependabot scoped to the new stack 2026-11-25 |
+| scripts/phaseN/verify + rollback | 2, 8, 9 | ✅ phase 2 verify; phase 8 verify + rollback; phase 9 live smoke; others pending |
 
 ## Verified output log
 (Agent appends: date · phase · command · expected · observed · pass/fail)
@@ -42,3 +43,5 @@ The agent updates this file after every gate. The PO only types "approved" in ch
 2026-11-25 · 6 · PR #16 checks: `api`, `web`, `e2e`, `commits`, legacy `backend`/`frontend`, CodeQL, Secret scan · all success on `cf65898` · as expected · pass
 2026-11-25 · 2 · `scripts/phase2/verify.ps1` on `dangme_staging` · revision `14c1594ceb95`, pgvector 0.8.7 · as expected · pass
 2026-11-25 · 8 · PR #16 squash-merge + `main` push · `main` CI, CodeQL, Secret scan green; web/legacy/API 200 · as expected · pass
+2026-11-25 · 8 · Vercel `dangme-kanelo` production branch → `production`; push to `main` · preview only, no production promotion · as expected · pass
+2026-11-25 · 9 · `scripts/phase9/verify.ps1` · staging API/DB/idempotent job/web + legacy API/web all healthy · as expected · pass
