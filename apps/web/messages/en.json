@@ -23,5 +23,29 @@
       "label": "New API docs",
       "description": "try every new API endpoint in the browser"
     }
+  },
+  "Privacy": {
+    "metaTitle": "Privacy Policy - Dangme",
+    "metaDescription": "Privacy policy for the Dangme language platform",
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated: 2026-11-26",
+    "overviewTitle": "Overview",
+    "overviewBody": "Dangme is a language-learning platform for the Dangme language. This policy describes how we handle information when you use the Dangme website and services.",
+    "collectTitle": "Information we may collect",
+    "collect1": "Account information you provide, such as email address and sign-in credentials, when authentication is enabled.",
+    "collect2": "Learning activity you choose to save, such as progress or submissions, when those features are available.",
+    "collect3": "Technical information needed to operate the service, such as browser requests, error logs, and security events.",
+    "useTitle": "How we use information",
+    "use1": "To provide and improve the Dangme service.",
+    "use2": "To authenticate users and protect accounts when sign-in is enabled.",
+    "use3": "To send account-related messages, such as confirmation emails, when you request them.",
+    "use4": "To diagnose errors and maintain service reliability.",
+    "sharingTitle": "Sharing",
+    "sharingBody": "We do not sell personal information. We may use service providers to operate Dangme (for example hosting, authentication, email delivery, or error monitoring) only as needed to provide the service.",
+    "retentionTitle": "Data retention and security",
+    "retentionBody": "We keep information only as long as needed for the service and take reasonable measures to protect it. No internet service can guarantee absolute security.",
+    "contactTitle": "Contact",
+    "contactBody": "For privacy questions or requests, contact the Dangme project maintainer through the project repository:",
+    "contactLinkLabel": "github.com/jacobtser/dangme"
   }
 }
