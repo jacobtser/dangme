@@ -136,6 +136,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-26 — Refreshed `platform-ops/SESSION_HANDOFF.md` §1/§5 for the next agent: `main` `092dd0e`, 0 open PRs, smoke 6/6, all PO keys still missing, `gh` logged in, GitHub MCP token rejected.
 - 2026-11-25 — Corrected the `checkpoints/best` note (en2dag model swapped in 2026-11-24, backup kept) and linked `platform-ops/DATA_AND_MODEL_NOTICES.md` from §5. PO merged #33 (`ededf09`, notices) and #32 (`ff08eb4`).
 - 2026-11-25 — PO restored Render GitHub App access; manual redeploy `dep-dc3gk8s9v7es73b3i3dg` of `dangme-api-staging` at `18e242d` is live; smoke 6/6 PASS.
 - 2026-11-25 — PR #31 (handoff toolkit) squash-merged to `main` (`18e242d`), branch deleted. Live smoke 6/6 PASS. Vercel gate held (`dangme-kanelo` made a preview only; production still `61a823f`). Render staging build for `18e242d` failed: Render lost GitHub access to the private repo — recorded in §7.
