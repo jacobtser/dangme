@@ -4,13 +4,18 @@ Shared contract for every AI agent (Claude Code, Codex, Cursor, Aider…). **Kee
 true**: any agent that changes the setup, makes a decision, or finishes a task updates §1 and the
 change log (§8) in the same change. Stale context here is a bug.
 
-## 1. Current state — last updated 2026-11-25
+## 1. Current state — last updated 2026-11-26
 
 **Phase:** new-stack **staging is deployed** (FastAPI on Render + Next.js on Vercel + Neon
 `dangme_staging`). Production is not created. Auth (Clerk), Sentry, R2, Doppler, Google Sheets,
 and Gmail OAuth still need PO credentials/inputs. The PO can also use the **whole system on
 localhost** (§4a).
-**Next:** unblock the credential items below, then port legacy features one by one.
+**State 2026-11-26:** `main` = `e1bbca9` (PR #35, handoff refresh); 0 open PRs. No PO key files are
+present yet (`scripts/handoff/check.ps1`: all MISSING except Vercel CLI auth), so nothing past the
+start-of-session checks is unblocked.
+**Next:** PO drops the key files listed in `platform-ops/SESSION_HANDOFF.md` §4, then run the
+Clerk, Gmail and Sentry appliers and do the Neon branch isolation manually (§5 of the same file);
+then port legacy features one by one.
 
 | Area | Status |
 |---|---|
@@ -136,6 +141,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-26 — Takeover session: merged PR #35 (`e1bbca9`, handoff refresh) after 16/16 green checks; 0 open PRs. Start-of-session smoke 5/6 first run (legacy API `/health` 503 on Render free cold start; `healthy` 200 on retry); `check.ps1` all PO key files MISSING (only Vercel CLI auth) → no applier run. Moved the session out of the empty OneDrive copy.
 - 2026-11-26 — Refreshed `platform-ops/SESSION_HANDOFF.md` §1/§5 for the next agent: `main` `092dd0e`, 0 open PRs, smoke 6/6, all PO keys still missing, `gh` logged in, GitHub MCP token rejected.
 - 2026-11-25 — Corrected the `checkpoints/best` note (en2dag model swapped in 2026-11-24, backup kept) and linked `platform-ops/DATA_AND_MODEL_NOTICES.md` from §5. PO merged #33 (`ededf09`, notices) and #32 (`ff08eb4`).
 - 2026-11-25 — PO restored Render GitHub App access; manual redeploy `dep-dc3gk8s9v7es73b3i3dg` of `dangme-api-staging` at `18e242d` is live; smoke 6/6 PASS.
