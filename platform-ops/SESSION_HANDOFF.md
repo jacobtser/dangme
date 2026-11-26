@@ -1,19 +1,22 @@
-# SESSION_HANDOFF.md — takeover brief (2026-11-25)
+# SESSION_HANDOFF.md — takeover brief (updated 2026-11-26)
 
-Read this first, then the repo-root `AGENTS.md` (§1 is the live state contract), then
+Any agent (Claude Code, OpenCode, Codex, …) taking over: read this first, then the repo-root `AGENTS.md` (§1 is the live state contract), then
 `platform-ops/PRODUCTION_RUNBOOK.md` and `platform-ops/DEPLOYMENT.md`.
 
-## 1. Where we stopped
+## 1. Where we stopped (2026-11-26)
 
 | Item | State |
 |---|---|
-| Local branch | `chore/handoff-toolkit`, pushed to origin. Verify the true head with `git ls-remote --heads origin chore/handoff-toolkit` — the GitHub PR API lagged behind the push during this session. |
-| PR | **#31 squash-merged** to `main` as `18e242d` (2026-11-25); branch deleted. |
-| `main` head | `18e242d` (PR #31); Render staging live at it after the PO restored Render's GitHub access. |
-| `production` branch | `61a823f` — gates the live legacy Vercel app; intentionally behind `main` |
-| Live surfaces | all healthy; `scripts/phase9/verify.ps1` passes 6/6 |
-| Secrets | none handed over yet. `%USERPROFILE%\.secrets\dangme\` exists but is **empty**. No fake values remain anywhere. |
-| Repo cleanliness | PR #31 changes are committed/pushed; no uncommitted work in the workspace |
+| Working copy | `C:\dev\dangme` (moved out of OneDrive). The old `OneDrive\Desktop\ppsot3tts` is empty; the PO deletes it once no session has it open. Never work there. |
+| `main` head | `092dd0e` (PR #34). CI, CodeQL and Secret scan green on it. |
+| Open PRs | **none**. #32 (`ff08eb4`), #33 (`ededf09`, data/model/image notices) and #34 (`092dd0e`) squash-merged 2026-11-25 with PO approval; branches deleted. |
+| Remote branches | `main`, `production`, `feat/picture-nouns-from-translator`. The last is fully contained in `main` (all 355 files identical, merged as #15); the PO may delete it — agents must not (auto-mode blocks it). |
+| `production` branch | `61a823f` — gates the live legacy Vercel app; intentionally behind `main`. Last `dangme-kanelo` production deploy 2026-11-25 13:43 UTC (gate held through the merges). |
+| Live surfaces | `scripts/phase9/verify.ps1` passed 6/6 on 2026-11-26. |
+| Secrets | `scripts/handoff/check.ps1` (2026-11-26): every key file MISSING, including `RENDER_API_KEY` user env; only Vercel CLI auth PRESENT. |
+| Tooling | `gh` CLI logged in as `jacobtser` (path `C:\Program Files\GitHub CLI\gh.exe`; not on Git Bash PATH). The GitHub MCP server's stored token is rejected (401); use `gh`. CodeRabbit CLI logged in. Docker available for gitleaks. |
+| Model | `bot3tts/checkpoints/best` = en2dag MarianMT from the translator project (swapped 2026-11-24); backup `checkpoints/best_backup_20261124`. Licences and privacy rules: `platform-ops/DATA_AND_MODEL_NOTICES.md`. |
+| Parallel sessions | A translator/corpus session (`final-model-training-*`) works in the separate training workspace and only adds new dangme files via its own PRs. Pull `main` before editing; check open PRs to avoid overlap. |
 
 ## 2. Work completed in this session
 
@@ -57,8 +60,8 @@ Read this first, then the repo-root `AGENTS.md` (§1 is the live state contract)
 - Vercel team: `team_42CKrpiBHsZdgDvcGdPRSCMx`. Vercel CLI token at
   `%APPDATA%\com.vercel.cli\Data\auth.json` (never print it). `vercel whoami` → `jacobtser`.
 - Render API key is the **user** env var `RENDER_API_KEY` (never print it).
-- GitHub token: `git credential fill`; scopes `gist, repo, workflow`. `gh` CLI is installed but not
-  logged in. GitHub API via `Invoke-RestMethod`/`Invoke-WebRequest` works; use
+- GitHub token: `git credential fill`; scopes `gist, repo, workflow`. `gh` CLI is logged in as
+  `jacobtser` (since 2026-11-25). GitHub API via `Invoke-RestMethod`/`Invoke-WebRequest` works; use
   `-ContentType 'application/json'` for POST/PATCH/PUT.
 - Missing local tools: `pg_dump`, `psql`, `neonctl`, `wrangler`, `doppler`, `sentry-cli`.
 - `bot3tts/` is frozen. Never modify it. Legacy DB `dangme_legacy` is on Neon `main`, shared with
@@ -85,12 +88,11 @@ All handoff files go in `%USERPROFILE%\.secrets\dangme\`, one value per line, ne
 
 ## 5. Exact next actions for the takeover agent
 
-1. **Finish PR #31** — poll check-runs for head `5973e9c`; if all green, squash-merge, then delete
-   `chore/handoff-toolkit` locally/remotely. If any check failed, fix on that branch. Do not merge
-   with a red check.
-2. **After merge** — confirm `main` checks green, Render staging deployed the merge commit, and
-   `dangme-kanelo` did **not** produce a production deployment (gate still working). Run
-   `powershell -ExecutionPolicy Bypass -File scripts\phase9\verify.ps1`.
+1. **Start of session** — in PowerShell (where `gh` is on PATH; in Git Bash first run
+   `export PATH="$PATH:/c/Program Files/GitHub CLI"`): `gh auth status`, `git pull --ff-only` on `main`,
+   `gh pr list`, `gh run list --branch main -L 4`, then
+   `scripts\handoff\check.ps1` to see which PO key files have arrived.
+2. **Nothing else is unblocked** until the PO sends a signal below. Do not start feature ports early.
 3. **If PO says "Clerk keys ready"** — run `scripts\handoff\apply-clerk.ps1` (dry run), then `-Apply`;
    then implement Clerk auth on the new stack (read `apps/web/node_modules/next/dist/docs/` first:
    Next 16 uses `src/proxy.ts`, not `middleware.ts`). Add `@clerk/nextjs`, protect BFF routes,
