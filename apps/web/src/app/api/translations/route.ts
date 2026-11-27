@@ -25,8 +25,9 @@ export async function POST(req: NextRequest) {
   let data: unknown = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = null; }
   if (!res.ok) {
+    const detail = typeof (data as { detail?: unknown } | null)?.detail === "string" ? (data as { detail: string }).detail : null;
     const message =
-      res.status === 401 ? "Authentication required" : res.status === 403 ? "Forbidden" : (data as any)?.detail ?? "API unavailable";
+      res.status === 401 ? "Authentication required" : res.status === 403 ? "Forbidden" : detail ?? "API unavailable";
     return NextResponse.json({ error: String(message) }, { status: res.status });
   }
   return NextResponse.json(translationSchema.parse(data), { status: 201 });
