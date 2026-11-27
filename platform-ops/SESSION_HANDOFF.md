@@ -8,7 +8,7 @@ Any agent (Claude Code, OpenCode, Codex, …) taking over: read this first, then
 | Item | State |
 |---|---|
 | Working copy | `C:\dev\dangme`. Never work in the old OneDrive copy. Never modify `bot3tts/` or Neon `main`. |
-| `main` head | `10a75db` (PRs #39/#40/#41/#42/#43/#44/#46/#48 merged with PO approval). |
+| `main` head | `a412755`+ (PRs #39-#44/#46/#48/#50 merged with PO approval). |
 | Open PRs | **none** (PR #39 merged). verify.ps1 auth-enforced fix pending commit on branch. |
 | `production` branch | `61a823f` - gates live legacy Vercel; intentionally behind `main`. Legacy Render auto-deploy off. |
 | Live surfaces | `scripts/phase9/verify.ps1` 6/6 PASS (2026-11-27) after PR #39 staging deploy and legacy repoint/redeploy. |
