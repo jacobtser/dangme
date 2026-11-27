@@ -10,7 +10,16 @@ export function WorkerCheck() {
   const run = useMutation({
     mutationFn: async () => {
       const res = await fetch("/api/jobs/ping", { method: "POST" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        let message = `HTTP ${res.status}`;
+        try {
+          const body = (await res.json()) as { error?: string };
+          if (body.error) message = body.error;
+        } catch {
+          // ignore non-JSON error bodies
+        }
+        throw new Error(message);
+      }
       return jobSchema.parse(await res.json());
     },
   });
