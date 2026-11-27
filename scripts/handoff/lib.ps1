@@ -59,18 +59,22 @@ function Set-VercelEnv {
   )
   $authPath = Join-Path $env:APPDATA 'com.vercel.cli\Data\auth.json'
   if (-not (Test-Path $authPath)) { throw 'Vercel CLI is not authenticated (auth.json missing).' }
-  $auth = Get-Content $authPath -Raw | ConvertFrom-Json
-  if (-not $auth.token) { throw 'Vercel CLI token missing.' }
-  $uri = "https://api.vercel.com/v10/projects/$ProjectId/env?upsert=true&teamId=$VercelTeam"
-  $json = @{ key = $Key; value = $Value; type = 'encrypted'; target = $Targets } | ConvertTo-Json -Compress -Depth 4
+  # Use `vercel api` (CLI auth) instead of REST+auth.json token (403 in practice)
+  # and instead of `vercel env add` (blocks NEXT_PUBLIC_* names). Body goes via stdin.
+  $body = @{ key = $Key; value = $Value; type = 'encrypted'; target = $Targets } | ConvertTo-Json -Compress -Depth 4
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
   try {
-    Invoke-WebRequest -UseBasicParsing -Uri $uri -Method Post -Headers @{ Authorization = "Bearer $($auth.token)" } -ContentType 'application/json' -Body $json -ErrorAction Stop | Out-Null
-    return $true
-  } catch {
-    $code = $null
-    if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
-    throw "Vercel env '$Key' failed (HTTP $code). No value was printed."
+    $out = $body | & vercel api "/v10/projects/$ProjectId/env?upsert=true&teamId=$VercelTeam" --input - -X POST --silent 2>&1 | Out-String
+    $exit = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $prev
   }
+  if ($exit -ne 0) {
+    # Do not echo $out: it may include the submitted value.
+    throw "Vercel env '$Key' failed (exit $exit). No value was printed."
+  }
+  return $true
 }
 
 function Show-Plan {
