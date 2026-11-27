@@ -1,12 +1,14 @@
 import { SignUp } from "@clerk/nextjs";
+import { getTranslations } from "next-intl/server";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
-export default function SignUpPage() {
+export default async function SignUpPage() {
+  const t = await getTranslations("Home");
   if (!clerkEnabled) {
     return (
       <main className="flex min-h-screen items-center justify-center p-6">
-        <p>Sign-up is not configured in this environment.</p>
+        <p>{t("authNotConfigured")}</p>
       </main>
     );
   }

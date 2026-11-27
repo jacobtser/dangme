@@ -103,12 +103,14 @@ def get_current_user(
     if claims is None:
         return None
     user = session.scalar(select(User).where(User.clerk_sub == claims.sub))
+    created = False
     if user is None:
         try:
             with session.begin_nested():
                 user = User(clerk_sub=claims.sub, email=claims.email, display_name=claims.name)
                 session.add(user)
                 session.flush()
+                created = True
         except IntegrityError:
             user = session.scalar(select(User).where(User.clerk_sub == claims.sub))
         if user is None:
@@ -120,8 +122,9 @@ def get_current_user(
     if claims.name and user.display_name != claims.name:
         user.display_name = claims.name
         changed = True
-    if changed:
-        session.flush()
+    if created or changed:
+        session.commit()
+        session.refresh(user)
     return user
 
 

@@ -39,26 +39,35 @@ try {
 }
 
 # 3. Idempotent job round trip (or auth enforcement when auth is required)
+$key = "verify9-" + [guid]::NewGuid().ToString()
+$headers = @{ "Idempotency-Key" = $key }
+$job1 = $null
+$authEnforced = $false
 try {
-  $key = "verify9-" + [guid]::NewGuid().ToString()
-  $headers = @{ "Idempotency-Key" = $key }
   $job1 = Invoke-RestMethod -Uri "$ApiUrl/jobs/ping" -Method Post -Headers $headers -TimeoutSec 120
-  $job2 = Invoke-RestMethod -Uri "$ApiUrl/jobs/ping" -Method Post -Headers $headers -TimeoutSec 120
-  $sameId = $job1.id -eq $job2.id
-  $job = $job1
-  for ($i = 0; $i -lt 20 -and $job.status -ne "succeeded"; $i++) {
-    Start-Sleep -Seconds 2
-    $job = Invoke-RestMethod -Uri "$ApiUrl/jobs/$($job1.id)" -TimeoutSec 60
-  }
-  Record "Idempotent job" ($sameId -and $job.status -eq "succeeded") "sameId=$sameId status=$($job.status)"
 } catch {
   $msg = $_.Exception.Message
   $statusCode = $null
   try { $statusCode = [int]$_.Exception.Response.StatusCode } catch {}
   if ($statusCode -eq 401 -or $msg -match "\(401\)|Unauthorized") {
+    $authEnforced = $true
     Record "Idempotent job" $true "auth enforced (401 expected without bearer token)"
   } else {
     Record "Idempotent job" $false $msg
+  }
+}
+if (-not $authEnforced) {
+  try {
+    $job2 = Invoke-RestMethod -Uri "$ApiUrl/jobs/ping" -Method Post -Headers $headers -TimeoutSec 120
+    $sameId = $job1.id -eq $job2.id
+    $job = $job1
+    for ($i = 0; $i -lt 20 -and $job.status -ne "succeeded"; $i++) {
+      Start-Sleep -Seconds 2
+      $job = Invoke-RestMethod -Uri "$ApiUrl/jobs/$($job1.id)" -TimeoutSec 60
+    }
+    Record "Idempotent job" ($sameId -and $job.status -eq "succeeded") "sameId=$sameId status=$($job.status)"
+  } catch {
+    Record "Idempotent job" $false $_.Exception.Message
   }
 }
 

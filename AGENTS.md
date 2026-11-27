@@ -7,9 +7,8 @@ change log (§8) in the same change. Stale context here is a bug.
 ## 1. Current state — last updated 2026-11-27
 
 **Phase:** new-stack **staging is deployed** (FastAPI on Render + Next.js on Vercel + Neon
-`dangme_staging`). Production is not created. Clerk foundation is in PR #39 (not merged); R2,
-Doppler, Google Sheets still need PO credentials/inputs. The PO can also use the **whole system on
-localhost** (§4a).
+staging branch). Production is not created. Clerk foundation merged (PR #39); R2, Doppler, Google
+Sheets still need PO credentials/inputs. The PO can also use the **whole system on localhost** (§4a).
 **State 2026-11-27:** `main` = `f7f0aca` (PR #39 Clerk foundation merged with PO approval). Staging redeployed and `scripts/phase9/verify.ps1` 6/6 PASS. Legacy API repointed to Neon `legacy` branch and redeployed (PO-approved maintenance window).
 **Next:** PO confirms Clerk two-account browser isolation on staging and Gmail register->email->sign-in on legacy; confirm Sentry event visibility in dashboard; then port legacy features one by one.
 
@@ -18,14 +17,15 @@ localhost** (§4a).
 | `apps/api` FastAPI + SQLAlchemy 2 + Alembic + Celery | ✅ local + **staging** https://dangme-api-staging.onrender.com (Render `dangme-api-staging`, `srv-dc332te7bikc73btigc0`, free, Docker `apps/api/Dockerfile`); `/health`, `/health/db` (pgvector true), idempotent `/jobs/ping` verified live |
 | `apps/web` Next.js 16 + next-intl (en, ada) + TanStack Query + Zod | ✅ local + **staging** Vercel project `dangme-web` (`prj_gKUc6UYgbQVuOiXDp4WYdxWPfout`, root `apps/web`); shows "Online (staging, v0.1.0)"; default local port **3200** |
 | `packages/api-client` typed client generated from OpenAPI | ✅ |
-| Database: Neon project `calm-king-65599689`, branch **`dev`** (`br-misty-wildflower-b7hvhszp`), databases **`dangme`** (local) + **`dangme_staging`** (staging), pgvector on | ✅ migration `14c1594ceb95` (jobs, audit_log) applied to both |
+| Database: Neon project `calm-king-65599689`. Dev `br-misty-wildflower-b7hvhszp` hosts `dangme` (local). Staging `br-winter-art-b7c7i0w2` hosts `dangme_staging` (`alembic_version=f594e6a86c97`, users/jobs.owner_id). Legacy `dangme_legacy` is on `br-royal-smoke-b7yzijdh` (repointed from `main`, PO-approved 2026-11-27). | ✅ pgvector on |
 | CI `.github/workflows/ci.yml` (legacy Flask + bot11-web build, plus api, web, E2E, commitlint) | PR #16 squash-merged to `main` (`cf64310`); `main` CI, CodeQL, Secret scan green |
 | Redis / real Celery worker | ✅ Render Key Value **`dangme-redis-dev`** (`red-dc30ufl6e07s738eukg0`, free, virginia). External access is IP-allow-listed to this laptop's public IP (129.122.56.193) — if the IP changes, update the allow-list in Render. `REDIS_URL` (rediss://) lives in `apps/api/.env`. Worker: `celery … worker --pool=solo` (Windows) |
 | **Real-user deploy — LIVE 2026-11-24 (email wiring applied)** | Learner app **https://dangme-kanelo.vercel.app** (Vercel `dangme-kanelo` / `prj_bzpCDHsJzi0D3PDqtfksZajfq1iE`, prod branch `production`, `main` pushes previews only). Backend **https://dangme-legacy-api.onrender.com** (Render `srv-dc31v1rl550s73cina4g`, auto-deploy off). DB: Neon `legacy` branch `br-royal-smoke-b7yzijdh`, database `dangme_legacy`, role `dangme_app` (repointed from Neon `main` with PO maintenance-window approval 2026-11-27; Render redeployed live). Gmail API env vars configured; PO confirmation of register->email->sign-in receipt still pending. |
 | New-stack staging deploy | ✅ API + web live 2026-11-25. Staging Neon branch `br-winter-art-b7c7i0w2` repointed; `alembic_version=f594e6a86c97`, `users`/`jobs.owner_id` present. PR #39 Clerk foundation merged (`f7f0aca`), staging redeployed, verify 6/6 PASS. **Missing:** PO browser confirmation of two-account isolation, Sentry dashboard visibility, Gmail end-to-end receipt, R2, Doppler, paid Celery worker, production env. |
 | CI / review / security | ✅ PR #16 squash-merged to `main` (`cf64310`); `api`, `web`, `e2e`, `commits`, legacy `backend`/`frontend`, CodeQL (v4 SARIF artifact), Secret scan green. `dependabot.yml` (new stack only; `bot3tts/` excluded 2026-11-25), `.coderabbit.yaml`, PR template, commitlint, `SECURITY.md` in place. ❌ branch protection, GitHub secret scanning/push protection, CodeRabbit app install need GitHub admin. Legacy Android APK workflow disabled manually 2026-11-25 (pre-existing failures) |
 | `bot3tts/` legacy Flask app + `bot11-web` SPA | code untouched; fully working locally via `scripts/dev-all.ps1`. Local-only, gitignored runtime files: `.venv` (Py 3.12), `.env`, SQLite `instance/site.db`, `MODEL TRAINER.json` (copy of tracked `data/MODEL_TRAINER.json`; rules load 12,930 pairs), `checkpoints/best/` (en2dag MarianMT from the translator project, trained 2026-11-06; swapped in 2026-11-24, previous model at `checkpoints/best_backup_20261124`; both en2dag only). Features not yet ported |
-| Sign-in | only in the legacy app (register → confirmation email → sign in, verified end to end 2026-11-24). New stack has **no auth yet** (Clerk planned) — multi-user is a foundation requirement, so Clerk keys are a top blocker |
+| Sign-in (legacy) | ✅ Legacy app sign-in/register/confirm flow (Gmail API wired; PO receipt confirmation pending). |
+| Sign-in (new stack) | ✅ Clerk foundation merged (PR #39): web ClerkProvider/proxy/BFF token forwarding, FastAPI JWT verification, users + job owner scoping. PO browser two-account confirmation still pending. |
 
 Verified end to end (2026-11-24 local; 2026-11-25 staging): browser → Next BFF → FastAPI → Celery
 task → Neon → `succeeded`; same `Idempotency-Key` returns the same job. Staging API also passes
@@ -123,15 +123,15 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 ## 7. Open items / known gaps
 - **Render repo access** ✅ resolved 2026-11-25: Render lost GitHub access to the private repo (staging build of `18e242d` failed at `git clone`); PO re-granted the Render GitHub App access to `jacobtser/dangme`. If builds fail at clone again, check https://github.com/settings/installations → Render.
 - **Clerk keys** (multi-user auth is required; nothing on the new stack is authenticated yet).
-- **Sentry DSN**, **R2 credentials**, **Doppler token** — none configured.
+- **R2 credentials**, **Doppler token**, **Google Sheets** — not configured. Clerk/Sentry/Gmail env vars applied to staging/legacy targets.
 - **GitHub admin**: PR/branch protection, secret scanning, CodeRabbit install (agent has push only).
 - **Render paid worker**: background workers require a paid plan; staging runs Celery eagerly.
-- **Staging DB** shares the Neon `dev` branch; create a dedicated Neon branch/project.
-- **Legacy DB** `dangme_legacy` sits on the Neon `main` branch shared with another app; migrate to a dedicated branch/project (PO approval, maintenance window).
+- **Staging DB** now on dedicated Neon branch `br-winter-art-b7c7i0w2` (repointed 2026-11-27).
+- **Legacy DB** `dangme_legacy` repointed to Neon `legacy` branch `br-royal-smoke-b7yzijdh` and redeployed (PO-approved 2026-11-27).
 - **Legacy web deploy gate** ✅ resolved 2026-11-25: Vercel `dangme-kanelo` production branch is `production`, so `main` pushes are previews only. `dangme-legacy-api` auto-deploy is off; release steps in `platform-ops/PRODUCTION_RUNBOOK.md`.
-- **Handoff toolkit** ready in `scripts/handoff/` (readiness check + dry-run-first Gmail/Clerk/Sentry appliers); waiting for files in `%USERPROFILE%\.secrets\dangme\`. No value is ever printed.
+- **Handoff toolkit** in `scripts/handoff/`; Clerk/Gmail/Neon/Sentry readiness READY per `check.ps1` (R2/Doppler/Google SA still missing). No value is ever printed.
 - **Dependabot** scoped to the new stack 2026-11-25; `bot3tts/` ecosystems removed and its 8 open PRs closed. Legacy Android APK workflow disabled manually.
-- Real outbound email (Gmail OAuth client from PO; legacy live sign-up still blocked).
+- Real outbound email: Gmail API env vars configured on legacy Render; PO register->email->sign-in receipt confirmation still pending.
 - PO to review translation quality (agent must not judge Dangme correctness). Local test accounts `tester*` exist in legacy SQLite.
 - Still open in `platform-ops/OWNER_INPUTS.md`: commercial/non-commercial, budget, region, Sheets, team/owners.
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.

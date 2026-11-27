@@ -17,6 +17,10 @@ export default clerkEnabled
       return intlMiddleware(req);
     })
   : function proxy(req: NextRequest) {
+      const path = req.nextUrl.pathname;
+      if (path.startsWith("/api") || path.startsWith("/trpc")) {
+        return NextResponse.next();
+      }
       return intlMiddleware(req);
     };
 

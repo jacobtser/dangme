@@ -30,7 +30,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           {clerkEnabled ? (
             <>
               <Show when="signed-out">
-                <SignInButton />
+                <SignInButton>{t("signIn")}</SignInButton>
               </Show>
               <Show when="signed-in">
                 <UserButton />
