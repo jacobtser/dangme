@@ -49,5 +49,17 @@
     "contactTitle": "Contact",
     "contactBody": "For privacy questions or requests, contact the Dangme project maintainer through the project repository:",
     "contactLinkLabel": "github.com/jacobtser/dangme"
+  },
+  "Translate": {
+    "title": "Translate",
+    "subtitle": "English to Dangme translation (new stack). Model output should be reviewed by humans.",
+    "inputLabel": "English text",
+    "placeholder": "Type English text to translate...",
+    "submit": "Translate",
+    "translating": "Translating...",
+    "resultLabel": "Dangme",
+    "provider": "Provider: {provider}",
+    "reviewNote": "Dangme output is model-generated. A human reviewer should confirm correctness before use.",
+    "signInRequired": "Sign in to translate and save your translation history."
   }
 }

@@ -3,6 +3,7 @@
 from app.models.audit import AuditLog
 from app.models.correction import CorrectionStatus, TranslationCorrection
 from app.models.job import Job, JobStatus
+from app.models.translation import Translation
 from app.models.user import User
 
 __all__ = [
@@ -10,6 +11,7 @@ __all__ = [
     "CorrectionStatus",
     "Job",
     "JobStatus",
+    "Translation",
     "TranslationCorrection",
     "User",
 ]

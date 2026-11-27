@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { SystemLinks } from "@/components/system-links";
 import { WorkerCheck } from "@/components/worker-check";
+import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
@@ -47,6 +48,11 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         </span>
       </p>
       <WorkerCheck />
+      <section className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-5">
+        <h2 className="text-xl font-semibold">Translate</h2>
+        <p className="text-zinc-600">English to Dangme translation in the new stack.</p>
+        <Link href="/translate" className="font-medium text-emerald-800 underline">Open translate</Link>
+      </section>
       <SystemLinks />
     </main>
   );
