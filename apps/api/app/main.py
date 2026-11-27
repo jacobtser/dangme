@@ -2,7 +2,7 @@ import sentry_sdk
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import health, jobs
+from app.api.routes import corrections, health, jobs
 from app.core.config import get_settings
 
 settings = get_settings()
@@ -26,3 +26,4 @@ app.add_middleware(
 
 app.include_router(health.router)
 app.include_router(jobs.router)
+app.include_router(corrections.router)
