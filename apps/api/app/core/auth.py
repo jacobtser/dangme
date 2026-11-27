@@ -57,13 +57,12 @@ def verify_clerk_token(token: str, settings: Settings) -> AuthClaims:
         raise HTTPException(status_code=503, detail="Auth is not configured")
     try:
         signing_key = _get_jwks_client(settings.clerk_jwks_url).get_signing_key_from_jwt(token)
-        options = {"verify_aud": False}
         payload = jwt.decode(
             token,
             signing_key.key,
             algorithms=["RS256"],
             issuer=settings.clerk_issuer or None,
-            options=options,
+            options={"verify_aud": False},  # type: ignore[arg-type,unused-ignore]
         )
     except HTTPException:
         raise
