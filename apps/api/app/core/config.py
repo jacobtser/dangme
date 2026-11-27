@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     clerk_jwks_url: str = ""
     clerk_issuer: str = ""
 
+    # Comma-separated Clerk user ids or emails allowed to approve corrections.
+    # Empty = nobody can approve (deny by default).
+    correction_approvers: str = ""
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
@@ -39,6 +43,14 @@ class Settings(BaseSettings):
     @property
     def celery_eager(self) -> bool:
         return not self.redis_url
+
+    @property
+    def correction_approver_keys(self) -> frozenset[str]:
+        return frozenset(
+            value.strip().casefold()
+            for value in self.correction_approvers.split(",")
+            if value.strip()
+        )
 
     @property
     def auth_enabled(self) -> bool:

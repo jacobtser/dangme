@@ -133,3 +133,23 @@ def require_user(user: Annotated[User | None, Depends(get_current_user)]) -> Use
     if user is None:
         raise HTTPException(status_code=401, detail="Authentication required")
     return user
+
+
+def is_correction_approver(user: User, settings: Settings) -> bool:
+    """Deny by default: an empty approver list means nobody may approve."""
+    allowed = settings.correction_approver_keys
+    if not allowed:
+        return False
+    identities = {user.clerk_sub.casefold(), (user.email or "").casefold()}
+    return bool(identities & allowed)
+
+
+def require_correction_approver(
+    user: Annotated[User | None, Depends(get_current_user)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> User:
+    """Only an explicitly allow-listed account may moderate corrections."""
+    current = require_user(user)
+    if not is_correction_approver(current, settings):
+        raise HTTPException(status_code=403, detail="Correction approval is not allowed")
+    return current

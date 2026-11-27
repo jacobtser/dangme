@@ -3,7 +3,7 @@
 import uuid
 from typing import Any
 
-from sqlalchemy import String
+from sqlalchemy import JSON, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -17,4 +17,7 @@ class AuditLog(IdMixin, TimestampMixin, Base):
     action: Mapped[str] = mapped_column(String(64), index=True)
     entity: Mapped[str] = mapped_column(String(64))
     entity_id: Mapped[uuid.UUID | None]
-    detail: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    # JSONB in Postgres; plain JSON keeps local SQLite tests possible.
+    detail: Mapped[dict[str, Any]] = mapped_column(
+        JSONB().with_variant(JSON, "sqlite"), default=dict
+    )
