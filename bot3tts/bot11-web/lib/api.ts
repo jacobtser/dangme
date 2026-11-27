@@ -306,15 +306,32 @@ export type TranslateResult = {
   from_language?: string;
   to_language?: string;
   method?: string;
+  model?: string;
+  needs_review?: boolean;
+  model_fallback?: string | null;
   error?: string;
 };
 
-export function translate(text: string, from: string, to: string) {
+export type TranslationModel = {
+  id: string;
+  label: string;
+  from_language?: string | null;
+  to_language?: string | null;
+  needs_review?: boolean;
+};
+
+export function translate(text: string, from: string, to: string, model?: string) {
   return postJson<TranslateResult>("/api/translate", {
     text,
     from_language: from,
     to_language: to,
+    ...(model ? { model } : {}),
   });
+}
+
+/** Model choices configured on the server; the caller always keeps "default". */
+export function translationModels() {
+  return getJson<{ success: boolean; models: TranslationModel[] }>("/api/translate/models");
 }
 
 export type SpeechTranscription = {

@@ -23,6 +23,7 @@ import {
   ttsClip,
 } from "@/lib/api";
 import { audioReady, copyReady, notify, translationReady } from "@/lib/feedback";
+import TranslationModelSelect from "@/components/TranslationModelSelect";
 
 /* --------------------------------------------------------------- config --- */
 
@@ -84,6 +85,9 @@ export default function VoiceTranslatePage() {
   const [transcript, setTranscript] = useState("");
   const [result, setResult] = useState<string | null>(null);
   const [method, setMethod] = useState<string | null>(null);
+  const [model, setModel] = useState("default");
+  const [needsReview, setNeedsReview] = useState(false);
+  const [modelFallback, setModelFallback] = useState<string | null>(null);
   const [translating, setTranslating] = useState(false);
   const [preparingAudio, setPreparingAudio] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -196,6 +200,8 @@ export default function VoiceTranslatePage() {
     setTranscript("");
     setResult(null);
     setMethod(null);
+    setNeedsReview(false);
+    setModelFallback(null);
     setTranslating(false);
     transcribeSeq.current += 1;
     translateSeq.current += 1;
@@ -283,6 +289,8 @@ export default function VoiceTranslatePage() {
     setError(null);
     setResult(null);
     setMethod(null);
+    setNeedsReview(false);
+    setModelFallback(null);
     stopAudio();
 
     try {
@@ -313,6 +321,8 @@ export default function VoiceTranslatePage() {
     if (!text) {
       setResult(null);
       setMethod(null);
+      setNeedsReview(false);
+      setModelFallback(null);
       return;
     }
 
@@ -321,16 +331,20 @@ export default function VoiceTranslatePage() {
     setError(null);
     setResult(null);
     setMethod(null);
+    setNeedsReview(false);
+    setModelFallback(null);
     stopAudio();
 
     try {
-      const response = await translate(text, "english", "dangme");
+      const response = await translate(text, "english", "dangme", model);
       if (seq !== translateSeq.current) return;
       if (!response.success) throw new Error(response.error || "Translation failed.");
       const translated = (response.translated_text || "").trim();
       if (!translated) throw new Error("The translator returned an empty result. Please try again.");
       setResult(translated);
       setMethod(response.method ?? null);
+      setNeedsReview(Boolean(response.needs_review));
+      setModelFallback(response.model_fallback ?? null);
       notify(translationReady("English", "Dangme"));
     } catch (e) {
       if (seq !== translateSeq.current) return;
@@ -347,6 +361,8 @@ export default function VoiceTranslatePage() {
     setTranslating(false);
     setResult(null);
     setMethod(null);
+    setNeedsReview(false);
+    setModelFallback(null);
     setError(null);
     stopAudio();
   }
@@ -357,6 +373,8 @@ export default function VoiceTranslatePage() {
     setTranscript("");
     setResult(null);
     setMethod(null);
+    setNeedsReview(false);
+    setModelFallback(null);
     setError(null);
     setTranslating(false);
     stopAudio();
@@ -641,6 +659,15 @@ export default function VoiceTranslatePage() {
                     className="mt-3 min-h-36 w-full flex-1 resize-y rounded-2xl border border-line bg-elevated/40 px-4 py-3 text-lg leading-relaxed text-fg outline-none transition placeholder:text-subtle/60 focus:border-accent"
                   />
 
+                  <TranslationModelSelect
+                    value={model}
+                    onChange={setModel}
+                    from="english"
+                    to="dangme"
+                    disabled={translating || phase !== "idle"}
+                    className="mt-4 px-0"
+                  />
+
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                     <Button
                       variant="ghost"
@@ -674,6 +701,8 @@ export default function VoiceTranslatePage() {
                         Dã́ngme
                       </span>
                       {method && <Badge tone="accent">{method}</Badge>}
+                      {needsReview && <Badge tone="gold">needs review</Badge>}
+                      {modelFallback && <Badge tone="gold">default model used</Badge>}
                     </div>
                     {result && (
                       <div className="flex flex-wrap gap-1.5">

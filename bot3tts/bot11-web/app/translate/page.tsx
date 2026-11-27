@@ -14,6 +14,7 @@ import { Reveal } from "@/components/motion";
 import { Badge, EmptyState, IconTile, LinkButton, Loader, cn } from "@/components/ui";
 import DangmeInput from "@/components/DangmeInput";
 import VoiceMicButton from "@/components/VoiceMicButton";
+import TranslationModelSelect from "@/components/TranslationModelSelect";
 
 const EXAMPLES = ["Good morning", "Thank you", "How are you?", "I love my family"];
 
@@ -23,6 +24,9 @@ export default function TranslatePage() {
   const [to, setTo] = useState("dangme");
   const [result, setResult] = useState<string | null>(null);
   const [method, setMethod] = useState<string | null>(null);
+  const [model, setModel] = useState("default");
+  const [needsReview, setNeedsReview] = useState(false);
+  const [modelFallback, setModelFallback] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [needsAuth, setNeedsAuth] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +39,8 @@ export default function TranslatePage() {
       setText(result);
       setResult(null);
       setMethod(null);
+      setNeedsReview(false);
+      setModelFallback(null);
     }
   }
 
@@ -47,11 +53,15 @@ export default function TranslatePage() {
     setError(null);
     setNeedsAuth(false);
     setResult(null);
+    setNeedsReview(false);
+    setModelFallback(null);
     try {
-      const res = await translate(source, sourceLang, targetLang);
+      const res = await translate(source, sourceLang, targetLang, model);
       if (res.success) {
         setResult(res.translated_text ?? "");
         setMethod(res.method ?? null);
+        setNeedsReview(Boolean(res.needs_review));
+        setModelFallback(res.model_fallback ?? null);
         notify(
           translationReady(
             sourceLang === "dangme" ? "Dangme" : "English",
@@ -167,6 +177,15 @@ export default function TranslatePage() {
                 <option value="english">English</option>
               </select>
             </div>
+
+            <TranslationModelSelect
+              value={model}
+              onChange={setModel}
+              from={from}
+              to={to}
+              disabled={loading}
+              className="border-b border-line"
+            />
 
             {from === "dangme" && (
               <div
@@ -298,9 +317,13 @@ export default function TranslatePage() {
           <Reveal className="mt-5">
             <div className="rounded-3xl border border-line bg-gradient-to-br from-accent-soft/60 to-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-subtle">
+                <span className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-subtle">
                   {to === "dangme" ? "Dangme" : "English"}
                   {method ? <Badge tone="accent">{method}</Badge> : null}
+                  {needsReview ? <Badge tone="gold">needs review</Badge> : null}
+                  {modelFallback ? (
+                    <Badge tone="gold">default model used</Badge>
+                  ) : null}
                 </span>
                 <div className="flex gap-2">
                   <button

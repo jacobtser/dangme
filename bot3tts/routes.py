@@ -32,6 +32,7 @@ from chat_routing import detect_translation_request
 # Import the new trained translation system
 from inference import Translator as NewTranslator
 from proper_noun_guard import get_proper_noun_guard
+import translation_models as model_registry
 import config
 
 # Configure logging
@@ -278,6 +279,49 @@ def do_translate(text, from_lang, to_lang):
         )
 
     return translated, method
+
+
+def translate_with_model(text, from_lang, to_lang, model_id):
+    """Translate with an optional local model, falling back to the default path.
+
+    Returns ``(translation, method, used_model, needs_review, fallback_reason)``.
+    The default model ID keeps the exact existing pipeline, so this function
+    cannot change shipped behaviour unless a client explicitly asks for a
+    configured v2 checkpoint.
+    """
+    spec = model_registry.resolve_spec(model_id)
+    if spec is None:
+        result, method = do_translate(text, from_lang, to_lang)
+        return result, method, model_registry.DEFAULT_MODEL_ID, False, None
+
+    fallback_reason = None
+    if spec.from_language == from_lang and spec.to_language == to_lang:
+        try:
+            model = model_registry.get_model(spec)
+
+            def selected_unprotected(value, source_lang, target_lang):
+                translation, _was_split = model.translate(value)
+                if translation:
+                    return translation, f"neural:{spec.id}"
+                return _translate_unprotected(value, source_lang, target_lang)
+
+            translated, protected_count, method = noun_guard.translate(
+                text, from_lang, to_lang, selected_unprotected
+            )
+            if translated:
+                if protected_count:
+                    method = f"protected+{method}" if method else "protected"
+                return translated, method, spec.id, True, None
+        except Exception as exc:
+            logger.warning(
+                f"Optional model {spec.id} failed; using default translation path: {exc}"
+            )
+            fallback_reason = "model-failed"
+    else:
+        fallback_reason = "direction-not-supported"
+
+    result, method = do_translate(text, from_lang, to_lang)
+    return result, method, model_registry.DEFAULT_MODEL_ID, False, fallback_reason
 
 
 # ============================================================
@@ -2572,30 +2616,39 @@ def init_routes(app):
     def translate_text():
         """Unified translation service using trained MarianMT model"""
         try:
-            data = request.get_json()
-            text = data.get('text', '').strip()
+            data = request.get_json() or {}
+            text = str(data.get('text', '')).strip()
             from_lang = data.get('from_language', 'auto')
             to_lang = data.get('to_language', 'english')
+            requested_model = data.get('model') or data.get('model_id') or model_registry.DEFAULT_MODEL_ID
             
             if not text:
                 return jsonify({'success': False, 'error': 'No text provided'}), 400
             if len(text) > 5000:
                 return jsonify({'success': False, 'error': 'Text is too long (maximum 5000 characters).'}), 413
+
+            try:
+                model_registry.resolve_spec(requested_model)
+            except model_registry.UnknownTranslationModel as exc:
+                return jsonify({
+                    'success': False,
+                    'error': str(exc),
+                    'available_models': [item['id'] for item in model_registry.public_models()],
+                }), 400
             
             if from_lang == 'auto':
                 from_lang = detect_language(text)
                 logger.debug(f"Auto-detected language: {from_lang}")
             
-            # do_translate() is the single, tested translation path. It applies
-            # the trained model only in the direction it was actually trained
-            # for (English -> Dangme) and uses the dictionary (+ LLM fallback)
-            # for Dangme -> English. Previously this endpoint called the en->dag
-            # model with direction="dag2en", which just fed Dangme text into an
-            # English->Dangme model and returned nonsense.
-            result, method_used = do_translate(text, from_lang, to_lang)
+            # do_translate() remains the single default path. A different model
+            # is used only when a client explicitly asks for one that is
+            # configured locally; failures fall back to the shipped pipeline.
+            result, method_used, used_model, needs_review, fallback_reason = translate_with_model(
+                text, from_lang, to_lang, requested_model
+            )
             
             log_activity(current_user.id, current_user.username, request.remote_addr,
-                        f"Translation ({method_used}): {text[:50]}... -> {result[:50]}...")
+                        f"Translation ({used_model}/{method_used}): {text[:50]}... -> {result[:50]}...")
             
             return jsonify({
                 'success': True,
@@ -2604,7 +2657,10 @@ def init_routes(app):
                 'method': method_used,
                 'from_language': from_lang,
                 'to_language': to_lang,
-                'trained_model_loaded': new_translator_loaded
+                'trained_model_loaded': new_translator_loaded,
+                'model': used_model,
+                'needs_review': needs_review,
+                'model_fallback': fallback_reason,
             })
             
         except Exception as e:
@@ -2664,6 +2720,15 @@ def init_routes(app):
         except Exception as e:
             logger.error(f"Add translation error: {str(e)}")
             return jsonify({'success': False, 'error': str(e)}), 500
+
+    @app.route('/api/translate/models', methods=['GET'])
+    def get_translation_models():
+        """List translation model choices available on this host.
+
+        Public because the translator page can be opened before sign-in. Only
+        IDs, labels and directions are returned — no local checkpoint paths.
+        """
+        return jsonify({'success': True, 'models': model_registry.public_models()})
 
     @app.route('/api/translate/stats', methods=['GET'])
     @login_required
