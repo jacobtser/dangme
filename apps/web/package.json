@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.10.10",
     "@dangme/api-client": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
     "next": "16.4.6",

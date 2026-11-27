@@ -4,18 +4,18 @@ Shared contract for every AI agent (Claude Code, Codex, Cursor, Aider…). **Kee
 true**: any agent that changes the setup, makes a decision, or finishes a task updates §1 and the
 change log (§8) in the same change. Stale context here is a bug.
 
-## 1. Current state — last updated 2026-11-26
+## 1. Current state — last updated 2026-11-27
 
 **Phase:** new-stack **staging is deployed** (FastAPI on Render + Next.js on Vercel + Neon
-`dangme_staging`). Production is not created. Auth (Clerk), Sentry, R2, Doppler, Google Sheets,
-and Gmail OAuth still need PO credentials/inputs. The PO can also use the **whole system on
+`dangme_staging`). Production is not created. Clerk foundation is in PR #39 (not merged); R2,
+Doppler, Google Sheets still need PO credentials/inputs. The PO can also use the **whole system on
 localhost** (§4a).
-**State 2026-11-26:** `main` = `e1bbca9` (PR #35, handoff refresh); 0 open PRs. No PO key files are
-present yet (`scripts/handoff/check.ps1`: all MISSING except Vercel CLI auth), so nothing past the
-start-of-session checks is unblocked.
-**Next:** PO drops the key files listed in `platform-ops/SESSION_HANDOFF.md` §4, then run the
-Clerk, Gmail and Sentry appliers and do the Neon branch isolation manually (§5 of the same file);
-then port legacy features one by one.
+**State 2026-11-27:** `main` = `08ee511` (PRs #36/#37/#38 merged). Open PR: **#39** Clerk auth
+foundation (`feat/clerk-auth`, head `94bec0c`) — checks rerunning after CI fixes; **merge only with
+explicit PO approval and all checks green**.
+**Next:** Get PR #39 green+merged (PO approval), redeploy staging, verify Clerk two-account isolation
+on staging, confirm Sentry test error and Gmail register->email->sign-in end-to-end; Neon legacy
+repoint only in an approved maintenance window; then port legacy features one by one.
 
 | Area | Status |
 |---|---|
@@ -26,7 +26,7 @@ then port legacy features one by one.
 | CI `.github/workflows/ci.yml` (legacy Flask + bot11-web build, plus api, web, E2E, commitlint) | PR #16 squash-merged to `main` (`cf64310`); `main` CI, CodeQL, Secret scan green |
 | Redis / real Celery worker | ✅ Render Key Value **`dangme-redis-dev`** (`red-dc30ufl6e07s738eukg0`, free, virginia). External access is IP-allow-listed to this laptop's public IP (129.122.56.193) — if the IP changes, update the allow-list in Render. `REDIS_URL` (rediss://) lives in `apps/api/.env`. Worker: `celery … worker --pool=solo` (Windows) |
 | **Real-user deploy — LIVE 2026-11-24 (email blocked)** | Learner app **https://dangme-kanelo.vercel.app** (Vercel project `dangme-kanelo` / `prj_bzpCDHsJzi0D3PDqtfksZajfq1iE`, root `bot3tts/bot11-web`, build `next build --no-lint`, Vercel Authentication OFF so the public can open it, env `FLASK_ORIGIN`; production branch **`production`** since 2026-11-25, so `main` pushes are previews only). Backend **https://dangme-legacy-api.onrender.com** (Render `srv-dc31v1rl550s73cina4g`, free, virginia, Docker `deploy/legacy-api/Dockerfile`, branch `main`, auto-deploy **off** since 2026-11-25 — manual deploy after approval). DB: Neon `main` branch, database `dangme_legacy`, role `dangme_app`. Verified live: CSRF, login, rules-only translation, leaderboard. **Email does NOT work: Render free plan blocks outbound SMTP (25/465/587)** → sign-up hangs ~120 s then the account exists unconfirmed. PO chose **Gmail API** (free): `deploy/legacy-api/wsgi.py` (gunicorn entry) swaps `app.mail.send` for `gmail_mailer.GmailApiMailer` (HTTPS, retries, logs only message ids). Docker context is now the repo root (root `.dockerignore` sends only `bot3tts/` + `deploy/legacy-api/`). **Waiting on PO:** Google Cloud OAuth client (Desktop app, consent screen published 'In production') → run `scripts/gmail_oauth.py <client_secret.json>` → writes `.secrets/gmail_oauth.json` (gitignored) → set Render env `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`. Test account `livetest63662` exists in prod DB (confirmed by agent via SQL for testing) |
-| New-stack staging deploy | ✅ API + web live 2026-11-25. **Missing:** Clerk auth, Sentry DSN, R2, Doppler, paid Celery worker (Render workers are paid-only, so staging runs eager), production env, own Neon branch for staging |
+| New-stack staging deploy | ✅ API + web live 2026-11-25. Staging Neon branch `br-winter-art-b7c7i0w2` repointed; `alembic_version=f594e6a86c97`, `users`/`jobs.owner_id` present. Clerk/Sentry/Gmail env vars applied to staging/legacy targets. **Missing:** PR #39 merge+redeploy for Clerk code, Clerk end-to-end two-account proof, Sentry/Gmail end-to-end verification, R2, Doppler, paid Celery worker, production env. |
 | CI / review / security | ✅ PR #16 squash-merged to `main` (`cf64310`); `api`, `web`, `e2e`, `commits`, legacy `backend`/`frontend`, CodeQL (v4 SARIF artifact), Secret scan green. `dependabot.yml` (new stack only; `bot3tts/` excluded 2026-11-25), `.coderabbit.yaml`, PR template, commitlint, `SECURITY.md` in place. ❌ branch protection, GitHub secret scanning/push protection, CodeRabbit app install need GitHub admin. Legacy Android APK workflow disabled manually 2026-11-25 (pre-existing failures) |
 | `bot3tts/` legacy Flask app + `bot11-web` SPA | code untouched; fully working locally via `scripts/dev-all.ps1`. Local-only, gitignored runtime files: `.venv` (Py 3.12), `.env`, SQLite `instance/site.db`, `MODEL TRAINER.json` (copy of tracked `data/MODEL_TRAINER.json`; rules load 12,930 pairs), `checkpoints/best/` (en2dag MarianMT from the translator project, trained 2026-11-06; swapped in 2026-11-24, previous model at `checkpoints/best_backup_20261124`; both en2dag only). Features not yet ported |
 | Sign-in | only in the legacy app (register → confirmation email → sign in, verified end to end 2026-11-24). New stack has **no auth yet** (Clerk planned) — multi-user is a foundation requirement, so Clerk keys are a top blocker |
@@ -141,6 +141,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-27 — Takeover continued (PO approved merges/applies): merged PR #38 (handoff lib Vercel upsert fix) and PR #36 (session docs) to `main` (`08ee511`). Applied Clerk env to Render staging+Vercel web, Gmail env to Render legacy, Sentry env to staging/legacy/web; repointed Render staging DB to Neon staging branch `br-winter-art-b7c7i0w2` and fixed `alembic_version` to only `f594e6a86c97` (`users`/`jobs.owner_id` present). Opened PR #39 (Clerk foundation: web ClerkProvider/proxy/BFF token, API JWT verification, users+job owner scoping, isolation test); fixed CI (uv.lock, Clerk optional when keys absent) and force-pushed `94bec0c`. PR #39 not merged — awaiting green checks + explicit PO approval.
 - 2026-11-26 — Takeover session: merged PR #35 (`e1bbca9`, handoff refresh) after 16/16 green checks; 0 open PRs. Start-of-session smoke 5/6 first run (legacy API `/health` 503 on Render free cold start; `healthy` 200 on retry); `check.ps1` all PO key files MISSING (only Vercel CLI auth) → no applier run. Moved the session out of the empty OneDrive copy.
 - 2026-11-26 — Refreshed `platform-ops/SESSION_HANDOFF.md` §1/§5 for the next agent: `main` `092dd0e`, 0 open PRs, smoke 6/6, all PO keys still missing, `gh` logged in, GitHub MCP token rejected.
 - 2026-11-25 — Corrected the `checkpoints/best` note (en2dag model swapped in 2026-11-24, backup kept) and linked `platform-ops/DATA_AND_MODEL_NOTICES.md` from §5. PO merged #33 (`ededf09`, notices) and #32 (`ff08eb4`).

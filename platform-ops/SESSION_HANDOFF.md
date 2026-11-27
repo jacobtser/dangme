@@ -3,20 +3,19 @@
 Any agent (Claude Code, OpenCode, Codex, …) taking over: read this first, then the repo-root `AGENTS.md` (§1 is the live state contract), then
 `platform-ops/PRODUCTION_RUNBOOK.md` and `platform-ops/DEPLOYMENT.md`.
 
-## 1. Where we stopped (2026-11-26)
+## 1. Where we stopped (2026-11-27)
 
 | Item | State |
 |---|---|
-| Working copy | `C:\dev\dangme` (moved out of OneDrive). The old `OneDrive\Desktop\pps\bot3tts` is empty; the PO deletes it once no session has it open. Never work there. |
-| `main` head | `e1bbca9` (PR #35, handoff refresh). PR checks and post-merge CI/CodeQL/Secret scan on `main` green. |
-| Open PRs | **none**. #35 (`e1bbca9`, handoff refresh) squash-merged 2026-11-26 with PO approval. #32 (`ff08eb4`), #33 (`ededf09`, data/model/image notices) and #34 (`092dd0e`) squash-merged 2026-11-25. Branch deletion is the PO's job. |
-| Remote branches | `main`, `production`, `feat/picture-nouns-from-translator` (PO branch, squash-merged as #15; PO plans to delete it), `docs/model-swap-notes` (leftover from squash-merged #34; matches `main` apart from #35). Agents must not delete branches. |
-| `production` branch | `61a823f` — gates the live legacy Vercel app; intentionally behind `main`. Last `dangme-kanelo` production deploy 2026-11-25 13:43 UTC (gate held through the merges). |
-| Live surfaces | `scripts/phase9/verify.ps1` 2026-11-26: 5/6 first run — legacy API `/health` returned 503 (Render free cold start) then `healthy` 200 on retry; staging API/web and legacy web passed. |
-| Secrets | `scripts/handoff/check.ps1` (2026-11-26): every key file MISSING, including `RENDER_API_KEY` user env; only Vercel CLI auth PRESENT. Readiness groups Clerk/Gmail/Neon/Sentry all `waiting`. |
-| Tooling | `gh` CLI logged in as `jacobtser` (path `C:\Program Files\GitHub CLI\gh.exe`; not on Git Bash PATH). The GitHub MCP server's stored token is rejected (401); use `gh`. CodeRabbit CLI logged in. Docker available for gitleaks. |
-| Model | `bot3tts/checkpoints/best` = en2dag MarianMT from the translator project (swapped 2026-11-24); backup `checkpoints/best_backup_20261124`. Licences and privacy rules: `platform-ops/DATA_AND_MODEL_NOTICES.md`. |
-| Parallel sessions | A translator/corpus session (`final-model-training-*`) works in the separate training workspace and only adds new dangme files via its own PRs. Pull `main` before editing; check open PRs to avoid overlap. |
+| Working copy | `C:\dev\dangme`. Never work in the old OneDrive copy. Never modify `bot3tts/` or Neon `main`. |
+| `main` head | `08ee511` (includes merged PRs #36, #37, #38; post-merge CI/CodeQL/Secret scan green). |
+| Open PRs | **#39** https://github.com/jacobtser/dangme/pull/39 (`feat/clerk-auth`, head `94bec0c`) - Clerk foundation for web+API. CI fixes pushed (uv.lock, Clerk optional when keys absent in CI/local). **Merge only with explicit PO approval and all checks green.** |
+| `production` branch | `61a823f` - gates live legacy Vercel; intentionally behind `main`. Legacy Render auto-deploy off. |
+| Live surfaces | `scripts/phase9/verify.ps1` last 6/6 PASS after staging redeploy. Staging API/web live; legacy API/web live. |
+| Secrets/readiness | `scripts/handoff/check.ps1`: Clerk/Gmail/Neon/Sentry READY; R2/Doppler/Google SA MISSING; `gmail_oauth.json` PRESENT; `RENDER_API_KEY` and Vercel CLI PRESENT. Env vars applied: Clerk on Render staging + Vercel web; Gmail on Render legacy; Sentry on Render staging/legacy + Vercel web/legacy. |
+| Staging DB | Neon staging branch `br-winter-art-b7c7i0w2` (endpoint `ep-withered-paper-b75dlq7q...`, repointed Render staging `DATABASE_URL`). `alembic_version` fixed to only `f594e6a86c97`; `users` table and `jobs.owner_id` exist. |
+| Legacy Neon branch | `br-royal-smoke-b7yzijdh` created from `main`; foreign-table check returned 0 rows for `orders, submissions, knowledge_*`. **Legacy DB repoint requires explicit maintenance-window PO approval; never modify Neon `main`.** |
+| Tooling | `gh` logged in as `jacobtser`. Docker available for gitleaks. `py -3.11 -m uv` available. |
 
 ## 2. Work completed
 

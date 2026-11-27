@@ -27,6 +27,11 @@ class Settings(BaseSettings):
 
     sentry_dsn: str = ""
 
+    # Clerk JWT verification. When clerk_jwks_url is set, mutating endpoints require a valid
+    # Clerk Bearer token and scope data to the authenticated user.
+    clerk_jwks_url: str = ""
+    clerk_issuer: str = ""
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
@@ -34,6 +39,13 @@ class Settings(BaseSettings):
     @property
     def celery_eager(self) -> bool:
         return not self.redis_url
+
+    @property
+    def auth_enabled(self) -> bool:
+        # Fail closed outside local/test: missing JWKS means auth is required but misconfigured.
+        if self.environment in {"local", "test"}:
+            return bool(self.clerk_jwks_url)
+        return True
 
 
 @lru_cache
