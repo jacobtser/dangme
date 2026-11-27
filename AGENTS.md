@@ -9,7 +9,7 @@ change log (§8) in the same change. Stale context here is a bug.
 **Phase:** new-stack **staging is deployed** (FastAPI on Render + Next.js on Vercel + Neon
 staging branch). Production is not created. Clerk foundation merged (PR #39); R2, Doppler, Google
 Sheets still need PO credentials/inputs. The PO can also use the **whole system on localhost** (§4a).
-**State 2026-11-27:** `main` = `10a75db`. PRs #39/#40/#41/#42/#43/#44/#46/#48 merged (PO-approved). Staging 6/6 PASS. Legacy on Neon `legacy` branch; neural translation on Render free now uses CT2 int8 checkpoint (`best-ct2-int8`, Git LFS) with MarianTokenizer; `/health` reports `neural_model: ct2`. HF fallback env vars set but private HF serverless model not supported.
+**State 2026-11-27:** `main` includes PRs #39-#44/#46/#48/#50 merged (PO-approved). Staging 6/6 PASS and has `/translations` (auth, per-user history/audit, CT2 int8) + corrections endpoints; staging migrations applied through `c3d4e5f6a7b8`. Legacy on Neon `legacy` branch; `/health` reports `neural_model: ct2`.
 **Next:** PO confirms Clerk two-account browser isolation on staging and Gmail register->email->sign-in on legacy; confirm Sentry event visibility in dashboard; then port legacy features one by one.
 
 | Area | Status |
@@ -139,6 +139,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-27 — PR #50 merged (PO-approved): new-stack English→Dangme translation (`POST/GET /translations`, auth, per-user history, audit), CT2 int8 asset, migration `c3d4e5f6a7b8`, web `/[locale]/translate` + BFF, OpenAPI/client regen. Staging deployed and migration applied.
 - 2026-11-27 — Fixed legacy neural translation on Render free (PO-approved): PR #44 HF fallback scaffold, PR #46 CT2 int8 checkpoint (`bot3tts/checkpoints/best-ct2-int8`, Git LFS) + ctranslate2 path, PR #48 MarianTokenizer fix for CT2. Legacy deployed; `/health` shows `neural_model: ct2`. HF serverless unsupported for private `jtdoku1/translator-en2dag`; HF env vars kept as fallback.
 - 2026-11-27 — PR #43 merged (`a12e7db`, PO-approved): moderated translation corrections API in `apps/api`; not yet verified on staging.
 - 2026-11-27 — Finished handoff with PO "approve all": merged PR #39 (`f7f0aca`) after green checks; staging redeployed and `scripts/phase9/verify.ps1` 6/6 PASS. Fixed verify job check to accept 401 as auth-enforced. Sent Sentry store verification events (200) for API/web DSNs (no PII). Repointed legacy `DATABASE_URI` to Neon `legacy` branch `br-royal-smoke-b7yzijdh` and manually redeployed legacy API (PO-approved maintenance window). Clerk live two-account browser proof not automatable here (Clerk Backend API blocked by Cloudflare 1010); isolation covered by CI test and staging 401 enforcement.
