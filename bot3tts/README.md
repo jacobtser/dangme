@@ -286,7 +286,8 @@ All JSON APIs are namespaced under `/api`. The most-used ones:
 
 ```
 GET  /api/user                         current user (or 401)
-POST /api/translate                    {"text","direction"} -> translation
+POST /api/translate                    {"text","from_language","to_language","model"?}
+GET  /api/translate/models             opt-in model choices on this host
 POST /tts                              text-to-speech audio
 GET  /api/leaderboard?game=&limit=     global standings
 GET  /api/leaderboard/user             your own stats
@@ -312,6 +313,24 @@ Game question/check pairs (each game exposes `/question` and `/check`):
 GET /bot11/static/<path>     redesign assets (bot11/run.py)
 GET /bot11/api/csrf          public CSRF token bootstrap for the SPA (routes.py)
 ```
+
+### Optional local translation models
+
+The translator has an opt-in model picker on the typed and voice screens. With no
+extra environment variables, every request uses the existing shipped pipeline and
+the picker stays hidden. To offer a local V2 checkpoint, set one or both paths
+before starting Flask:
+
+```powershell
+$env:DANGME_EN2DAG_MODEL = "C:\path\to\dangme_run_v2\checkpoints\en2dag\best"
+$env:DANGME_DAG2EN_MODEL = "C:\path\to\dangme_run_v2_dag2en\checkpoints\dag2en\best"
+```
+
+`GET /api/translate/models` lists the choices; `POST /api/translate` accepts an
+optional `"model"` field (`default`, `v2-en2dag`, `v2-dag2en`). V2 output is
+marked `needs_review: true`, long text is translated one sentence per model call,
+and any load/translation failure falls back to the default path. No live model is
+swapped and no checkpoint is committed.
 
 ---
 
