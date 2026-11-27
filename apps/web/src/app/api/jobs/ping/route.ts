@@ -14,12 +14,15 @@ export async function POST() {
     token = await getToken();
   }
 
-  const { data, error } = await api.POST("/jobs/ping", {
+  const { data, error, response } = await api.POST("/jobs/ping", {
     params: { header: { "Idempotency-Key": crypto.randomUUID() } },
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   });
   if (error || !data) {
-    return NextResponse.json({ error: "API unavailable" }, { status: 502 });
+    const status = response?.status ?? 502;
+    const message =
+      status === 401 ? "Authentication required" : status === 403 ? "Forbidden" : "API unavailable";
+    return NextResponse.json({ error: message }, { status });
   }
   return NextResponse.json(jobSchema.parse(data), { status: 202 });
 }
