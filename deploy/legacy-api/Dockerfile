@@ -1,12 +1,12 @@
-# Production image for the legacy Flask backend (bot3tts), used by real-user testing.
+﻿# Production image for the legacy Flask backend (bot3tts), used by real-user testing.
 # Build context is the REPO ROOT; the root .dockerignore sends only bot3tts/ and
 # deploy/legacy-api/. bot3tts code is NOT modified; deployment-specific code lives here.
 #
 # Render: runtime docker, dockerContext ., dockerfilePath ./deploy/legacy-api/Dockerfile
 #
-# Translation is rules-only on Render's free plan: the MarianMT checkpoint is gitignored and
-# excluded from the context, so TranslationService finds no model and uses the 12,930-pair
-# rule dictionary. A >=2 GB plan + shipping the model would enable neural translation.
+# Translation: uses local MarianMT checkpoint when present; otherwise can use HF Inference
+# fallback (HF_MODEL_ID + HF_TOKEN env vars) on Render free, with rules-only as final fallback.
+# For lowest latency/reliability, a >=2 GB plan + shipped checkpoint is still best.
 #
 # Email: Render free blocks SMTP, so wsgi.py routes mail through the Gmail API (HTTPS).
 

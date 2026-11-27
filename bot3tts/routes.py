@@ -2046,7 +2046,7 @@ def init_routes(app):
             'timestamp': datetime.now(timezone.utc).isoformat(),
             'services': {
                 'database': 'ok',
-                'neural_model': 'loaded' if new_translator_loaded else 'not_loaded',
+                'neural_model': 'loaded' if new_translator_loaded else ('hf_fallback' if (os.getenv('HF_TRANSLATION_MODEL_ID') or os.getenv('HF_MODEL_ID')) else 'not_loaded'),
                 'audio_directory': os.path.exists(audio_dir),
             }
         }
