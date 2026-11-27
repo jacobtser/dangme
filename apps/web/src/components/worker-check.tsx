@@ -2,8 +2,11 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { z } from "zod";
 
 import { jobSchema } from "@/lib/schemas";
+
+const errorResponseSchema = z.object({ error: z.string().min(1).optional() });
 
 export function WorkerCheck() {
   const t = useTranslations("Home");
@@ -13,8 +16,8 @@ export function WorkerCheck() {
       if (!res.ok) {
         let message = `HTTP ${res.status}`;
         try {
-          const body = (await res.json()) as { error?: string };
-          if (body.error) message = body.error;
+          const body = errorResponseSchema.safeParse(await res.json());
+          if (body.success && body.data.error) message = body.data.error;
         } catch {
           // ignore non-JSON error bodies
         }

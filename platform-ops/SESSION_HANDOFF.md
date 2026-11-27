@@ -58,66 +58,38 @@ Any agent (Claude Code, OpenCode, Codex, …) taking over: read this first, then
 
 ## 3. Verified facts (do not re-derive)
 
-- Staging API: https://dangme-api-staging.onrender.com — `/health` `status=ok`, `/health/db`
-  `pgvector=true`, idempotent `/jobs/ping` succeeds. Render service `srv-dc332te7bikc73btigc0`,
-  free, Virginia, `autoDeploy=yes`, currently live at `e0f2693`.
-- Staging web: https://dangme-web.vercel.app — project `prj_gKUc6UYgbQVuOiXDp4WYdxWPfout`,
-  production branch `main`, live at `e0f2693`. Env key: `API_URL`.
-- Legacy API: https://dangme-legacy-api.onrender.com — `srv-dc31v1rl550s73cina4g`, free,
-  `autoDeploy=no`, live at `f152e48`. `/health` returns `status=healthy` (not `ok`).
-- Legacy web: https://dangme-kanelo.vercel.app — project `prj_bzpCDHsJzi0D3PDqtfksZajfq1iE`,
-  production branch `production`, live at `61a823f`. Env key: `FLASK_ORIGIN`.
-- Vercel team: `team_42CKrpiBHsZdgDvcGdPRSCMx`. Vercel CLI token at
-  `%APPDATA%\com.vercel.cli\Data\auth.json` (never print it). `vercel whoami` → `jacobtser`.
-- Render API key is the **user** env var `RENDER_API_KEY` (never print it).
-- GitHub token: `git credential fill`; scopes `gist, repo, workflow`. `gh` CLI is logged in as
-  `jacobtser` (since 2026-11-25). GitHub API via `Invoke-RestMethod`/`Invoke-WebRequest` works; use
-  `-ContentType 'application/json'` for POST/PATCH/PUT.
-- Missing local tools: `pg_dump`, `psql`, `neonctl`, `wrangler`, `doppler`, `sentry-cli`.
-- `bot3tts/` is frozen. Never modify it. Legacy DB `dangme_legacy` is on Neon `main`, shared with
-  another app; never point local or tests there.
+- Staging API: https://dangme-api-staging.onrender.com - /health status=ok, /health/db pgvector=true. Render srv-dc332te7bikc73btigc0, free, Virginia, autoDeploy=yes. Auth enforced on /jobs/* when Clerk configured (verify script accepts 401 as auth-enforced).
+- Staging web: https://dangme-web.vercel.app - project prj_gKUc6UYgbQVuOiXDp4WYdxWPfout, production branch main. Env: API_URL, Clerk publishable key configured.
+- Legacy API: https://dangme-legacy-api.onrender.com - srv-dc31v1rl550s73cina4g, free, autoDeploy=no. /health returns status=healthy. Gmail API env vars configured; GROQ_API_KEY configured for mic STT.
+- Legacy web: https://dangme-kanelo.vercel.app - prj_bzpCDHsJzi0D3PDqtfksZajfq1iE, production branch production. Env: FLASK_ORIGIN.
+- Neon project calm-king-65599689: dev br-misty-wildflower-b7hvhszp (dangme), staging br-winter-art-b7c7i0w2 (dangme_staging, alembic_version=f594e6a86c97), legacy br-royal-smoke-b7yzijdh (dangme_legacy, repointed from main with PO approval 2026-11-27). **Never modify Neon main.**
+- Vercel team team_42CKrpiBHsZdgDvcGdPRSCMx. Render/Vercel/GitHub credentials exist in env/CLI (never print). gh logged in as jacobtser.
+- bot3tts/ is frozen. Never modify it.
 
 ## 4. What the PO still must do (human-only)
 
-Full click-by-click steps were given in chat; condensed here.
-
 | Priority | Item | Handoff signal |
 |---|---|---|
-| P0 | Clerk app + keys → `clerk_publishable_key.txt`, `clerk_secret_key.txt` | `Clerk keys ready` |
-| P0 | Gmail API OAuth Desktop client, consent screen published, run `scripts/gmail_oauth.py` | `Gmail consent done` |
-| P0 | Neon API key → `neon_api_key.txt` (or console branch creation) | `Neon key ready` |
-| P0 | GitHub admin: branch protection on `main` (0 approvals while sole admin), CodeRabbit install, secret-scanning decision, environments `staging`/`production` | `GitHub admin done` |
-| P1 | Sentry DSNs → `sentry_api_dsn.txt`, `sentry_web_dsn.txt` | `Sentry ready` |
-| P1 | Cloudflare R2 bucket + token → `r2_staging.json` | `R2 ready` |
-| P1 | Render billing upgrade for a real Celery worker | `Render paid` |
-| P1 | Doppler project/configs/tokens → `doppler_stg.token`, `doppler_prd.token` | `Doppler ready` |
-| P1 | Fill `<<FILL: …>>` values in `platform-ops/OWNER_INPUTS.md` | `inputs updated` |
+| P0 | Clerk two-account browser isolation confirmation on staging; adjust Clerk dashboard phone/country/restrictions as needed | Clerk verified |
+| P0 | Sentry dashboard: confirm verification events visible, no PII/secrets | Sentry verified |
+| P0 | Gmail end-to-end: register -> confirmation email -> sign-in on legacy with a controlled mailbox | Gmail verified |
+| P0 | GitHub admin: branch protection on main, CodeRabbit install, secret-scanning decision, environments staging/production | GitHub admin done |
+| P1 | Cloudflare R2 bucket + token -> r2_staging.json | R2 ready |
+| P1 | Render billing upgrade for a real Celery worker | Render paid |
+| P1 | Doppler project/configs/tokens -> doppler_stg.token, doppler_prd.token | Doppler ready |
+| P1 | Fill <<FILL: ...>> values in platform-ops/OWNER_INPUTS.md | inputs updated |
 | P2 | Domain, production infra approval, Google Sheets service account + specs, translation review | per item |
 
-All handoff files go in `%USERPROFILE%\.secrets\dangme\`, one value per line, never in chat or git.
+All handoff files go in %USERPROFILE%\.secrets\dangme\, one value per line, never in chat or git.
 
 ## 5. Exact next actions for the takeover agent
 
-1. **Start of session** — in PowerShell (where `gh` is on PATH; in Git Bash first run
-   `export PATH="$PATH:/c/Program Files/GitHub CLI"`): `gh auth status`, `git pull --ff-only` on `main`,
-   `gh pr list`, `gh run list --branch main -L 4`, then
-   `scripts\handoff\check.ps1` to see which PO key files have arrived.
-2. **Nothing else is unblocked** until the PO sends a signal below. Do not start feature ports early.
-3. **If PO says "Clerk keys ready"** — run `scripts\handoff\apply-clerk.ps1` (dry run), then `-Apply`;
-   then implement Clerk auth on the new stack (read `apps/web/node_modules/next/dist/docs/` first:
-   Next 16 uses `src/proxy.ts`, not `middleware.ts`). Add `@clerk/nextjs`, protect BFF routes,
-   verify Clerk JWTs in FastAPI, add a `users` table keyed by Clerk `sub`, add ownership columns,
-   and prove two accounts cannot read each other's data. Do not invent Dangme strings.
-4. **If PO says "Gmail consent done"** — run `apply-gmail.ps1` dry run + `-Apply`, then ask PO to
-   approve a manual Render deploy of `dangme-legacy-api`; test register → email → sign-in.
-5. **If PO says "Neon key ready"** — create Neon branch `staging` from `dev`, repoint staging DB;
-   create branch `legacy` from `main`, **list and confirm** the foreign tables (`orders`,
-   `submissions`, `knowledge_*`) before dropping them inside that branch only; repoint legacy DB in
-   an approved maintenance window. Never modify Neon `main`.
-6. **If PO says "Sentry ready"** — run `apply-sentry.ps1` dry run + `-Apply`, redeploy, fire a test
-   error, confirm no PII.
-7. **Port legacy features one by one** only after the above: translation → TTS → games → orature.
-   PO must review Dangme output; the agent must not judge correctness.
+1. **Start of session** - gh auth status, git pull --ff-only on main, gh pr list, gh run list --branch main -L 4, then scripts\handoff\check.ps1.
+2. **Clerk/Gmail/Neon/Sentry setup is done** (envs applied, staging/legacy branches repointed, PR #39 merged). Do not re-run setup steps unless a check shows drift.
+3. **Pending verifications (PO):** Clerk two-account browser isolation on staging; Sentry dashboard event visibility/no PII; Gmail register->email->sign-in receipt on legacy. Assist with diagnosis only; do not claim verified without evidence.
+4. **PR #41 merged** (worker-check auth message). Run scripts/phase9/verify.ps1 after deploys settle.
+5. **If PO provides R2/Doppler/Sheets inputs:** wire them via handoff scripts/patterns, no secrets in chat/git, redeploy with explicit approval.
+6. **Port legacy features one by one** after verifications: translation -> TTS -> games -> orature. Keep ot3tts/ frozen; port behavior into new stack. PO must review Dangme output; agent must not judge correctness. Never invent Dangme strings.
 
 ## 6. Hard constraints
 
