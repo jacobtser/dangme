@@ -6,7 +6,7 @@ import { translationListSchema, translationSchema } from "@/lib/schemas";
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 const apiUrl = process.env.API_URL ?? "http://localhost:8000";
 
-async function getAuthHeaders() {
+async function getAuthHeaders(): Promise<Record<string, string>> {
   if (!clerkEnabled) return {};
   const { getToken } = await auth();
   const token = await getToken();
