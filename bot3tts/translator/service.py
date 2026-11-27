@@ -11,6 +11,31 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 from config import BEST_MODEL_DIR
 from inference import Translator as NewTranslator
 
+CT2_MODEL_DIR = os.path.join(os.path.dirname(BEST_MODEL_DIR), "best-ct2-int8")
+
+
+class CT2Translator:
+    """Lightweight CTranslate2 translator for Render free (512MB)."""
+
+    def __init__(self, model_dir: str):
+        import ctranslate2
+        import sentencepiece as spm
+
+        self.model_dir = model_dir
+        self.translator = ctranslate2.Translator(model_dir, compute_type="int8")
+        self.src_sp = spm.SentencePieceProcessor(model_file=os.path.join(model_dir, "source.spm"))
+        self.tgt_sp = spm.SentencePieceProcessor(model_file=os.path.join(model_dir, "target.spm"))
+
+    def translate(self, text, direction="en2dag"):
+        if direction != "en2dag":
+            raise ValueError(f"CT2 supports en2dag only, got {direction!r}")
+        src_tokens = self.src_sp.encode(text.strip(), out_type=str)
+        results = self.translator.translate_batch([src_tokens], beam_size=4, max_decoding_length=128)
+        tokens = results[0].hypotheses[0]
+        # sentencepiece decode expects tokens/pieces
+        translation = self.tgt_sp.decode(tokens)
+        return {"translation": translation, "provider": "ctranslate2", "model": self.model_dir}
+
 
 class HFInferenceTranslator:
     """Fallback neural translator using Hugging Face Inference API.
@@ -69,8 +94,24 @@ class TranslationService:
         self.rules = DangmeRuleTranslator(corpus_path)
         self.numbers = DangmeNumberTranslator()
         self._neural = None
+        self._ct2_neural = None
+        self._ct2_checked = False
         self._hf_neural = None
         self._hf_neural_checked = False
+
+    def _get_ct2_neural(self):
+        if self._ct2_checked:
+            return self._ct2_neural
+        self._ct2_checked = True
+        try:
+            model_dir = CT2_MODEL_DIR
+            if os.path.exists(os.path.join(model_dir, "model.bin")):
+                self._ct2_neural = CT2Translator(model_dir=model_dir)
+                print(f"CT2 neural model loaded: {model_dir}")
+        except Exception as e:
+            print(f"CT2 neural model unavailable: {e}")
+            self._ct2_neural = None
+        return self._ct2_neural
         
     def _get_neural(self):
         if self._neural is None:
@@ -215,6 +256,14 @@ class TranslationService:
         # are translating *into* Dangme. Feeding Dangme text into it returns
         # nonsense, so Dangme -> English goes through the dictionary below.
         if from_lang != 'dangme':
+            ct2_neural = self._get_ct2_neural()
+            if ct2_neural:
+                try:
+                    result = ct2_neural.translate(text, direction="en2dag")
+                    if result and result.get('translation') and result['translation'] != text:
+                        return result['translation']
+                except Exception as e:
+                    print(f"CT2 translation failed: {e}")
             neural = self._get_neural()
             if neural:
                 try:
