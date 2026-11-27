@@ -19,21 +19,22 @@ class CT2Translator:
 
     def __init__(self, model_dir: str):
         import ctranslate2
-        import sentencepiece as spm
+        from transformers import MarianTokenizer
 
         self.model_dir = model_dir
         self.translator = ctranslate2.Translator(model_dir, compute_type="int8")
-        self.src_sp = spm.SentencePieceProcessor(model_file=os.path.join(model_dir, "source.spm"))
-        self.tgt_sp = spm.SentencePieceProcessor(model_file=os.path.join(model_dir, "target.spm"))
+        self.tokenizer = MarianTokenizer.from_pretrained(model_dir)
 
     def translate(self, text, direction="en2dag"):
         if direction != "en2dag":
             raise ValueError(f"CT2 supports en2dag only, got {direction!r}")
-        src_tokens = self.src_sp.encode(text.strip(), out_type=str)
-        results = self.translator.translate_batch([src_tokens], beam_size=4, max_decoding_length=128)
+        src_tokens = self.tokenizer.convert_ids_to_tokens(self.tokenizer.encode(text.strip()))
+        results = self.translator.translate_batch(
+            [src_tokens], beam_size=4, max_decoding_length=128
+        )
         tokens = results[0].hypotheses[0]
-        # sentencepiece decode expects tokens/pieces
-        translation = self.tgt_sp.decode(tokens)
+        token_ids = self.tokenizer.convert_tokens_to_ids(tokens)
+        translation = self.tokenizer.decode(token_ids, skip_special_tokens=True)
         return {"translation": translation, "provider": "ctranslate2", "model": self.model_dir}
 
 
