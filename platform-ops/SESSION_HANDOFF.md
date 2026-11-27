@@ -8,7 +8,7 @@ Any agent (Claude Code, OpenCode, Codex, …) taking over: read this first, then
 | Item | State |
 |---|---|
 | Working copy | `C:\dev\dangme`. Never work in the old OneDrive copy. Never modify `bot3tts/` or Neon `main`. |
-| `main` head | `f7f0aca` (PR #39 Clerk foundation merged with PO approval). |
+| `main` head | `10a75db` (PRs #39/#40/#41/#42/#43/#44/#46/#48 merged with PO approval). |
 | Open PRs | **none** (PR #39 merged). verify.ps1 auth-enforced fix pending commit on branch. |
 | `production` branch | `61a823f` - gates live legacy Vercel; intentionally behind `main`. Legacy Render auto-deploy off. |
 | Live surfaces | `scripts/phase9/verify.ps1` 6/6 PASS (2026-11-27) after PR #39 staging deploy and legacy repoint/redeploy. |
@@ -100,3 +100,7 @@ All handoff files go in %USERPROFILE%\.secrets\dangme\, one value per line, neve
 - OpenAPI is the contract; regenerate `packages/api-client` after any API change.
 - Long work belongs in Celery with a `jobs` row and idempotency key.
 - Keep `AGENTS.md` §1 and §8 true in every change.
+
+
+## Update 2026-11-27
+- Legacy neural translation fixed on Render free: PRs #44/#46/#48 merged, CT2 int8 shipped, `/health` reports `ct2`.
