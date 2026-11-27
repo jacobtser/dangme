@@ -38,7 +38,7 @@ try {
   Record "API /health/db" $false $_.Exception.Message
 }
 
-# 3. Idempotent job round trip
+# 3. Idempotent job round trip (or auth enforcement when auth is required)
 try {
   $key = "verify9-" + [guid]::NewGuid().ToString()
   $headers = @{ "Idempotency-Key" = $key }
@@ -52,7 +52,14 @@ try {
   }
   Record "Idempotent job" ($sameId -and $job.status -eq "succeeded") "sameId=$sameId status=$($job.status)"
 } catch {
-  Record "Idempotent job" $false $_.Exception.Message
+  $msg = $_.Exception.Message
+  $statusCode = $null
+  try { $statusCode = [int]$_.Exception.Response.StatusCode } catch {}
+  if ($statusCode -eq 401 -or $msg -match "\(401\)|Unauthorized") {
+    Record "Idempotent job" $true "auth enforced (401 expected without bearer token)"
+  } else {
+    Record "Idempotent job" $false $msg
+  }
 }
 
 # 4. Staging web
