@@ -1,12 +1,67 @@
 from .rules import DangmeRuleTranslator
 from .numbers import DangmeNumberTranslator
+import json
 import os
 import sys
+import urllib.error
+import urllib.request
 
 # Use the new trained MarianMT model via inference.py
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from config import BEST_MODEL_DIR
 from inference import Translator as NewTranslator
+
+
+class HFInferenceTranslator:
+    """Fallback neural translator using Hugging Face Inference API.
+
+    Used when the local MarianMT checkpoint is unavailable (e.g. Render free 512MB),
+    where loading torch+transformers+model in-process is not reliable.
+    """
+
+    def __init__(self, model_id: str, token: str | None = None, timeout: int = 60):
+        self.model_id = model_id.strip()
+        self.token = (token or "").strip() or None
+        self.timeout = timeout
+
+    def translate(self, text, direction="en2dag"):
+        if direction != "en2dag":
+            raise ValueError(f"HF fallback supports en2dag only, got {direction!r}")
+        payload = json.dumps({"inputs": text, "options": {"wait_for_model": True}}).encode("utf-8")
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "User-Agent": "dangme-legacy-translation/1.0",
+        }
+        if self.token:
+            headers["Authorization"] = f"Bearer {self.token}"
+
+        last_error = None
+        for base in (
+            "https://router.huggingface.co/hf-inference/models",
+            "https://api-inference.huggingface.co/models",
+        ):
+            url = f"{base}/{self.model_id}"
+            req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                if isinstance(body, dict) and body.get("error"):
+                    last_error = RuntimeError(str(body["error"]))
+                    continue
+                if isinstance(body, list) and body:
+                    item = body[0] if isinstance(body[0], dict) else {}
+                    translated = item.get("translation_text") or item.get("generated_text")
+                    if translated:
+                        return {"translation": translated, "provider": "hf-inference", "model": self.model_id}
+                last_error = RuntimeError(f"Unexpected HF response: {type(body).__name__}")
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode("utf-8", errors="replace")[:300]
+                last_error = RuntimeError(f"HF HTTP {e.code}: {detail}")
+            except Exception as e:
+                last_error = e
+        raise RuntimeError(f"HF inference failed for {self.model_id}: {last_error}")
+
 
 class TranslationService:
     def __init__(self, 
@@ -14,6 +69,8 @@ class TranslationService:
         self.rules = DangmeRuleTranslator(corpus_path)
         self.numbers = DangmeNumberTranslator()
         self._neural = None
+        self._hf_neural = None
+        self._hf_neural_checked = False
         
     def _get_neural(self):
         if self._neural is None:
@@ -26,6 +83,31 @@ class TranslationService:
             except Exception as e:
                 print(f"Neural model unavailable: {e}")
         return self._neural
+
+    def _get_hf_neural(self):
+        if self._hf_neural_checked:
+            return self._hf_neural
+        self._hf_neural_checked = True
+        model_id = (
+            os.getenv("HF_TRANSLATION_MODEL_ID")
+            or os.getenv("HF_MODEL_ID")
+            or ""
+        ).strip()
+        if not model_id:
+            return None
+        token = (
+            os.getenv("HF_TOKEN")
+            or os.getenv("HUGGINGFACEHUB_API_TOKEN")
+            or os.getenv("HF_API_TOKEN")
+            or ""
+        ).strip() or None
+        try:
+            self._hf_neural = HFInferenceTranslator(model_id=model_id, token=token)
+            print(f"HF translation fallback configured: {model_id}")
+        except Exception as e:
+            print(f"HF translation fallback unavailable: {e}")
+            self._hf_neural = None
+        return self._hf_neural
         
     def _num_to_english(self, n):
         if isinstance(n, str):
@@ -141,6 +223,14 @@ class TranslationService:
                         return result['translation']
                 except Exception:
                     pass
+            hf_neural = self._get_hf_neural()
+            if hf_neural:
+                try:
+                    result = hf_neural.translate(text, direction="en2dag")
+                    if result and result.get('translation') and result['translation'] != text:
+                        return result['translation']
+                except Exception as e:
+                    print(f"HF translation fallback failed: {e}")
 
         if from_lang == 'dangme':
             result = self.rules.translate_dangme_to_english(text)
