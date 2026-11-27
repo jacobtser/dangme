@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -7,6 +8,8 @@ import { Providers } from "@/components/providers";
 import { routing } from "@/i18n/routing";
 
 import "../globals.css";
+
+const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 export const metadata: Metadata = {
   title: "Dangme",
@@ -22,7 +25,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  return (
+  const content = (
     <html lang={locale} className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>
@@ -31,4 +34,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       </body>
     </html>
   );
+
+  return clerkEnabled ? <ClerkProvider>{content}</ClerkProvider> : content;
 }

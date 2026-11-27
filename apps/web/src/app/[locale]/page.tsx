@@ -1,8 +1,11 @@
+import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { SystemLinks } from "@/components/system-links";
 import { WorkerCheck } from "@/components/worker-check";
 import { api } from "@/lib/api";
+
+const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 async function apiHealth() {
   try {
@@ -21,7 +24,21 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-10">
-      <h1 className="text-3xl font-semibold">{t("title")}</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-3xl font-semibold">{t("title")}</h1>
+        <div>
+          {clerkEnabled ? (
+            <>
+              <Show when="signed-out">
+                <SignInButton />
+              </Show>
+              <Show when="signed-in">
+                <UserButton />
+              </Show>
+            </>
+          ) : null}
+        </div>
+      </div>
       <p className="text-zinc-600">{t("subtitle")}</p>
       <p>
         <strong>{t("apiStatus")}:</strong>{" "}
