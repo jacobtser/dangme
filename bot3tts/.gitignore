@@ -3,7 +3,8 @@
 tunnel-url.txt
 node_modules/
 .next/
-checkpoints/
+checkpoints/*
+!checkpoints/best-ct2-int8/
 calude/
 instance/
 audio_cache/

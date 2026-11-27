@@ -2046,7 +2046,12 @@ def init_routes(app):
             'timestamp': datetime.now(timezone.utc).isoformat(),
             'services': {
                 'database': 'ok',
-                'neural_model': 'loaded' if new_translator_loaded else ('hf_fallback' if (os.getenv('HF_TRANSLATION_MODEL_ID') or os.getenv('HF_MODEL_ID')) else 'not_loaded'),
+                'neural_model': (
+                    'loaded' if new_translator_loaded
+                    else 'ct2' if os.path.exists(os.path.join(os.path.dirname(__file__), 'checkpoints', 'best-ct2-int8', 'model.bin'))
+                    else 'hf_fallback' if (os.getenv('HF_TRANSLATION_MODEL_ID') or os.getenv('HF_MODEL_ID'))
+                    else 'not_loaded'
+                ),
                 'audio_directory': os.path.exists(audio_dir),
             }
         }
