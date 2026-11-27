@@ -7,18 +7,29 @@ Any agent (Claude Code, OpenCode, Codex, …) taking over: read this first, then
 
 | Item | State |
 |---|---|
-| Working copy | `C:\dev\dangme` (moved out of OneDrive). The old `OneDrive\Desktop\ppsot3tts` is empty; the PO deletes it once no session has it open. Never work there. |
-| `main` head | `092dd0e` (PR #34). CI, CodeQL and Secret scan green on it. |
-| Open PRs | **none**. #32 (`ff08eb4`), #33 (`ededf09`, data/model/image notices) and #34 (`092dd0e`) squash-merged 2026-11-25 with PO approval; branches deleted. |
-| Remote branches | `main`, `production`, `feat/picture-nouns-from-translator`. The last is fully contained in `main` (all 355 files identical, merged as #15); the PO may delete it — agents must not (auto-mode blocks it). |
+| Working copy | `C:\dev\dangme` (moved out of OneDrive). The old `OneDrive\Desktop\pps\bot3tts` is empty; the PO deletes it once no session has it open. Never work there. |
+| `main` head | `e1bbca9` (PR #35, handoff refresh). PR checks and post-merge CI/CodeQL/Secret scan on `main` green. |
+| Open PRs | **none**. #35 (`e1bbca9`, handoff refresh) squash-merged 2026-11-26 with PO approval. #32 (`ff08eb4`), #33 (`ededf09`, data/model/image notices) and #34 (`092dd0e`) squash-merged 2026-11-25. Branch deletion is the PO's job. |
+| Remote branches | `main`, `production`, `feat/picture-nouns-from-translator` (PO branch, squash-merged as #15; PO plans to delete it), `docs/model-swap-notes` (leftover from squash-merged #34; matches `main` apart from #35). Agents must not delete branches. |
 | `production` branch | `61a823f` — gates the live legacy Vercel app; intentionally behind `main`. Last `dangme-kanelo` production deploy 2026-11-25 13:43 UTC (gate held through the merges). |
-| Live surfaces | `scripts/phase9/verify.ps1` passed 6/6 on 2026-11-26. |
-| Secrets | `scripts/handoff/check.ps1` (2026-11-26): every key file MISSING, including `RENDER_API_KEY` user env; only Vercel CLI auth PRESENT. |
+| Live surfaces | `scripts/phase9/verify.ps1` 2026-11-26: 5/6 first run — legacy API `/health` returned 503 (Render free cold start) then `healthy` 200 on retry; staging API/web and legacy web passed. |
+| Secrets | `scripts/handoff/check.ps1` (2026-11-26): every key file MISSING, including `RENDER_API_KEY` user env; only Vercel CLI auth PRESENT. Readiness groups Clerk/Gmail/Neon/Sentry all `waiting`. |
 | Tooling | `gh` CLI logged in as `jacobtser` (path `C:\Program Files\GitHub CLI\gh.exe`; not on Git Bash PATH). The GitHub MCP server's stored token is rejected (401); use `gh`. CodeRabbit CLI logged in. Docker available for gitleaks. |
 | Model | `bot3tts/checkpoints/best` = en2dag MarianMT from the translator project (swapped 2026-11-24); backup `checkpoints/best_backup_20261124`. Licences and privacy rules: `platform-ops/DATA_AND_MODEL_NOTICES.md`. |
 | Parallel sessions | A translator/corpus session (`final-model-training-*`) works in the separate training workspace and only adds new dangme files via its own PRs. Pull `main` before editing; check open PRs to avoid overlap. |
 
-## 2. Work completed in this session
+## 2. Work completed
+
+### 2026-11-26 takeover (OpenCode)
+
+- Merged PR #35 (`e1bbca9`, handoff refresh) after all 16 checks passed; pulled `main`.
+- Start-of-session checks: `gh` logged in as `jacobtser`, 0 open PRs. Smoke 5/6 first run: legacy
+  API `/health` 503 was a Render free cold start; it returned `healthy` 200 on retry.
+- `check.ps1`: all PO key files MISSING, so no applier was run and nothing past the start-of-session
+  checks is unblocked. The OpenCode session was moved out of the empty OneDrive folder, so the PO
+  can delete it.
+
+### Previous session (2026-11-25/26)
 
 1. **Legacy deploy gate closed.** Vercel `dangme-kanelo` production branch changed from `main` to
    `production` (undocumented `PATCH https://vercel.com/api/v9/projects/{id}/branch`, body
