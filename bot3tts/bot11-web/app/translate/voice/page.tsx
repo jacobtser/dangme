@@ -23,6 +23,7 @@ import {
   ttsClip,
 } from "@/lib/api";
 import { audioReady, copyReady, notify, translationReady } from "@/lib/feedback";
+import TranslationModelSelect from "@/components/TranslationModelSelect";
 
 /* --------------------------------------------------------------- config --- */
 
@@ -84,6 +85,7 @@ export default function VoiceTranslatePage() {
   const [transcript, setTranscript] = useState("");
   const [result, setResult] = useState<string | null>(null);
   const [method, setMethod] = useState<string | null>(null);
+  const [model, setModel] = useState("default");
   const [translating, setTranslating] = useState(false);
   const [preparingAudio, setPreparingAudio] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -324,7 +326,7 @@ export default function VoiceTranslatePage() {
     stopAudio();
 
     try {
-      const response = await translate(text, "english", "dangme");
+      const response = await translate(text, "english", "dangme", model);
       if (seq !== translateSeq.current) return;
       if (!response.success) throw new Error(response.error || "Translation failed.");
       const translated = (response.translated_text || "").trim();
@@ -482,6 +484,16 @@ export default function VoiceTranslatePage() {
               </span>
             </div>
           </div>
+        </Reveal>
+
+        <Reveal delay={0.04} className="mx-auto mt-4 max-w-3xl rounded-2xl border border-line bg-surface">
+          <TranslationModelSelect
+            value={model}
+            onChange={setModel}
+            from="english"
+            to="dangme"
+            disabled={translating}
+          />
         </Reveal>
 
         {authState === "checking" ? (

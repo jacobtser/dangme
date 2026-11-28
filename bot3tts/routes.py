@@ -33,6 +33,7 @@ from chat_routing import detect_translation_request
 from inference import Translator as NewTranslator
 from proper_noun_guard import get_proper_noun_guard
 import config
+import translation_models
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -280,6 +281,79 @@ def do_translate(text, from_lang, to_lang):
         )
 
     return translated, method
+
+
+def _translate_with_optional_model(text, from_lang, to_lang, requested_model):
+    """Translate via an opt-in V2 CT2 model, or the unchanged default path.
+
+    Returns ``(payload, status, error)``.  ``payload`` is ``None`` only when the
+    request must fail (unknown model id or oversized V2 input).
+    """
+    try:
+        spec = translation_models.resolve_spec(requested_model)
+    except translation_models.UnknownTranslationModel as exc:
+        return None, 400, str(exc)
+
+    if spec is None:
+        result, method = do_translate(text, from_lang, to_lang)
+        return (
+            {
+                "translated_text": result,
+                "method": method,
+                "model": translation_models.DEFAULT_MODEL_ID,
+                "needs_review": False,
+                "model_fallback": None,
+            },
+            200,
+            None,
+        )
+
+    if from_lang != spec.from_language or to_lang != spec.to_language:
+        result, method = do_translate(text, from_lang, to_lang)
+        return (
+            {
+                "translated_text": result,
+                "method": method,
+                "model": translation_models.DEFAULT_MODEL_ID,
+                "needs_review": False,
+                "model_fallback": "direction-not-supported",
+            },
+            200,
+            None,
+        )
+
+    try:
+        model = translation_models.get_model(spec)
+        result = model.translate(text)
+        if not result:
+            raise RuntimeError(f"{spec.id} returned no translation")
+        return (
+            {
+                "translated_text": result,
+                "method": f"neural:{spec.id}",
+                "model": spec.id,
+                "needs_review": True,
+                "model_fallback": None,
+            },
+            200,
+            None,
+        )
+    except translation_models.TextTooLong as exc:
+        return None, 413, str(exc)
+    except Exception as exc:
+        logger.warning("Optional model %s failed; using default path: %s", spec.id, exc)
+        result, method = do_translate(text, from_lang, to_lang)
+        return (
+            {
+                "translated_text": result,
+                "method": method,
+                "model": translation_models.DEFAULT_MODEL_ID,
+                "needs_review": False,
+                "model_fallback": "model-failed",
+            },
+            200,
+            None,
+        )
 
 
 # ============================================================
@@ -2054,6 +2128,7 @@ def init_routes(app):
                     else 'hf_fallback' if (os.getenv('HF_TRANSLATION_MODEL_ID') or os.getenv('HF_MODEL_ID'))
                     else 'not_loaded'
                 ),
+                'v2_models': [spec.id for spec in translation_models.available_specs()],
                 'audio_directory': os.path.exists(audio_dir),
             }
         }
@@ -2568,37 +2643,58 @@ def init_routes(app):
     # TRANSLATION ENDPOINT - UPDATED WITH NEURAL MODEL
     # ============================================================
     
+    @app.route('/api/translate/models', methods=['GET'])
+    def translate_models():
+        """List opt-in translation models. Copy is supplied by the server."""
+        return jsonify({
+            'success': True,
+            'models': translation_models.public_models(),
+            'copy': translation_models.PUBLIC_COPY,
+            'max_chars': translation_models.MAX_SOURCE_CHARS,
+        })
+
     @app.route('/api/translate', methods=['POST'])
     @login_required
     @limiter.limit("60/minute")
     def translate_text():
-        """Unified translation service using trained MarianMT model"""
+        """Unified translation service using trained MarianMT model.
+
+        An optional ``model`` field selects an opt-in V2 CT2 checkpoint.  When
+        it is absent (or ``default``), the original pipeline runs unchanged.
+        """
         try:
             data = request.get_json()
             text = data.get('text', '').strip()
             from_lang = data.get('from_language', 'auto')
             to_lang = data.get('to_language', 'english')
-            
+            requested_model = (
+                data.get('model') or data.get('model_id') or translation_models.DEFAULT_MODEL_ID
+            )
+
             if not text:
                 return jsonify({'success': False, 'error': 'No text provided'}), 400
             if len(text) > 5000:
                 return jsonify({'success': False, 'error': 'Text is too long (maximum 5000 characters).'}), 413
-            
+
             if from_lang == 'auto':
                 from_lang = detect_language(text)
                 logger.debug(f"Auto-detected language: {from_lang}")
-            
-            # do_translate() is the single, tested translation path. It applies
-            # the trained model only in the direction it was actually trained
-            # for (English -> Dangme) and uses the dictionary (+ LLM fallback)
-            # for Dangme -> English. Previously this endpoint called the en->dag
-            # model with direction="dag2en", which just fed Dangme text into an
-            # English->Dangme model and returned nonsense.
-            result, method_used = do_translate(text, from_lang, to_lang)
-            
+
+            # do_translate() remains the single tested default path.  V2 models
+            # are opt-in, bounded to one short sentence, and never split inside
+            # this request handler.
+            payload, status, error = _translate_with_optional_model(
+                text, from_lang, to_lang, requested_model
+            )
+            if payload is None:
+                return jsonify({'success': False, 'error': error}), status
+
+            result = payload['translated_text']
+            method_used = payload['method']
+
             log_activity(current_user.id, current_user.username, request.remote_addr,
                         f"Translation ({method_used}): {text[:50]}... -> {result[:50]}...")
-            
+
             return jsonify({
                 'success': True,
                 'translated_text': result,
@@ -2606,9 +2702,12 @@ def init_routes(app):
                 'method': method_used,
                 'from_language': from_lang,
                 'to_language': to_lang,
-                'trained_model_loaded': new_translator_loaded
+                'trained_model_loaded': new_translator_loaded,
+                'model': payload['model'],
+                'needs_review': payload['needs_review'],
+                'model_fallback': payload['model_fallback'],
             })
-            
+
         except Exception as e:
             logger.error(f"Translation error: {str(e)}")
             import traceback

@@ -308,15 +308,122 @@ export type TranslateResult = {
   from_language?: string;
   to_language?: string;
   method?: string;
+  model?: string;
+  needs_review?: boolean;
+  model_fallback?: string | null;
   error?: string;
 };
 
-export function translate(text: string, from: string, to: string) {
-  return postJson<TranslateResult>("/api/translate", {
-    text,
+export type TranslationModel = {
+  id: string;
+  label: string;
+  from_language?: string | null;
+  to_language?: string | null;
+  needs_review?: boolean;
+};
+
+export type TranslationModelsResponse = {
+  success: boolean;
+  models: TranslationModel[];
+  copy: {
+    selector_label: string;
+    default_label: string;
+    review_notice: string;
+    long_text_error: string;
+  };
+  max_chars: number;
+};
+
+/** Model choices configured on the server; "default" is always first. */
+export function translationModels() {
+  return getJson<TranslationModelsResponse>("/api/translate/models");
+}
+
+/**
+ * Keep each V2 request to one short sentence.  Long text becomes several
+ * sequential calls; the server never runs a translation batch inline.
+ */
+export function splitForModel(text: string, maxChars = 1000): string[] {
+  const value = text.trim();
+  if (!value) return [];
+  const sentences = value.match(/[^.!?…\n]+[.!?…\n]*/g) ?? [value];
+  const chunks: string[] = [];
+  const push = (piece: string) => {
+    const trimmed = piece.trim();
+    if (trimmed) chunks.push(trimmed);
+  };
+
+  for (const sentence of sentences) {
+    if (sentence.trim().length <= maxChars) {
+      push(sentence);
+      continue;
+    }
+    let current = "";
+    for (const word of sentence.trim().split(/\s+/)) {
+      if (word.length > maxChars) {
+        push(current);
+        current = "";
+        for (let i = 0; i < word.length; i += maxChars) {
+          push(word.slice(i, i + maxChars));
+        }
+        continue;
+      }
+      const candidate = current ? `${current} ${word}` : word;
+      if (candidate.length > maxChars) {
+        push(current);
+        current = word;
+      } else {
+        current = candidate;
+      }
+    }
+    push(current);
+  }
+  return chunks.length ? chunks : [value];
+}
+
+export async function translate(text: string, from: string, to: string, model?: string) {
+  const selected = model?.trim() || "default";
+  if (selected === "default") {
+    return postJson<TranslateResult>("/api/translate", {
+      text,
+      from_language: from,
+      to_language: to,
+    });
+  }
+
+  const chunks = splitForModel(text);
+  if (chunks.length <= 1) {
+    return postJson<TranslateResult>("/api/translate", {
+      text,
+      from_language: from,
+      to_language: to,
+      model: selected,
+    });
+  }
+
+  const results: TranslateResult[] = [];
+  for (const chunk of chunks) {
+    const result = await postJson<TranslateResult>("/api/translate", {
+      text: chunk,
+      from_language: from,
+      to_language: to,
+      model: selected,
+    });
+    if (!result.success) return result;
+    results.push(result);
+  }
+  const fallback = results.find((result) => result.model_fallback)?.model_fallback ?? null;
+  return {
+    success: true,
+    original: text,
+    translated_text: results.map((result) => result.translated_text ?? "").join(" "),
     from_language: from,
     to_language: to,
-  });
+    method: results.map((result) => result.method).filter(Boolean).join(" + ") || `neural:${selected}`,
+    model: selected,
+    needs_review: true,
+    model_fallback: fallback,
+  } satisfies TranslateResult;
 }
 
 export type SpeechTranscription = {

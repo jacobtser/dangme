@@ -31,6 +31,8 @@ bot3tts/bot11-web/.next/
 bot3tts/bot11-web/tsconfig.tsbuildinfo
 bot3tts/checkpoints/*
 !bot3tts/checkpoints/best-ct2-int8/
+!bot3tts/checkpoints/v2-en2dag-ct2-int8/
+!bot3tts/checkpoints/v2-dag2en-ct2-int8/
 bot3tts/calude/
 bot3tts/.DS_Store
 bot3tts/Dangme Phonetics.xlsx

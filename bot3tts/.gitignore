@@ -5,6 +5,8 @@ node_modules/
 .next/
 checkpoints/*
 !checkpoints/best-ct2-int8/
+!checkpoints/v2-en2dag-ct2-int8/
+!checkpoints/v2-dag2en-ct2-int8/
 calude/
 instance/
 audio_cache/
