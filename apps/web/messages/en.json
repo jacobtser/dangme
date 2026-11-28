@@ -60,6 +60,8 @@
     "resultLabel": "Dangme",
     "provider": "Provider: {provider}",
     "reviewNote": "Dangme output is model-generated. A human reviewer should confirm correctness before use.",
-    "signInRequired": "Sign in to translate and save your translation history."
+    "signInRequired": "Sign in to translate and save your translation history.",
+    "historyTitle": "Recent translations",
+    "historyEmpty": "No translations yet."
   }
 }
