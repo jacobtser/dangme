@@ -99,6 +99,7 @@ class TranslationService:
         self._ct2_checked = False
         self._hf_neural = None
         self._hf_neural_checked = False
+        self.last_method = "none"
 
     def _get_ct2_neural(self):
         if self._ct2_checked:
@@ -198,11 +199,13 @@ class TranslationService:
 
     def translate(self, text, from_lang='auto', to_lang='english'):
         if not text or not text.strip():
+            self.last_method = "none"
             return ""
             
         text = text.strip()
         
         if self.numbers.is_number(text):
+            self.last_method = "number"
             if to_lang == 'dangme':
                 return self.numbers.translate(text)
             else:
@@ -262,6 +265,7 @@ class TranslationService:
                 try:
                     result = ct2_neural.translate(text, direction="en2dag")
                     if result and result.get('translation') and result['translation'] != text:
+                        self.last_method = "neural-ct2"
                         return result['translation']
                 except Exception as e:
                     print(f"CT2 translation failed: {e}")
@@ -270,6 +274,7 @@ class TranslationService:
                 try:
                     result = neural.translate(text, direction="en2dag")
                     if result and result.get('translation') and result['translation'] != text:
+                        self.last_method = "neural"
                         return result['translation']
                 except Exception:
                     pass
@@ -278,15 +283,18 @@ class TranslationService:
                 try:
                     result = hf_neural.translate(text, direction="en2dag")
                     if result and result.get('translation') and result['translation'] != text:
+                        self.last_method = "neural-hf"
                         return result['translation']
                 except Exception as e:
                     print(f"HF translation fallback failed: {e}")
 
         if from_lang == 'dangme':
             result = self.rules.translate_dangme_to_english(text)
+            self.last_method = "rule-based"
             return result if result else text
         else:
             result = self.rules.translate_english_to_dangme(text)
+            self.last_method = "rule-based"
             return result if result else text
 
 

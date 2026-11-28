@@ -227,6 +227,7 @@ def _translate_unprotected(text, from_lang, to_lang):
 
     # Dangme -> English (or any rule-based path): use the dictionary.
     result = translator.translate(text, from_lang, to_lang)
+    method = getattr(translator, 'last_method', 'rule-based')
 
     # If the rule-based dictionary could not produce a usable translation,
     # fall back to an LLM translator so the chatbot still gets English.
@@ -242,7 +243,8 @@ def _translate_unprotected(text, from_lang, to_lang):
 
     if not result or result == text:
         result = translator.translate(text, from_lang, to_lang)
-    return result, "rule-based"
+        method = getattr(translator, 'last_method', 'rule-based')
+    return result, method
 
 
 def do_translate(text, from_lang, to_lang):
