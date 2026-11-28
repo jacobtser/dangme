@@ -34,8 +34,15 @@ const nextConfig = {
     }
     return [
       { source: "/:path*", headers },
-      // The standalone keyboard is a static app; force the package downloads
-      // and keep the service worker fresh.
+      // Keep service workers/manifests fresh so updates are picked up on open.
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
+      {
+        source: "/manifest.webmanifest",
+        headers: [{ key: "Content-Type", value: "application/manifest+json" }],
+      },
       {
         source: "/keyboard-app/sw.js",
         headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],

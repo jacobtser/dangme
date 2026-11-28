@@ -2,28 +2,35 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Providers from "@/components/motion";
 import ToastHost from "@/components/Toasts";
+import Pwa from "@/components/Pwa";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3100",
   ),
   title: {
-    default: " — Play while you learn",
+    default: "Dangme Kannelo — Play while you learn",
     template: "%s · ",
   },
   description:
     "A modern language-learning platform for Dangme: neural translation, text-to-speech, and interactive games.",
   keywords: ["Dangme", "Dangbe", "Ghana", "language learning", "translation"],
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Dangme Kannelo",
+    statusBarStyle: "default",
+  },
   openGraph: {
-    title: " — Play while you learn",
+    title: "Dangme Kannelo — Play while you learn",
     description:
       "Learn Dangme with neural translation, text-to-speech, stories, and games.",
     type: "website",
-    siteName: "",
+    siteName: "Dangme Kannelo",
   },
   twitter: {
     card: "summary",
-    title: " — Play while you learn",
+    title: "Dangme Kannelo — Play while you learn",
     description:
       "Learn Dangme with neural translation, text-to-speech, stories, and games.",
   },
@@ -79,6 +86,7 @@ export default function RootLayout({
           </div>
         </Providers>
         <ToastHost />
+        <Pwa />
       </body>
     </html>
   );
