@@ -15,10 +15,12 @@ export class BackendOfflineError extends Error {}
 
 const SESSION_EXPIRED = "Your session has expired — please sign in again.";
 
-const OFFLINE_HINT =
-  "The app server isn't running. Start it by double-clicking start-app.bat in the " +
-  "project root (the folder that contains app.py), wait for " +
-  "“Running on http://127.0.0.1:10000”, then try again.";
+function offlineHint(): string {
+  if (typeof window !== "undefined" && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)) {
+    return "The app server is starting up or temporarily unavailable. Please wait a moment and try again.";
+  }
+  return "The app server isn't running. Start it by double-clicking start-app.bat in the project root (the folder that contains app.py), wait for \"Running on http://127.0.0.1:10000\", then try again.";
+}
 
 const GENERIC_FALLBACK = "Could not complete that request — please try again.";
 
@@ -95,7 +97,7 @@ function mentionsCsrf(p: Parsed): boolean {
 function toError(p: Parsed, fallback: string): Error {
   if (isOfflineResponse(p)) {
     // Only the middleware's JSON carries the actionable "start it like this" text.
-    return new BackendOfflineError((p.json && messageOf(p)) || OFFLINE_HINT);
+    return new BackendOfflineError((p.json && messageOf(p)) || offlineHint());
   }
   if (mentionsCsrf(p)) {
     return new Error("The security token expired — please reload the page and try again.");
@@ -117,7 +119,7 @@ async function safeFetch(url: string, init?: RequestInit): Promise<Response> {
   try {
     return await fetch(url, init);
   } catch {
-    throw new BackendOfflineError(OFFLINE_HINT);
+    throw new BackendOfflineError(offlineHint());
   }
 }
 

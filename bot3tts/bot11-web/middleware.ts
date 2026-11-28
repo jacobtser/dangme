@@ -60,7 +60,8 @@ const HEALTHY_TTL_MS = 5000;
  */
 async function probeBackend(): Promise<boolean> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
+  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/i.test(BACKEND);
+  const timer = setTimeout(() => controller.abort(), isLocal ? 5000 : 12000);
   try {
     await fetch(`${BACKEND}/health`, { signal: controller.signal, cache: "no-store" });
     return true;
@@ -89,12 +90,25 @@ async function backendIsUp(): Promise<boolean> {
 }
 
 function offlinePage(): string {
+  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/i.test(BACKEND);
+  const title = isLocal ? "Backend offline - Dangme Kannelo" : "Server starting - Dangme Kannelo";
+  const badge = isLocal ? "Backend offline" : "Server starting";
+  const heading = isLocal ? "The app server isn't running" : "The app server is waking up";
+  const body = isLocal
+    ? `The web frontend is fine, but it couldn't reach the Flask backend it depends on at <code>${BACKEND}</code>. Logins, translations and games all need it.`
+    : `The app is connecting to its server. This can take a moment on first load. Please try again shortly.`;
+  const fix = isLocal
+    ? `<p><strong>To fix it:</strong> open the project root (the folder that contains <code>app.py</code>) and double-click <code>start-app.bat</code>.</p>
+    <p>Wait for the line <code>Running on ${BACKEND}</code>, then reload this page.</p>`
+    : `<p>Please wait a few seconds, then tap <strong>Retry</strong>. If it keeps happening, check your connection and try again.</p>`;
+  const autoRefresh = isLocal ? "" : `<meta http-equiv="refresh" content="8" />`;
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Backend offline - Dangme Kannelo</title>
+${autoRefresh}
+<title>${title}</title>
 <style>
   :root { color-scheme: light dark; }
   * { box-sizing: border-box; }
@@ -143,64 +157,58 @@ function offlinePage(): string {
 </head>
 <body>
   <main class="card">
-    <span class="badge"><span class="dot"></span> Backend offline</span>
-    <h1>The app server isn't running</h1>
-    <p>
-      The web frontend is fine, but it couldn't reach the Flask backend it
-      depends on at <code>${BACKEND}</code>. Logins, translations and games
-      all need it.
-    </p>
-    <p><strong>To fix it:</strong> open the project root (the folder that
-      contains <code>app.py</code>) and double-click
-      <code>start-app.bat</code>.</p>
-    <p>Wait for the line <code>Running on ${BACKEND}</code>, then
-      reload this page.</p>
+    <span class="badge"><span class="dot"></span> ${badge}</span>
+    <h1>${heading}</h1>
+    <p>${body}</p>
+    ${fix}
     <div class="row">
       <button class="btn primary" onclick="location.reload()">Retry</button>
       <a class="btn ghost" href="/">Go to home</a>
     </div>
-    <p class="hint">This page is shown by the frontend so you don't just get a
-      raw &ldquo;Internal Server Error&rdquo;.</p>
   </main>
 </body>
 </html>`;
 }
 
 export async function middleware(req: NextRequest) {
-  // Tunnel visitors get a greatly shortened timeout. A freshly-created
-  // quick-tunnel hostname cannot be resolved for the first few seconds, and
-  // on Windows that DNS failure takes ~5s. Failing fast means the browser
-  // retry (and subsequently the tunnel's own retry) succeeds almost at once,
-  // instead of the visitor watching a stalled tab.
   const tunnel = TUNNEL_HOST.test(req.headers.get("host") ?? "");
-  if (!tunnel && (await backendIsUp())) {
-    return DYNAMIC_PROXY ? proxyToBackend(req) : NextResponse.next();
-  }
-
-  const { pathname } = req.nextUrl;
-
   if (tunnel) {
     return DYNAMIC_PROXY ? proxyToBackend(req) : NextResponse.next();
   }
 
+  if (await backendIsUp()) {
+    return DYNAMIC_PROXY ? proxyToBackend(req) : NextResponse.next();
+  }
+
+  // For deployed backends (e.g. Render free), a probe miss is often a cold
+  // start. Proxy through so the real request can wake the server instead of
+  // blocking the user with an offline page.
+  if (DYNAMIC_PROXY) {
+    return proxyToBackend(req);
+  }
+
+  const { pathname } = req.nextUrl;
+
   if (pathname.startsWith("/api/") || pathname.startsWith("/bot11/")) {
+    const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/i.test(BACKEND);
     return NextResponse.json(
       {
         error: "backend_offline",
-        message:
-          `The Flask backend at ${BACKEND} is not running. Double-click ` +
-          "start-app.bat in the project root (the folder containing app.py), " +
-          "then try again.",
+        message: isLocal
+          ? `The Flask backend at ${BACKEND} is not running. Double-click start-app.bat in the project root (the folder containing app.py), then try again.`
+          : "The app server is starting up or temporarily unavailable. Please wait a moment and try again.",
       },
-      { status: 503, headers: { "cache-control": "no-store" } },
+      { status: 503, headers: { "cache-control": "no-store", ...(isLocal ? {} : { "Retry-After": "8" }) } },
     );
   }
 
+  const isLocalBackend = /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/i.test(BACKEND);
   return new NextResponse(offlinePage(), {
     status: 503,
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
+      ...(isLocalBackend ? {} : { "Retry-After": "8" }),
     },
   });
 }
