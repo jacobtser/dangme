@@ -4,12 +4,13 @@ Shared contract for every AI agent (Claude Code, Codex, Cursor, Aider…). **Kee
 true**: any agent that changes the setup, makes a decision, or finishes a task updates §1 and the
 change log (§8) in the same change. Stale context here is a bug.
 
-## 1. Current state — last updated 2026-11-27
+## 1. Current state — last updated 2026-11-28
 
 **Phase:** new-stack **staging is deployed** (FastAPI on Render + Next.js on Vercel + Neon
 staging branch). Production is not created. Clerk foundation merged (PR #39); R2, Doppler, Google
 Sheets still need PO credentials/inputs. The PO can also use the **whole system on localhost** (§4a).
 **State 2026-11-27:** `main` includes PRs #39-#44/#46/#48/#50 merged (PO-approved). Staging 6/6 PASS and has `/translations` (auth, per-user history/audit, CT2 int8) + corrections endpoints; staging migrations applied through `c3d4e5f6a7b8`. Legacy on Neon `legacy` branch; `/health` reports `neural_model: ct2`.
+**State 2026-11-28:** PR #56 (`feat/legacy-v2-ct2-models`) is **OPEN and unmerged**: opt-in V2 CT2 int8 models for the legacy translator, with the default path unchanged. No live model swap, deploy, or merge is approved. Stale PR #47 remains open with changes requested and must not be reused or merged.
 **Next:** PO confirms Clerk two-account browser isolation on staging and Gmail register->email->sign-in on legacy; confirm Sentry event visibility in dashboard; then port legacy features one by one.
 
 | Area | Status |
@@ -23,7 +24,7 @@ Sheets still need PO credentials/inputs. The PO can also use the **whole system 
 | **Real-user deploy — LIVE 2026-11-24 (email wiring applied)** | Learner app **https://dangme-kanelo.vercel.app** (Vercel `dangme-kanelo` / `prj_bzpCDHsJzi0D3PDqtfksZajfq1iE`, prod branch `production`, `main` pushes previews only). Backend **https://dangme-legacy-api.onrender.com** (Render `srv-dc31v1rl550s73cina4g`, auto-deploy off). DB: Neon `legacy` branch `br-royal-smoke-b7yzijdh`, database `dangme_legacy`, role `dangme_app` (repointed from Neon `main` with PO maintenance-window approval 2026-11-27; Render redeployed live). Gmail API env vars configured; PO confirmation of register->email->sign-in receipt still pending. |
 | New-stack staging deploy | ✅ API + web live 2026-11-25. Staging Neon branch `br-winter-art-b7c7i0w2` repointed; `alembic_version=f594e6a86c97`, `users`/`jobs.owner_id` present. PR #39 Clerk foundation merged (`f7f0aca`), staging redeployed, verify 6/6 PASS. **Missing:** PO browser confirmation of two-account isolation, Sentry dashboard visibility, Gmail end-to-end receipt, R2, Doppler, paid Celery worker, production env. |
 | CI / review / security | ✅ PR #16 squash-merged to `main` (`cf64310`); `api`, `web`, `e2e`, `commits`, legacy `backend`/`frontend`, CodeQL (v4 SARIF artifact), Secret scan green. `dependabot.yml` (new stack only; `bot3tts/` excluded 2026-11-25), `.coderabbit.yaml`, PR template, commitlint, `SECURITY.md` in place. ❌ branch protection, GitHub secret scanning/push protection, CodeRabbit app install need GitHub admin. Legacy Android APK workflow disabled manually 2026-11-25 (pre-existing failures) |
-| `bot3tts/` legacy Flask app + `bot11-web` SPA | code untouched; fully working locally via `scripts/dev-all.ps1`. Local-only, gitignored runtime files: `.venv` (Py 3.12), `.env`, SQLite `instance/site.db`, `MODEL TRAINER.json` (copy of tracked `data/MODEL_TRAINER.json`; rules load 12,930 pairs), `checkpoints/best/` (en2dag MarianMT from the translator project, trained 2026-11-06; swapped in 2026-11-24, previous model at `checkpoints/best_backup_20261124`; both en2dag only). Features not yet ported |
+| `bot3tts/` legacy Flask app + `bot11-web` SPA | fully working locally via `scripts/dev-all.ps1`; code changes exist only in **unmerged PR #56** (opt-in V2 CT2 int8 models; default path untouched). Local-only, gitignored runtime files: `.venv` (Py 3.12), `.env`, SQLite `instance/site.db`, `MODEL TRAINER.json` (copy of tracked `data/MODEL_TRAINER.json`; rules load 12,930 pairs), `checkpoints/best/` (en2dag MarianMT from the translator project, trained 2026-11-06; swapped in 2026-11-24, previous model at `checkpoints/best_backup_20261124`; both en2dag only). Features not yet ported |
 | Sign-in (legacy) | ✅ Legacy app sign-in/register/confirm flow (Gmail API wired; PO receipt confirmation pending). |
 | Sign-in (new stack) | ✅ Clerk foundation merged (PR #39): web ClerkProvider/proxy/BFF token forwarding, FastAPI JWT verification, users + job owner scoping. PO browser two-account confirmation still pending. |
 | Translation corrections | **PR #43 merged** (`a12e7db`, PO-approved): moderated translation corrections API in `apps/api`. Staging deploy/migration/`CORRECTION_APPROVERS` still pending. `bot3tts/` untouched. |
@@ -139,6 +140,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-28 — Opened PR #56 (`feat/legacy-v2-ct2-models`, **unmerged**): opt-in V2 CT2 int8 model picker for the legacy translator (`v2-en2dag`, `v2-dag2en`), server-supplied copy, client-side sentence splitting, 413 for oversized V2 requests, one model resident at a time, V2 outputs marked `needs_review`. Default path and live model unchanged; tests 58 passed/2 skipped, `tsc --noEmit` and `next build --no-lint` clean. Native-speaker review and explicit PO approval still pending.
 - 2026-11-27 — PR #50 merged (PO-approved): new-stack English→Dangme translation (`POST/GET /translations`, auth, per-user history, audit), CT2 int8 asset, migration `c3d4e5f6a7b8`, web `/[locale]/translate` + BFF, OpenAPI/client regen. Staging deployed and migration applied.
 - 2026-11-27 — Fixed legacy neural translation on Render free (PO-approved): PR #44 HF fallback scaffold, PR #46 CT2 int8 checkpoint (`bot3tts/checkpoints/best-ct2-int8`, Git LFS) + ctranslate2 path, PR #48 MarianTokenizer fix for CT2. Legacy deployed; `/health` shows `neural_model: ct2`. HF serverless unsupported for private `jtdoku1/translator-en2dag`; HF env vars kept as fallback.
 - 2026-11-27 — PR #43 merged (`a12e7db`, PO-approved): moderated translation corrections API in `apps/api`; not yet verified on staging.
