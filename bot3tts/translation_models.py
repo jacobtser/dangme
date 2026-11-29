@@ -267,6 +267,17 @@ def get_model(spec: TranslationModelSpec) -> CT2Model:
         return _ACTIVE_MODEL
 
 
+def translate_with_model(spec: TranslationModelSpec, text: str) -> str:
+    """Translate with one resident V2 model, holding the lock for the whole call.
+
+    Keeping the lock across get_model() *and* translate() prevents a concurrent
+    request from swapping the single resident model mid-inference.  The default
+    path never calls this function.
+    """
+    with _ACTIVE_LOCK:
+        return get_model(spec).translate(text)
+
+
 def reset_active_model() -> None:
     """Test/helper hook: unload the cached V2 model."""
     global _ACTIVE_KEY, _ACTIVE_MODEL

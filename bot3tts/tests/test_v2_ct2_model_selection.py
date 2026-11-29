@@ -45,6 +45,32 @@ class FakeModel:
         return self.outcome
 
 
+class PassthroughGuard:
+    """Minimal noun guard that forwards text to the V2 callback."""
+
+    def __init__(self):
+        self.calls = []
+
+    def translate(self, text, from_lang, to_lang, translate_fn):
+        self.calls.append((text, from_lang, to_lang))
+        result, method = translate_fn(text, from_lang, to_lang)
+        return result, 0, method
+
+
+class MaskingGuard:
+    """Mimic a protected name being masked, translated, then restored."""
+
+    def __init__(self, name="Kwame Nkrumah"):
+        self.name = name
+        self.seen = []
+
+    def translate(self, text, from_lang, to_lang, translate_fn):
+        masked = text.replace(self.name, "ZQX0QXZ")
+        self.seen.append(masked)
+        translated, method = translate_fn(masked, from_lang, to_lang)
+        return translated.replace("ZQX0QXZ", self.name), 1, method
+
+
 def test_no_checkpoint_without_env_or_default(monkeypatch):
     monkeypatch.delenv(ENV_EN2DAG, raising=False)
     monkeypatch.delenv(ENV_DAG2EN, raising=False)
@@ -137,7 +163,13 @@ def test_selected_v2_model_is_used_and_marked_for_review(auth_client, monkeypatc
         "resolve_spec",
         lambda model_id: spec if model_id == "v2-en2dag" else None,
     )
-    monkeypatch.setattr(model_registry, "get_model", lambda resolved: fake)
+    monkeypatch.setattr(
+        model_registry,
+        "translate_with_model",
+        lambda resolved, value: fake.translate(value),
+    )
+    guard = PassthroughGuard()
+    monkeypatch.setattr(routes, "noun_guard", guard)
 
     def unexpected_default(*args, **kwargs):
         pytest.fail("Default pipeline must not be used when the selected model succeeds")
@@ -161,12 +193,51 @@ def test_selected_v2_model_is_used_and_marked_for_review(auth_client, monkeypatc
     assert data["needs_review"] is True
     assert data["model_fallback"] is None
     assert fake.calls == ["Good morning"]
+    assert guard.calls == [("Good morning", "english", "dangme")]
+
+
+def test_v2_translation_uses_noun_guard_with_model_callback(auth_client, monkeypatch):
+    spec = _spec()
+    fake = FakeModel("V2 translation of ZQX0QXZ")
+    guard = MaskingGuard()
+    monkeypatch.setattr(model_registry, "resolve_spec", lambda model_id: spec)
+    monkeypatch.setattr(
+        model_registry,
+        "translate_with_model",
+        lambda resolved, value: fake.translate(value),
+    )
+    monkeypatch.setattr(routes, "noun_guard", guard)
+    monkeypatch.setattr(
+        routes,
+        "do_translate",
+        lambda text, from_lang, to_lang: pytest.fail("Default path must not run"),
+    )
+
+    response = auth_client.post(
+        "/api/translate",
+        json={
+            "text": "Good morning Kwame Nkrumah",
+            "from_language": "english",
+            "to_language": "dangme",
+            "model": "v2-en2dag",
+        },
+    )
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["translated_text"] == "V2 translation of Kwame Nkrumah"
+    assert data["method"] == "protected+neural:v2-en2dag"
+    assert guard.seen == ["Good morning ZQX0QXZ"]
+    assert fake.calls == ["Good morning ZQX0QXZ"]
 
 
 def test_wrong_direction_falls_back_without_review_flag(auth_client, monkeypatch):
     spec = _spec()
     monkeypatch.setattr(model_registry, "resolve_spec", lambda model_id: spec)
-    monkeypatch.setattr(model_registry, "get_model", lambda resolved: FakeModel())
+    monkeypatch.setattr(
+        model_registry,
+        "translate_with_model",
+        pytest.fail,  # wrong-direction requests must never touch a V2 model
+    )
     monkeypatch.setattr(
         routes,
         "do_translate",
@@ -193,11 +264,11 @@ def test_wrong_direction_falls_back_without_review_flag(auth_client, monkeypatch
 def test_model_error_falls_back_without_breaking_translation(auth_client, monkeypatch):
     spec = _spec()
     monkeypatch.setattr(model_registry, "resolve_spec", lambda model_id: spec)
-    monkeypatch.setattr(
-        model_registry,
-        "get_model",
-        lambda resolved: FakeModel(RuntimeError("checkpoint unavailable")),
-    )
+    def fail_model(resolved, value):
+        raise RuntimeError("checkpoint unavailable")
+
+    monkeypatch.setattr(model_registry, "translate_with_model", fail_model)
+    monkeypatch.setattr(routes, "noun_guard", PassthroughGuard())
     monkeypatch.setattr(
         routes,
         "do_translate",
@@ -224,11 +295,11 @@ def test_model_error_falls_back_without_breaking_translation(auth_client, monkey
 def test_oversized_v2_request_is_rejected(auth_client, monkeypatch):
     spec = _spec()
     monkeypatch.setattr(model_registry, "resolve_spec", lambda model_id: spec)
-    monkeypatch.setattr(
-        model_registry,
-        "get_model",
-        lambda resolved: FakeModel(TextTooLong(model_registry.PUBLIC_COPY["long_text_error"])),
-    )
+    def too_long(resolved, value):
+        raise TextTooLong(model_registry.PUBLIC_COPY["long_text_error"])
+
+    monkeypatch.setattr(model_registry, "translate_with_model", too_long)
+    monkeypatch.setattr(routes, "noun_guard", PassthroughGuard())
 
     response = auth_client.post(
         "/api/translate",
@@ -290,3 +361,18 @@ def test_marian_eos_token_is_kept_for_ct2(monkeypatch):
     assert model.translate("  Hello  ") == "V2 output"
     assert tokenizer.encode_calls[-1] == ("Hello", (), {})
     assert translator.batches[0][0] == [["Hello", "</s>"]]
+
+
+def test_translate_with_model_uses_resident_model_for_whole_call(monkeypatch):
+    spec = _spec()
+    fake = FakeModel("V2 output")
+    calls = []
+
+    def get_model(resolved):
+        calls.append("get_model")
+        return fake
+
+    monkeypatch.setattr(model_registry, "get_model", get_model)
+    assert model_registry.translate_with_model(spec, "  Hello  ") == "V2 output"
+    assert calls == ["get_model"]
+    assert fake.calls == ["  Hello  "]

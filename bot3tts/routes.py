@@ -322,15 +322,38 @@ def _translate_with_optional_model(text, from_lang, to_lang, requested_model):
             None,
         )
 
+    # Remember a callback failure for this request.  ProperNounGuard catches
+    # callback exceptions and retries on the unmasked text; without this guard,
+    # a masked-text TextTooLong could succeed unmasked and lose name protection.
+    callback_error = []
+
+    def translate_v2_unprotected(value, _from_lang, _to_lang):
+        if callback_error:
+            raise callback_error[0]
+        try:
+            translated = translation_models.translate_with_model(spec, value)
+        except Exception as exc:
+            callback_error.append(exc)
+            raise
+        if not translated:
+            error = RuntimeError(f"{spec.id} returned no translation")
+            callback_error.append(error)
+            raise error
+        return translated, f"neural:{spec.id}"
+
     try:
-        model = translation_models.get_model(spec)
-        result = model.translate(text)
+        result, protected_count, guard_method = noun_guard.translate(
+            text, from_lang, to_lang, translate_v2_unprotected
+        )
         if not result:
             raise RuntimeError(f"{spec.id} returned no translation")
+        method = guard_method or f"neural:{spec.id}"
+        if protected_count:
+            method = f"protected+{method}"
         return (
             {
                 "translated_text": result,
-                "method": f"neural:{spec.id}",
+                "method": method,
                 "model": spec.id,
                 "needs_review": True,
                 "model_fallback": None,

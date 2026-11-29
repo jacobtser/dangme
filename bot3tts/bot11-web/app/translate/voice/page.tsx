@@ -23,7 +23,9 @@ import {
   ttsClip,
 } from "@/lib/api";
 import { audioReady, copyReady, notify, translationReady } from "@/lib/feedback";
-import TranslationModelSelect from "@/components/TranslationModelSelect";
+import TranslationModelSelect, {
+  TranslationReviewNotice,
+} from "@/components/TranslationModelSelect";
 
 /* --------------------------------------------------------------- config --- */
 
@@ -85,6 +87,7 @@ export default function VoiceTranslatePage() {
   const [transcript, setTranscript] = useState("");
   const [result, setResult] = useState<string | null>(null);
   const [method, setMethod] = useState<string | null>(null);
+  const [resultNeedsReview, setResultNeedsReview] = useState(false);
   const [model, setModel] = useState("default");
   const [translating, setTranslating] = useState(false);
   const [preparingAudio, setPreparingAudio] = useState(false);
@@ -102,6 +105,8 @@ export default function VoiceTranslatePage() {
   const startedAtRef = useRef(0);
   const transcribeSeq = useRef(0);
   const translateSeq = useRef(0);
+  // Captured when a recording starts; the MediaRecorder onstop closure is stale.
+  const recordingModelRef = useRef(model);
   const audioSeq = useRef(0);
   const discardRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -193,11 +198,13 @@ export default function VoiceTranslatePage() {
     if (phase !== "idle" || authState !== "ready" || micProblem) return;
 
     discardRef.current = false;
+    recordingModelRef.current = model;
     setError(null);
     setPhase("requesting");
     setTranscript("");
     setResult(null);
     setMethod(null);
+    setResultNeedsReview(false);
     setTranslating(false);
     transcribeSeq.current += 1;
     translateSeq.current += 1;
@@ -285,6 +292,7 @@ export default function VoiceTranslatePage() {
     setError(null);
     setResult(null);
     setMethod(null);
+    setResultNeedsReview(false);
     stopAudio();
 
     try {
@@ -300,7 +308,8 @@ export default function VoiceTranslatePage() {
       setTranscript(heard);
       setPhase("idle");
       // The transcript goes through the exact same endpoint as typed input.
-      void runTranslate(heard);
+      // Use the model captured at recording start, not a stale closure value.
+      void runTranslate(heard, recordingModelRef.current);
     } catch (e) {
       if (seq !== transcribeSeq.current) return;
       setPhase("idle");
@@ -310,29 +319,34 @@ export default function VoiceTranslatePage() {
   }
 
   /* -- translation -------------------------------------------------------- */
-  async function runTranslate(value: string) {
+  async function runTranslate(value: string, requestedModel = model) {
     const text = value.trim();
     if (!text) {
       setResult(null);
       setMethod(null);
+      setResultNeedsReview(false);
       return;
     }
 
+    const selectedModel = requestedModel || "default";
+    recordingModelRef.current = selectedModel;
     const seq = ++translateSeq.current;
     setTranslating(true);
     setError(null);
     setResult(null);
     setMethod(null);
+    setResultNeedsReview(false);
     stopAudio();
 
     try {
-      const response = await translate(text, "english", "dangme", model);
+      const response = await translate(text, "english", "dangme", selectedModel);
       if (seq !== translateSeq.current) return;
       if (!response.success) throw new Error(response.error || "Translation failed.");
       const translated = (response.translated_text || "").trim();
       if (!translated) throw new Error("The translator returned an empty result. Please try again.");
       setResult(translated);
       setMethod(response.method ?? null);
+      setResultNeedsReview(response.needs_review === true);
       notify(translationReady("English", "Dangme"));
     } catch (e) {
       if (seq !== translateSeq.current) return;
@@ -349,6 +363,7 @@ export default function VoiceTranslatePage() {
     setTranslating(false);
     setResult(null);
     setMethod(null);
+    setResultNeedsReview(false);
     setError(null);
     stopAudio();
   }
@@ -492,7 +507,7 @@ export default function VoiceTranslatePage() {
             onChange={setModel}
             from="english"
             to="dangme"
-            disabled={translating}
+            disabled={translating || phase !== "idle"}
           />
         </Reveal>
 
@@ -755,6 +770,8 @@ export default function VoiceTranslatePage() {
                       </div>
                     )}
                   </div>
+
+                  <TranslationReviewNotice show={resultNeedsReview} />
 
                   {result && (
                     <p className="text-[11px] leading-relaxed text-subtle">

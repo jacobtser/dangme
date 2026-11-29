@@ -340,26 +340,80 @@ export function translationModels() {
 }
 
 /**
+ * Conservative client bound for one V2 request.
+ *
+ * The server allows 120 source tokens including EOS.  Worst case, a tokenizer
+ * emits one token per character; 110 characters plus EOS is 111 tokens, so no
+ * request can exceed the server limit.  This keeps the client dependency-free.
+ */
+export const V2_MAX_CHARS = 110;
+
+const ABBREVIATION_END =
+  /(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|Mt|vs|etc|e\.g|i\.e|No|Nos|approx|min|sec|fig|chap|vol|Inc|Ltd|Co|U\.S|a\.m|p\.m)$/i;
+
+/** Split on real sentence boundaries; keep decimals, initials and titles whole. */
+export function splitSentences(text: string): string[] {
+  const value = text.trim();
+  if (!value) return [];
+  const sentences: string[] = [];
+  const push = (piece: string) => {
+    const trimmed = piece.trim();
+    if (trimmed) sentences.push(trimmed);
+  };
+
+  let start = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    const char = value[i];
+    if (char === "\n") {
+      push(value.slice(start, i + 1));
+      start = i + 1;
+      continue;
+    }
+    if (char === "!" || char === "?" || char === "…") {
+      push(value.slice(start, i + 1));
+      start = i + 1;
+      continue;
+    }
+    if (char !== ".") continue;
+
+    const before = value.slice(Math.max(0, i - 24), i);
+    const next = value[i + 1] ?? "";
+    // 1.75 dollars / 3.14 — the dot belongs to the number.
+    if (/\d$/.test(before) && /\d/.test(next)) continue;
+    // Mr. / e.g. / U.S. / J. R. R. — the dot belongs to the abbreviation.
+    if (ABBREVIATION_END.test(before)) continue;
+    if (/(?:^|[\s(])[A-Z]$/.test(before)) continue;
+    if (/(?:[A-Z]\.)+[A-Z]$/.test(before)) continue;
+    // Ellipsis written as three dots: only break after the last dot.
+    if (next === ".") continue;
+
+    push(value.slice(start, i + 1));
+    start = i + 1;
+  }
+  push(value.slice(start));
+  return sentences.length ? sentences : [value];
+}
+
+/**
  * Keep each V2 request to one short sentence.  Long text becomes several
  * sequential calls; the server never runs a translation batch inline.
  */
-export function splitForModel(text: string, maxChars = 1000): string[] {
+export function splitForModel(text: string, maxChars = V2_MAX_CHARS): string[] {
   const value = text.trim();
   if (!value) return [];
-  const sentences = value.match(/[^.!?…\n]+[.!?…\n]*/g) ?? [value];
   const chunks: string[] = [];
   const push = (piece: string) => {
     const trimmed = piece.trim();
     if (trimmed) chunks.push(trimmed);
   };
 
-  for (const sentence of sentences) {
-    if (sentence.trim().length <= maxChars) {
+  for (const sentence of splitSentences(value)) {
+    if (sentence.length <= maxChars) {
       push(sentence);
       continue;
     }
     let current = "";
-    for (const word of sentence.trim().split(/\s+/)) {
+    for (const word of sentence.split(/\s+/)) {
       if (word.length > maxChars) {
         push(current);
         current = "";
@@ -413,6 +467,15 @@ export async function translate(text: string, from: string, to: string, model?: 
     results.push(result);
   }
   const fallback = results.find((result) => result.model_fallback)?.model_fallback ?? null;
+  const returnedModels = Array.from(
+    new Set(results.map((result) => result.model ?? "default")),
+  );
+  const returnedReviewFlags = Array.from(
+    new Set(results.map((result) => result.needs_review === true)),
+  );
+  // "mixed" is the explicit result when chunks disagree; it keeps the notice on.
+  const aggregateModel = returnedModels.length === 1 ? returnedModels[0] : "mixed";
+  const needsReview = returnedReviewFlags.length === 1 ? returnedReviewFlags[0] : true;
   return {
     success: true,
     original: text,
@@ -420,8 +483,8 @@ export async function translate(text: string, from: string, to: string, model?: 
     from_language: from,
     to_language: to,
     method: results.map((result) => result.method).filter(Boolean).join(" + ") || `neural:${selected}`,
-    model: selected,
-    needs_review: true,
+    model: aggregateModel,
+    needs_review: needsReview,
     model_fallback: fallback,
   } satisfies TranslateResult;
 }

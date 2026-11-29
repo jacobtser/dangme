@@ -16,6 +16,56 @@ type Props = {
   className?: string;
 };
 
+let modelsRequest: Promise<TranslationModelsResponse | null> | null = null;
+function loadModelsOnce() {
+  if (!modelsRequest) {
+    modelsRequest = translationModels()
+      .then((response) => (response.success ? response : null))
+      .catch(() => {
+        modelsRequest = null;
+        return null;
+      });
+  }
+  return modelsRequest;
+}
+
+/** Shared, server-supplied copy for the picker and result-level review notice. */
+export function useTranslationModels() {
+  const [data, setData] = useState<TranslationModelsResponse | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadModelsOnce().then((response) => {
+      if (cancelled) return;
+      if (response) setData(response);
+      else setFailed(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return { data, failed };
+}
+
+/** Shown beside a completed V2 result, not next to the next request's picker. */
+export function TranslationReviewNotice({
+  show,
+  className,
+}: {
+  show: boolean;
+  className?: string;
+}) {
+  const { data } = useTranslationModels();
+  if (!show || !data) return null;
+  return (
+    <p className={cn("mt-2 text-[11px] leading-relaxed text-subtle", className)}>
+      {data.copy.review_notice}
+    </p>
+  );
+}
+
 /**
  * Opt-in model picker for the legacy translator. "Default (current)" is always
  * first. Every visible string comes from the server so copy can be localised
@@ -29,22 +79,7 @@ export default function TranslationModelSelect({
   disabled,
   className,
 }: Props) {
-  const [data, setData] = useState<TranslationModelsResponse | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    translationModels()
-      .then((res) => {
-        if (!cancelled && res.success) setData(res);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { data, failed } = useTranslationModels();
 
   const usable = useMemo(
     () =>
@@ -63,8 +98,6 @@ export default function TranslationModelSelect({
 
   // Keep the page visually unchanged when no extra checkpoint is configured.
   if (failed || !data || usable.length <= 1) return null;
-
-  const needsReview = usable.some((model) => model.id === value && model.needs_review);
 
   return (
     <div className={cn("px-4 pb-3 sm:px-5", className)}>
@@ -88,11 +121,6 @@ export default function TranslationModelSelect({
           </option>
         ))}
       </select>
-      {needsReview ? (
-        <p className="mt-1 text-[11px] leading-relaxed text-subtle">
-          {data.copy.review_notice}
-        </p>
-      ) : null}
     </div>
   );
 }
