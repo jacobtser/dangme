@@ -339,7 +339,7 @@ export default function TranslatePage() {
               <p className={cn("mt-3 break-words text-2xl text-accent [overflow-wrap:anywhere] sm:text-3xl", to === "dangme" ? "dialect" : "font-display")}>
                 {result}
               </p>
-              <TranslationReviewNotice show={resultNeedsReview} />
+              <TranslationReviewNotice show={!!result && resultNeedsReview} />
             </div>
           </Reveal>
         ) : null}

@@ -4,13 +4,13 @@ Shared contract for every AI agent (Claude Code, Codex, Cursor, Aider…). **Kee
 true**: any agent that changes the setup, makes a decision, or finishes a task updates §1 and the
 change log (§8) in the same change. Stale context here is a bug.
 
-## 1. Current state — last updated 2026-11-28
+## 1. Current state — last updated 2026-11-29
 
 **Phase:** new-stack **staging is deployed** (FastAPI on Render + Next.js on Vercel + Neon
 staging branch). Production is not created. Clerk foundation merged (PR #39); R2, Doppler, Google
 Sheets still need PO credentials/inputs. The PO can also use the **whole system on localhost** (§4a).
 **State 2026-11-27:** `main` includes PRs #39-#44/#46/#48/#50 merged (PO-approved). Staging 6/6 PASS and has `/translations` (auth, per-user history/audit, CT2 int8) + corrections endpoints; staging migrations applied through `c3d4e5f6a7b8`. Legacy on Neon `legacy` branch; `/health` reports `neural_model: ct2`.
-**State 2026-11-28:** PR #56 (`feat/legacy-v2-ct2-models`) is **OPEN and unmerged**: opt-in V2 CT2 int8 models for the legacy translator, with the default path unchanged. All 8 CodeRabbit comments have been addressed in code/PR body; native-speaker sign-off and explicit PO merge approval are still pending. No live model swap, deploy, or merge is approved. Stale PR #47 remains open with changes requested and must not be reused or merged.
+**State 2026-11-29:** PR #56 (`feat/legacy-v2-ct2-models`) is **OPEN and unmerged**: opt-in V2 CT2 int8 models for the legacy translator, with the default path unchanged. Both `v2-en2dag` and `v2-dag2en` are kept and selectable per direction; only one is resident at a time. Native-speaker sign-off is recorded (80/80 rows: "all are good"); explicit PO merge/deploy approval is still pending. The 2 remaining CodeRabbit comments from the `fca9318` re-review were fixed locally. No live model swap, deploy, or merge is approved. Stale PR #47 remains open with changes requested and must not be reused or merged.
 **Next:** PO confirms Clerk two-account browser isolation on staging and Gmail register->email->sign-in on legacy; confirm Sentry event visibility in dashboard; then port legacy features one by one.
 
 | Area | Status |
@@ -140,6 +140,7 @@ Next.js 16 has breaking changes — read `apps/web/node_modules/next/dist/docs/`
 - Port legacy features from `bot3tts/` (translation, TTS, games, orature) one by one.
 
 ## 8. Change log (newest first — append one line per change)
+- 2026-11-29 — Native speaker signed off all 80 CT2 int8 review rows ("all are good"); owner confirmed both V2 models stay available. Fixed the 2 remaining CodeRabbit comments on PR #56: result-bound review notice and paced chunk requests with 429 retry that preserves completed chunks. Still unmerged; no live change; checks 60 passed/2 skipped, `tsc --noEmit` and `next build --no-lint` clean.
 - 2026-11-28 — Opened PR #56 (`feat/legacy-v2-ct2-models`, **unmerged**): opt-in V2 CT2 int8 model picker for the legacy translator (`v2-en2dag`, `v2-dag2en`), server-supplied copy, client-side sentence splitting, 413 for oversized V2 requests, one model resident at a time, V2 outputs marked `needs_review`. Default path and live model unchanged; tests 58 passed/2 skipped, `tsc --noEmit` and `next build --no-lint` clean. Native-speaker review and explicit PO approval still pending.
 - 2026-11-28 — Addressed all 8 CodeRabbit comments on PR #56: lock-scoped V2 inference, noun-guard callback with sticky failure, voice model capture/disable, result-level review notice, decimal/abbreviation-safe splitting, 110-char token-safe chunks, server-derived multi-chunk metadata, and a scoped frozen-`bot3tts` exception request in the PR body. Checks: 60 pytest passed/2 skipped, `tsc --noEmit` and `next build --no-lint` clean. Still unmerged; no live change.
 - 2026-11-27 — PR #50 merged (PO-approved): new-stack English→Dangme translation (`POST/GET /translations`, auth, per-user history, audit), CT2 int8 asset, migration `c3d4e5f6a7b8`, web `/[locale]/translate` + BFF, OpenAPI/client regen. Staging deployed and migration applied.

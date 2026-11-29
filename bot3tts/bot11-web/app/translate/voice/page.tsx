@@ -771,7 +771,7 @@ export default function VoiceTranslatePage() {
                     )}
                   </div>
 
-                  <TranslationReviewNotice show={resultNeedsReview} />
+                  <TranslationReviewNotice show={!!result && resultNeedsReview} />
 
                   {result && (
                     <p className="text-[11px] leading-relaxed text-subtle">

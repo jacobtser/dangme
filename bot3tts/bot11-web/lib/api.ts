@@ -10,6 +10,17 @@
 /** The Flask session is gone: the backend answered with /login or an HTML page. */
 export class AuthError extends Error {}
 
+/** The translation endpoint's per-minute limiter rejected a request. */
+export class RateLimitError extends Error {
+  readonly retryAfterMs?: number;
+
+  constructor(message: string, retryAfterMs?: number) {
+    super(message);
+    this.name = "RateLimitError";
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+
 /** The Flask backend behind the Next proxy (see next.config.mjs) isn't reachable. */
 export class BackendOfflineError extends Error {}
 
@@ -42,7 +53,18 @@ type Parsed = {
   json: Record<string, unknown> | null;
   /** Body text, for the non-JSON error pages Flask/Werkzeug render (e.g. CSRF). */
   text: string | null;
+  /** Retry-After header, normalised to milliseconds when it is parseable. */
+  retryAfterMs?: number;
 };
+
+function retryAfterMs(header: string | null): number | undefined {
+  if (!header) return undefined;
+  const seconds = Number(header);
+  if (Number.isFinite(seconds)) return Math.max(0, Math.min(60_000, seconds * 1000));
+  const when = Date.parse(header);
+  if (!Number.isFinite(when)) return undefined;
+  return Math.max(0, Math.min(60_000, when - Date.now()));
+}
 
 /** Read a response once: JSON when it is JSON, otherwise the body text. */
 async function parse(r: Response): Promise<Parsed> {
@@ -63,7 +85,14 @@ async function parse(r: Response): Promise<Parsed> {
       text = null;
     }
   }
-  return { status: r.status, ok: r.ok, redirected: r.redirected, json, text };
+  return {
+    status: r.status,
+    ok: r.ok,
+    redirected: r.redirected,
+    json,
+    text,
+    retryAfterMs: retryAfterMs(r.headers.get("retry-after")),
+  };
 }
 
 /** Pull the sentence out of Werkzeug's `<p>…</p>` error page. */
@@ -103,8 +132,9 @@ function toError(p: Parsed, fallback: string): Error {
     return new Error("The security token expired — please reload the page and try again.");
   }
   if (p.status === 429) {
-    return new Error(
+    return new RateLimitError(
       messageOf(p) || "You're doing that too quickly — wait a few seconds and try again.",
+      p.retryAfterMs,
     );
   }
   if (p.status === 401 || p.status === 403) return new AuthError(SESSION_EXPIRED);
@@ -435,6 +465,33 @@ export function splitForModel(text: string, maxChars = V2_MAX_CHARS): string[] {
   return chunks.length ? chunks : [value];
 }
 
+/** `/api/translate` allows 60 requests/minute; stay just under one per second. */
+const V2_CHUNK_PACE_MS = 1050;
+const V2_MAX_RATE_RETRIES = 3;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Post one chunk, pacing calls and retrying only a 429.  Each retry keeps the
+ * chunks already completed, so a limiter blip cannot discard a partial result.
+ */
+async function postChunk(chunk: string, from: string, to: string, model: string) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await postJson<TranslateResult>("/api/translate", {
+        text: chunk,
+        from_language: from,
+        to_language: to,
+        model,
+      });
+    } catch (error) {
+      if (!(error instanceof RateLimitError) || attempt >= V2_MAX_RATE_RETRIES) throw error;
+      const backoff = error.retryAfterMs ?? 1500 * 2 ** attempt;
+      await sleep(backoff);
+    }
+  }
+}
+
 export async function translate(text: string, from: string, to: string, model?: string) {
   const selected = model?.trim() || "default";
   if (selected === "default") {
@@ -456,13 +513,9 @@ export async function translate(text: string, from: string, to: string, model?: 
   }
 
   const results: TranslateResult[] = [];
-  for (const chunk of chunks) {
-    const result = await postJson<TranslateResult>("/api/translate", {
-      text: chunk,
-      from_language: from,
-      to_language: to,
-      model: selected,
-    });
+  for (const [index, chunk] of chunks.entries()) {
+    if (index) await sleep(V2_CHUNK_PACE_MS);
+    const result = await postChunk(chunk, from, to, selected);
     if (!result.success) return result;
     results.push(result);
   }
