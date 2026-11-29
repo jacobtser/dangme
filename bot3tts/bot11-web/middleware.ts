@@ -91,7 +91,7 @@ async function backendIsUp(): Promise<boolean> {
 
 function offlinePage(): string {
   const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/i.test(BACKEND);
-  const title = isLocal ? "Backend offline - Kwēnɔ̄kí" : "Server starting - Kwēnɔ̄kí";
+  const title = isLocal ? "Backend offline - Kwēnɔ̄kĩ́" : "Server starting - Kwēnɔ̄kĩ́";
   const badge = isLocal ? "Backend offline" : "Server starting";
   const heading = isLocal ? "The app server isn't running" : "The app server is waking up";
   const body = isLocal

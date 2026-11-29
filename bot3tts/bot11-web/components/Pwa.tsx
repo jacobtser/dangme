@@ -104,7 +104,7 @@ export default function Pwa() {
   if (installEvent) {
     return (
       <div className="fixed bottom-4 inset-x-4 z-[300] mx-auto max-w-md rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
-        <p className="text-sm font-semibold text-fg">Install Kwēnɔ̄kí</p>
+        <p className="text-sm font-semibold text-fg">Install Kwēnɔ̄kĩ́</p>
         <p className="mt-1 text-sm text-muted">Install the app for quick access and updates when you open it.</p>
         <div className="mt-3 flex gap-2">
           <button onClick={install} className="rounded-full bg-clay-600 px-4 py-2 text-sm font-semibold text-white">Install</button>
@@ -118,7 +118,7 @@ export default function Pwa() {
     return (
       <div className="fixed bottom-4 inset-x-4 z-[300] mx-auto max-w-md rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
         <p className="text-sm font-semibold text-fg">Install on iPhone/iPad</p>
-        <p className="mt-1 text-sm text-muted">Tap Share, then <strong>Add to Home Screen</strong> to install Kwēnɔ̄kí.</p>
+        <p className="mt-1 text-sm text-muted">Tap Share, then <strong>Add to Home Screen</strong> to install Kwēnɔ̄kĩ́.</p>
         <div className="mt-3 flex gap-2">
           <button onClick={() => { window.localStorage.setItem("pwa-ios-hint-dismissed", "1"); setShowIos(false); }} className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg">Got it</button>
         </div>

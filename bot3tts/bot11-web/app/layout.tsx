@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3100",
   ),
   title: {
-    default: "Kwēnɔ̄kí — Play while you learn",
+    default: "Kwēnɔ̄kĩ́ — Play while you learn",
     template: "%s · ",
   },
   description:
@@ -18,19 +18,19 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Kwēnɔ̄kí",
+    title: "Kwēnɔ̄kĩ́",
     statusBarStyle: "default",
   },
   openGraph: {
-    title: "Kwēnɔ̄kí — Play while you learn",
+    title: "Kwēnɔ̄kĩ́ — Play while you learn",
     description:
       "Learn Dangme with neural translation, text-to-speech, stories, and games.",
     type: "website",
-    siteName: "Kwēnɔ̄kí",
+    siteName: "Kwēnɔ̄kĩ́",
   },
   twitter: {
     card: "summary",
-    title: "Kwēnɔ̄kí — Play while you learn",
+    title: "Kwēnɔ̄kĩ́ — Play while you learn",
     description:
       "Learn Dangme with neural translation, text-to-speech, stories, and games.",
   },
