@@ -120,7 +120,7 @@ export default function ProfilePage() {
         </Link>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">Your profile</h1>
         <p className="mt-2 text-sm text-muted">
-          O mã nyɛ̃́ ngɔ̃ o fonĩ́ kɛ fɔ̃ híɔ̄. Add a picture so your scores and activity are easy to recognise.
+          O mã nyɛ̃́ ngɔ̃ o fonĩ́ kɛ fɔ̃ híɔ̄. Add a picture to your profile.
         </p>
 
         <Card className="mt-7 overflow-hidden">

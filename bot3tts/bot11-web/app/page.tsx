@@ -9,23 +9,23 @@ import { Badge, IconTile, LinkButton, SectionTitle } from "@/components/ui";
 
 const FEATURES = [
   {
-    title: "Neural translation",
-    body: "Translate between English and Dangme with a purpose-trained model.",
+    title: "Translation",
+    body: "Translate between English and Dangme.",
     icon: "M3 5h12M9 3v2m3.5 6L9 21l-3.5-9M5 12h8m6-7v2m0 8v2m-2-6l2 2 2-2",
   },
   {
     title: "Text to speech",
-    body: "Hear every word and sentence spoken in real Dangme with tone-aware pronunciation.",
+    body: "Hear words and sentences in Dangme with tone-aware pronunciation.",
     icon: "M11 5 6 9H3v6h3l5 4V5zm4 3a5 5 0 0 1 0 8",
   },
   {
-    title: "Playful games",
-    body: "Vocabulary, currency, pictures, spelling and more — each round feeds your leaderboard score.",
+    title: "Games",
+    body: "Vocabulary, currency, pictures, spelling and more, with scores for each round.",
     icon: "M6 12h4m-2-2v4m7-1h.01M17 9h.01M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
   },
   {
     title: "Study paths",
-    body: "Phonetics, numbers, everyday words and the historic Dangme currency system, structured for real learning.",
+    body: "Phonetics, numbers, everyday words and the historic Dangme currency system.",
     icon: "M12 6.5 4 4v13l8 2.5 8-2.5V4l-8 2.5zM12 6.5V19",
   },
 ];
@@ -74,8 +74,8 @@ export default function Home() {
               <span className="text-gradient"> actually spoken</span>.
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
-              Translate, listen and play — powered by a model trained on real Dangme
-              text and speech. Free for every learner.
+              Translate, listen and play with Dangme text and speech. Free for
+              every learner.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <LinkButton href="/login?register=1" size="lg">
@@ -89,7 +89,7 @@ export default function Home() {
               </LinkButton>
             </div>
             <p className="mt-4 text-sm text-subtle">
-              No credit card. Built for learners &amp; classrooms.
+              Free for learners and classrooms.
             </p>
             <div className="mt-6">
               <TodayBanner variant="compact" />
@@ -123,14 +123,6 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="absolute -left-4 -top-4 hidden animate-floaty rounded-2xl border border-line bg-surface px-4 py-3 shadow-[var(--shadow-soft)] md:block">
-              <p className="text-xs text-subtle">Words mastered</p>
-              <p className="text-2xl font-extrabold text-kente-500">1,240</p>
-            </div>
-            <div className="absolute -bottom-5 right-2 hidden animate-floaty rounded-2xl border border-line bg-surface px-4 py-3 shadow-[var(--shadow-soft)] [animation-delay:1.5s] md:block">
-              <p className="text-xs text-subtle">Daily streak</p>
-              <p className="text-2xl font-extrabold text-gold-500">12 🔥</p>
-            </div>
           </Reveal>
         </section>
 
@@ -153,9 +145,9 @@ export default function Home() {
         <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
           <Reveal>
             <SectionTitle
-              eyebrow="The toolkit"
-              title="Everything you need, in one place"
-              body="A complete learning toolkit, powered by a real translation and speech engine."
+              eyebrow="Learn Dangme"
+              title="Translation, speech and practice"
+              body="Translate, listen and practise Dangme in one place."
             />
           </Reveal>
           <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -186,7 +178,7 @@ export default function Home() {
                   Start speaking Dã́ngme today!
                 </h2>
                 <p className="mx-auto mt-3 max-w-xl text-white/80">
-                  Create a free account and translate your first sentence in seconds.
+                  Create a free account and translate your first sentence.
                 </p>
                 <div className="mt-8 flex flex-wrap justify-center gap-3">
                   <Link href="/login?register=1" className="rounded-full bg-white px-7 py-3.5 font-semibold text-clay-700 shadow-lg transition hover:-translate-y-0.5">

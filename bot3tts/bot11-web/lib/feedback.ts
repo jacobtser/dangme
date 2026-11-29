@@ -56,7 +56,7 @@ export function translationReady(from: string, to: string): ToastPayload {
     tone: "success",
     icon: "✅",
     title: "Translation complete!",
-    body: `${from} → ${to} is ready. ${praise.english}`,
+    body: `${from} → ${to} translation ready.`,
     dangme: praise.dangme,
     duration: 5200,
   };
@@ -68,7 +68,7 @@ export function audioReady(language: string, title = "Audio ready!"): ToastPaylo
     tone: "success",
     icon: "🔊",
     title,
-    body: `${language} audio is ready. Press play, listen once, then say it out loud.`,
+    body: `${language} audio ready.`,
     dangme: praise.dangme,
     duration: 5200,
   };
@@ -92,7 +92,7 @@ export function chatReady(): ToastPayload {
     tone: "success",
     icon: "💬",
     title: "Reply ready!",
-    body: "Read it once, then try saying it in Dangme.",
+    body: "Reply ready in the chat.",
     dangme: praise.dangme,
     duration: 4200,
   };

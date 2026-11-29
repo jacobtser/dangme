@@ -22,13 +22,13 @@ export const SUBJECTS: SubjectDef[] = [
   {
     key: "speak",
     title: "SPEAK & LISTEN",
-    hint: "Listen, speak and understand.",
-    description: "Practice pronunciation, listening and real conversation.",
+    hint: "Listen and speak in Dangme.",
+    description: "Practise sounds, listening and conversation.",
     emoji: "🎙️",
     tone: "from-clay-400/25 to-gold-500/10",
     games: [
       { key: "speech", title: "Text to Speech", desc: "Give any Dangme text a voice.", href: "/app/speech", emoji: "🔊", tone: "from-gold-400/25 to-gold-600/10" },
-      { key: "chat", title: "AI Chatbot", desc: "Chat with your Dangme companion.", href: "/app/chat", emoji: "💬", tone: "from-clay-400/20 to-clay-600/10" },
+      { key: "chat", title: "AI Chatbot", desc: "Chat in English or Dangme.", href: "/app/chat", emoji: "💬", tone: "from-clay-400/20 to-clay-600/10" },
       { key: "look-tell", title: "Look & Tell", desc: "Point your camera to learn the Dangme name.", href: "/app/look-tell", emoji: "📸", tone: "from-kente-500/20 to-kente-500/5" },
       { key: "mention", title: "Pronunciation", desc: "Record yourself and get feedback.", href: "/app/mention", emoji: "🎙️", tone: "from-clay-400/20 to-clay-600/10" },
       { key: "minimal-pairs", title: "Minimal Pairs", desc: "Hear the tone and pick the word.", href: "/app/quiz/minimal-pairs", emoji: "👂", tone: "from-info-500/20 to-info-500/5" },
@@ -59,7 +59,7 @@ export const SUBJECTS: SubjectDef[] = [
     key: "numbers",
     title: "MATHEMATICS",
     hint: "Count, calculate and handle currency.",
-    description: "Count, sum and use the number engine — decimals included.",
+    description: "Count, sum and read numbers, including decimals.",
     emoji: "🔢",
     tone: "from-info-500/25 to-kente-500/10",
     games: [

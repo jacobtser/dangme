@@ -7,7 +7,7 @@ import ThemeToggle from "@/components/theme";
 import { Reveal } from "@/components/motion";
 import { Loader, cn } from "@/components/ui";
 
-const CHIPS = ["Neural translation", "Text to speech", "20+ games"];
+const CHIPS = ["Translation", "Text to speech", "20+ games"];
 
 type AuthResult = {
   ok?: boolean;
@@ -228,11 +228,10 @@ export default function LoginPage() {
           </Link>
           <div className="space-y-4">
             <h1 className="text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">
-              Learn languages with <span className="text-kente-300">speech, games & AI</span>
+              Learn Dangme with <span className="text-kente-300">speech, games and chat</span>
             </h1>
             <p className="max-w-md text-sm leading-relaxed text-white/80 sm:text-base">
-              Translate, pronounce, play and track your progress in one
-              beautifully crafted learning space.
+              Translate, practise speaking, play games and track your progress.
             </p>
           </div>
         </div>
@@ -260,8 +259,8 @@ export default function LoginPage() {
             </h2>
             <p className="text-sm leading-relaxed text-muted">
               {tab === "login"
-                ? "Sign in to continue your learning journey"
-                : "Start learning languages with speech, games & AI"}
+                ? "Sign in to continue learning Dangme."
+                : "Create an account to start learning Dangme."}
             </p>
           </div>
 

@@ -87,8 +87,8 @@ export default function TermsContent({
             Please read these terms before you create your account. Last updated {updated}.
           </p>
           <p className="mt-5 rounded-2xl border border-gold-400/40 bg-gold-100/60 px-4 py-3 text-sm text-fg dark:bg-gold-500/10">
-            In short: be respectful, keep your account secure, use the tools for learning,
-            and remember the AI can make mistakes. The full terms are below.
+            In short: be respectful, keep your account secure, and use the tools for
+            learning. The full terms are below.
           </p>
           <div className="mt-10">
             <SectionList sections={english} />

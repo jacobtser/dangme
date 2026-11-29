@@ -90,7 +90,7 @@ export default function VocabGame() {
         )}
 
         {phase === "signedout" && (
-          <EmptyState icon="🔒" title="Sign in to play" body="The vocabulary game works best signed in." />
+          <EmptyState icon="🔒" title="Sign in to play" body="Sign in to play the vocabulary game." />
         )}
 
         {phase === "error" && <ErrorCard error={loadError} onRetry={next} title="Could not load a question" />}

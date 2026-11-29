@@ -95,8 +95,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="mt-3 text-sm text-subtle">
-            Last updated {UPDATED}. This policy is written in plain English so
-            it is easy to understand.
+            Last updated {UPDATED}.
           </p>
         </Reveal>
 

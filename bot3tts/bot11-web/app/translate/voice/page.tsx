@@ -520,7 +520,7 @@ export default function VoiceTranslatePage() {
             <EmptyState
               icon="🔐"
               title="Sign in to use the voice translator"
-              body="Record English, get the Dangme text, and hear it in the trained voice engine. Signing in also keeps your translations in your history."
+              body="Record English, read the Dangme translation and listen to it. Signing in also saves your history."
               action={<LinkButton href="/login">Sign in</LinkButton>}
             />
           </Reveal>
@@ -592,8 +592,8 @@ export default function VoiceTranslatePage() {
                     {recording
                       ? "Tap again to finish — it stops automatically at 20 seconds."
                       : phase === "transcribing"
-                        ? "Whisper is turning your voice into text."
-                        : "Your words are transcribed first, then translated by the same English → Dangme model used everywhere else."}
+                        ? "Transcribing your speech."
+                        : "Your words are transcribed, then translated into Dangme."}
                   </p>
 
                   <div className="relative mt-6 flex h-10 items-end justify-center gap-1" aria-hidden>
@@ -750,7 +750,7 @@ export default function VoiceTranslatePage() {
                     {translating ? (
                       <div className="flex w-full justify-center py-8">
                         <Loader
-                          label="Translating with the trained model…"
+                          label="Translating…"
                           size="lg"
                           inline={false}
                         />
@@ -775,8 +775,8 @@ export default function VoiceTranslatePage() {
 
                   {result && (
                     <p className="text-[11px] leading-relaxed text-subtle">
-                      Tap <span className="font-semibold text-fg">Listen</span> to hear it in the
-                      voice engine. Audio never plays automatically.
+                      Tap <span className="font-semibold text-fg">Listen</span> to hear the Dangme
+                      audio. Nothing plays until you choose it.
                     </p>
                   )}
                 </Card>
@@ -886,8 +886,7 @@ export default function VoiceTranslatePage() {
                   <li className="flex gap-2">
                     <span aria-hidden>🔊</span>
                     <span>
-                      Dangme audio comes from the existing corpus voice engine, including its
-                      number engine.
+                      Dangme audio uses recorded speech and the number reader.
                     </span>
                   </li>
                   <li className="flex gap-2">
