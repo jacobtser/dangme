@@ -370,11 +370,13 @@ export function translationModels() {
 }
 
 /**
- * Conservative client bound for one V2 request.
+ * Conservative client bound for one model request.
  *
- * The server allows 120 source tokens including EOS.  Worst case, a tokenizer
- * emits one token per character; 110 characters plus EOS is 111 tokens, so no
- * request can exceed the server limit.  This keeps the client dependency-free.
+ * The V2 server allows 120 source tokens including EOS.  Worst case, a
+ * tokenizer emits one token per character; 110 characters plus EOS is 111
+ * tokens, so no request can exceed the server limit.  The same bound keeps the
+ * default CT2 path from translating a whole passage in one request, which can
+ * exhaust the 512 MB backend.  This keeps the client dependency-free.
  */
 export const V2_MAX_CHARS = 110;
 
@@ -425,8 +427,8 @@ export function splitSentences(text: string): string[] {
 }
 
 /**
- * Keep each V2 request to one short sentence.  Long text becomes several
- * sequential calls; the server never runs a translation batch inline.
+ * Keep each model request to one short sentence.  Long text becomes several
+ * sequential calls; the server never runs a large translation batch inline.
  */
 export function splitForModel(text: string, maxChars = V2_MAX_CHARS): string[] {
   const value = text.trim();
@@ -466,26 +468,28 @@ export function splitForModel(text: string, maxChars = V2_MAX_CHARS): string[] {
 }
 
 /** `/api/translate` allows 60 requests/minute; stay just under one per second. */
-const V2_CHUNK_PACE_MS = 1050;
-const V2_MAX_RATE_RETRIES = 3;
+const CHUNK_PACE_MS = 1050;
+const CHUNK_MAX_RATE_RETRIES = 3;
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
- * Post one chunk, pacing calls and retrying only a 429.  Each retry keeps the
- * chunks already completed, so a limiter blip cannot discard a partial result.
+ * Post one chunk (Default or an opt-in V2 model), pacing calls and retrying
+ * only a 429.  Each retry keeps the chunks already completed, so a limiter blip
+ * cannot discard a partial result.
  */
-async function postChunk(chunk: string, from: string, to: string, model: string) {
+async function postChunk(chunk: string, from: string, to: string, model?: string) {
+  const payload: { text: string; from_language: string; to_language: string; model?: string } = {
+    text: chunk,
+    from_language: from,
+    to_language: to,
+  };
+  if (model) payload.model = model;
   for (let attempt = 0; ; attempt += 1) {
     try {
-      return await postJson<TranslateResult>("/api/translate", {
-        text: chunk,
-        from_language: from,
-        to_language: to,
-        model,
-      });
+      return await postJson<TranslateResult>("/api/translate", payload);
     } catch (error) {
-      if (!(error instanceof RateLimitError) || attempt >= V2_MAX_RATE_RETRIES) throw error;
+      if (!(error instanceof RateLimitError) || attempt >= CHUNK_MAX_RATE_RETRIES) throw error;
       const backoff = error.retryAfterMs ?? 1500 * 2 ** attempt;
       await sleep(backoff);
     }
@@ -494,28 +498,20 @@ async function postChunk(chunk: string, from: string, to: string, model: string)
 
 export async function translate(text: string, from: string, to: string, model?: string) {
   const selected = model?.trim() || "default";
-  if (selected === "default") {
-    return postJson<TranslateResult>("/api/translate", {
-      text,
-      from_language: from,
-      to_language: to,
-    });
-  }
-
   const chunks = splitForModel(text);
+  const sendChunk = (chunk: string) =>
+    selected === "default"
+      ? postChunk(chunk, from, to)
+      : postChunk(chunk, from, to, selected);
+
   if (chunks.length <= 1) {
-    return postJson<TranslateResult>("/api/translate", {
-      text,
-      from_language: from,
-      to_language: to,
-      model: selected,
-    });
+    return sendChunk(chunks[0] ?? text);
   }
 
   const results: TranslateResult[] = [];
   for (const [index, chunk] of chunks.entries()) {
-    if (index) await sleep(V2_CHUNK_PACE_MS);
-    const result = await postChunk(chunk, from, to, selected);
+    if (index) await sleep(CHUNK_PACE_MS);
+    const result = await sendChunk(chunk);
     if (!result.success) return result;
     results.push(result);
   }
