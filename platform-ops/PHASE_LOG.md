@@ -45,3 +45,4 @@ The agent updates this file after every gate. The PO only types "approved" in ch
 2026-11-25 · 8 · PR #16 squash-merge + `main` push · `main` CI, CodeQL, Secret scan green; web/legacy/API 200 · as expected · pass
 2026-11-25 · 8 · Vercel `dangme-kanelo` production branch → `production`; push to `main` · preview only, no production promotion · as expected · pass
 2026-11-25 · 9 · `scripts/phase9/verify.ps1` · staging API/DB/idempotent job/web + legacy API/web all healthy · as expected · pass
+2026-11-29 · 9 · legacy V2 release `07e14a5` (production branch + Render `dep-dc5oboui0phs73egret0`) · Vercel production Ready, Render live, `scripts/phase9/verify.ps1` 6/6 PASS, `/api/translate/models` returns `default`, `v2-en2dag`, `v2-dag2en`, `/health` reports `v2_models` · as expected · pass
