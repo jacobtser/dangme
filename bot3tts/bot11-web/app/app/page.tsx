@@ -129,7 +129,7 @@ export default function HubPage() {
         )}
 
         {GAME_COUNT === 0 ? (
-          <EmptyState className="mt-10" icon="🎮" title="No games yet" body="Check back soon." />
+          <EmptyState className="mt-10" icon="🎮" title="No games available" body="Try another activity." />
         ) : (
           <Stagger className="mt-8 grid gap-5 sm:grid-cols-2">
             {SUBJECTS.map((subject) => (

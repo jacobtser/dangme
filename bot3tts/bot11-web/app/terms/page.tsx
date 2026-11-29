@@ -92,7 +92,7 @@ const SECTIONS: TermsSection[] = [
   {
     heading: "12. Contact us",
     body: [
-      "Questions about these terms or your data? Reach us through the contact details published on the platform, and we will be glad to help.",
+      "Questions about these terms or your data? Use the contact details published on the platform.",
     ],
   },
 ];

@@ -5,10 +5,10 @@ import { Reveal } from "@/components/motion";
 import { Badge, IconTile } from "@/components/ui";
 
 const FEATURES = [
-  { title: "Neural translation", description: "Translate between English and Dangme with a purpose-trained model", emoji: "🌍" },
-  { title: "Text to speech", description: "Hear every word and sentence spoken in real Dangme", emoji: "🔊" },
-  { title: "Playful games", description: "Vocabulary, currency, pictures and more — each round feeds your score", emoji: "🎮" },
-  { title: "Study paths", description: "Phonetics, numbers, everyday words and historic currency system", emoji: "📚" },
+  { title: "Translation", description: "Translate between English and Dangme", emoji: "🌍" },
+  { title: "Text to speech", description: "Hear words and sentences spoken in Dangme", emoji: "🔊" },
+  { title: "Games", description: "Vocabulary, currency, pictures and more, with scores for each round", emoji: "🎮" },
+  { title: "Study paths", description: "Phonetics, numbers, everyday words and the historic currency system", emoji: "📚" },
 ];
 
 export default function AboutPage() {
@@ -18,13 +18,13 @@ export default function AboutPage() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-14 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:pt-24">
           <div className="text-center">
             <Badge tone="success" className="mb-5">
-              <span className="h-1.5 w-1.5 rounded-full bg-kente-500" /> A living Dangme language & Heritage platform
+              <span className="h-1.5 w-1.5 rounded-full bg-kente-500" /> Dangme language and heritage
             </Badge>
             <h1 className="text-4xl font-extrabold leading-[1.04] text-fg">
               About Dangme Kwēnɔ̄kĩ́
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
-              A language-learning platform for the Dã́ngme people.
+              Translate, listen and study Dã́ngme.
             </p>
           </div>
 

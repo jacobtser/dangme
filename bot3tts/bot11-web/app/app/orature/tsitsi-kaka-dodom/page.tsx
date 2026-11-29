@@ -585,7 +585,7 @@ export default function TsitsiKakaDodomPage() {
                 <Section
                   id="practice"
                   eyebrow="Practice and performance"
-                  title="Five steps to make it yours"
+                  title="Five practice steps"
                 >
                   <ol className="mt-2 space-y-3">
                     {lesson.practice.map((step, i) => (

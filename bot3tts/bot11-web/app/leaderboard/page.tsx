@@ -75,7 +75,7 @@ export default function LeaderboardPage() {
               <IconTile size="lg">🏆</IconTile>
               <div>
                 <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Leaderboard</h1>
-                <p className="mt-1 text-muted">Every round earns points — see who is learning fastest.</p>
+                <p className="mt-1 text-muted">Scores from every game, updated as you play.</p>
               </div>
             </div>
             <LinkButton href="/app" variant="secondary" size="md">

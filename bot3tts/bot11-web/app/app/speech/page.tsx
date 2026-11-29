@@ -399,8 +399,8 @@ export default function SpeechPage() {
                     spellCheck={false}
                     placeholder={
                       lang === "dangme"
-                        ? "Moo ngmã Dã́ngme nɔ́ kɔ nɛ́ mã́ tsɛ… Please, make sure to use the right vowels with the correct intonation marks to get the right pronunciations"
-                        : "Please write your English texts here and I will pronounce or read it with your prefered voice…"
+                        ? "Moo ngmã Dã́ngme nɔ́ kɔ nɛ́ mã́ tsɛ…"
+                        : "Type English text to generate speech."
                     }
                     className={cn(
                       "w-full resize-y border-0 bg-surface px-5 py-5 text-2xl text-fg outline-none placeholder:text-subtle/60",
@@ -837,11 +837,11 @@ export default function SpeechPage() {
               {/* Tips */}
               <Reveal>
                 <Card className="p-5">
-                  <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-subtle">Good to know</h2>
+                  <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-subtle">Tips</h2>
                   <ul className="mt-3 space-y-2 text-sm text-muted">
                     <li className="flex gap-2">
                       <span aria-hidden>🔢</span>
-                      <span>Digits are pronounced by the Dangme number engine — try <span className="font-semibold text-fg">2026</span>.</span>
+                      <span>Digits are read in Dangme — try <span className="font-semibold text-fg">2026</span>.</span>
                     </li>
                     <li className="flex gap-2">
                       <span aria-hidden>✍️</span>

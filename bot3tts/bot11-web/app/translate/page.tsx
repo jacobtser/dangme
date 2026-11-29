@@ -300,7 +300,7 @@ export default function TranslatePage() {
             <EmptyState
               icon="🔐"
               title="Sign in to translate"
-              body="It only takes a moment — your history stays saved."
+              body="Sign in to translate and keep your history."
               action={<LinkButton href="/login">Sign in</LinkButton>}
             />
           </Reveal>

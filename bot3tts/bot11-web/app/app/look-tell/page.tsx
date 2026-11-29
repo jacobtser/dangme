@@ -670,7 +670,7 @@ export default function LookTellPage() {
           )}
 
           <Card className="mt-5 p-5">
-            <p className="text-sm font-bold text-fg">Get the best result</p>
+            <p className="text-sm font-bold text-fg">For better recognition</p>
             <ul className="mt-2 grid gap-2 text-sm text-muted sm:grid-cols-3">
               <li>💡 Use good light and avoid strong shadows.</li>
               <li>🎯 Keep one object in the frame, close to the camera.</li>

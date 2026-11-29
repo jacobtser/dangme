@@ -12,8 +12,7 @@ export const metadata: Metadata = {
     default: "Kwēnɔ̄kĩ́ — Play while you learn",
     template: "%s · ",
   },
-  description:
-    "A modern language-learning platform for Dangme: neural translation, text-to-speech, and interactive games.",
+  description: "Learn Dangme: translation, speech and practice games.",
   keywords: ["Dangme", "Dangbe", "Ghana", "language learning", "translation"],
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -24,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Kwēnɔ̄kĩ́ — Play while you learn",
     description:
-      "Learn Dangme with neural translation, text-to-speech, stories, and games.",
+      "Learn Dangme: translation, speech, stories and games.",
     type: "website",
     siteName: "Kwēnɔ̄kĩ́",
   },
@@ -32,7 +31,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Kwēnɔ̄kĩ́ — Play while you learn",
     description:
-      "Learn Dangme with neural translation, text-to-speech, stories, and games.",
+      "Learn Dangme: translation, speech, stories and games.",
   },
   robots: { index: true, follow: true },
 };
