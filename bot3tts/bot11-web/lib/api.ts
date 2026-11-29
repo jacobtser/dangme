@@ -10,6 +10,17 @@
 /** The Flask session is gone: the backend answered with /login or an HTML page. */
 export class AuthError extends Error {}
 
+/** The translation endpoint's per-minute limiter rejected a request. */
+export class RateLimitError extends Error {
+  readonly retryAfterMs?: number;
+
+  constructor(message: string, retryAfterMs?: number) {
+    super(message);
+    this.name = "RateLimitError";
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+
 /** The Flask backend behind the Next proxy (see next.config.mjs) isn't reachable. */
 export class BackendOfflineError extends Error {}
 
@@ -42,7 +53,18 @@ type Parsed = {
   json: Record<string, unknown> | null;
   /** Body text, for the non-JSON error pages Flask/Werkzeug render (e.g. CSRF). */
   text: string | null;
+  /** Retry-After header, normalised to milliseconds when it is parseable. */
+  retryAfterMs?: number;
 };
+
+function retryAfterMs(header: string | null): number | undefined {
+  if (!header) return undefined;
+  const seconds = Number(header);
+  if (Number.isFinite(seconds)) return Math.max(0, Math.min(60_000, seconds * 1000));
+  const when = Date.parse(header);
+  if (!Number.isFinite(when)) return undefined;
+  return Math.max(0, Math.min(60_000, when - Date.now()));
+}
 
 /** Read a response once: JSON when it is JSON, otherwise the body text. */
 async function parse(r: Response): Promise<Parsed> {
@@ -63,7 +85,14 @@ async function parse(r: Response): Promise<Parsed> {
       text = null;
     }
   }
-  return { status: r.status, ok: r.ok, redirected: r.redirected, json, text };
+  return {
+    status: r.status,
+    ok: r.ok,
+    redirected: r.redirected,
+    json,
+    text,
+    retryAfterMs: retryAfterMs(r.headers.get("retry-after")),
+  };
 }
 
 /** Pull the sentence out of Werkzeug's `<p>…</p>` error page. */
@@ -103,8 +132,9 @@ function toError(p: Parsed, fallback: string): Error {
     return new Error("The security token expired — please reload the page and try again.");
   }
   if (p.status === 429) {
-    return new Error(
+    return new RateLimitError(
       messageOf(p) || "You're doing that too quickly — wait a few seconds and try again.",
+      p.retryAfterMs,
     );
   }
   if (p.status === 401 || p.status === 403) return new AuthError(SESSION_EXPIRED);
@@ -308,15 +338,208 @@ export type TranslateResult = {
   from_language?: string;
   to_language?: string;
   method?: string;
+  model?: string;
+  needs_review?: boolean;
+  model_fallback?: string | null;
   error?: string;
 };
 
-export function translate(text: string, from: string, to: string) {
-  return postJson<TranslateResult>("/api/translate", {
-    text,
+export type TranslationModel = {
+  id: string;
+  label: string;
+  from_language?: string | null;
+  to_language?: string | null;
+  needs_review?: boolean;
+};
+
+export type TranslationModelsResponse = {
+  success: boolean;
+  models: TranslationModel[];
+  copy: {
+    selector_label: string;
+    default_label: string;
+    review_notice: string;
+    long_text_error: string;
+  };
+  max_chars: number;
+};
+
+/** Model choices configured on the server; "default" is always first. */
+export function translationModels() {
+  return getJson<TranslationModelsResponse>("/api/translate/models");
+}
+
+/**
+ * Conservative client bound for one V2 request.
+ *
+ * The server allows 120 source tokens including EOS.  Worst case, a tokenizer
+ * emits one token per character; 110 characters plus EOS is 111 tokens, so no
+ * request can exceed the server limit.  This keeps the client dependency-free.
+ */
+export const V2_MAX_CHARS = 110;
+
+const ABBREVIATION_END =
+  /(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|Mt|vs|etc|e\.g|i\.e|No|Nos|approx|min|sec|fig|chap|vol|Inc|Ltd|Co|U\.S|a\.m|p\.m)$/i;
+
+/** Split on real sentence boundaries; keep decimals, initials and titles whole. */
+export function splitSentences(text: string): string[] {
+  const value = text.trim();
+  if (!value) return [];
+  const sentences: string[] = [];
+  const push = (piece: string) => {
+    const trimmed = piece.trim();
+    if (trimmed) sentences.push(trimmed);
+  };
+
+  let start = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    const char = value[i];
+    if (char === "\n") {
+      push(value.slice(start, i + 1));
+      start = i + 1;
+      continue;
+    }
+    if (char === "!" || char === "?" || char === "…") {
+      push(value.slice(start, i + 1));
+      start = i + 1;
+      continue;
+    }
+    if (char !== ".") continue;
+
+    const before = value.slice(Math.max(0, i - 24), i);
+    const next = value[i + 1] ?? "";
+    // 1.75 dollars / 3.14 — the dot belongs to the number.
+    if (/\d$/.test(before) && /\d/.test(next)) continue;
+    // Mr. / e.g. / U.S. / J. R. R. — the dot belongs to the abbreviation.
+    if (ABBREVIATION_END.test(before)) continue;
+    if (/(?:^|[\s(])[A-Z]$/.test(before)) continue;
+    if (/(?:[A-Z]\.)+[A-Z]$/.test(before)) continue;
+    // Ellipsis written as three dots: only break after the last dot.
+    if (next === ".") continue;
+
+    push(value.slice(start, i + 1));
+    start = i + 1;
+  }
+  push(value.slice(start));
+  return sentences.length ? sentences : [value];
+}
+
+/**
+ * Keep each V2 request to one short sentence.  Long text becomes several
+ * sequential calls; the server never runs a translation batch inline.
+ */
+export function splitForModel(text: string, maxChars = V2_MAX_CHARS): string[] {
+  const value = text.trim();
+  if (!value) return [];
+  const chunks: string[] = [];
+  const push = (piece: string) => {
+    const trimmed = piece.trim();
+    if (trimmed) chunks.push(trimmed);
+  };
+
+  for (const sentence of splitSentences(value)) {
+    if (sentence.length <= maxChars) {
+      push(sentence);
+      continue;
+    }
+    let current = "";
+    for (const word of sentence.split(/\s+/)) {
+      if (word.length > maxChars) {
+        push(current);
+        current = "";
+        for (let i = 0; i < word.length; i += maxChars) {
+          push(word.slice(i, i + maxChars));
+        }
+        continue;
+      }
+      const candidate = current ? `${current} ${word}` : word;
+      if (candidate.length > maxChars) {
+        push(current);
+        current = word;
+      } else {
+        current = candidate;
+      }
+    }
+    push(current);
+  }
+  return chunks.length ? chunks : [value];
+}
+
+/** `/api/translate` allows 60 requests/minute; stay just under one per second. */
+const V2_CHUNK_PACE_MS = 1050;
+const V2_MAX_RATE_RETRIES = 3;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Post one chunk, pacing calls and retrying only a 429.  Each retry keeps the
+ * chunks already completed, so a limiter blip cannot discard a partial result.
+ */
+async function postChunk(chunk: string, from: string, to: string, model: string) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await postJson<TranslateResult>("/api/translate", {
+        text: chunk,
+        from_language: from,
+        to_language: to,
+        model,
+      });
+    } catch (error) {
+      if (!(error instanceof RateLimitError) || attempt >= V2_MAX_RATE_RETRIES) throw error;
+      const backoff = error.retryAfterMs ?? 1500 * 2 ** attempt;
+      await sleep(backoff);
+    }
+  }
+}
+
+export async function translate(text: string, from: string, to: string, model?: string) {
+  const selected = model?.trim() || "default";
+  if (selected === "default") {
+    return postJson<TranslateResult>("/api/translate", {
+      text,
+      from_language: from,
+      to_language: to,
+    });
+  }
+
+  const chunks = splitForModel(text);
+  if (chunks.length <= 1) {
+    return postJson<TranslateResult>("/api/translate", {
+      text,
+      from_language: from,
+      to_language: to,
+      model: selected,
+    });
+  }
+
+  const results: TranslateResult[] = [];
+  for (const [index, chunk] of chunks.entries()) {
+    if (index) await sleep(V2_CHUNK_PACE_MS);
+    const result = await postChunk(chunk, from, to, selected);
+    if (!result.success) return result;
+    results.push(result);
+  }
+  const fallback = results.find((result) => result.model_fallback)?.model_fallback ?? null;
+  const returnedModels = Array.from(
+    new Set(results.map((result) => result.model ?? "default")),
+  );
+  const returnedReviewFlags = Array.from(
+    new Set(results.map((result) => result.needs_review === true)),
+  );
+  // "mixed" is the explicit result when chunks disagree; it keeps the notice on.
+  const aggregateModel = returnedModels.length === 1 ? returnedModels[0] : "mixed";
+  const needsReview = returnedReviewFlags.length === 1 ? returnedReviewFlags[0] : true;
+  return {
+    success: true,
+    original: text,
+    translated_text: results.map((result) => result.translated_text ?? "").join(" "),
     from_language: from,
     to_language: to,
-  });
+    method: results.map((result) => result.method).filter(Boolean).join(" + ") || `neural:${selected}`,
+    model: aggregateModel,
+    needs_review: needsReview,
+    model_fallback: fallback,
+  } satisfies TranslateResult;
 }
 
 export type SpeechTranscription = {

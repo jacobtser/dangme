@@ -14,6 +14,9 @@ import { Reveal } from "@/components/motion";
 import { Badge, EmptyState, IconTile, LinkButton, Loader, cn } from "@/components/ui";
 import DangmeInput from "@/components/DangmeInput";
 import VoiceMicButton from "@/components/VoiceMicButton";
+import TranslationModelSelect, {
+  TranslationReviewNotice,
+} from "@/components/TranslationModelSelect";
 
 const EXAMPLES = ["Good morning", "Thank you", "How are you?", "I love my family"];
 
@@ -23,6 +26,8 @@ export default function TranslatePage() {
   const [to, setTo] = useState("dangme");
   const [result, setResult] = useState<string | null>(null);
   const [method, setMethod] = useState<string | null>(null);
+  const [resultNeedsReview, setResultNeedsReview] = useState(false);
+  const [model, setModel] = useState("default");
   const [loading, setLoading] = useState(false);
   const [needsAuth, setNeedsAuth] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +40,7 @@ export default function TranslatePage() {
       setText(result);
       setResult(null);
       setMethod(null);
+      setResultNeedsReview(false);
     }
   }
 
@@ -47,11 +53,13 @@ export default function TranslatePage() {
     setError(null);
     setNeedsAuth(false);
     setResult(null);
+    setResultNeedsReview(false);
     try {
-      const res = await translate(source, sourceLang, targetLang);
+      const res = await translate(source, sourceLang, targetLang, model);
       if (res.success) {
         setResult(res.translated_text ?? "");
         setMethod(res.method ?? null);
+        setResultNeedsReview(res.needs_review === true);
         notify(
           translationReady(
             sourceLang === "dangme" ? "Dangme" : "English",
@@ -167,6 +175,14 @@ export default function TranslatePage() {
                 <option value="english">English</option>
               </select>
             </div>
+
+            <TranslationModelSelect
+              value={model}
+              onChange={setModel}
+              from={from}
+              to={to}
+              disabled={loading}
+            />
 
             {from === "dangme" && (
               <div
@@ -323,6 +339,7 @@ export default function TranslatePage() {
               <p className={cn("mt-3 break-words text-2xl text-accent [overflow-wrap:anywhere] sm:text-3xl", to === "dangme" ? "dialect" : "font-display")}>
                 {result}
               </p>
+              <TranslationReviewNotice show={!!result && resultNeedsReview} />
             </div>
           </Reveal>
         ) : null}
