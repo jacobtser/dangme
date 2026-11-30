@@ -365,7 +365,17 @@ export type TranslateResult = {
   model?: string;
   needs_review?: boolean;
   model_fallback?: string | null;
+  /** The model's own estimate (0-1) that this is its best wording; null for corpus results. */
+  confidence?: number | null;
+  /** Other ways to say it: more corpus forms or the model's next-best translations. */
+  alternatives?: TranslationAlternative[];
   error?: string;
+};
+
+export type TranslationAlternative = {
+  text: string;
+  confidence: number | null;
+  source: "corpus" | "model";
 };
 
 export type TranslationModel = {
@@ -527,7 +537,7 @@ async function postChunk(chunk: string, from: string, to: string, model?: string
  * repeated phrase answers instantly and still works offline. Only successful
  * results are kept, keyed by model, direction and exact text.
  */
-const TRANSLATION_CACHE_STORE = "kwenoki.translations.v1";
+const TRANSLATION_CACHE_STORE = "kwenoki.translations.v2";
 const TRANSLATION_CACHE_LIMIT = 400;
 let translationCache: Map<string, TranslateResult> | null = null;
 
@@ -606,6 +616,10 @@ export async function translate(text: string, from: string, to: string, model?: 
   );
   // "mixed" is the explicit result when chunks disagree; it keeps the notice on.
   const aggregateModel = returnedModels.length === 1 ? returnedModels[0] : "mixed";
+  const confidences = results.map((result) => result.confidence);
+  const aggregateConfidence = confidences.every((value) => typeof value === "number")
+    ? Math.min(...(confidences as number[]))
+    : null;
   const needsReview = returnedReviewFlags.length === 1 ? returnedReviewFlags[0] : true;
   return {
     success: true,
@@ -617,6 +631,8 @@ export async function translate(text: string, from: string, to: string, model?: 
     model: aggregateModel,
     needs_review: needsReview,
     model_fallback: fallback,
+    confidence: aggregateConfidence,
+    alternatives: [],
   } satisfies TranslateResult;
 }
 

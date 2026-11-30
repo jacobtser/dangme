@@ -631,6 +631,16 @@ def corpus_forms(text, from_lang, to_lang):
             if value and value.casefold().strip('.!?') not in seen:
                 seen.add(value.casefold().strip('.!?'))
                 cleaned.append(value)
+    # Best form first: no stray Greek letters (typing slips such as "έ" for
+    # "ɛ́"), the same end punctuation as the source, a capital like a sentence.
+    end = (text or '').strip()[-1:] if (text or '').strip()[-1:] in '?.!' else ''
+
+    def rank(value):
+        greek = any('Ͱ' <= ch <= 'Ͽ' for ch in value)
+        same_end = bool(end) and value.endswith(end)
+        return (greek, not same_end, not value[:1].isupper())
+
+    cleaned.sort(key=rank)
     return cleaned[:8]
 
 

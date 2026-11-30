@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import SiteNav from "@/components/SiteNav";
-import { AuthError, errorMessage, isOffline, pronounce, translate } from "@/lib/api";
+import { AuthError, errorMessage, isOffline, pronounce, translate, type TranslateResult } from "@/lib/api";
+import { clearTask, startTask, useTask } from "@/lib/backgroundTasks";
+import TranslationAlternatives from "@/components/TranslationAlternatives";
+import WaitingWords from "@/components/WaitingWords";
 import {
   audioReady,
   copyReady,
@@ -22,34 +25,56 @@ import TranslationModelSelect, {
 } from "@/components/TranslationModelSelect";
 
 const EXAMPLES = ["Good morning", "Thank you", "How are you?", "I love my family"];
+const TASK_KEY = "translate";
+
+type TranslateInput = { text: string; from: string; to: string; model: string };
 
 export default function TranslatePage() {
   const [text, setText] = useState("Good morning");
   const [from, setFrom] = useState("english");
   const [to, setTo] = useState("dangme");
-  const [result, setResult] = useState<string | null>(null);
-  const [method, setMethod] = useState<string | null>(null);
-  const [resultNeedsReview, setResultNeedsReview] = useState(false);
   const [model, setModel] = useState("default");
-  const [loading, setLoading] = useState(false);
   const [needsAuth, setNeedsAuth] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const { data: modelData } = useTranslationModels();
   const recommended = recommendedModelId(modelData?.models ?? [], from, to);
+  // The translation runs outside this page, so leaving and coming back keeps it.
+  const task = useTask<TranslateInput, TranslateResult>(TASK_KEY);
+  const restored = useRef(false);
 
   useEffect(() => {
     setModel(recommended);
   }, [recommended]);
 
+  // Coming back to the page: show what was being translated and its result.
+  useEffect(() => {
+    if (restored.current || !task) return;
+    restored.current = true;
+    setText(task.input.text);
+    setFrom(task.input.from);
+    setTo(task.input.to);
+  }, [task]);
+
+  const loading = task?.status === "running";
+  const answer = task?.status === "done" && task.result?.success ? task.result : null;
+  const result = answer ? answer.translated_text ?? "" : null;
+  const resultNeedsReview = answer?.needs_review === true;
+  const taskError =
+    task?.status === "error"
+      ? task.error
+      : task?.status === "done" && task.result && !task.result.success
+        ? task.result.error || "Translation failed"
+        : null;
+
   function swap() {
-    setFrom(to);
-    setTo(from);
+    const nextFrom = to;
+    const nextTo = from;
+    setFrom(nextFrom);
+    setTo(nextTo);
     if (result) {
       setText(result);
-      setResult(null);
-      setMethod(null);
-      setResultNeedsReview(false);
+      clearTask(TASK_KEY);
     }
   }
 
@@ -58,31 +83,25 @@ export default function TranslatePage() {
     const sourceLang = fromLang ?? from;
     const targetLang = toLang ?? to;
     if (!source || loading) return;
-    setLoading(true);
     setError(null);
     setNeedsAuth(false);
-    setResult(null);
-    setResultNeedsReview(false);
-    try {
-      const res = await translate(source, sourceLang, targetLang, model);
-      if (res.success) {
-        setResult(res.translated_text ?? "");
-        setMethod(res.method ?? null);
-        setResultNeedsReview(res.needs_review === true);
-        notify(
-          translationReady(
-            sourceLang === "dangme" ? "Dangme" : "English",
-            targetLang === "dangme" ? "Dangme" : "English",
-          ),
-        );
-      } else {
-        setError(res.error || "Translation failed");
-      }
-    } catch (e) {
-      if (e instanceof AuthError) setNeedsAuth(true);
-      else setError(errorMessage(e, "Something went wrong"));
-    } finally {
-      setLoading(false);
+    const input = { text: source, from: sourceLang, to: targetLang, model };
+    const finished = await startTask<TranslateInput, TranslateResult>(
+      TASK_KEY,
+      input,
+      () => translate(source, sourceLang, targetLang, model),
+      (e) => (e instanceof AuthError ? "AUTH" : errorMessage(e, "Something went wrong")),
+    );
+    if (finished.status === "error" && finished.error === "AUTH") {
+      clearTask(TASK_KEY);
+      setNeedsAuth(true);
+    } else if (finished.status === "done" && finished.result?.success) {
+      notify(
+        translationReady(
+          sourceLang === "dangme" ? "Dangme" : "English",
+          targetLang === "dangme" ? "Dangme" : "English",
+        ),
+      );
     }
   }
 
@@ -257,7 +276,11 @@ export default function TranslatePage() {
         </div>
 
         {/* result / auth / error */}
-        {needsAuth ? (
+        {loading ? (
+          <div className="mt-5">
+            <WaitingWords label="Translating…" />
+          </div>
+        ) : needsAuth ? (
           <Reveal className="mt-5">
             <EmptyState
               icon="🔐"
@@ -266,15 +289,15 @@ export default function TranslatePage() {
               action={<LinkButton href="/login">Sign in</LinkButton>}
             />
           </Reveal>
-        ) : error ? (
+        ) : error || taskError ? (
           <Reveal className="mt-5">
-            <div className="rounded-3xl border border-danger-500/30 bg-danger-500/10 px-6 py-5 text-danger-500">
-              {error}
+            <div className="rounded-2xl border border-danger-500/30 bg-danger-500/10 px-5 py-4 text-danger-500">
+              {error || taskError}
             </div>
           </Reveal>
         ) : result ? (
           <Reveal className="mt-5">
-            <div className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
+            <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-bold text-subtle">
                   {to === "dangme" ? "Dangme" : "English"}
@@ -300,9 +323,10 @@ export default function TranslatePage() {
               <p className={cn("mt-3 break-words text-2xl text-accent [overflow-wrap:anywhere] sm:text-3xl", to === "dangme" ? "dialect" : "font-display")}>
                 {result}
               </p>
+              <TranslationAlternatives result={answer} to={to} />
               <TranslationReviewNotice show={!!result && resultNeedsReview} />
               <TranslationFeedback
-                sourceText={text}
+                sourceText={task?.input.text ?? text}
                 result={result}
                 from={from}
                 to={to}

@@ -1,0 +1,1160 @@
+{
+ "special": [
+  {
+   "dangme": "kóō!",
+   "english": "for God's sake!"
+  }
+ ],
+ "words": [
+  {
+   "dangme": "jajélɔ̄",
+   "english": "flibbertigibbet",
+   "kind": "word"
+  },
+  {
+   "dangme": "òdùgbùm",
+   "english": "hildegardia seeds",
+   "kind": "word"
+  },
+  {
+   "dangme": "dòódòó tsìlē",
+   "english": "water lily",
+   "kind": "word"
+  },
+  {
+   "dangme": "obusumakete",
+   "english": "panther chameleon",
+   "kind": "word"
+  },
+  {
+   "dangme": "adodongmatsĩ́",
+   "english": "thread-waisted wasp",
+   "kind": "word"
+  },
+  {
+   "dangme": "mũɔ̃mṹĩ́",
+   "english": "okro",
+   "kind": "word"
+  },
+  {
+   "dangme": "tītā",
+   "english": "mandible",
+   "kind": "word"
+  },
+  {
+   "dangme": "sɔ̃̄tɛ́",
+   "english": "anvil",
+   "kind": "word"
+  },
+  {
+   "dangme": "òpléú",
+   "english": "squirrel",
+   "kind": "word"
+  },
+  {
+   "dangme": "àgɛ̀wúlòló",
+   "english": "date palm",
+   "kind": "word"
+  },
+  {
+   "dangme": "tã̀mlàá",
+   "english": "short young palm tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "àzɛ̃́ngmɛ́",
+   "english": "yellow-banded wasp",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "òpío-nūenūe",
+   "english": "evergreen shrub or small tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "gbōōlue",
+   "english": "lemon Shark",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "kɔtɔkɔ",
+   "english": "mature oil palm",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "ã́sãã́",
+   "english": "guinea fowl",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "nyã̄kā",
+   "english": "saltwater crocodile",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "nyɛnyɛ",
+   "english": "african almond",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "legbete",
+   "english": "law Croaker",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "òtsítsĩ̄",
+   "english": "dwarf crocodile",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "túó",
+   "english": "stiff grain porridge",
+   "kind": "Food & Drink"
+  },
+  {
+   "dangme": "gbōōlue",
+   "english": "narrowtooth Shark",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "wòmkòókòé",
+   "english": "scorpionfish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "sìkásìká",
+   "english": "banded Butterflyfish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "jɔkɔ́",
+   "english": "rock hyrax",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "òhɛ́, ɔhɛ́",
+   "english": "african copaiba balsam tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "gatsí",
+   "english": "soup ladle",
+   "kind": "Food & Drink"
+  },
+  {
+   "dangme": "tà kùtsá",
+   "english": "chewing sponge",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "làrèbɔkɔ",
+   "english": "sub-variety of yam",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "òglè",
+   "english": "red-lined snake",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "akokloto",
+   "english": "giant tortoise",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "òlúbú",
+   "english": "swollen jaw",
+   "kind": "Diseases & Medical Conditions"
+  },
+  {
+   "dangme": "kɔle",
+   "english": "crowned eagle",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "kusī, sōwē",
+   "english": "woven basket",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "pĩ̄ã̄sé",
+   "english": "musk shrew",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "mã́utòbí",
+   "english": "cotton stainer",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "fuɛngfu",
+   "english": "spanish Mackerel",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "okpókú",
+   "english": "white-backed vulture",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "ngmɛ̄tsu",
+   "english": "palm tree inflorescence",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "òsísíblísì",
+   "english": "honey badger",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "òhúàlà",
+   "english": "copper-tailed starling",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "agãmã̄",
+   "english": "veiled chameleon",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "odonó",
+   "english": "hourglass drum",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "gbèslè",
+   "english": "red ant",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "kokole asɔ",
+   "english": "crevalle Jack",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "lāngōlāngō",
+   "english": "blister beetle",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "zínglíbà",
+   "english": "single-barrelled gun",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "tātṹ",
+   "english": "safari ant",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "lòé",
+   "english": "blackchin Tilapia",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "hã̄ã̄wi",
+   "english": "red crab",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "kposuɔ",
+   "english": "african bush elephant",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "fieyu",
+   "english": "white Grouper",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "plɔ",
+   "english": "huge storage basket",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "tíngmé",
+   "english": "flat-crown albizia",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "hã̄ã̄wi",
+   "english": "snow crab",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "àkùjèé",
+   "english": "red-flanked duiker",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "dípá",
+   "english": "guinea worm",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "nũ̄",
+   "english": "shi tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "duɔ",
+   "english": "poison tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "òflíkítí",
+   "english": "winged termite",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "bɔdū",
+   "english": "spiny Lobster",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "tũ̀",
+   "english": "blister from a burn",
+   "kind": "Diseases & Medical Conditions"
+  },
+  {
+   "dangme": "okuemlasé",
+   "english": "stew pot",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "àgìdí",
+   "english": "food made from corn",
+   "kind": "Food & Drink"
+  },
+  {
+   "dangme": "hã̄ã̄wi",
+   "english": "blue crab",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "hlɛ̀wè",
+   "english": "raphia palm",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "ngɛ́yò",
+   "english": "piece of broken pot",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "atlɛ̄",
+   "english": "sugar baby watermelon",
+   "kind": "Food & Drink"
+  },
+  {
+   "dangme": "tōtōlímò",
+   "english": "woody shrub or climber",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "àwùlé",
+   "english": "grey Triggerfish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "òglè",
+   "english": "african water snake",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "okpókú",
+   "english": "lappet-faced vulture",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "anũnũ̄, anãnũ",
+   "english": "bluebottle fly",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "kpɛkpɛletɛ",
+   "english": "butterfly fish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "nga-nɛ pɔtɔpɔle",
+   "english": "west african barbet",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "tsĩanā, atsĩanā",
+   "english": "marine toad",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "kástɔ̄ɛ̀",
+   "english": "castor oil",
+   "kind": "Food & Drink"
+  },
+  {
+   "dangme": "alugútugú",
+   "english": "soursop tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "ngmàkà",
+   "english": "graveyard flower",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "aya, demi",
+   "english": "woma python",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "búi",
+   "english": "spotted grass mouse",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "jòmá",
+   "english": "boiled unripe plantain",
+   "kind": "Food & Drink"
+  },
+  {
+   "dangme": "démī",
+   "english": "rock python",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "plĩ̄dō",
+   "english": "signal drums",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "àjàkpōlú",
+   "english": "gray hornbill",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "làbĺájí",
+   "english": "senegal lilac",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "káfà",
+   "english": "food made of corn",
+   "kind": "Food & Drink"
+  },
+  {
+   "dangme": "hlāmĩ̄",
+   "english": "softshell turtle",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "koluē",
+   "english": "galapagos tortoise",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "ákpénátɔ̀",
+   "english": "coconut meat",
+   "kind": "Food & Drink"
+  },
+  {
+   "dangme": "mĺɛ́kɛ́",
+   "english": "african Moonfish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "àkùadí",
+   "english": "physic nut tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "tùkɛ́",
+   "english": "midrib of palm frond",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "hlāmĩ̄",
+   "english": "painted turtle",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "ànũ̀nũ̀ĩ ngmāne",
+   "english": "flesh fly",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "bada",
+   "english": "coral flower tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "mēmlē",
+   "english": "shady tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "alamoa",
+   "english": "water yam",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "abɔ̄dṹ, bɔ̄dṹ",
+   "english": "tiger prawn",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "òlɛ̀té",
+   "english": "leatherback Turtle",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "sĩã́tò",
+   "english": "putty-nosed monkey",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "gbōōlue",
+   "english": "shortfin Mako Shark",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "kokole asɔ",
+   "english": "rainbow Runner",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "tɔ̃́ngbètɔ̃́ngbè",
+   "english": "rhinoceros beetle",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "hlāmĩ̄",
+   "english": "leatherback sea turtle",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "kpókpókú",
+   "english": "little Tunny",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "òdlôbí",
+   "english": "weaver bird",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "anã̄nĩ̄",
+   "english": "jumping spider",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "blɛn",
+   "english": "ringworm shrub",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "sālɛ́",
+   "english": "baobab fruit",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "jēhã̄klɛ̀",
+   "english": "large lizard",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "pɔluɛ",
+   "english": "tsetse fly",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "hiɛ",
+   "english": "white Guinea yam",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "pìsà",
+   "english": "planter's hoe",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "sìkásìká",
+   "english": "bluestriped Grunt",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "boso",
+   "english": "brydes Whale",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "abɔdṹ",
+   "english": "guinea Shrimp",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "flākuā",
+   "english": "cabbage palm tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "gblàágó",
+   "english": "caterpillar",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "adodongmatsĩ́",
+   "english": "potter wasp",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "wōmsinɔ̄",
+   "english": "striped snake eel",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "dã̄",
+   "english": "white wine",
+   "kind": "Food & Drink"
+  },
+  {
+   "dangme": "wōmīagbelì",
+   "english": "striped lizard fish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "àságbã́",
+   "english": "mason wasp",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "àtàkplài",
+   "english": "red flowers",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "nɔ̃́sĩmĩ̄nɔ̃́",
+   "english": "frying pan",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "lɛ̀nō",
+   "english": "silk cotton tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "bɔdū",
+   "english": "caribbean Spiny Lobster",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "kã̄ngã̄",
+   "english": "black ant",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "abɔdṹ",
+   "english": "white Shrimp",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "zezle",
+   "english": "prickly pear cactus",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "sìkásìká",
+   "english": "french Grunt",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "gbōōlue",
+   "english": "whale Shark",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "àhúàkpɔ",
+   "english": "broad-billed roller",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "yāfóyāfó",
+   "english": "smaller kingfishers",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "abɔ̄dṹ",
+   "english": "giant Tiger Prawn",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "gōm-ngã̀",
+   "english": "yellow white-eye",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "hwényũ̄",
+   "english": "chicken soup",
+   "kind": "Food & Drink"
+  },
+  {
+   "dangme": "sìkásìká",
+   "english": "spotfin Butterflyfish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "mɔ̃mɔ̃hlui",
+   "english": "swollen gland",
+   "kind": "Diseases & Medical Conditions"
+  },
+  {
+   "dangme": "àgàjà",
+   "english": "river crab",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "kbɛ",
+   "english": "bush plum",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "aya",
+   "english": "green tree python",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "òblítsì",
+   "english": "sergeant-major",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "kã́duɔ̄",
+   "english": "clay bathing pot",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "ɛsɛ",
+   "english": "false rubber tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "tsɛtsɛ",
+   "english": "cola nut tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "àdádēē",
+   "english": "domestic cat",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "wedenɔ",
+   "english": "wall gecko",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "dɛ̄gè",
+   "english": "ribbon Fish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "tsɛ̃̄tsɛ̃̄",
+   "english": "green squirrel",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "òlɛ̀té",
+   "english": "hawksbill Turtle",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "bíɛ̀lɛ̀ɛ́",
+   "english": "blue Marlin",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "wōmsinɔ̄",
+   "english": "snake Eel",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "Àkpɛ̀kó",
+   "english": "cap gun",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "wuo",
+   "english": "savannah bush cow",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "agbã̄ã̄",
+   "english": "ring-necked dove",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "ablɛ̄",
+   "english": "lawn moth",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "kɔkɔe",
+   "english": "rock Hind",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "Lanɛ Apɛdi",
+   "english": "coconut palm",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "ágbɛ̀ɛ́tɛ̀",
+   "english": "lantern fly",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "kolué, alú, akokloto",
+   "english": "aldabra giant tortoise",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "dùdũ̀ı",
+   "english": "west african bean tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "gbidi",
+   "english": "dragon tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "hàá, haátso",
+   "english": "bark-cloth tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "oká, káyó",
+   "english": "red-tailed hawk",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "hlāmĩ̄",
+   "english": "side-necked turtle",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "mɛ̀mlɛ̀",
+   "english": "fig tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "gbōōlue",
+   "english": "leopard shark",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "òjìjì",
+   "english": "electric catfish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "pã̄pã̄nĩ̄",
+   "english": "buttress root",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "lógókpā",
+   "english": "nile Tilapia",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "koókuē",
+   "english": "porcupine Fish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "kpákpáhè",
+   "english": "short-tailed duck",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "áblekú",
+   "english": "painted eel",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "ótótótí",
+   "english": "forest tree bark",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "yílí",
+   "english": "pale spots on the skin caused by fungi",
+   "kind": "Diseases & Medical Conditions"
+  },
+  {
+   "dangme": "nàngmɛ̀fĺɛ̃́",
+   "english": "black tree snake",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "ɛglɛ",
+   "english": "african rosewood",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "kpĩ",
+   "english": "grasscutter",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "bíɛ̀lɛ̀ɛ́",
+   "english": "white Marlin",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "làhúɛ",
+   "english": "feral pigeon",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "koókuē",
+   "english": "scrawled Filefish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "sewú",
+   "english": "spinal cord",
+   "kind": "Body Parts"
+  },
+  {
+   "dangme": "gbōōlue",
+   "english": "sandbar Shark",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "kpìtì",
+   "english": "spotted salamander",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "kòóyòkùé",
+   "english": "fahaka puffer",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "jiji",
+   "english": "freshwater electric catfish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "òlɛ̀té",
+   "english": "sea turtle",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "aya, demi",
+   "english": "olive python",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "hlāmĩ̄",
+   "english": "stinkpot turtle",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "ákpɔ́́hē",
+   "english": "kenkey made from polished corn and steamed",
+   "kind": "Food & Drink"
+  },
+  {
+   "dangme": "kútùm",
+   "english": "walking stick",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "lātsá Apɛdi",
+   "english": "oil palm tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "àlã̀mı",
+   "english": "small oyster",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "agɔdá",
+   "english": "oil palm",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "pũɛ̃́",
+   "english": "castrated goat",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "ákátí",
+   "english": "spanish Hogfish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "zínglì",
+   "english": "corrugated iron sheet",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "mũ̄",
+   "english": "spinach plant",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "kolué, alú, akokloto",
+   "english": "red-footed tortoise",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "dã̀ã́tòtó",
+   "english": "sausage ant",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "adodongmatsĩ́",
+   "english": "paper wasp",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "hã̄ã̄wi",
+   "english": "mud crab",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "sàngà",
+   "english": "puff adder",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "pɔnū",
+   "english": "olive oil",
+   "kind": "Food & Drink"
+  },
+  {
+   "dangme": "méle dúku",
+   "english": "handkerchief",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "Tàmã̀té",
+   "english": "pink water lily",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "pàmgbé",
+   "english": "mole cricket",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "kúkúbãã́",
+   "english": "orange-headed squirrel",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "sìkásìká",
+   "english": "white Grunt",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "dètsɛ́",
+   "english": "tusked potter wasp",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "bɛ̀jùá",
+   "english": "palm tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "dúdú!fó",
+   "english": "shrub or small tree",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "akpɛ́tɛ́, gōgá",
+   "english": "plastic bucket",
+   "kind": "Objects & Tools"
+  },
+  {
+   "dangme": "gbōōlue",
+   "english": "tiger Shark",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "tsɔ̃né",
+   "english": "indian liquorice",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "blɛ̀fóm ngã̀",
+   "english": "yellow wagtail",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "wōmsinɔ̄",
+   "english": "half-banded snake eel",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "mpaja",
+   "english": "princess Parrotfish",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "lāngōlāngō",
+   "english": "banded blister beetle",
+   "kind": "Insects & Small Creatures"
+  },
+  {
+   "dangme": "kɔle",
+   "english": "verreaux's eagle",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "mu ji",
+   "english": "custard apple",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "hlāmĩ̄",
+   "english": "green Sea Turtle",
+   "kind": "Reptiles & Amphibians"
+  },
+  {
+   "dangme": "àsìlà",
+   "english": "singing bird",
+   "kind": "Birds"
+  },
+  {
+   "dangme": "gbōōlue",
+   "english": "bonnethead Shark",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "gbetee, ngãtsɛ̄",
+   "english": "african leopard",
+   "kind": "Animals (Mammals)"
+  },
+  {
+   "dangme": "ànɛ",
+   "english": "sea bream",
+   "kind": "Fish & Sea Creatures"
+  },
+  {
+   "dangme": "àbìsã́",
+   "english": "date palm",
+   "kind": "Plants & Fruits"
+  },
+  {
+   "dangme": "hluí",
+   "english": "poached egg",
+   "kind": "Food & Drink"
+  }
+ ]
+}

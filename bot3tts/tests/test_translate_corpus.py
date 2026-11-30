@@ -50,3 +50,10 @@ def test_low_memory_falls_back_instead_of_crashing(auth_client, monkeypatch):
     ).get_json()
     assert data["success"] and data["translated_text"] == "version one"
     assert data["model_fallback"] == "model-failed"
+
+
+def test_clean_spelling_is_preferred(auth_client):
+    data = _post(auth_client, "How are you?")
+    best = data["translated_text"]
+    assert not any("Ͱ" <= ch <= "Ͽ" for ch in best)
+    assert best.endswith("?")
