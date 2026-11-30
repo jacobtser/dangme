@@ -176,25 +176,12 @@ export default function TsitsiKakaDodomPage() {
           href="/app/orature"
           className="inline-flex items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-accent"
         >
-          <span aria-hidden>←</span> Back to the Orature collection
+          <span aria-hidden>←</span> Orature
         </Link>
 
-        <header className="relative mt-5 overflow-hidden rounded-3xl border border-gold-400/40 bg-surface p-6 sm:p-8 dark:from-gold-500/10 dark:via-surface dark:to-surface">
-          <div
-            aria-hidden
-            className="dialect pointer-events-none absolute -right-8 -top-10 select-none text-[12rem] leading-none text-gold-500/10 sm:-right-4"
-          >
-            ɔ
-          </div>
-          <div className="relative">
-            <p className="text-[11px] font-bold text-accent">
-              {lesson.kicker}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Badge tone="neutral">8 parts</Badge>
-              <Badge tone="neutral">Dangme &amp; English</Badge>
-            </div>
-            <h1 className="dialect mt-4 text-4xl font-semibold leading-tight text-fg sm:text-5xl">
+        <header className="mt-5 rounded-2xl border-l-4 border-gold-500 bg-surface p-6 sm:p-8">
+          <div>
+            <h1 className="dialect text-4xl font-semibold leading-tight text-fg sm:text-5xl">
               {lesson.title}
             </h1>
             <p className="mt-2 text-xl font-semibold text-accent sm:text-2xl">

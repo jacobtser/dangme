@@ -115,10 +115,7 @@ export default function ProfilePage() {
     <div className="min-h-dvh">
       <SiteNav active="profile" />
       <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-        <Link href="/app" className="text-sm font-semibold text-muted hover:text-accent">
-          ← All activities
-        </Link>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">Your profile</h1>
+        <h1 className="text-3xl font-bold text-fg">Your profile</h1>
         <p className="dialect mt-2 text-sm text-muted">
           O mã nyɛ̃́ ngɔ̃ o fonĩ́ kɛ fɔ̃ híɔ̄.
         </p>

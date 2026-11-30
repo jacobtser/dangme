@@ -307,7 +307,7 @@ export default function SpeechPage() {
         <Reveal>
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             <div>
-              <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Text to Speech</h1>
+              <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Speech</h1>
             </div>
           </div>
         </Reveal>
@@ -495,7 +495,7 @@ export default function SpeechPage() {
                             <span className="h-1.5 w-1.5 rounded-full bg-kente-500" /> Ready
                           </Badge>
                           <Badge tone="accent">
-                            {VOICE_BY_KEY[current.voice]?.emoji} {VOICE_BY_KEY[current.voice]?.label ?? current.voice}
+                            {VOICE_BY_KEY[current.voice]?.label ?? current.voice}
                           </Badge>
                           <Badge>{fmtSpeed(current.speed)}</Badge>
                         </div>
@@ -575,7 +575,6 @@ export default function SpeechPage() {
                     </>
                   ) : (
                     <div className="flex flex-col items-center py-10 text-center">
-                      <span className="mb-3 text-4xl" aria-hidden>🎧</span>
                       <p className="text-sm text-muted">
                         Nothing yet — type something and press{" "}
                         <span className="font-semibold text-fg">Generate speech</span>.
@@ -626,9 +625,6 @@ export default function SpeechPage() {
                                   : "border-transparent hover:border-line hover:bg-elevated",
                               )}
                             >
-                              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-surface text-sm">
-                                {v?.emoji ?? "🔊"}
-                              </span>
                               <span className={cn("min-w-0 flex-1 truncate text-fg", h.lang === "dangme" && "dialect")}>
                                 {h.text}
                               </span>
@@ -652,8 +648,7 @@ export default function SpeechPage() {
               {/* Voice */}
               <Reveal>
                 <Card className="p-5">
-                  <h2 className="flex items-center gap-2 text-sm font-bold text-subtle">
-                    <span aria-hidden>🎤</span> Voice
+                  <h2 className="flex items-center gap-2 text-sm font-bold text-subtle"> Voice
                   </h2>
                   <div className="mt-3 space-y-4">
                     {lang === "dangme" ? (
@@ -679,7 +674,6 @@ export default function SpeechPage() {
                                           : "border-line bg-surface hover:border-line-strong",
                                       )}
                                     >
-                                      <span className="text-xl" aria-hidden>{v.emoji}</span>
                                       <span className="min-w-0">
                                         <span className={cn("block truncate text-sm font-semibold", selected ? "text-accent" : "text-fg")}>
                                           {v.label}
@@ -726,7 +720,6 @@ export default function SpeechPage() {
                                     : "border-line bg-surface hover:border-line-strong",
                                 )}
                               >
-                                <span className="text-xl" aria-hidden>🌍</span>
                                 <span className="min-w-0">
                                   <span className={cn("block truncate text-sm font-semibold", selected ? "text-accent" : "text-fg")}>
                                     {v.label}
@@ -760,7 +753,7 @@ export default function SpeechPage() {
                 <Card className="p-5">
                   <div className="flex items-center justify-between">
                     <h2 className="flex items-center gap-2 text-sm font-bold text-subtle">
-                      <span aria-hidden>⏱️</span> Speed
+                      Speed
                     </h2>
                     <span className="text-sm font-bold tabular-nums text-accent">{fmtSpeed(speed)}</span>
                   </div>
@@ -805,19 +798,15 @@ export default function SpeechPage() {
                   <h2 className="text-sm font-bold text-subtle">Tips</h2>
                   <ul className="mt-3 space-y-2 text-sm text-muted">
                     <li className="flex gap-2">
-                      <span aria-hidden>🔢</span>
                       <span>Digits are read in Dangme — try <span className="font-semibold text-fg">2026</span>.</span>
                     </li>
                     <li className="flex gap-2">
-                      <span aria-hidden>✍️</span>
                       <span>Tone marks matter. Use the <span className="font-semibold text-fg">Dangme characters</span> row to type them.</span>
                     </li>
                     <li className="flex gap-2">
-                      <span aria-hidden>⚡</span>
                       <span>Repeat phrases are cached, so replays are instant.</span>
                     </li>
                     <li className="flex gap-2">
-                      <span aria-hidden>🌍</span>
                       <span>English mode uses African voices first (Nigerian, South African, Kenyan), then British voices.</span>
                     </li>
                   </ul>

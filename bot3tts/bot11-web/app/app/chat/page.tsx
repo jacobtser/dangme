@@ -623,20 +623,10 @@ export default function ChatPage() {
 
       <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
         <Reveal>
-          <Link
-            href="/app"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-fg"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 12H5m0 0 6-6m-6 6 6 6" />
-            </svg>
-            All games
-          </Link>
 
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold text-accent">AI Chatbot</p>
-              <h1 className="mt-1 text-2xl font-extrabold text-fg sm:text-3xl">Dangme Buddy</h1>
+                            <h1 className="text-3xl font-bold text-fg">Dangme Buddy</h1>
               <p className="mt-1 max-w-xl text-sm text-muted">
                 Practise Dangme or chat freely. Translation requests use the
                 Dangme translation system.
@@ -1019,11 +1009,6 @@ export default function ChatPage() {
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
           <p>Replies are AI-generated. Check important wording with a speaker or teacher.</p>
-          <p className="flex items-center gap-1.5">
-            <Badge tone={signedIn ? "success" : "neutral"}>
-              {signedIn ? "Puter connected" : "Backend AI active"}
-            </Badge>
-          </p>
         </div>
 
         <audio

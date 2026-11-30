@@ -232,13 +232,13 @@ export default function OraturePage() {
                               {s.title_dangme}
                             </p>
                           ) : null}
-                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                            {isLesson ? (
-                              <Badge tone="gold">Full lesson</Badge>
-                            ) : (
-                              <Badge tone="neutral">Transcript soon</Badge>
-                            )}
-                          </div>
+                          {isLesson ? (
+                            <p className="mt-1 text-sm font-bold text-gold-600 dark:text-gold-300">Full lesson</p>
+                          ) : s.tags?.find((tag) => tag.endsWith("recording")) ? (
+                            <p className="mt-1 text-sm text-muted">
+                              {s.tags.find((tag) => tag.endsWith("recording"))!.replace(/^./, (c) => c.toUpperCase())}
+                            </p>
+                          ) : null}
                         </div>
                       </div>
                     </button>
