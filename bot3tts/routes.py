@@ -593,6 +593,25 @@ def _corpus_key(value):
     return unicodedata.normalize('NFC', (value or '')).casefold().strip().strip('.!?;,').strip()
 
 
+_CORPUS_FILE_CACHE = {}
+
+
+def _corpus_table(name):
+    """A dictionary table from the rules engine, or from data/ when the rules
+    engine found no "MODEL TRAINER.json" in its working directory."""
+    table = translator.rules.translations.get(name) or {}
+    if table:
+        return table
+    if not _CORPUS_FILE_CACHE:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'MODEL_TRAINER.json')
+        try:
+            with open(path, encoding='utf-8') as handle:
+                _CORPUS_FILE_CACHE.update(json.load(handle))
+        except (OSError, ValueError) as exc:
+            logger.warning(f"Corpus file unavailable: {exc}")
+    return _CORPUS_FILE_CACHE.get(name, {})
+
+
 def corpus_forms(text, from_lang, to_lang):
     """Every corpus form for an exact phrase, best first; [] when not found."""
     table = {
@@ -605,7 +624,7 @@ def corpus_forms(text, from_lang, to_lang):
     for name in (forward_name, reverse_name):
         if name not in _CORPUS_INDEX:
             index = {}
-            for raw_key, raw_value in translator.rules.translations.get(name, {}).items():
+            for raw_key, raw_value in _corpus_table(name).items():
                 values = raw_value if isinstance(raw_value, list) else [raw_value]
                 index.setdefault(_corpus_key(raw_key), []).extend(
                     str(v).strip() for v in values if str(v or '').strip()
@@ -617,7 +636,7 @@ def corpus_forms(text, from_lang, to_lang):
     for other, meanings in _CORPUS_INDEX[reverse_name].items():
         if any(_corpus_key(m) == key for m in meanings) and other:
             original = next(
-                (k for k in translator.rules.translations.get(reverse_name, {}) if _corpus_key(k) == other),
+                (k for k in _corpus_table(reverse_name) if _corpus_key(k) == other),
                 other,
             )
             forms.append(original.strip())
