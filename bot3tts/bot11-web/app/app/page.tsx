@@ -6,6 +6,7 @@ import SiteNav from "@/components/SiteNav";
 import { AuthError, getJson } from "@/lib/api";
 import { SUBJECTS, GAME_COUNT } from "@/lib/games";
 import { EmptyState, LinkButton } from "@/components/ui";
+import SubjectArt from "@/components/SubjectArt";
 
 export default function HubPage() {
   const [signedOut, setSignedOut] = useState(false);
@@ -42,37 +43,28 @@ export default function HubPage() {
         {GAME_COUNT === 0 ? (
           <EmptyState className="mt-10" title="No games are available right now" body="Try again later." />
         ) : (
-          <div className="mt-8 grid gap-x-10 gap-y-10 md:grid-cols-2">
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {SUBJECTS.map((subject) => (
-              <section key={subject.key} aria-labelledby={`subject-${subject.key}`}>
-                <div className="flex items-baseline justify-between gap-3 border-b-2 border-fg pb-2">
-                  <h2 id={`subject-${subject.key}`} className="text-xl font-bold text-fg">
-                    {subject.title}
-                  </h2>
-                  <Link
-                    href={`/app/subjects/${subject.key}`}
-                    className="text-sm font-bold text-accent hover:underline"
-                  >
-                    Levels
-                  </Link>
-                </div>
-                <p className="mt-2 text-sm text-muted">{subject.description}</p>
-                <ul className="mt-2">
-                  {subject.games.map((game) => (
-                    <li key={game.key} className="border-b border-line">
-                      <Link href={game.href} className="group flex items-baseline justify-between gap-3 py-3">
-                        <span className="min-w-0">
-                          <span className="block font-bold text-fg group-hover:text-accent">{game.title}</span>
-                          <span className="block text-sm text-muted">{game.desc}</span>
-                        </span>
-                        <span className="shrink-0 text-sm font-bold text-accent">Play</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              <li key={subject.key}>
+                <Link
+                  href={`/app/subjects/${subject.key}`}
+                  className="group block h-full overflow-hidden rounded-2xl border border-line bg-surface transition-colors hover:border-accent"
+                >
+                  <div className="aspect-[16/9] overflow-hidden border-b border-line">
+                    <SubjectArt subject={subject.key} />
+                  </div>
+                  <div className="p-3 sm:p-4">
+                    <h2 className="font-bold leading-tight text-fg group-hover:text-accent sm:text-lg">
+                      {subject.title}
+                    </h2>
+                    <p className="mt-0.5 text-sm text-muted">
+                      {subject.games.length} {subject.games.length === 1 ? "game" : "games"}
+                    </p>
+                  </div>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </main>
     </div>
