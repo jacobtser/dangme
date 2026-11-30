@@ -46,12 +46,16 @@ MAX_SOURCE_CHARS = 1200
 MAX_DECODING_LENGTH = 128
 
 PUBLIC_COPY = {
-    "selector_label": "Translation model",
-    "default_label": "Default (current)",
-    "review_notice": "V2 output is experimental and marked for review.",
+    "selector_label": "Translation version",
+    "default_label": "Version 1 · Classic",
+    "review_notice": (
+        "Version 2 is the improved neural model and the default. It is still "
+        "learning, so check the result and send a correction when a word looks "
+        "wrong."
+    ),
     "long_text_error": (
-        "V2 models accept one short sentence at a time. "
-        "Use Default for long text."
+        "Version 2 translates one short sentence at a time. "
+        "Long text is split automatically."
     ),
 }
 
@@ -104,8 +108,8 @@ def _path_for(model_id: str, env_var: str) -> str:
 def available_specs() -> List[TranslationModelSpec]:
     """Return only CT2 V2 models that actually exist on this host."""
     definitions = (
-        ("v2-en2dag", "V2 · English → Dangme", "en2dag", "english", "dangme", ENV_EN2DAG),
-        ("v2-dag2en", "V2 · Dangme → English", "dag2en", "dangme", "english", ENV_DAG2EN),
+        ("v2-en2dag", "Version 2 · Neural (recommended)", "en2dag", "english", "dangme", ENV_EN2DAG),
+        ("v2-dag2en", "Version 2 · Neural (recommended)", "dag2en", "dangme", "english", ENV_DAG2EN),
     )
     specs: List[TranslationModelSpec] = []
     for model_id, label, direction, from_lang, to_lang, env_var in definitions:
@@ -135,6 +139,7 @@ def public_models() -> List[dict]:
             "from_language": None,
             "to_language": None,
             "needs_review": False,
+            "recommended": False,
         }
     ]
     for spec in available_specs():
@@ -145,9 +150,23 @@ def public_models() -> List[dict]:
                 "from_language": spec.from_language,
                 "to_language": spec.to_language,
                 "needs_review": spec.needs_review,
+                "recommended": True,
             }
         )
     return models
+
+
+def recommended_model_id(from_language: str, to_language: str) -> str:
+    """Best available model for a direction.
+
+    Version 2 is the default whenever its CT2 checkpoint is installed for the
+    requested direction. Version 1 (the original pipeline) remains the fallback
+    and stays selectable.
+    """
+    for spec in available_specs():
+        if spec.from_language == from_language and spec.to_language == to_language:
+            return spec.id
+    return DEFAULT_MODEL_ID
 
 
 def resolve_spec(model_id: object) -> Optional[TranslationModelSpec]:

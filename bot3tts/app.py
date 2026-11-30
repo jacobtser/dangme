@@ -92,6 +92,14 @@ with app.app_context():
     except Exception as e:
         print(f"Orature routes skipped: {e}")
 
+    # Community — private messages, notifications, comments, uploads and
+    # translation feedback. Additive only; no existing route is replaced.
+    try:
+        from community import community_bp
+        app.register_blueprint(community_bp)
+    except Exception as e:
+        print(f"Community routes skipped: {e}")
+
     db.create_all()
 
     # SQLite tuning: WAL allows concurrent reads while a student's game

@@ -235,6 +235,20 @@ const GAMES: Record<string, Def> = {
       );
     },
     options: (raw) => CAST<TimeQuestion>(raw).options,
+    optionLabel: (raw, option) => {
+      const q = CAST<TimeQuestion>(raw);
+      const gloss = q.option_translations?.[option];
+      return (
+        <span>
+          {option}
+          {gloss ? (
+            <span className="mt-0.5 block text-xs font-medium normal-case tracking-normal text-muted">
+              {gloss}
+            </span>
+          ) : null}
+        </span>
+      );
+    },
     answer: (raw) => CAST<TimeQuestion>(raw).correct_answer,
     audioWord: (raw) => {
       const q = CAST<TimeQuestion>(raw);

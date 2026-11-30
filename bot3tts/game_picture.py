@@ -51,6 +51,26 @@ CATEGORY_DISPLAY_LABELS = {
     'REPTILES AND AMPHIBIANS': 'Reptiles & Amphibians',
 }
 
+# Dangme names for each shelf. These are editorial labels drawn from the
+# dictionary forms in the corpus (for example lohué = animal, nihi = people,
+# wehi = houses). Learners can suggest a dialect variant from the picture view.
+CATEGORY_DANGME_LABELS = {
+    'animals_mammals': 'Lohuehi',
+    'birds': 'Lohwɛbi',
+    'body_parts': 'Hɛ mi níhi',
+    'diseases_and_medical_conditions': 'Hiɔhi',
+    'fishes_and_sea_creatures': 'Lohi',
+    'food_and_drink': 'Nĩ́ kɛ Nṹ',
+    'insects_and_arachnids': 'Kpɛkpɛɛ',
+    'nature_and_elements': 'Adɛbɔ',
+    'objects_and_tools': 'Nítsumi níhi',
+    'other': 'Ní kpahi',
+    'people_and_roles': 'Nihi',
+    'places_and_buildings': 'Hehi kɛ Wehi',
+    'plants_and_fruits': 'Tsohi kɛ Yiblii',
+    'reptiles_and_amphibians': 'Amiimɛ',
+}
+
 CATEGORY_EMOJIS = {
     'animals_mammals': '🦁',
     'birds': '🦜',
@@ -151,9 +171,11 @@ class CategorizedPictureGame:
 
             key = self._slugify(label)
             display_label = CATEGORY_DISPLAY_LABELS.get(label, label)
+            dangme_label = CATEGORY_DANGME_LABELS.get(folder_name, '')
             cat = {
                 'key': key,
                 'label': display_label,
+                'dangme': dangme_label,
                 'count': len(playable),
                 'folder': folder_name,
                 'emoji': CATEGORY_EMOJIS.get(folder_name, '🖼️'),
@@ -164,6 +186,7 @@ class CategorizedPictureGame:
             for it in playable:
                 it['category_key'] = key
                 it['category_label'] = display_label
+                it['category_dangme'] = dangme_label
                 it['category_folder'] = folder_name
                 it['key'] = f"{it['dangme']}|{it['english']}|{key}"
                 self.entry_by_key[it['key']] = it
@@ -230,6 +253,7 @@ class CategorizedPictureGame:
             result.append({
                 'key': cat['key'],
                 'label': cat['label'],
+                'dangme': cat.get('dangme', ''),
                 'count': cat['count'],
                 'emoji': cat['emoji'],
                 'color': cat['color'],
@@ -242,6 +266,7 @@ class CategorizedPictureGame:
             'dangme': e['dangme'],
             'english': e['english'],
             'category': e['category_label'],
+            'category_dangme': e.get('category_dangme', ''),
             'category_key': e['category_key'],
             'key': e['key'],
             'image_url': self.image_url_for(e),

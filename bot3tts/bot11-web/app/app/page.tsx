@@ -91,33 +91,35 @@ export default function HubPage() {
           <TodayBanner name={fullName} />
         </Reveal>
 
-        <Reveal className="mt-3">
-          <Link
-            href="/connect"
-            className="group flex items-center gap-3 rounded-3xl border border-line bg-surface px-5 py-4 shadow-[var(--shadow-soft)] transition-colors hover:border-line-strong"
-          >
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-xl">
-              📱
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-fg">Test on your phone</span>
-              <span className="block text-xs text-muted sm:text-sm">
-                Same Wi-Fi, laptop hotspot, or mobile data — open the connection guide with QR codes.
-              </span>
-            </span>
-            <svg
-              className="h-5 w-5 shrink-0 text-muted transition-transform group-hover:translate-x-1"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+        {process.env.NODE_ENV !== "production" && (
+          <Reveal className="mt-3">
+            <Link
+              href="/connect"
+              className="group flex items-center gap-3 rounded-3xl border border-line bg-surface px-5 py-4 shadow-[var(--shadow-soft)] transition-colors hover:border-line-strong"
             >
-              <path d="M5 12h14m0 0-6-6m6 6-6 6" />
-            </svg>
-          </Link>
-        </Reveal>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-xl">
+                📱
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold text-fg">Test on your phone</span>
+                <span className="block text-xs text-muted sm:text-sm">
+                  Same Wi-Fi, laptop hotspot, or mobile data — open the connection guide with QR codes.
+                </span>
+              </span>
+              <svg
+                className="h-5 w-5 shrink-0 text-muted transition-transform group-hover:translate-x-1"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 12h14m0 0-6-6m6 6-6 6" />
+              </svg>
+            </Link>
+          </Reveal>
+        )}
 
         {signedOut && (
           <Reveal className="mt-6">

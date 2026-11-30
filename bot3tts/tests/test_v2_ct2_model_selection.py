@@ -118,7 +118,7 @@ def test_models_endpoint_is_public_and_carries_copy(client, monkeypatch):
     data = response.get_json()
     assert data["success"] is True
     assert [model["id"] for model in data["models"]] == ["default", "v2-en2dag"]
-    assert data["copy"]["selector_label"] == "Translation model"
+    assert data["copy"]["selector_label"] == "Translation version"
     assert data["max_chars"] == model_registry.MAX_SOURCE_CHARS
 
 

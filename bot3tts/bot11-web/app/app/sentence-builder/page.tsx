@@ -138,6 +138,11 @@ export default function SentenceBuilderPage() {
                       )}
                     >
                       {item.word}
+                      {question.word_glosses?.[item.word] ? (
+                        <span className="mt-0.5 block text-[10px] font-medium normal-case tracking-normal text-muted">
+                          {question.word_glosses[item.word]}
+                        </span>
+                      ) : null}
                       {index < chosen.length - 1 && <span className="ml-1 text-xs text-subtle">·</span>}
                     </button>
                   ))}
@@ -154,9 +159,18 @@ export default function SentenceBuilderPage() {
                   className="dialect rounded-xl border border-line bg-surface px-3 py-2 text-lg font-semibold text-fg transition-colors hover:border-accent hover:bg-accent-soft"
                 >
                   {item.word}
+                  {question.word_glosses?.[item.word] ? (
+                    <span className="mt-0.5 block text-[10px] font-medium normal-case tracking-normal text-muted">
+                      {question.word_glosses[item.word]}
+                    </span>
+                  ) : null}
                 </button>
               ))}
             </div>
+
+            <p className="mt-3 text-center text-xs text-muted">
+              Each word shows its English meaning underneath when the dictionary knows it.
+            </p>
 
             {checked && (
               <div className="mt-5 rounded-2xl border border-line bg-elevated/60 p-4 text-sm">

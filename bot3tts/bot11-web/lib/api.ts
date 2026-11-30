@@ -257,6 +257,30 @@ export async function getJson<T = unknown>(url: string): Promise<T> {
   return p.json as T;
 }
 
+/** DELETE with the same CSRF handling as the POST helpers. */
+async function csrfDelete(url: string, retried = false): Promise<Response> {
+  const csrf = await getCsrf();
+  const r = await safeFetch(url, {
+    method: "DELETE",
+    credentials: "include",
+    headers: { "X-CSRFToken": csrf },
+  });
+  if (!retried && (r.status === 400 || r.status === 403)) {
+    const probe = await parse(r.clone());
+    if (mentionsCsrf(probe)) {
+      csrfCache = null;
+      return csrfDelete(url, true);
+    }
+  }
+  return r;
+}
+
+export async function deleteJson<T = unknown>(url: string): Promise<T> {
+  const p = await parse(await csrfDelete(url));
+  if (!p.ok || !p.json) throw toError(p, GENERIC_FALLBACK);
+  return p.json as T;
+}
+
 /** A synthesised clip: an `<audio>`-ready object URL plus the raw bytes. */
 export type AudioClip = { url: string; blob: Blob; type: string };
 
@@ -350,6 +374,8 @@ export type TranslationModel = {
   from_language?: string | null;
   to_language?: string | null;
   needs_review?: boolean;
+  /** Version 2 is marked recommended when its checkpoint is installed. */
+  recommended?: boolean;
 };
 
 export type TranslationModelsResponse = {
@@ -538,6 +564,192 @@ export async function translate(text: string, from: string, to: string, model?: 
   } satisfies TranslateResult;
 }
 
+export type TranslationVariant = {
+  text: string;
+  source: string;
+  dialect?: string | null;
+};
+
+export type TranslationFeedbackInput = {
+  source_text: string;
+  machine_translation?: string;
+  suggested_translation?: string;
+  source_language: string;
+  target_language: string;
+  model?: string;
+  dialect?: string;
+  reason?: string;
+  note?: string;
+};
+
+/** Known dictionary and community-approved alternatives for one phrase. */
+export function translationVariants(text: string, from: string, to: string) {
+  const query = `text=${encodeURIComponent(text)}&from=${encodeURIComponent(
+    from,
+  )}&to=${encodeURIComponent(to)}`;
+  return getJson<{ success: boolean; variants: TranslationVariant[] }>(
+    `/api/translate/variants?${query}`,
+  );
+}
+
+/** Save a correction or alternative so it can improve the models later. */
+export function translationFeedback(body: TranslationFeedbackInput) {
+  return postJson<{ success: boolean; error?: string }>(
+    "/api/translate/feedback",
+    body,
+  );
+}
+
+/* ------------------------------------------------------ Community features */
+
+export type AppNotification = {
+  id: number;
+  kind: string;
+  title: string;
+  body?: string | null;
+  href?: string | null;
+  created_at?: string | null;
+  read_at?: string | null;
+};
+
+export function notifications() {
+  return getJson<{
+    success: boolean;
+    unread: number;
+    notifications: AppNotification[];
+  }>("/api/notifications");
+}
+
+export function markNotificationsRead(payload: { id?: number; all?: boolean }) {
+  return postJson<{ success: boolean; updated: number }>(
+    "/api/notifications/read",
+    payload,
+  );
+}
+
+export type CommunityPerson = {
+  id: number;
+  username: string;
+  name: string;
+  avatar_url?: string | null;
+  is_admin?: boolean;
+  unread: number;
+  last_message: string;
+  last_at: string | null;
+  last_mine: boolean;
+};
+
+export type DirectMessage = {
+  id: number;
+  body: string;
+  sender_id: number;
+  recipient_id: number;
+  mine: boolean;
+  created_at?: string | null;
+  read_at?: string | null;
+};
+
+export function communityPeople() {
+  return getJson<{ success: boolean; people: CommunityPerson[] }>("/api/people");
+}
+
+export function conversation(username: string, afterId = 0) {
+  return getJson<{
+    success: boolean;
+    with: { id: number; username: string; name: string; avatar_url?: string | null };
+    messages: DirectMessage[];
+  }>(
+    `/api/messages/${encodeURIComponent(username)}?after_id=${afterId}`,
+  );
+}
+
+export function sendDirectMessage(username: string, body: string) {
+  return postJson<{ success: boolean; message?: DirectMessage; error?: string }>(
+    `/api/messages/${encodeURIComponent(username)}`,
+    { body },
+  );
+}
+
+export type StoryComment = {
+  id: number;
+  story_id: string;
+  parent_id: number | null;
+  body: string;
+  deleted: boolean;
+  author: { username: string; name: string; avatar_url?: string | null };
+  created_at?: string | null;
+  can_delete: boolean;
+  replies?: StoryComment[];
+};
+
+export function storyComments(storyId: string) {
+  return getJson<{ success: boolean; comments: StoryComment[] }>(
+    `/api/orature/${encodeURIComponent(storyId)}/comments`,
+  );
+}
+
+export function addStoryComment(
+  storyId: string,
+  body: string,
+  parentId?: number | null,
+) {
+  return postJson<{ success: boolean; comment?: StoryComment; error?: string }>(
+    `/api/orature/${encodeURIComponent(storyId)}/comments`,
+    { body, parent_id: parentId ?? null },
+  );
+}
+
+export function deleteStoryComment(commentId: number) {
+  return deleteJson<{ success: boolean; error?: string }>(
+    `/api/orature/comments/${commentId}`,
+  );
+}
+
+export type StudyMaterial = {
+  id: number;
+  title: string;
+  description?: string | null;
+  kind: string;
+  original_name?: string | null;
+  mime_type?: string | null;
+  visibility: "public" | "developers";
+  status: "pending" | "approved" | "rejected";
+  review_note?: string | null;
+  uploader: { username: string; name: string };
+  created_at?: string | null;
+  reviewed_at?: string | null;
+  file_url?: string | null;
+  can_open: boolean;
+};
+
+export function studyMaterials(scope: "public" | "mine" | "review" = "public", status = "pending") {
+  return getJson<{ success: boolean; materials: StudyMaterial[]; is_admin: boolean }>(
+    `/api/materials?scope=${encodeURIComponent(scope)}&status=${encodeURIComponent(status)}`,
+  );
+}
+
+export function uploadStudyMaterial(form: FormData) {
+  return postForm<{ success: boolean; material?: StudyMaterial; error?: string }>(
+    "/api/materials",
+    form,
+  );
+}
+
+export function reviewStudyMaterial(
+  id: number,
+  status: "approved" | "rejected" | "pending",
+  note: string,
+) {
+  return postJson<{ success: boolean; material?: StudyMaterial; error?: string }>(
+    `/api/materials/${id}/review`,
+    { status, note },
+  );
+}
+
+export function deleteStudyMaterial(id: number) {
+  return deleteJson<{ success: boolean; error?: string }>(`/api/materials/${id}`);
+}
+
 export type SpeechTranscription = {
   success: boolean;
   /** The English words the backend heard in the recording. */
@@ -572,23 +784,35 @@ export function transcribeAudio(audio: Blob, language = "en") {
 
 export type LookTellResult = {
   success: boolean;
+  mode?: "object" | "text";
   /** English object name returned by the vision model. */
   label?: string;
   english_label?: string;
   /** The object name translated through the Dangme pipeline. */
   dangme_label?: string;
+  /** Text recognised in text mode. */
+  text?: string;
+  english_text?: string;
+  dangme_text?: string;
   translation_method?: string;
   error?: string;
 };
 
 /**
- * Identify the object in a camera frame. The image is uploaded as multipart
- * form data; the backend owns the vision + translation keys so none are
- * exposed to the browser.
+ * Identify an object, or read text, from a camera frame.
+ *
+ * The image is uploaded as multipart form data; the backend owns the vision and
+ * translation keys so none are exposed to the browser. In text mode,
+ * `translate` also asks for a Dangme version of the recognised text.
  */
-export function lookTell(image: Blob) {
+export function lookTell(
+  image: Blob,
+  options?: { mode?: "object" | "text"; translate?: boolean },
+) {
   const form = new FormData();
   form.append("image", image, "look-tell.jpg");
+  if (options?.mode) form.append("mode", options.mode);
+  if (options?.translate) form.append("translate", "1");
   return postForm<LookTellResult>("/api/look-tell", form);
 }
 
@@ -693,7 +917,15 @@ export type PictureQuestion = {
   exclude_key: string;
   error?: string;
 };
-export type PictureCategory = { key: string; label: string; count: number; emoji: string; color: string; image_url: string | null };
+export type PictureCategory = {
+  key: string;
+  label: string;
+  dangme?: string;
+  count: number;
+  emoji: string;
+  color: string;
+  image_url: string | null;
+};
 
 export const pictureCategories = () => getJson<{ success: boolean; categories: PictureCategory[] }>("/api/picture-game/categories");
 export const pictureQuestion = async (mode: "p2w" | "w2p" = "p2w", categories = "all"): Promise<PictureQuestion> => {
@@ -1042,6 +1274,7 @@ export type PictureNoun = {
   english: string;
   category: string;
   category_key: string;
+  category_dangme?: string;
   key: string;
   image_url: string;
 };
@@ -1176,6 +1409,8 @@ export type TimeQuestion = OptionQuestion & {
   difficulty: string;
   english?: string;
   dangme?: string;
+  /** Counterpart for each option: English when options are Dangme, and vice versa. */
+  option_translations?: Record<string, string>;
 };
 export const timeQuestion = (
   category = "mixed",
@@ -1200,6 +1435,8 @@ export type SentenceQuestion = {
   english: string;
   word_count: number;
   difficulty: string;
+  /** English gloss for each Dangme word the dictionary knows; blanks omitted. */
+  word_glosses?: Record<string, string>;
   error?: string;
 };
 export const sentenceQuestion = (difficulty = "medium") =>

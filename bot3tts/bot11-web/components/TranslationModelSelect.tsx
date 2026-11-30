@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   translationModels,
+  type TranslationModel,
   type TranslationModelsResponse,
 } from "@/lib/api";
 import { cn } from "@/components/ui";
@@ -27,6 +28,21 @@ function loadModelsOnce() {
       });
   }
   return modelsRequest;
+}
+
+/** Version 2 when its checkpoint is installed for this direction, else Version 1. */
+export function recommendedModelId(
+  models: TranslationModel[],
+  from: string,
+  to: string,
+): string {
+  const match = models.find(
+    (model) =>
+      model.recommended &&
+      model.from_language === from &&
+      model.to_language === to,
+  );
+  return match?.id ?? "default";
 }
 
 /** Shared, server-supplied copy for the picker and result-level review notice. */
@@ -83,18 +99,24 @@ export default function TranslationModelSelect({
 
   const usable = useMemo(
     () =>
-      (data?.models ?? []).filter(
-        (model) =>
-          model.id === "default" ||
-          (model.from_language === from && model.to_language === to),
-      ),
+      (data?.models ?? [])
+        .filter(
+          (model) =>
+            model.id === "default" ||
+            (model.from_language === from && model.to_language === to),
+        )
+        .sort(
+          (a, b) => Number(Boolean(b.recommended)) - Number(Boolean(a.recommended)),
+        ),
     [data, from, to],
   );
 
   useEffect(() => {
     if (!usable.length) return;
-    if (!usable.some((model) => model.id === value)) onChange("default");
-  }, [usable, value, onChange]);
+    if (!usable.some((model) => model.id === value)) {
+      onChange(recommendedModelId(data?.models ?? [], from, to));
+    }
+  }, [usable, value, onChange, data, from, to]);
 
   // Keep the page visually unchanged when no extra checkpoint is configured.
   if (failed || !data || usable.length <= 1) return null;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import GameShell, { ScoreBar } from "@/components/GameShell";
 import { Button, Card, ErrorCard, Loader, cn } from "@/components/ui";
 import {
@@ -25,7 +25,17 @@ export default function NumberRacePage() {
   const [loadError, setLoadError] = useState<unknown>(null);
   const [selectedDangme, setSelectedDangme] = useState<string | null>(null);
   const [matched, setMatched] = useState<string[]>([]);
-  const [wrong, setWrong] = useState<string | null>(null);
+  const [wrong, setWrong] = useState<string[]>([]);
+  const [dragLine, setDragLine] = useState<{
+    pairId: string;
+    x1: number;
+    y1: number;
+    x2: number;
+    y2: number;
+  } | null>(null);
+  const [matchedLines, setMatchedLines] = useState<
+    { pairId: string; x1: number; y1: number; x2: number; y2: number }[]
+  >([]);
   const [seconds, setSeconds] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const [result, setResult] = useState<RaceResult>(null);
@@ -36,6 +46,11 @@ export default function NumberRacePage() {
   const startRef = useRef(0);
   const matchedRef = useRef<string[]>([]);
   const wrongTimerRef = useRef<number | null>(null);
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const dangmeRefs = useRef(new Map<string, HTMLButtonElement>());
+  const numeralRefs = useRef(new Map<string, HTMLButtonElement>());
+  const dragRef = useRef<{ pairId: string; pointerId: number; moved: boolean } | null>(null);
+  const suppressClickRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -88,7 +103,7 @@ export default function NumberRacePage() {
     setSelectedDangme(null);
     setMatched([]);
     matchedRef.current = [];
-    setWrong(null);
+    setWrong([]);
     try {
       const response = await numberMatchingRace(nextLevel, PAIRS);
       if (!response.success) throw new Error(response.error || "Could not build a race board.");
@@ -111,11 +126,91 @@ export default function NumberRacePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function flashWrong(pairId: string) {
-    setWrong(pairId);
+  function flashWrong(...pairIds: string[]) {
+    setWrong(pairIds);
     if (wrongTimerRef.current !== null) window.clearTimeout(wrongTimerRef.current);
-    wrongTimerRef.current = window.setTimeout(() => setWrong(null), 600);
+    wrongTimerRef.current = window.setTimeout(() => setWrong([]), 700);
   }
+
+  const tryMatch = useCallback(
+    (dangmePair: string, numeralPair: string) => {
+      if (phase !== "playing" || matchedRef.current.includes(numeralPair)) return;
+      if (dangmePair === numeralPair) {
+        const next = [...matchedRef.current, numeralPair];
+        matchedRef.current = next;
+        setMatched(next);
+        setSelectedDangme(null);
+        setWrong([]);
+        setMessage(null);
+        if (board && next.length === board.pairs.length) void complete(next.length);
+        return;
+      }
+      flashWrong(dangmePair, numeralPair);
+      setSelectedDangme(null);
+      setMessage("Those two do not match — try again.");
+    },
+    [board, complete, phase],
+  );
+
+  // Keep a line drawn between every pair that has been matched.
+  useLayoutEffect(() => {
+    const container = boardRef.current;
+    if (!container) return;
+    const boardRect = container.getBoundingClientRect();
+    const lines = matchedRef.current.flatMap((pairId) => {
+      const left = dangmeRefs.current.get(pairId);
+      const right = numeralRefs.current.get(pairId);
+      if (!left || !right) return [];
+      const lr = left.getBoundingClientRect();
+      const rr = right.getBoundingClientRect();
+      return [
+        {
+          pairId,
+          x1: lr.right - boardRect.left,
+          y1: lr.top + lr.height / 2 - boardRect.top,
+          x2: rr.left - boardRect.left,
+          y2: rr.top + rr.height / 2 - boardRect.top,
+        },
+      ];
+    });
+    setMatchedLines(lines);
+  }, [matched, board]);
+
+  useEffect(() => {
+    function onMove(event: PointerEvent) {
+      const drag = dragRef.current;
+      const container = boardRef.current;
+      if (!drag || !container || event.pointerId !== drag.pointerId) return;
+      const rect = container.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      drag.moved = true;
+      setDragLine((line) => (line ? { ...line, x2: x, y2: y } : line));
+      if (event.cancelable) event.preventDefault();
+    }
+
+    function onUp(event: PointerEvent) {
+      const drag = dragRef.current;
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      dragRef.current = null;
+      setDragLine(null);
+      if (!drag.moved) return;
+      suppressClickRef.current = true;
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      const numeral = target?.closest<HTMLElement>("[data-numeral-pair]");
+      const pairId = numeral?.dataset.numeralPair;
+      if (pairId) tryMatch(drag.pairId, pairId);
+    }
+
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }, [tryMatch]);
 
   async function playWord(pairId: string, label: string) {
     setPlayingId(pairId);
@@ -139,27 +234,31 @@ export default function NumberRacePage() {
     void playWord(pairId, label);
   }
 
+  function beginDrag(event: React.PointerEvent<HTMLButtonElement>, pairId: string) {
+    if (phase !== "playing" || matchedRef.current.includes(pairId)) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const container = boardRef.current;
+    const tile = dangmeRefs.current.get(pairId);
+    if (!container || !tile) return;
+    const boardRect = container.getBoundingClientRect();
+    const tileRect = tile.getBoundingClientRect();
+    const x1 = tileRect.right - boardRect.left;
+    const y1 = tileRect.top + tileRect.height / 2 - boardRect.top;
+    dragRef.current = { pairId, pointerId: event.pointerId, moved: false };
+    setDragLine({ pairId, x1, y1, x2: x1, y2: y1 });
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setSelectedDangme(pairId);
+    setMessage(null);
+  }
+
   function tapNumeral(pairId: string) {
     if (phase !== "playing" || matchedRef.current.includes(pairId)) return;
     if (!selectedDangme) {
-      setMessage("Pick a Dangme word on the left first.");
+      setMessage("Pick a Dangme word on the left first, or draw a line from the word.");
       flashWrong(pairId);
       return;
     }
-    if (selectedDangme === pairId) {
-      const next = [...matchedRef.current, pairId];
-      matchedRef.current = next;
-      setMatched(next);
-      setSelectedDangme(null);
-      setMessage(null);
-      if (board && next.length === board.pairs.length) {
-        void complete(next.length);
-      }
-      return;
-    }
-    flashWrong(pairId);
-    setSelectedDangme(null);
-    setMessage("Those two do not match — try again.");
+    tryMatch(selectedDangme, pairId);
   }
 
   const timeLow = seconds <= 10;
@@ -279,20 +378,64 @@ export default function NumberRacePage() {
             </p>
           )}
 
-          <div className="grid gap-3 grid-cols-2">
+          <div ref={boardRef} className="relative grid gap-3 grid-cols-2">
+            <svg
+              className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible"
+              aria-hidden
+            >
+              {matchedLines.map((line) => (
+                <line
+                  key={line.pairId}
+                  x1={line.x1}
+                  y1={line.y1}
+                  x2={line.x2}
+                  y2={line.y2}
+                  stroke="currentColor"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  className="text-kente-500"
+                  opacity={0.55}
+                />
+              ))}
+              {dragLine ? (
+                <line
+                  x1={dragLine.x1}
+                  y1={dragLine.y1}
+                  x2={dragLine.x2}
+                  y2={dragLine.y2}
+                  stroke="currentColor"
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                  strokeDasharray="7 6"
+                  className="text-accent"
+                />
+              ) : null}
+            </svg>
             <Card className="p-3 lg:p-4">
               <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-subtle">Dangme</h2>
               <div className="mt-3 grid gap-2">
                 {board.dangme_column.map((item) => {
                   const isMatched = matched.includes(item.pair_id);
                   const isSelected = selectedDangme === item.pair_id;
-                  const isWrong = wrong === item.pair_id;
+                  const isWrong = wrong.includes(item.pair_id);
                   return (
                     <button
                       key={item.pair_id}
+                      ref={(element) => {
+                        if (element) dangmeRefs.current.set(item.pair_id, element);
+                        else dangmeRefs.current.delete(item.pair_id);
+                      }}
                       type="button"
-                      onClick={() => tapDangme(item.pair_id, item.label)}
+                      onPointerDown={(event) => beginDrag(event, item.pair_id)}
+                      onClick={() => {
+                        if (suppressClickRef.current) {
+                          suppressClickRef.current = false;
+                          return;
+                        }
+                        tapDangme(item.pair_id, item.label);
+                      }}
                       disabled={isMatched}
+                      style={{ touchAction: "none" }}
                       className={cn(
                         "flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-all",
                         isMatched
@@ -319,11 +462,16 @@ export default function NumberRacePage() {
               <div className="mt-3 grid gap-2">
                 {board.numeral_column.map((item) => {
                   const isMatched = matched.includes(item.pair_id);
-                  const isWrong = wrong === item.pair_id;
+                  const isWrong = wrong.includes(item.pair_id);
                   return (
                     <button
                       key={item.pair_id}
+                      ref={(element) => {
+                        if (element) numeralRefs.current.set(item.pair_id, element);
+                        else numeralRefs.current.delete(item.pair_id);
+                      }}
                       type="button"
+                      data-numeral-pair={item.pair_id}
                       onClick={() => tapNumeral(item.pair_id)}
                       disabled={isMatched}
                       className={cn(
@@ -344,7 +492,8 @@ export default function NumberRacePage() {
           </div>
 
           <p className="mt-4 text-center text-xs text-muted">
-            Tap a Dangme word to hear it, then tap its numeral. A correct pair locks in place.
+            Tap a Dangme word to hear it, then tap its numeral — or draw a line from the word to
+            the numeral. Correct pairs lock in place.
           </p>
         </>
       )}

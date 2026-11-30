@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Badge, Card } from "@/components/ui";
+import HolidayCalendar from "@/components/HolidayCalendar";
 import { currentUser } from "@/lib/api";
 import { displayName } from "@/lib/user";
 import {
@@ -20,7 +21,7 @@ import {
   type Occasion,
 } from "@/lib/greetings";
 
-type Upcoming = { id: string; name: string; dateLabel: string };
+type Upcoming = { id: string; name: string; dateLabel: string; date: Date };
 
 type Snapshot = {
   greeting: Greeting;
@@ -66,6 +67,7 @@ function useToday() {
             id: u.occasion.id,
             name: u.occasion.name,
             dateLabel: shortDate(u.date),
+            date: u.date,
           })),
       });
     };
@@ -89,6 +91,16 @@ export default function TodayBanner({
 }) {
   const snap = useToday();
   const [accountName, setAccountName] = useState("");
+  const [focus, setFocus] = useState<{ date: Date; key: string } | null>(null);
+
+  function focusCalendar(date: Date) {
+    setFocus({ date, key: `${date.toISOString()}-${Date.now()}` });
+    window.setTimeout(() => {
+      const target =
+        document.getElementById("calendar") ?? document.getElementById("banner-calendar");
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 30);
+  }
 
   // The homepage banner has no name prop, so it asks for the session itself.
   // On the hub the full name is passed down directly and this call is skipped.
@@ -125,6 +137,12 @@ export default function TodayBanner({
           </>
         )}
         {snap?.occasion && <Badge tone="gold">{snap.occasion.name}</Badge>}
+        <a
+          href="#calendar"
+          className="font-semibold text-accent underline decoration-accent/30 underline-offset-4 transition hover:decoration-accent"
+        >
+          Calendar
+        </a>
       </div>
     );
   }
@@ -168,15 +186,22 @@ export default function TodayBanner({
           </p>
           <ul className="mt-2 space-y-1.5">
             {snap.daysOff.map((day) => (
-              <li key={day.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
-                <span className="font-semibold text-fg">{day.names.join(" & ")}</span>
-                <span className="text-muted">{day.dateLabel}</span>
-                <span className="rounded-full bg-elevated px-2 py-0.5 text-[11px] font-semibold text-muted">
-                  {day.countdown}
-                </span>
-                <span className="text-[11px] font-bold uppercase tracking-wide text-accent">
-                  {day.holidayCount === 1 ? "1 day off" : `${day.holidayCount} days off`}
-                </span>
+              <li key={day.id}>
+                <button
+                  type="button"
+                  onClick={() => focusCalendar(day.start)}
+                  className="flex w-full flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-xl px-1 py-1 text-left text-sm transition hover:bg-elevated"
+                >
+                  <span className="font-semibold text-fg">{day.names.join(" & ")}</span>
+                  <span className="text-muted">{day.dateLabel}</span>
+                  <span className="rounded-full bg-elevated px-2 py-0.5 text-[11px] font-semibold text-muted">
+                    {day.countdown}
+                  </span>
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-accent">
+                    {day.holidayCount === 1 ? "1 day off" : `${day.holidayCount} days off`}
+                  </span>
+                  <span className="ml-auto text-[11px] font-semibold text-subtle">Calendar →</span>
+                </button>
               </li>
             ))}
           </ul>
@@ -190,9 +215,15 @@ export default function TodayBanner({
           </summary>
           <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
             {snap.observances.map((item) => (
-              <li key={item.id} className="flex justify-between gap-3">
-                <span className="text-fg">{item.name}</span>
-                <span className="shrink-0 text-muted">{item.dateLabel}</span>
+              <li key={item.id}>
+                <button
+                  type="button"
+                  onClick={() => focusCalendar(item.date)}
+                  className="flex w-full justify-between gap-3 rounded-lg px-1.5 py-1 text-left transition hover:bg-elevated"
+                >
+                  <span className="text-fg">{item.name}</span>
+                  <span className="shrink-0 text-muted">{item.dateLabel}</span>
+                </button>
               </li>
             ))}
           </ul>
@@ -218,6 +249,9 @@ export default function TodayBanner({
           ))}
         </ul>
       </details>
+      <div id="banner-calendar" className="mt-5 scroll-mt-24 border-t border-line pt-5">
+        <HolidayCalendar focus={focus} />
+      </div>
     </Card>
   );
 }

@@ -149,7 +149,7 @@ export function Card({
 
 /* ----------------------------------------------------------------- Badge --- */
 
-type Tone = "neutral" | "accent" | "success" | "gold";
+type Tone = "neutral" | "accent" | "success" | "gold" | "danger";
 
 export function Badge({
   children,
@@ -166,6 +166,7 @@ export function Badge({
     success:
       "border-kente-500/30 bg-kente-500/10 text-kente-600 dark:text-kente-400",
     gold: "border-gold-400/40 bg-gold-100 text-gold-600 dark:bg-gold-500/15 dark:text-gold-300",
+    danger: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300",
   };
   return (
     <span

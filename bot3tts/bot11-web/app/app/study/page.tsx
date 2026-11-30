@@ -976,6 +976,7 @@ function PicturesSection({ play, playing }: Speaker) {
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -1003,6 +1004,29 @@ function PicturesSection({ play, playing }: Speaker) {
     });
   }, [nouns, category, query]);
 
+  const selected = selectedIndex === null ? null : filtered[selectedIndex] ?? null;
+
+  const move = useCallback(
+    (delta: number) => {
+      setSelectedIndex((current) => {
+        if (current === null || filtered.length === 0) return current;
+        return (current + delta + filtered.length) % filtered.length;
+      });
+    },
+    [filtered.length],
+  );
+
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedIndex(null);
+      if (event.key === "ArrowRight") move(1);
+      if (event.key === "ArrowLeft") move(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected, move]);
+
   if (status === "loading") return <Spinner label="Loading the picture library…" />;
   if (status === "error") {
     return <EmptyState icon="🖼️" title="Pictures are unavailable" body="Please try again in a moment." />;
@@ -1014,7 +1038,7 @@ function PicturesSection({ play, playing }: Speaker) {
         <SectionHeading
           emoji="🖼️"
           title="Picture library"
-          body="Tap a word to hear it, or filter by category."
+          body="Tap a picture to open it large, with the English and Dã́ngme names below."
         />
         <div className="mb-4 flex flex-wrap gap-2">
           <button
@@ -1043,6 +1067,7 @@ function PicturesSection({ play, playing }: Speaker) {
             >
               <span aria-hidden className="mr-1">{c.emoji}</span>
               {c.label}
+              {c.dangme ? <span className="dialect ml-1 opacity-80">{c.dangme}</span> : null}
               <span className="ml-1 text-xs opacity-70">{c.count}</span>
             </button>
           ))}
@@ -1060,14 +1085,14 @@ function PicturesSection({ play, playing }: Speaker) {
         <EmptyState icon="🔍" title="Nothing matches" body="Try another word or category." />
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {filtered.map((noun) => (
+          {filtered.map((noun, index) => (
             <button
               key={noun.key}
               type="button"
-              onClick={() => play(noun.dangme)}
+              onClick={() => setSelectedIndex(index)}
               className={cn(
                 "group overflow-hidden rounded-2xl border border-line bg-surface text-left transition-all hover:-translate-y-1 hover:border-line-strong hover:shadow-[var(--shadow-card)]",
-                playing === noun.dangme && "border-accent ring-2 ring-accent/30",
+                selected?.key === noun.key && "border-accent ring-2 ring-accent/30",
               )}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1075,7 +1100,7 @@ function PicturesSection({ play, playing }: Speaker) {
                 src={noun.image_url}
                 alt={noun.english}
                 loading="lazy"
-                className="h-28 w-full bg-elevated object-cover"
+                className="h-28 w-full bg-elevated object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
               <div className="px-3 py-2">
                 <p className="dialect truncate text-base font-bold text-fg">{noun.dangme}</p>
@@ -1083,6 +1108,64 @@ function PicturesSection({ play, playing }: Speaker) {
               </div>
             </button>
           ))}
+        </div>
+      )}
+
+      {selected && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${selected.english} — ${selected.dangme}`}
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-ink-900/80 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedIndex(null)}
+        >
+          <div
+            className="w-full max-w-lg overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="relative bg-ink-900">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={selected.image_url}
+                alt={selected.english}
+                className="max-h-[55vh] w-full object-contain"
+              />
+              <button
+                type="button"
+                onClick={() => setSelectedIndex(null)}
+                aria-label="Close picture"
+                className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-black/60 text-lg text-white backdrop-blur transition hover:bg-black/80"
+              >
+                ×
+              </button>
+            </div>
+            <div className="p-5 text-center">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-subtle">
+                Dã́ngme
+              </p>
+              <p className="dialect mt-1 break-words text-3xl font-bold text-accent sm:text-4xl">
+                {selected.dangme}
+              </p>
+              <p className="mt-3 text-xl font-bold text-fg">{selected.english}</p>
+              <p className="mt-1 text-xs text-subtle">
+                {selected.category}
+                {selected.category_dangme ? ` · ${selected.category_dangme}` : ""}
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                <Button size="sm" onClick={() => play(selected.dangme)}>
+                  <span aria-hidden>🔊</span>
+                  Hear it
+                </Button>
+                <Button size="sm" variant="secondary" onClick={() => move(-1)} aria-label="Previous picture">
+                  ←
+                </Button>
+                <Button size="sm" variant="secondary" onClick={() => move(1)} aria-label="Next picture">
+                  →
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
