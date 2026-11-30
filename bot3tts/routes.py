@@ -1039,7 +1039,7 @@ def resample_to_target(data, orig_sr, target_sr):
     x_new = np.linspace(0, 1, target_len)
     return np.interp(x_new, x_old, data).astype(np.float32)
 
-def smooth_concat(files, speed=1.0, crossfade_ms=3, is_pause_file=None):
+def smooth_concat(files, speed=1.0, crossfade_ms=12, is_pause_file=None):
     """Unified concatenation with aggressive silence removal and crossfade.
     Produces smooth, natural output without gaps or clicks.
     """
@@ -1074,13 +1074,16 @@ def smooth_concat(files, speed=1.0, crossfade_ms=3, is_pause_file=None):
             if len(data) == 0:
                 continue
             if len(combined) > 0 and not is_pause:
+                # Overlap the end of one unit with the start of the next
+                # (equal-power crossfade). Fading both and placing them end to
+                # end left a dip at every join that sounded like a break.
                 crossfade_len = int(sample_rate * crossfade_ms / 1000)
-                crossfade_len = min(crossfade_len, len(combined), len(data))
+                crossfade_len = min(crossfade_len, len(combined) // 2, len(data) // 2)
                 if crossfade_len > 0:
-                    fade_out = np.linspace(1, 0, crossfade_len, dtype=np.float32)
-                    fade_in = np.linspace(0, 1, crossfade_len, dtype=np.float32)
-                    combined[-crossfade_len:] *= fade_out
-                    data[:crossfade_len] *= fade_in
+                    t = np.linspace(0, np.pi / 2, crossfade_len, dtype=np.float32)
+                    overlap = combined[-crossfade_len:] * np.cos(t) + data[:crossfade_len] * np.sin(t)
+                    combined = np.concatenate((combined[:-crossfade_len], overlap, data[crossfade_len:]))
+                    continue
             combined = np.concatenate((combined, data))
         except Exception as e:
             logger.error(f"TTS: Error processing {filepath}: {str(e)}")

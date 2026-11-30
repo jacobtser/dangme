@@ -8,7 +8,7 @@
  * sounds.
  */
 
-export const STUDY_CACHE = "kwenoki-study-v1";
+export const STUDY_CACHE = "kwenoki-study-v2";
 /** Pictures go where the service worker already looks for images. */
 export const MEDIA_CACHE = "dangme-media-v2";
 const INFO_KEY = "kwenoki.study.offline";
