@@ -562,9 +562,25 @@ class StudyMaterial(db.Model):
             },
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'reviewed_at': self.reviewed_at.isoformat() if self.reviewed_at else None,
-            'file_url': f'/static/uploads/materials/{self.filename}' if (include_file and can_open) else None,
+            'file_url': f'/api/materials/{self.id}/file' if (include_file and can_open) else None,
             'can_open': can_open,
         }
+
+
+class StudyMaterialFile(db.Model):
+    """The bytes of an uploaded material, kept in the database.
+
+    The hosting disk is wiped on every deploy and restart, so files kept only
+    on disk disappear. Each material has at most one row here.
+    """
+
+    __tablename__ = 'study_material_files'
+
+    material_id = db.Column(
+        db.Integer, db.ForeignKey('study_materials.id', ondelete='CASCADE'), primary_key=True
+    )
+    data = db.Column(db.LargeBinary, nullable=False)
+    size = db.Column(db.Integer, nullable=False)
 
 
 # Helper function to log activities

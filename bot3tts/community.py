@@ -27,6 +27,7 @@ from models import (
     Notification,
     StoryComment,
     StudyMaterial,
+    StudyMaterialFile,
     TranslationFeedback,
     User,
 )
@@ -42,6 +43,29 @@ MATERIAL_EXTENSIONS = {
     "mp3", "wav", "m4a", "ogg", "opus",
 }
 MAX_MATERIAL_BYTES = 12 * 1024 * 1024
+# The served type comes from the extension, never from the uploader's browser,
+# so a renamed web page can never run inside the site.
+MATERIAL_MIME = {
+    "pdf": "application/pdf",
+    "doc": "application/msword",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "ppt": "application/vnd.ms-powerpoint",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "txt": "text/plain; charset=utf-8",
+    "md": "text/plain; charset=utf-8",
+    "rtf": "application/rtf",
+    "odt": "application/vnd.oasis.opendocument.text",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "png": "image/png",
+    "webp": "image/webp",
+    "gif": "image/gif",
+    "mp3": "audio/mpeg",
+    "wav": "audio/wav",
+    "m4a": "audio/mp4",
+    "ogg": "audio/ogg",
+    "opus": "audio/ogg",
+}
 MAX_MESSAGE_CHARS = 2000
 MAX_COMMENT_CHARS = 2000
 
@@ -459,9 +483,8 @@ def upload_material():
     if size > MAX_MATERIAL_BYTES:
         return _json_error("Files are limited to 12 MB.", 413)
 
-    os.makedirs(MATERIAL_DIR, exist_ok=True)
     stored = f"{uuid.uuid4().hex[:12]}-{original}"
-    upload.save(os.path.join(MATERIAL_DIR, stored))
+    data = upload.read()
 
     material = StudyMaterial(
         user_id=current_user.id,
@@ -470,14 +493,41 @@ def upload_material():
         kind=_material_kind(original, supplied_kind),
         filename=stored,
         original_name=original[:255],
-        mime_type=(upload.mimetype or "")[:120],
+        mime_type=MATERIAL_MIME.get(extension, "application/octet-stream"),
         visibility=visibility,
         status="pending",
     )
     db.session.add(material)
+    db.session.flush()
+    db.session.add(StudyMaterialFile(material_id=material.id, data=data, size=len(data)))
     db.session.commit()
 
     return jsonify({"success": True, "material": material.to_dict(current_user)})
+
+
+@community_bp.route("/api/materials/<int:material_id>/file", methods=["GET"])
+@login_required
+def material_file(material_id: int):
+    """Open a material in the browser, only for people allowed to see it."""
+    material = db.session.get(StudyMaterial, material_id)
+    if not material or not material.to_dict(current_user, include_file=False)["can_open"]:
+        return _json_error("That material is not available to you.", 404)
+    stored = db.session.get(StudyMaterialFile, material_id)
+    if stored is not None:
+        data = stored.data
+    else:  # uploads made before files moved into the database
+        path = os.path.join(MATERIAL_DIR, material.filename)
+        if not os.path.isfile(path):
+            return _json_error("This file is no longer on the server. Ask the uploader to share it again.", 410)
+        with open(path, "rb") as handle:
+            data = handle.read()
+    extension = (material.original_name or material.filename).rsplit(".", 1)[-1].lower()
+    response = Response(data, content_type=MATERIAL_MIME.get(extension, "application/octet-stream"))
+    # Shown inside the site, never offered as a download.
+    response.headers["Content-Disposition"] = "inline"
+    response.headers["Cache-Control"] = "private, max-age=86400"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @community_bp.route("/api/materials/<int:material_id>/review", methods=["POST"])
@@ -527,6 +577,7 @@ def delete_material(material_id: int):
             os.remove(path)
     except OSError:
         pass
+    StudyMaterialFile.query.filter_by(material_id=material.id).delete()
     db.session.delete(material)
     db.session.commit()
     return jsonify({"success": True})

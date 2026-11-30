@@ -23,16 +23,12 @@ const STATUS_TONE: Record<StudyMaterial["status"], "gold" | "success" | "danger"
   rejected: "danger",
 };
 
-const KIND_ICON: Record<string, string> = {
-  document: "📄",
-  picture: "🖼️",
-  audio: "🔊",
-  other: "📎",
+const KIND_LABEL: Record<string, string> = {
+  document: "Document",
+  picture: "Picture",
+  audio: "Recording",
+  other: "File",
 };
-
-function sizeLabel(material: StudyMaterial): string {
-  return material.mime_type || material.original_name || material.kind;
-}
 
 export default function UploadsPage() {
   const [phase, setPhase] = useState<Phase>("loading");
@@ -45,7 +41,6 @@ export default function UploadsPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState<"public" | "developers">("public");
-  const [kind, setKind] = useState("document");
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -97,13 +92,11 @@ export default function UploadsPage() {
       form.append("title", title.trim());
       form.append("description", description.trim());
       form.append("visibility", visibility);
-      form.append("kind", kind);
       form.append("file", file);
       const response = await uploadStudyMaterial(form);
       if (!response.success) throw new Error(response.error || "Could not upload that file.");
       setTitle("");
       setDescription("");
-      setKind("document");
       setFile(null);
       if (fileRef.current) fileRef.current.value = "";
       setNotice(
@@ -150,7 +143,8 @@ export default function UploadsPage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Materials</h1>
+            <h1 className="text-3xl font-bold text-fg">Shared materials</h1>
+            <p className="mt-1 text-muted">Dangme worksheets, pictures, documents and recordings shared by learners and checked by the team.</p>
           </div>
           <div className="flex gap-2">
             <Button variant={tab === "library" ? "primary" : "secondary"} size="sm" onClick={() => setTab("library")}>
@@ -218,14 +212,11 @@ export default function UploadsPage() {
                   <Card key={material.id} className="p-4 sm:p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-0 items-start gap-3">
-                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-elevated text-xl">
-                          {KIND_ICON[material.kind] || "📎"}
-                        </span>
                         <div className="min-w-0">
                           <p className="break-words text-base font-bold text-fg">{material.title}</p>
                           <p className="mt-0.5 text-xs text-subtle">
-                            {material.uploader.name} · {sizeLabel(material)}
-                            {material.visibility === "developers" ? " · developer-only" : ""}
+                            {KIND_LABEL[material.kind] ?? "File"} shared by {material.uploader.name}
+                            {material.visibility === "developers" ? ", for the team only" : ""}
                           </p>
                           {material.description ? (
                             <p className="mt-2 whitespace-pre-wrap text-sm text-muted">
@@ -283,7 +274,7 @@ export default function UploadsPage() {
               </p>
               <form onSubmit={submitUpload} className="mt-4 space-y-3">
                 <div>
-                  <label htmlFor="material-title" className="mb-1 block text-[11px] font-bold text-subtle">
+                  <label htmlFor="material-title" className="mb-1 block text-sm font-bold text-fg">
                     Title
                   </label>
                   <input
@@ -297,7 +288,7 @@ export default function UploadsPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="material-description" className="mb-1 block text-[11px] font-bold text-subtle">
+                  <label htmlFor="material-description" className="mb-1 block text-sm font-bold text-fg">
                     Description (optional)
                   </label>
                   <textarea
@@ -310,25 +301,9 @@ export default function UploadsPage() {
                     className="w-full resize-y rounded-xl border border-line bg-surface px-3 py-2 text-sm text-fg outline-none transition focus:border-accent"
                   />
                 </div>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div>
                   <div>
-                    <label htmlFor="material-kind" className="mb-1 block text-[11px] font-bold text-subtle">
-                      Type
-                    </label>
-                    <select
-                      id="material-kind"
-                      value={kind}
-                      onChange={(event) => setKind(event.target.value)}
-                      className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-fg outline-none transition focus:border-accent"
-                    >
-                      <option value="document">Document</option>
-                      <option value="picture">Picture</option>
-                      <option value="audio">Audio</option>
-                      <option value="other">Other</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="material-visibility" className="mb-1 block text-[11px] font-bold text-subtle">
+                    <label htmlFor="material-visibility" className="mb-1 block text-sm font-bold text-fg">
                       Who can see it
                     </label>
                     <select
@@ -343,7 +318,7 @@ export default function UploadsPage() {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="material-file" className="mb-1 block text-[11px] font-bold text-subtle">
+                  <label htmlFor="material-file" className="mb-1 block text-sm font-bold text-fg">
                     File
                   </label>
                   <input
@@ -369,9 +344,8 @@ export default function UploadsPage() {
                   {uploading ? "Uploading…" : "Upload for review"}
                 </Button>
               </form>
-              <p className="mt-3 text-[11px] leading-relaxed text-subtle">
-                Files stay inside the site. There is no download button; open a material
-                to read or listen to it in your browser.
+              <p className="mt-3 text-sm text-muted">
+                Materials open inside the app for reading or listening.
               </p>
             </Card>
           </div>

@@ -92,3 +92,44 @@ def test_game_word_list_is_short_and_clean():
     for entry in checked.values():
         for gloss in entry["english"]:
             assert not banned & set(gloss.lower().split())
+
+
+def test_material_upload_is_stored_and_access_checked(auth_client):
+    import io
+
+    from models import StudyMaterialFile
+
+    response = auth_client.post(
+        "/api/materials",
+        data={
+            "title": "Colours worksheet",
+            "visibility": "developers",
+            # A web page disguised as text must never be served as HTML.
+            "file": (io.BytesIO(b"<script>alert(1)</script>"), "colours.txt", "text/html"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200, response.get_json()
+    material = response.get_json()["material"]
+    assert material["kind"] == "document"
+    assert material["file_url"] == f"/api/materials/{material['id']}/file"
+
+    with app.app_context():
+        assert db.session.get(StudyMaterialFile, material["id"]).size > 0
+
+    opened = auth_client.get(material["file_url"])
+    assert opened.status_code == 200
+    assert opened.headers["Content-Type"].startswith("text/plain")
+    assert opened.headers["Content-Disposition"] == "inline"
+
+    auth_client.get("/logout", follow_redirects=True)
+    auth_client.post("/register", data={
+        "username": "otherlearner", "email": "other@example.com",
+        "password": "testpass123", "confirm_password": "testpass123", "terms": "on",
+    }, follow_redirects=True)
+    with app.app_context():
+        other = User.query.filter_by(username="otherlearner").first()
+        other.email_confirmed = True
+        db.session.commit()
+    auth_client.post("/login", data={"username": "otherlearner", "password": "testpass123"}, follow_redirects=True)
+    assert auth_client.get(material["file_url"]).status_code == 404
