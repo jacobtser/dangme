@@ -14,7 +14,7 @@ import {
   DEFAULT_ENGLISH_VOICE,
   type AudioClip,
 } from "@/lib/api";
-import { downloadReady, notify, speechReady } from "@/lib/feedback";
+import { notify, speechReady } from "@/lib/feedback";
 import { Reveal } from "@/components/motion";
 import { Badge, Button, Card, ErrorCard, IconTile, Loader, cn } from "@/components/ui";
 import WordSuggestions from "../../components/word-suggestions";
@@ -102,16 +102,6 @@ function fmtSpeed(speed: number): string {
   return `${speed.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}×`;
 }
 
-function slugify(text: string): string {
-  const slug = text
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
-  return slug || "dangme-speech";
-}
 
 /* ================================================================= page === */
 
@@ -290,17 +280,6 @@ export default function SpeechPage() {
     setPosition(value);
   }
 
-  function download() {
-    if (!current) return;
-    const a = document.createElement("a");
-    a.href = current.clip.url;
-    a.download = `${slugify(current.text)}-${current.voice}.wav`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    notify(downloadReady());
-  }
-
   function insertChar(ch: string) {
     const el = textareaRef.current;
     if (!el) {
@@ -327,7 +306,6 @@ export default function SpeechPage() {
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
         <Reveal>
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-            <IconTile size="lg">🔊</IconTile>
             <div>
               <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Text to Speech</h1>
             </div>
@@ -575,12 +553,6 @@ export default function SpeechPage() {
                             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
                           </button>
 
-                          <Button variant="secondary" size="sm" onClick={download} className="ml-auto shrink-0">
-                            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-                            </svg>
-                            WAV
-                          </Button>
                         </div>
 
                         <div className="flex items-center gap-2">

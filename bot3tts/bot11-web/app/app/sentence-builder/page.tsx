@@ -94,7 +94,7 @@ export default function SentenceBuilderPage() {
   }
 
   return (
-    <GameShell title="Sentence Builder" subtitle="Arrange the words into a correct Dangme sentence." emoji="🧱">
+    <GameShell title="Sentence builder" subtitle="Put the Dangme words in order to say the English sentence. The meaning of each word is shown under it.">
       {loading && <div className="flex justify-center py-16"><Loader label="Loading a sentence…" size="lg" inline={false} /></div>}
       {signedOut && (
         <Card className="p-10 text-center">
@@ -114,8 +114,8 @@ export default function SentenceBuilderPage() {
             ]}
           />
           <Card className="p-5 sm:p-8">
-            <p className="text-xs font-bold text-subtle">Build this sentence</p>
-            <p className="mt-2 text-center text-lg font-semibold text-fg">“{question.english}”</p>
+            <p className="text-sm text-muted">Say this in Dangme</p>
+            <p className="mt-1 text-xl font-bold text-fg">{question.english}</p>
 
             <div className={cn("mt-6 min-h-24 rounded-2xl border-2 border-dashed p-3", isCorrect && checked ? "border-kente-500 bg-kente-500/5" : checked ? "border-danger-500 bg-danger-500/5" : "border-line bg-elevated/40")}>
               {chosen.length === 0 ? (
@@ -139,11 +139,10 @@ export default function SentenceBuilderPage() {
                     >
                       {item.word}
                       {question.word_glosses?.[item.word] ? (
-                        <span className="mt-0.5 block text-[10px] font-medium normal-case tracking-normal text-muted">
+                        <span className="mt-0.5 block font-sans text-xs font-normal text-muted">
                           {question.word_glosses[item.word]}
                         </span>
                       ) : null}
-                      {index < chosen.length - 1 && <span className="ml-1 text-xs text-subtle">·</span>}
                     </button>
                   ))}
                 </div>
@@ -160,7 +159,7 @@ export default function SentenceBuilderPage() {
                 >
                   {item.word}
                   {question.word_glosses?.[item.word] ? (
-                    <span className="mt-0.5 block text-[10px] font-medium normal-case tracking-normal text-muted">
+                    <span className="mt-0.5 block font-sans text-xs font-normal text-muted">
                       {question.word_glosses[item.word]}
                     </span>
                   ) : null}
@@ -168,9 +167,6 @@ export default function SentenceBuilderPage() {
               ))}
             </div>
 
-            <p className="mt-3 text-center text-xs text-muted">
-              Each word shows its English meaning underneath when the dictionary knows it.
-            </p>
 
             {checked && (
               <div className="mt-5 rounded-2xl border border-line bg-elevated/60 p-4 text-sm">

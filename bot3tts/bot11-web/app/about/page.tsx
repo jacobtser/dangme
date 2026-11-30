@@ -1,55 +1,92 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Reveal } from "@/components/motion";
-import { Badge, IconTile } from "@/components/ui";
+import SiteNav from "@/components/SiteNav";
+import credits from "@/lib/image-credits.json";
 
-const FEATURES = [
-  { title: "Translation", description: "Translate between English and Dangme", emoji: "🌍" },
-  { title: "Text to speech", description: "Hear words and sentences spoken in Dangme", emoji: "🔊" },
-  { title: "Games", description: "Vocabulary, currency, pictures and more, with scores for each round", emoji: "🎮" },
-  { title: "Study paths", description: "Phonetics, numbers, everyday words and the historic currency system", emoji: "📚" },
-];
+export const metadata: Metadata = {
+  title: "About",
+  description: "What Kwēnɔ̄kĩ́ is, where its content comes from, and credits.",
+};
+
+type Credit = {
+  english: string;
+  dangme: string;
+  author: string;
+  license: string;
+  license_url: string;
+  source: string;
+};
 
 export default function AboutPage() {
+  const rows = credits as Credit[];
+
   return (
     <div className="min-h-dvh">
-      <Reveal>
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-14 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:pt-24">
-          <div className="text-center">
-            <Badge tone="success" className="mb-5">
-              <span className="h-1.5 w-1.5 rounded-full bg-kente-500" /> Dangme language and heritage
-            </Badge>
-            <h1 className="text-4xl font-extrabold leading-[1.04] text-fg">
-              About Dangme Kwēnɔ̄kĩ́
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
-              Translate, listen and study Dã́ngme.
-            </p>
-          </div>
+      <SiteNav />
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+        <h1 className="text-3xl font-bold text-fg">About Kwēnɔ̄kĩ́</h1>
+        <p className="mt-3 text-lg text-fg">
+          Kwēnɔ̄kĩ́ helps people learn Dangme: translating between Dangme and English, listening to
+          stories, studying sounds, numbers and words, and practising with short games.
+        </p>
+        <p className="mt-3 text-muted">
+          Translations come from a model trained for Dangme and from a dictionary. They are not always
+          right. When you see a mistake, send a correction from the translator, and suggest
+          improvements in{" "}
+          <Link href="/ideas" className="font-bold text-accent hover:underline">
+            Ideas
+          </Link>
+          .
+        </p>
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            {FEATURES.map((f) => (
-              <div key={f.title} className="rounded-2xl bg-surface p-4">
-                <IconTile size="lg">{f.emoji}</IconTile>
-                <h3 className="mt-2 text-lg font-bold text-fg">{f.title}</h3>
-                <p className="mt-1 text-sm text-muted">{f.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Reveal>
+        <h2 className="mt-10 text-2xl font-bold text-fg">Stories</h2>
+        <p className="mt-2 text-muted">Orature stories are told by Kenney Nyanya.</p>
 
-      <footer className="border-t border-line mt-12">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-subtle sm:flex-row sm:px-6">
-          <p>© Nikola {new Date().getFullYear()} </p>
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <Link href="/login" className="transition-colors hover:text-accent">Sign in</Link>
-            <Link href="/translate" className="transition-colors hover:text-accent">Translator</Link>
-            <Link href="/leaderboard" className="transition-colors hover:text-accent">Leaderboard</Link>
-          </div>
-        </div>
-      </footer>
+        <h2 className="mt-10 text-2xl font-bold text-fg">Data</h2>
+        <p className="mt-2 text-muted">
+          The translator was trained with several sources, including the English–Dangme sentence
+          pairs from the MT560 collection (CC BY 4.0).
+        </p>
+
+        <h2 id="picture-credits" className="mt-10 scroll-mt-24 text-2xl font-bold text-fg">
+          Picture credits
+        </h2>
+        <p className="mt-2 text-muted">
+          Most pictures in Study and the picture game come from Wikimedia Commons. The pictures below
+          are credited to their authors under the licence shown; the others are in the public
+          domain. Our copies are resized.
+        </p>
+        <ul className="mt-4 divide-y divide-line border-y border-line text-sm">
+          {rows.map((row) => (
+            <li key={`${row.english}-${row.source}`} className="py-2">
+              <span className="font-bold text-fg">{row.english}</span>
+              {row.dangme ? <span className="dialect text-muted"> ({row.dangme})</span> : null}
+              <span className="text-muted">: </span>
+              <a
+                href={row.source}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-fg underline decoration-line-strong underline-offset-2 hover:text-accent"
+              >
+                {row.author || "Wikimedia Commons contributor"}
+              </a>
+              <span className="text-muted">, </span>
+              {row.license_url ? (
+                <a
+                  href={row.license_url}
+                  target="_blank"
+                  rel="noopener noreferrer license"
+                  className="text-muted underline decoration-line underline-offset-2 hover:text-accent"
+                >
+                  {row.license}
+                </a>
+              ) : (
+                <span className="text-muted">{row.license}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </main>
     </div>
   );
 }

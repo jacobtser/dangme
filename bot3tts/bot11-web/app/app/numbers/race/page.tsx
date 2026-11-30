@@ -319,7 +319,6 @@ export default function NumberRacePage() {
 
       {phase === "finished" && board && (
         <Card className="p-7 text-center sm:p-10">
-          <p className="text-4xl">{matched.length === board.pairs.length ? "🏆" : "⏱️"}</p>
           <h2 className="mt-3 text-2xl font-extrabold text-fg">
             {matched.length === board.pairs.length ? "Board cleared!" : "Time!"}
           </h2>

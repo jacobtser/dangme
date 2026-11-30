@@ -216,7 +216,6 @@ export default function TypingGamePage() {
 
       {ended && (
         <Card className="p-7 text-center sm:p-10">
-          <p className="text-4xl">⌨️</p>
           <h2 className="mt-3 text-2xl font-extrabold text-fg">Time!</h2>
           <p className="mt-1 text-muted">You typed {correctCount} correctly and scored {score} points.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">

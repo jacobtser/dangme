@@ -78,7 +78,6 @@ export default function SubjectPage() {
 
           <div className="mt-5 flex flex-wrap items-start justify-between gap-5">
             <div className="flex min-w-0 items-start gap-4">
-              <IconTile size="lg">{subject.emoji}</IconTile>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-accent">
                   Subject
@@ -147,7 +146,6 @@ export default function SubjectPage() {
                 <Link href={game.href} className="group block h-full">
                   <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface p-5 transition-all duration-300 hover:border-line-strong sm:p-6">
                     <div className="relative flex items-start justify-between gap-3">
-                      <IconTile>{game.emoji}</IconTile>
                       <div className="flex flex-wrap items-center justify-end gap-1.5">
                         {saved ? (
                           <>

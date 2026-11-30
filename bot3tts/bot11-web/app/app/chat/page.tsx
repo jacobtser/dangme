@@ -848,7 +848,7 @@ export default function ChatPage() {
                           ) : playingId === message.id ? (
                             <>▶ Playing…</>
                           ) : (
-                            <>🔊 Listen</>
+                            <>Listen</>
                           )}
                         </button>
                       )}

@@ -172,6 +172,16 @@
     max-width: 100%;
   }
 
+  /* Pictures and media stay in the app: no long-press "Save image" on phones
+     and no dragging them out to the desktop. */
+  img,
+  video,
+  audio {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
   a,
   button,
   [role="button"],

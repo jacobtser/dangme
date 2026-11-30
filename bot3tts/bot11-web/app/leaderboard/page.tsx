@@ -23,7 +23,7 @@ const GAME_LABELS: Record<string, string> = {
 };
 
 const medal = (rank: number) =>
-  rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank;
+  rank;
 
 export default function LeaderboardPage() {
   const [data, setData] = useState<Leaderboard | null>(null);
@@ -72,7 +72,6 @@ export default function LeaderboardPage() {
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-center gap-4">
-              <IconTile size="lg">🏆</IconTile>
               <div>
                 <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Leaderboard</h1>
                 <p className="mt-1 text-muted">Scores from every game, updated as you play.</p>

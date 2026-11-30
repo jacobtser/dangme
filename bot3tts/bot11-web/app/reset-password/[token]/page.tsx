@@ -90,7 +90,6 @@ export default function ResetPasswordPage() {
 
         <div className="mt-8 space-y-6">
           <div className="space-y-3 text-center">
-            <IconTile className="mx-auto">{done ? "✅" : "🛡️"}</IconTile>
             <div className="space-y-1">
               <h1 className="text-2xl font-black tracking-tight text-fg sm:text-3xl">
                 {done ? "Password updated" : "Choose a new password"}

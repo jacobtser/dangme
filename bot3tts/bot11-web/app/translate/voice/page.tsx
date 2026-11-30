@@ -473,7 +473,6 @@ export default function VoiceTranslatePage() {
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-14">
         <Reveal className="text-center">
           <div className="mb-4 flex justify-center">
-            <IconTile size="lg">🎙️</IconTile>
           </div>
           <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Voice Translator</h1>
           <p className="mx-auto mt-2 max-w-2xl text-muted">

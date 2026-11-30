@@ -250,7 +250,6 @@ export default function MentionPage() {
 
       {phase === "finished" && (
         <Card className="p-7 text-center sm:p-10">
-          <p className="text-4xl">🎙️</p>
           <h2 className="mt-3 text-2xl font-extrabold text-fg">Practice complete</h2>
           <p className="mt-1 text-muted">
             You matched {correctCount} of {TOTAL_ROUNDS} words for {score} points.

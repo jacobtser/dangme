@@ -1079,6 +1079,9 @@ function PicturesSection({ play, playing }: Speaker) {
           placeholder="Search Dangme or English…"
           className="w-full rounded-full border border-line bg-surface px-4 py-2.5 text-fg outline-none transition-colors focus:border-accent"
         />
+        <a href="/about#picture-credits" className="mt-3 inline-block text-sm text-muted underline decoration-line-strong underline-offset-2 hover:text-accent">
+          Picture credits
+        </a>
       </Card>
 
       {filtered.length === 0 ? (
