@@ -421,6 +421,16 @@ class CategorizedPictureGame:
     def _meaning(entry):
         return (entry.get('english') or '').strip().casefold()
 
+    def _names_for(self, meaning):
+        """All Dangme spellings the picture library uses for one thing."""
+        if not hasattr(self, '_names_by_meaning'):
+            names = {}
+            for entries in self.entries.values():
+                for e in entries:
+                    names.setdefault(self._meaning(e), set()).add((e.get('dangme') or '').strip().casefold())
+            self._names_by_meaning = names
+        return self._names_by_meaning.get(meaning, set())
+
     def _pick_distractor_entries(self, pool, target, count, avoid_keys=None):
         """Wrong answers: other things from the same category, never another
         (dialect) name for the target itself, and each a different thing.
@@ -433,9 +443,12 @@ class CategorizedPictureGame:
         meaning = self._meaning(target)
 
         spelling = (target.get('dangme') or '').strip().casefold()
+        # Every Dangme name the library has for the target thing: none of them
+        # may appear as a "wrong" answer, even when it also names something else.
+        target_names = self._names_for(meaning) | {spelling}
 
         def usable(entries):
-            by_meaning, spellings = {}, {spelling}
+            by_meaning, spellings = {}, set(target_names)
             for e in entries:
                 m = self._meaning(e)
                 d = (e.get('dangme') or '').strip().casefold()
@@ -453,7 +466,7 @@ class CategorizedPictureGame:
         chosen = self._pick_confusable(same_cat, target, count, excluded) if same_cat else []
         if len(chosen) < count:
             taken = {self._meaning(e) for e in chosen} | {meaning}
-            taken_spellings = {(e.get('dangme') or '').strip().casefold() for e in chosen}
+            taken_spellings = {(e.get('dangme') or '').strip().casefold() for e in chosen} | target_names
             library = [e for entries in self.entries.values() for e in entries if e.get('file')]
             rest = [
                 e for e in usable(library)
