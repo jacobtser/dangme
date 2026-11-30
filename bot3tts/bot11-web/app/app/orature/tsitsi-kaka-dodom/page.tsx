@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import SiteNav from "@/components/SiteNav";
 import { useAudioPlayer } from "@/components/AudioPlayer";
-import StoryComments from "@/components/StoryComments";
 import { Badge, EmptyState, LinkButton, Loader, cn } from "@/components/ui";
 import {
   AuthError,
@@ -77,18 +76,16 @@ function Section({
   );
 }
 
-function NumberDot({ children, tone = "accent" }: { children: ReactNode; tone?: "accent" | "gold" }) {
+/** Quiet list marker. Lists here are read top to bottom, so no numbers. */
+function NumberDot({ tone = "accent" }: { children?: ReactNode; tone?: "accent" | "gold" }) {
   return (
     <span
+      aria-hidden
       className={cn(
-        "grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold",
-        tone === "gold"
-          ? "bg-gold-100 text-gold-600 dark:bg-gold-500/15 dark:text-gold-300"
-          : "bg-accent-soft text-accent",
+        "mt-[0.6rem] h-1.5 w-1.5 shrink-0 self-start rounded-full",
+        tone === "gold" ? "bg-gold-500" : "bg-accent",
       )}
-    >
-      {children}
-    </span>
+    />
   );
 }
 
@@ -336,7 +333,7 @@ export default function TsitsiKakaDodomPage() {
                   </div>
 
                   <h3 className="mt-6 text-lg font-bold text-fg">
-                    How to use this lesson in five steps
+                    How to use this lesson
                   </h3>
                   <ol className="mt-3 space-y-2.5">
                     {lesson.howTo.map((step, i) => (
@@ -651,13 +648,21 @@ export default function TsitsiKakaDodomPage() {
                   eyebrow="Community"
                   title="Comments & replies"
                 >
-                  <StoryComments storyId={lesson.id} />
+                  <p className="mt-2 text-sm leading-7 text-muted">
+                    Comments and replies have their own page, so they never cover the lesson.
+                  </p>
+                  <Link
+                    href={`/app/orature/comments?story=${encodeURIComponent(lesson.id)}`}
+                    className="mt-3 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition hover:border-accent hover:text-accent"
+                  >
+                    Open the comments <span aria-hidden>→</span>
+                  </Link>
                 </Section>
 
                 <Section
                   id="check"
                   eyebrow="Check your understanding"
-                  title="Five quick questions"
+                  title="Quick questions"
                 >
                   <div className="mt-2 space-y-3">
                     {lesson.comprehension.map((item, i) => (
@@ -667,9 +672,6 @@ export default function TsitsiKakaDodomPage() {
                       >
                         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 text-sm font-semibold text-fg [&::-webkit-details-marker]:hidden">
                           <span className="flex gap-3">
-                            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent">
-                              {i + 1}
-                            </span>
                             <span className="pt-0.5">{item.question}</span>
                           </span>
                           <span

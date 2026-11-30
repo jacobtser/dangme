@@ -73,6 +73,10 @@ class FlashcardSystem:
         now = datetime.now()
         due = []
         for word, card in self.cards.items():
+            # Skip saved cards that are no longer in the game word list (older
+            # cards can hold long sentences from the full dictionary).
+            if word not in self.vocab:
+                continue
             if card.get('next_review'):
                 try:
                     review_time = datetime.fromisoformat(card['next_review'])
@@ -106,7 +110,7 @@ class FlashcardSystem:
             keys = list(self.vocab.keys())
             random.shuffle(keys)
             word = keys[0]
-            due = [{**SM2_DEFAULTS, 'word': word, 'english': self.vocab.get(word, '')}]
+            due = [self.get_card(word)]
         card = random.choice(due)
         english = card['english']
         if isinstance(english, list):

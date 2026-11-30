@@ -13,7 +13,7 @@ import os
 import uuid
 from datetime import datetime, timezone
 
-from flask import Blueprint, Response, jsonify, request
+from flask import Blueprint, Response, current_app, jsonify, request
 from flask_login import current_user, login_required
 from sqlalchemy import func, or_
 from werkzeug.utils import secure_filename
@@ -584,9 +584,19 @@ def list_translation_feedback():
     dialect = (request.args.get("dialect") or "").strip()
     if dialect:
         query = query.filter_by(dialect=dialect)
-    rows = query.limit(500).all()
+    status = (request.args.get("status") or "").strip().lower()
+    if status in {"pending", "approved", "rejected"}:
+        query = query.filter_by(status=status)
+    as_csv = (request.args.get("format") or "").lower() == "csv"
+    try:
+        offset = max(0, int(request.args.get("offset") or 0))
+        limit = min(200, max(1, int(request.args.get("limit") or 50)))
+    except ValueError:
+        return _json_error("offset and limit must be numbers.", 400)
+    # The CSV export is the full record for model training: no page limit.
+    rows = query.all() if as_csv else query.offset(offset).limit(limit + 1).all()
 
-    if (request.args.get("format") or "").lower() == "csv":
+    if as_csv:
         buffer = io.StringIO()
         writer = csv.writer(buffer)
         writer.writerow(
@@ -614,7 +624,67 @@ def list_translation_feedback():
             },
         )
 
-    return jsonify({"success": True, "feedback": [row.to_dict() for row in rows]})
+    has_more = len(rows) > limit
+    counts = dict(
+        db.session.query(TranslationFeedback.status, func.count(TranslationFeedback.id))
+        .group_by(TranslationFeedback.status)
+        .all()
+    )
+    return jsonify({
+        "success": True,
+        "feedback": [row.to_dict() for row in rows[:limit]],
+        "has_more": has_more,
+        "counts": counts,
+    })
+
+
+@community_bp.route("/api/translate/feedback/<int:feedback_id>/review", methods=["POST"])
+@login_required
+def review_translation_feedback(feedback_id: int):
+    """Approve or reject one suggestion. Approved ones show as alternatives."""
+    if not current_user.is_admin:
+        return _json_error("Admin access required.", 403)
+    row = db.session.get(TranslationFeedback, feedback_id)
+    if not row:
+        return _json_error("That suggestion no longer exists.", 404)
+    status = str((request.get_json(silent=True) or {}).get("status") or "").strip().lower()
+    if status not in {"approved", "rejected", "pending"}:
+        return _json_error("Choose approved, rejected or pending.", 400)
+    row.status = status
+    db.session.commit()
+    if row.user_id != current_user.id and status == "approved":
+        _notify(
+            row.user_id,
+            "translation_review",
+            "Your translation suggestion was accepted",
+            (row.suggested_translation or row.source_text)[:140],
+            "/translate",
+            actor_id=current_user.id,
+        )
+    return jsonify({"success": True, "feedback": row.to_dict()})
+
+
+_dictionary_index: dict[str, dict[str, list[str]]] = {}
+
+
+def _dictionary_forms(table: dict, table_name: str, key: str) -> list[str]:
+    """Every dictionary form for ``key`` (case-insensitive, all entries).
+
+    Dictionary values are lists: one English word can have several Dangme
+    forms (and the reverse), and learners should see all of them.
+    """
+    index = _dictionary_index.get(table_name)
+    if index is None:
+        index = {}
+        for raw_key, raw_value in table.items():
+            values = raw_value if isinstance(raw_value, list) else [raw_value]
+            bucket = index.setdefault(str(raw_key).casefold().strip(), [])
+            for value in values:
+                text = str(value or "").strip()
+                if text and text not in bucket:
+                    bucket.append(text)
+        _dictionary_index[table_name] = index
+    return index.get(key, [])[:8]
 
 
 @community_bp.route("/api/translate/variants", methods=["GET"])
@@ -650,12 +720,15 @@ def translation_variants():
         from routes import translator  # local import avoids a circular import
 
         rules = translator.rules.translations
-        if source_lang == "english" and target_lang == "dangme":
-            add(rules.get("english_to_dangme", {}).get(key, ""), "dictionary")
-        elif source_lang == "dangme" and target_lang == "english":
-            add(rules.get("dangme_to_english", {}).get(key, ""), "dictionary")
-    except Exception:
-        pass
+        table_name = {
+            ("english", "dangme"): "english_to_dangme",
+            ("dangme", "english"): "dangme_to_english",
+        }.get((source_lang, target_lang))
+        if table_name:
+            for value in _dictionary_forms(rules.get(table_name, {}), table_name, key):
+                add(value, "dictionary")
+    except Exception as exc:  # the community list below still answers
+        current_app.logger.warning("Dictionary variants unavailable: %s", exc)
 
     rows = (
         TranslationFeedback.query.filter_by(status="approved")

@@ -522,13 +522,68 @@ async function postChunk(chunk: string, from: string, to: string, model?: string
   }
 }
 
+/**
+ * Recent translations kept on this device (most recent 400 chunks), so a
+ * repeated phrase answers instantly and still works offline. Only successful
+ * results are kept, keyed by model, direction and exact text.
+ */
+const TRANSLATION_CACHE_STORE = "kwenoki.translations.v1";
+const TRANSLATION_CACHE_LIMIT = 400;
+let translationCache: Map<string, TranslateResult> | null = null;
+
+function cacheStore(): Map<string, TranslateResult> {
+  if (translationCache) return translationCache;
+  translationCache = new Map();
+  if (typeof window === "undefined") return translationCache;
+  try {
+    const raw = window.localStorage.getItem(TRANSLATION_CACHE_STORE);
+    const entries: unknown = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(entries)) {
+      for (const entry of entries) {
+        if (!Array.isArray(entry) || typeof entry[0] !== "string") continue;
+        const value = entry[1] as Partial<TranslateResult> | null;
+        // Only a successful, non-empty result counts as a cache hit.
+        if (value?.success === true && typeof value.translated_text === "string" && value.translated_text.trim()) {
+          translationCache.set(entry[0], value as TranslateResult);
+        }
+      }
+    }
+  } catch {
+    // A corrupt or blocked store just means no cache.
+  }
+  return translationCache;
+}
+
+function cacheSave(key: string, value: TranslateResult) {
+  const store = cacheStore();
+  store.delete(key);
+  store.set(key, value);
+  while (store.size > TRANSLATION_CACHE_LIMIT) {
+    const oldest = store.keys().next().value;
+    if (oldest === undefined) break;
+    store.delete(oldest);
+  }
+  try {
+    window.localStorage.setItem(TRANSLATION_CACHE_STORE, JSON.stringify(Array.from(store.entries())));
+  } catch {
+    // Storage full or disabled: the in-memory copy still helps this visit.
+  }
+}
+
+async function cachedChunk(chunk: string, from: string, to: string, model: string) {
+  const key = `${model}|${from}|${to}|${chunk.trim()}`;
+  const hit = cacheStore().get(key);
+  if (hit) return hit;
+  const result =
+    model === "default" ? await postChunk(chunk, from, to) : await postChunk(chunk, from, to, model);
+  if (result.success && !result.model_fallback && (result.translated_text ?? "").trim()) cacheSave(key, result);
+  return result;
+}
+
 export async function translate(text: string, from: string, to: string, model?: string) {
   const selected = model?.trim() || "default";
   const chunks = splitForModel(text);
-  const sendChunk = (chunk: string) =>
-    selected === "default"
-      ? postChunk(chunk, from, to)
-      : postChunk(chunk, from, to, selected);
+  const sendChunk = (chunk: string) => cachedChunk(chunk, from, to, selected);
 
   if (chunks.length <= 1) {
     return sendChunk(chunks[0] ?? text);
@@ -536,7 +591,8 @@ export async function translate(text: string, from: string, to: string, model?: 
 
   const results: TranslateResult[] = [];
   for (const [index, chunk] of chunks.entries()) {
-    if (index) await sleep(CHUNK_PACE_MS);
+    const cached = cacheStore().has(`${selected}|${from}|${to}|${chunk.trim()}`);
+    if (index && !cached) await sleep(CHUNK_PACE_MS);
     const result = await sendChunk(chunk);
     if (!result.success) return result;
     results.push(result);
@@ -597,6 +653,33 @@ export function translationFeedback(body: TranslationFeedbackInput) {
   return postJson<{ success: boolean; error?: string }>(
     "/api/translate/feedback",
     body,
+  );
+}
+
+export type TranslationFeedbackRow = TranslationFeedbackInput & {
+  id: number;
+  username: string;
+  status: "pending" | "approved" | "rejected";
+  created_at?: string | null;
+};
+
+/** Admin only: saved suggestions and flags, newest first, one page at a time. */
+export function translationFeedbackList(status = "", offset = 0, limit = 50) {
+  const params = new URLSearchParams({ offset: String(offset), limit: String(limit) });
+  if (status) params.set("status", status);
+  return getJson<{
+    success: boolean;
+    feedback: TranslationFeedbackRow[];
+    has_more: boolean;
+    counts: Partial<Record<TranslationFeedbackRow["status"], number>>;
+  }>(`/api/translate/feedback?${params.toString()}`);
+}
+
+/** Admin only: approved suggestions appear as alternatives for everyone. */
+export function reviewTranslationFeedback(id: number, status: TranslationFeedbackRow["status"]) {
+  return postJson<{ success: boolean; feedback: TranslationFeedbackRow }>(
+    `/api/translate/feedback/${id}/review`,
+    { status },
   );
 }
 

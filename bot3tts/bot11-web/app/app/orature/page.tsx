@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import SiteNav from "@/components/SiteNav";
+import StoryAudioControls from "@/components/StoryAudioControls";
 import { Badge, Card, EmptyState, LinkButton, Loader, cn } from "@/components/ui";
 import {
   AuthError,
@@ -315,48 +316,34 @@ export default function OraturePage() {
                     </div>
 
                     <div className="space-y-4 p-4 sm:p-6">
-                      {detail.media.audio ? (
-                        <audio
-                          controls
-                          preload="metadata"
-                          className="w-full"
-                          src={mediaUrl(detail.media.audio)}
-                          aria-label={`${detail.title} story audio`}
-                        />
-                      ) : (
-                        <p className="text-sm text-muted">Audio coming soon.</p>
-                      )}
+                      <StoryAudioControls
+                        storyId={detail.id}
+                        src={mediaUrl(detail.media.audio)}
+                        title={detail.title}
+                        storyteller={detail.storyteller}
+                      />
 
-                      <div className="rounded-2xl border border-gold-400/40 bg-gold-100/60 p-5 dark:bg-gold-500/10">
-                        <div className="flex items-start gap-3">
-                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-gold-400/40 bg-surface text-lg">
-                            📝
-                          </span>
-                          <div>
-                            <div className="flex flex-col gap-2">
-                              <p className="text-xs font-bold uppercase tracking-wider text-gold-600 dark:text-gold-300">
-                                {String(detail.transcripts.dangme.status) === "available" ? "Dangme transcript" : String(detail.transcripts.english.status) === "available" ? "English translation" : "Transcript in preparation"}
-                              </p>
-                              {detail.transcripts.dangme.text
-                                ? <p className="font-mono text-xs text-muted break-all">{detail.transcripts.dangme.text}</p>
-                                : null}
-                              {detail.transcripts.english.text
-                                ? <p className="font-mono text-xs text-muted break-all">{detail.transcripts.english.text}</p>
-                                : null}
-                              <Badge tone="gold">{detail.transcripts.dangme.status}
-                                {detail.transcripts.english.status !== "pending"
-                                  ? `/ ${detail.transcripts.english.status}`
-                                  : ""}</Badge>
-                            </div>
-                            <p className="mt-1 text-sm leading-7 text-fg">
-                              We are still working on the transcriptions and transaltions of this, kindly listen to{" "}
-                              <span className="font-semibold">{detail.storyteller}</span> tell it.
-                            </p>
-                            <p className="mt-2 text-xs text-muted">
-                              New lessons are published one story at a time.
-                            </p>
-                          </div>
-                        </div>
+                      <div className="rounded-2xl border border-line bg-elevated/60 p-4">
+                        <p className="text-xs font-bold uppercase tracking-wider text-muted">
+                          Transcript
+                        </p>
+                        {detail.transcripts.dangme.text ? (
+                          <p className="dialect mt-2 whitespace-pre-line text-sm leading-7 text-fg">
+                            {detail.transcripts.dangme.text}
+                          </p>
+                        ) : null}
+                        {detail.transcripts.english.text ? (
+                          <p className="mt-2 whitespace-pre-line text-sm leading-7 text-muted">
+                            {detail.transcripts.english.text}
+                          </p>
+                        ) : null}
+                        {!detail.transcripts.dangme.text && !detail.transcripts.english.text ? (
+                          <p className="mt-1 text-sm leading-7 text-fg">
+                            The written Dangme and English versions are being prepared. For now,
+                            listen to <span className="font-semibold">{detail.storyteller}</span>{" "}
+                            tell the story.
+                          </p>
+                        ) : null}
                       </div>
 
                       {detail.moral ? (

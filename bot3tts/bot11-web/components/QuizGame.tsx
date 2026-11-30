@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import GameShell, { ScoreBar } from "@/components/GameShell";
-import { Button, Card, ErrorCard, Loader, cn } from "@/components/ui";
+import { Button, LinkButton, Card, ErrorCard, Loader, cn } from "@/components/ui";
 import { AuthError, pronounce, recordSession, type GameSessionResult } from "@/lib/api";
 
 type Phase = "loading" | "playing" | "answered" | "finished" | "signedout" | "error";
@@ -269,9 +269,9 @@ export default function QuizGame<T>({
           </div>
           <div className="mt-7 flex flex-wrap justify-center gap-2">
             <Button onClick={restart}>Play again</Button>
-            <Button variant="secondary" onClick={() => (window.location.href = "/app")}>
+            <LinkButton variant="secondary" href="/app">
               All games
-            </Button>
+            </LinkButton>
           </div>
         </Card>
       )}

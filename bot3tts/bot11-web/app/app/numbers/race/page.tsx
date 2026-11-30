@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import GameShell, { ScoreBar } from "@/components/GameShell";
-import { Button, Card, ErrorCard, Loader, cn } from "@/components/ui";
+import { Button, LinkButton, Card, ErrorCard, Loader, cn } from "@/components/ui";
 import {
   AuthError,
   numberMatchingRace,
@@ -355,9 +355,9 @@ export default function NumberRacePage() {
                 Next level
               </Button>
             )}
-            <Button variant="secondary" onClick={() => (window.location.href = "/app/numbers")}>
+            <LinkButton variant="secondary" href="/app/numbers">
               Numbers game
-            </Button>
+            </LinkButton>
           </div>
         </Card>
       )}
