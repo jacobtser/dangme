@@ -1,3 +1,4 @@
+import { keepJson, savedJson } from "@/lib/offlineStudy";
 // Client-side helpers for talking to the (proxied) Flask backend.
 //
 // Every failure funnels through `toError()` so the UI reads *why* something
@@ -306,6 +307,27 @@ async function audioPost(url: string, payload: unknown): Promise<AudioClip> {
   const p = await parse(r);
   if (p.ok) throw new Error(fallback);
   throw toError(p, fallback);
+}
+
+/** Speak a single word and keep the raw audio (Study saves it for offline use). */
+export async function pronounceClip(word: string): Promise<AudioClip> {
+  return audioPost("/api/game/pronounce", { word });
+}
+
+/**
+ * Study lists: fresh from the server when online; the copy saved inside the
+ * app (Cache Storage, never a file on the device) when offline.
+ */
+async function studyJson<T>(url: string): Promise<T> {
+  try {
+    const data = await getJson<T>(url);
+    void keepJson(url, data).catch(() => {});
+    return data;
+  } catch (error) {
+    const saved = await savedJson<T>(url).catch(() => null);
+    if (saved) return saved;
+    throw error;
+  }
 }
 
 /** Speak a single word (recorded corpus). Returns an object URL for `<audio>`. */
@@ -1026,7 +1048,7 @@ export type PictureCategory = {
   image_url: string | null;
 };
 
-export const pictureCategories = () => getJson<{ success: boolean; categories: PictureCategory[] }>("/api/picture-game/categories");
+export const pictureCategories = () => studyJson<{ success: boolean; categories: PictureCategory[] }>("/api/picture-game/categories");
 export const pictureQuestion = async (mode: "p2w" | "w2p" = "p2w", categories = "all"): Promise<PictureQuestion> => {
   const r = await getJson<{ success: boolean; question?: PictureQuestion } & Partial<PictureQuestion>>(
     `/api/picture-game/question?mode=${mode}&categories=${encodeURIComponent(categories)}`
@@ -1295,7 +1317,7 @@ export type CurrencyUnit = {
 };
 
 export const currencyUnits = () =>
-  getJson<{
+  studyJson<{
     units: CurrencyUnit[];
     categories: Record<string, string>;
     cat_colors: Record<string, string>;
@@ -1364,7 +1386,7 @@ export type CurrencyTable = {
   cat_colors: Record<string, string>;
 };
 
-export const currencyTable = () => getJson<CurrencyTable>("/api/currency/table");
+export const currencyTable = () => studyJson<CurrencyTable>("/api/currency/table");
 
 /* ------------------------------------------------- Picture nouns (study) */
 
@@ -1379,7 +1401,7 @@ export type PictureNoun = {
 };
 
 export const pictureNouns = () =>
-  getJson<{ success: boolean; nouns: PictureNoun[] }>("/api/picture-game/nouns");
+  studyJson<{ success: boolean; nouns: PictureNoun[] }>("/api/picture-game/nouns");
 
 /* ------------------------------------------------------ Orature (stories) */
 

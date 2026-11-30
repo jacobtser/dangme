@@ -1583,16 +1583,8 @@
       "english": "smallpox"
     },
     {
-      "dangme": "yélémı",
-      "english": "dropsy"
-    },
-    {
       "dangme": "yílí",
       "english": "pale spots on the skin caused by fungi"
-    },
-    {
-      "dangme": "yŕémı",
-      "english": "dropsy"
     },
     {
       "dangme": "zólùé",
@@ -2867,6 +2859,14 @@
     {
       "dangme": "làngmɛ̀ɛ́",
       "english": "tufted ghost crab"
+    },
+    {
+      "dangme": "yélémı",
+      "english": "dropsy fish"
+    },
+    {
+      "dangme": "yŕémı",
+      "english": "dropsy fish"
     }
   ],
   "FOOD AND DRINK": [

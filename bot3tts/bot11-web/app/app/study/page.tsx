@@ -4,6 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import GameShell, { SignInPrompt, Spinner } from "@/components/GameShell";
 import { Badge, Button, Card, EmptyState, Loader, cn } from "@/components/ui";
 import {
+  keepSound,
+  offlineInfo,
+  removeStudyOffline,
+  saveStudyOffline,
+  savedSound,
+  type OfflineInfo,
+} from "@/lib/offlineStudy";
+import {
   AuthError,
   currencyConvert,
   currencyShow,
@@ -13,10 +21,10 @@ import {
   errorMessage,
   pictureCategories,
   pictureNouns,
-  pronounce,
+  pronounceClip,
   studyNumber,
   studyNumberRange,
-  tts,
+  ttsClip,
   type CurrencyConversion,
   type CurrencyShow,
   type CurrencyTable,
@@ -64,6 +72,129 @@ const TABS: { key: TabKey; label: string; emoji: string }[] = [
 
 /* ================================================================ Audio --- */
 
+const isNumber = (text: string) => /^-?\d+(?:\.\d+)?$/.test(text);
+
+/**
+ * A Study pronunciation: the copy saved inside the app first (so it works
+ * offline and starts instantly), otherwise from the server, then kept.
+ */
+async function studySound(text: string): Promise<Blob> {
+  const kind = isNumber(text) ? "number" : "word";
+  const saved = await savedSound(kind, text).catch(() => null);
+  if (saved) return saved;
+  const clip = kind === "number" ? await ttsClip(text) : await pronounceClip(text);
+  URL.revokeObjectURL(clip.url);
+  void keepSound(kind, text, clip.blob).catch(() => {});
+  return clip.blob;
+}
+
+/** Everything Study pronounces outside the syllable chart. */
+function studySounds(): { kind: string; text: string }[] {
+  const words = [
+    ...VOWEL_GROUPS.flatMap((group) => group.chars.map((ch) => (ch.includes(" / ") ? ch.split(" / ")[0] : ch))),
+    ...CONSONANTS,
+    ...EXAMPLE_VERBS.map((item) => item.dg),
+    ...EXAMPLE_EVERYDAY.map((item) => item.dg),
+    ...EXAMPLE_BODY.map((item) => item.dg),
+  ];
+  const numbers = [...BASE_NUMS.map((n) => String(n.num)), ...TEENS.map((n) => String(n.num))];
+  return [
+    ...Array.from(new Set(words)).map((text) => ({ kind: "word", text })),
+    ...Array.from(new Set(numbers)).map((text) => ({ kind: "number", text })),
+  ];
+}
+
+function OfflineCard() {
+  const [info, setInfo] = useState<OfflineInfo | null>(null);
+  const [withPictures, setWithPictures] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => setInfo(offlineInfo()), []);
+
+  async function pictureUrls() {
+    try {
+      return (await pictureNouns()).nouns.map((noun) => noun.image_url);
+    } catch {
+      return [];
+    }
+  }
+
+  async function save() {
+    setError(null);
+    setProgress({ done: 0, total: 1 });
+    try {
+      const saved = await saveStudyOffline({
+        sounds: studySounds(),
+        fetchSound: (kind, text) => studySound(text),
+        pictureUrls: withPictures ? await pictureUrls() : [],
+        onProgress: (done, total) => setProgress({ done, total }),
+      });
+      setInfo(saved);
+    } catch (err) {
+      setError(errorMessage(err, "Study could not be saved. Check your connection and try again."));
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  async function remove() {
+    await removeStudyOffline(await pictureUrls());
+    setInfo(null);
+  }
+
+  return (
+    <section aria-labelledby="study-offline" className="mb-6 rounded-2xl border border-line bg-surface p-4">
+      <h2 id="study-offline" className="font-bold text-fg">
+        Use Study without a connection
+      </h2>
+      {info ? (
+        <p className="mt-1 text-sm text-muted">
+          Saved in the app on {new Date(info.savedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}:
+          lists, {info.sounds} sounds{info.pictures ? " and the picture library" : ""}. It opens even when you are offline.
+        </p>
+      ) : (
+        <p className="mt-1 text-sm text-muted">
+          Keep the lists and sounds inside the app so Study works offline. Nothing is saved as a file on your phone.
+        </p>
+      )}
+      <label className="mt-3 flex items-start gap-2 text-sm text-fg">
+        <input
+          type="checkbox"
+          className="mt-1"
+          checked={withPictures}
+          onChange={(event) => setWithPictures(event.target.checked)}
+          disabled={Boolean(progress)}
+        />
+        <span>Also keep the picture library (about 150 MB, best on Wi-Fi)</span>
+      </label>
+      {progress ? (
+        <div className="mt-3" role="status">
+          <div className="h-2 overflow-hidden rounded-full bg-elevated">
+            <div className="h-full bg-accent" style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }} />
+          </div>
+          <p className="mt-1 text-sm text-muted">
+            Saving… {progress.done} of {progress.total}
+          </p>
+        </div>
+      ) : (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => void save()}>
+            {info ? "Update the saved copy" : "Save Study for offline"}
+          </Button>
+          {info ? (
+            <Button size="sm" variant="ghost" onClick={() => void remove()}>
+              Remove the saved copy
+            </Button>
+          ) : null}
+        </div>
+      )}
+      {error ? <p className="mt-2 text-sm font-semibold text-danger-500">{error}</p> : null}
+    </section>
+  );
+}
+
+
 type Speaker = {
   play: (text: string) => void;
   playing: string | null;
@@ -82,7 +213,7 @@ function useAudio(): Speaker {
     if (!clean) return;
     setPlaying(clean);
     try {
-      const url = /^-?\d+(?:\.\d+)?$/.test(clean) ? await tts(clean) : await pronounce(clean);
+      const url = URL.createObjectURL(await studySound(clean));
       let audio = audioRef.current;
       if (!audio) {
         audio = new Audio();
@@ -215,17 +346,16 @@ function PhoneticsSection({ play, playing }: Speaker) {
           ))}
         </div>
         <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-muted">
-          These cards show the {vowelSoundCount} unique vowel sounds. The
-          complete chart below shows all 48 spellings from the Layman sheet, including the
-          plain and low-tone forms that are written differently but sound the same.
+          These cards show the {vowelSoundCount} different vowel sounds. The chart below shows
+          all 48 spellings, including plain and low-tone forms that are written differently but
+          sound the same.
         </p>
       </Card>
 
       <Card className="p-5">
         <SectionHeading
-          emoji="🔡"
-          title="Consonants & onset clusters"
-          body="Dangme uses 18 single consonants and 12 multi-letter onsets. Tap any one to hear it."
+          title="Consonants"
+          body="Dangme uses 18 single consonants. Tap any one to hear it."
         />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
           {CONSONANTS.map((c) => (
@@ -238,27 +368,24 @@ function PhoneticsSection({ play, playing }: Speaker) {
             />
           ))}
         </div>
-        <p className="mt-4 mb-2 text-xs font-bold text-accent">
-          Multi-letter onsets
+        <h3 className="mb-1 mt-5 font-bold text-fg">Letter combinations</h3>
+        <p className="mb-2 text-sm text-muted">
+          These letters are written together at the start of a syllable, as in the chart below.
         </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
           {CONSONANT_CLUSTERS.map((c) => (
-            <Tile
-              key={c}
-              label={c}
-              hint={CONSONANT_CLUSTER_DESC[c] ?? ""}
-              active={playing === c}
-              onClick={() => play(c)}
-            />
+            <div key={c} className="rounded-xl border border-line bg-elevated px-3 py-2">
+              <span className="dialect block text-xl font-bold text-fg">{c}</span>
+              <span className="block text-xs text-muted">{CONSONANT_CLUSTER_DESC[c] ?? ""}</span>
+            </div>
           ))}
         </div>
       </Card>
 
       <Card className="p-5">
         <SectionHeading
-          emoji="📊"
-          title="Complete syllable chart — Layman"
-          body={`The full chart from Dangme Phonetics.xlsx: ${PHONETIC_COUNTS.onsets} onsets × ${PHONETIC_COUNTS.vowel_spellings} vowel spellings = ${syllableTotal.toLocaleString()} syllables. Plain and low-tone spellings share one sound.`}
+          title="Syllable chart"
+          body={`${PHONETIC_COUNTS.onsets} beginnings × ${PHONETIC_COUNTS.vowel_spellings} vowel spellings = ${syllableTotal.toLocaleString()} syllables. Tap a syllable to hear it. Plain and low-tone spellings share one sound.`}
         />
 
         <div className="mb-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Vowel family">
@@ -369,13 +496,7 @@ function PhoneticsSection({ play, playing }: Speaker) {
           </table>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-muted">
-          Source: <span className="font-semibold text-fg">{PHONETIC_CHART.source}</span>, sheet{" "}
-          <span className="font-semibold text-fg">{PHONETIC_CHART.sheet}</span>. The{" "}
-          {PHONETIC_COUNTS.vowel_spellings} spellings collapse to{" "}
-          {PHONETIC_COUNTS.unique_sounds.toLocaleString()} unique recorded sounds because a plain
-          vowel and its low-tone (grave) spelling are equivalent.
-        </p>
+
       </Card>
     </div>
   );
@@ -525,14 +646,14 @@ function NumberingSection({ play, playing }: Speaker) {
         {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
         {result && (
           <div className="mt-4 rounded-2xl border border-line bg-elevated p-4">
-            <button
-              type="button"
-              onClick={() => play(String(result.number))}
-              className="dialect text-left text-2xl font-bold text-fg transition-colors hover:text-accent"
-            >
-              {result.dangme || "—"}
-            </button>
+            <p className="dialect text-2xl font-bold text-fg">{result.dangme || "—"}</p>
             <p className="mt-1 text-sm text-muted">{result.english}</p>
+            {result.dangme ? (
+              <Button size="sm" className="mt-3" onClick={() => play(String(result.number))}>
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /></svg>
+                {playing === String(result.number) ? "Playing…" : "Hear it"}
+              </Button>
+            ) : null}
           </div>
         )}
       </Card>
@@ -689,7 +810,7 @@ function ExamplesSection({ play, playing }: Speaker) {
       />
       <ExampleGroup
         emoji="🧍"
-        title="Body & family"
+        title="Body and family"
         body="Words for people and the body."
         items={EXAMPLE_BODY}
         play={play}
@@ -1217,6 +1338,7 @@ export default function StudyPage() {
 
       {phase === "ready" && (
         <>
+          <OfflineCard />
           <div className="mb-6 flex flex-wrap gap-x-1 border-b border-line" role="group" aria-label="Study sections">
             {TABS.map((t) => (
               <button
