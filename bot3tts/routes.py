@@ -373,11 +373,15 @@ def _translate_with_optional_model(text, from_lang, to_lang, requested_model):
     # a masked-text TextTooLong could succeed unmasked and lose name protection.
     callback_error = []
 
+    scored = []
+
     def translate_v2_unprotected(value, _from_lang, _to_lang):
         if callback_error:
             raise callback_error[0]
         try:
-            translated = translation_models.translate_with_model(spec, value)
+            hypotheses = translation_models.translate_with_model_scored(spec, value, 3)
+            scored[:] = hypotheses
+            translated = hypotheses[0]["text"] if hypotheses else ""
         except Exception as exc:
             callback_error.append(exc)
             raise
@@ -396,6 +400,8 @@ def _translate_with_optional_model(text, from_lang, to_lang, requested_model):
         method = guard_method or f"neural:{spec.id}"
         if protected_count:
             method = f"protected+{method}"
+        # Alternatives are only exact when no names were masked out.
+        best = scored[0] if scored else {}
         return (
             {
                 "translated_text": result,
@@ -403,6 +409,11 @@ def _translate_with_optional_model(text, from_lang, to_lang, requested_model):
                 "model": spec.id,
                 "needs_review": True,
                 "model_fallback": None,
+                "confidence": best.get("confidence") if not protected_count else None,
+                "alternatives": [
+                    {"text": h["text"], "confidence": h["confidence"], "source": "model"}
+                    for h in scored[1:]
+                ] if not protected_count else [],
             },
             200,
             None,
@@ -568,6 +579,59 @@ def _remember(key, value):
     items = [v for v in _recent(key) if v != value]
     items.append(value)
     session[f'recent_{key}'] = items[-RECENT_LIMIT:]
+
+
+# Greetings are said, not asked: the corpus stores some with a "?" that a
+# Dangme speaker would not write.
+_GREETING_RE = re.compile(
+    r"^(good (morning|afternoon|evening|day|night)|welcome|well done)[.!]?$", re.IGNORECASE
+)
+_CORPUS_INDEX = {}
+
+
+def _corpus_key(value):
+    return unicodedata.normalize('NFC', (value or '')).casefold().strip().strip('.!?;,').strip()
+
+
+def corpus_forms(text, from_lang, to_lang):
+    """Every corpus form for an exact phrase, best first; [] when not found."""
+    table = {
+        ('english', 'dangme'): ('english_to_dangme', 'dangme_to_english'),
+        ('dangme', 'english'): ('dangme_to_english', 'english_to_dangme'),
+    }.get((from_lang, to_lang))
+    if not table:
+        return []
+    forward_name, reverse_name = table
+    for name in (forward_name, reverse_name):
+        if name not in _CORPUS_INDEX:
+            index = {}
+            for raw_key, raw_value in translator.rules.translations.get(name, {}).items():
+                values = raw_value if isinstance(raw_value, list) else [raw_value]
+                index.setdefault(_corpus_key(raw_key), []).extend(
+                    str(v).strip() for v in values if str(v or '').strip()
+                )
+            _CORPUS_INDEX[name] = index
+    key = _corpus_key(text)
+    forms = list(_CORPUS_INDEX[forward_name].get(key, []))
+    # The reverse table often lists extra forms (other dialects, spellings).
+    for other, meanings in _CORPUS_INDEX[reverse_name].items():
+        if any(_corpus_key(m) == key for m in meanings) and other:
+            original = next(
+                (k for k in translator.rules.translations.get(reverse_name, {}) if _corpus_key(k) == other),
+                other,
+            )
+            forms.append(original.strip())
+    greeting = bool(_GREETING_RE.match((text if from_lang == 'english' else '').strip()))
+    cleaned, seen = [], set()
+    for form in forms:
+        for part in form.split(',') if len(form.split()) <= 3 else [form]:
+            value = part.strip()
+            if greeting:
+                value = value.rstrip('?').rstrip()
+            if value and value.casefold().strip('.!?') not in seen:
+                seen.add(value.casefold().strip('.!?'))
+                cleaned.append(value)
+    return cleaned[:8]
 
 
 def _llm_translate_dangme_to_english(text):
@@ -2904,14 +2968,28 @@ def init_routes(app):
                 from_lang = detect_language(text)
                 logger.debug(f"Auto-detected language: {from_lang}")
 
-            # do_translate() remains the single tested default path.  V2 models
-            # are opt-in, bounded to one short sentence, and never split inside
-            # this request handler.
-            payload, status, error = _translate_with_optional_model(
-                text, from_lang, to_lang, requested_model
-            )
-            if payload is None:
-                return jsonify({'success': False, 'error': error}), status
+            # Phrases the corpus already holds (greetings, everyday words) come
+            # straight from it, with every recorded form, before any model runs.
+            forms = corpus_forms(text, from_lang, to_lang) if len(text) <= 120 else []
+            if forms:
+                payload = {
+                    'translated_text': forms[0],
+                    'method': 'corpus',
+                    'model': 'corpus',
+                    'needs_review': False,
+                    'model_fallback': None,
+                    'confidence': None,
+                    'alternatives': [{'text': f, 'confidence': None, 'source': 'corpus'} for f in forms[1:]],
+                }
+            else:
+                # do_translate() remains the single tested default path.  V2
+                # models are opt-in, bounded to one short sentence, and never
+                # split inside this request handler.
+                payload, status, error = _translate_with_optional_model(
+                    text, from_lang, to_lang, requested_model
+                )
+                if payload is None:
+                    return jsonify({'success': False, 'error': error}), status
 
             result = payload['translated_text']
             method_used = payload['method']
@@ -2930,6 +3008,8 @@ def init_routes(app):
                 'model': payload['model'],
                 'needs_review': payload['needs_review'],
                 'model_fallback': payload['model_fallback'],
+                'confidence': payload.get('confidence'),
+                'alternatives': payload.get('alternatives', []),
             })
 
         except Exception as e:

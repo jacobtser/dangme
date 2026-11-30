@@ -130,7 +130,7 @@ def test_default_request_keeps_existing_translation_pipeline(auth_client, monkey
 
     response = auth_client.post(
         "/api/translate",
-        json={"text": "Good morning", "from_language": "english", "to_language": "dangme"},
+        json={"text": "Please open the blue door", "from_language": "english", "to_language": "dangme"},
     )
     assert response.status_code == 200
     data = response.get_json()
@@ -165,8 +165,8 @@ def test_selected_v2_model_is_used_and_marked_for_review(auth_client, monkeypatc
     )
     monkeypatch.setattr(
         model_registry,
-        "translate_with_model",
-        lambda resolved, value: fake.translate(value),
+        "translate_with_model_scored",
+        lambda resolved, value, n=3: [{"text": fake.translate(value), "confidence": 0.9}],
     )
     guard = PassthroughGuard()
     monkeypatch.setattr(routes, "noun_guard", guard)
@@ -179,7 +179,7 @@ def test_selected_v2_model_is_used_and_marked_for_review(auth_client, monkeypatc
     response = auth_client.post(
         "/api/translate",
         json={
-            "text": "Good morning",
+            "text": "Please open the blue door",
             "from_language": "english",
             "to_language": "dangme",
             "model": "v2-en2dag",
@@ -192,8 +192,8 @@ def test_selected_v2_model_is_used_and_marked_for_review(auth_client, monkeypatc
     assert data["model"] == "v2-en2dag"
     assert data["needs_review"] is True
     assert data["model_fallback"] is None
-    assert fake.calls == ["Good morning"]
-    assert guard.calls == [("Good morning", "english", "dangme")]
+    assert fake.calls == ["Please open the blue door"]
+    assert guard.calls == [("Please open the blue door", "english", "dangme")]
 
 
 def test_v2_translation_uses_noun_guard_with_model_callback(auth_client, monkeypatch):
@@ -203,8 +203,8 @@ def test_v2_translation_uses_noun_guard_with_model_callback(auth_client, monkeyp
     monkeypatch.setattr(model_registry, "resolve_spec", lambda model_id: spec)
     monkeypatch.setattr(
         model_registry,
-        "translate_with_model",
-        lambda resolved, value: fake.translate(value),
+        "translate_with_model_scored",
+        lambda resolved, value, n=3: [{"text": fake.translate(value), "confidence": 0.9}],
     )
     monkeypatch.setattr(routes, "noun_guard", guard)
     monkeypatch.setattr(
@@ -216,7 +216,7 @@ def test_v2_translation_uses_noun_guard_with_model_callback(auth_client, monkeyp
     response = auth_client.post(
         "/api/translate",
         json={
-            "text": "Good morning Kwame Nkrumah",
+            "text": "Please open the blue door Kwame Nkrumah",
             "from_language": "english",
             "to_language": "dangme",
             "model": "v2-en2dag",
@@ -226,8 +226,8 @@ def test_v2_translation_uses_noun_guard_with_model_callback(auth_client, monkeyp
     data = response.get_json()
     assert data["translated_text"] == "V2 translation of Kwame Nkrumah"
     assert data["method"] == "protected+neural:v2-en2dag"
-    assert guard.seen == ["Good morning ZQX0QXZ"]
-    assert fake.calls == ["Good morning ZQX0QXZ"]
+    assert guard.seen == ["Please open the blue door ZQX0QXZ"]
+    assert fake.calls == ["Please open the blue door ZQX0QXZ"]
 
 
 def test_wrong_direction_falls_back_without_review_flag(auth_client, monkeypatch):
@@ -235,7 +235,7 @@ def test_wrong_direction_falls_back_without_review_flag(auth_client, monkeypatch
     monkeypatch.setattr(model_registry, "resolve_spec", lambda model_id: spec)
     monkeypatch.setattr(
         model_registry,
-        "translate_with_model",
+        "translate_with_model_scored",
         pytest.fail,  # wrong-direction requests must never touch a V2 model
     )
     monkeypatch.setattr(
@@ -264,10 +264,10 @@ def test_wrong_direction_falls_back_without_review_flag(auth_client, monkeypatch
 def test_model_error_falls_back_without_breaking_translation(auth_client, monkeypatch):
     spec = _spec()
     monkeypatch.setattr(model_registry, "resolve_spec", lambda model_id: spec)
-    def fail_model(resolved, value):
+    def fail_model(resolved, value, n=3):
         raise RuntimeError("checkpoint unavailable")
 
-    monkeypatch.setattr(model_registry, "translate_with_model", fail_model)
+    monkeypatch.setattr(model_registry, "translate_with_model_scored", fail_model)
     monkeypatch.setattr(routes, "noun_guard", PassthroughGuard())
     monkeypatch.setattr(
         routes,
@@ -278,7 +278,7 @@ def test_model_error_falls_back_without_breaking_translation(auth_client, monkey
     response = auth_client.post(
         "/api/translate",
         json={
-            "text": "Good morning",
+            "text": "Please open the blue door",
             "from_language": "english",
             "to_language": "dangme",
             "model": "v2-en2dag",
@@ -295,10 +295,10 @@ def test_model_error_falls_back_without_breaking_translation(auth_client, monkey
 def test_oversized_v2_request_is_rejected(auth_client, monkeypatch):
     spec = _spec()
     monkeypatch.setattr(model_registry, "resolve_spec", lambda model_id: spec)
-    def too_long(resolved, value):
+    def too_long(resolved, value, n=3):
         raise TextTooLong(model_registry.PUBLIC_COPY["long_text_error"])
 
-    monkeypatch.setattr(model_registry, "translate_with_model", too_long)
+    monkeypatch.setattr(model_registry, "translate_with_model_scored", too_long)
     monkeypatch.setattr(routes, "noun_guard", PassthroughGuard())
 
     response = auth_client.post(
@@ -344,6 +344,7 @@ class RecordingTranslator:
 
         class Result:
             hypotheses = [["V2", "output", "</s>"]]
+            scores = [-0.1]
 
         return [Result()]
 

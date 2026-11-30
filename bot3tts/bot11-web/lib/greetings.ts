@@ -46,8 +46,8 @@ export const MONTHS: Greeting[] = [
 export function timeGreeting(date: Date): Greeting {
   const hour = date.getHours();
   if (hour >= 22 || hour < 12) return { english: "Good morning", dangme: "Í ngã́ã́ mo" };
-  if (hour >= 12 && hour < 17) return { english: "Good afternoon", dangme: "Í haā mo?" };
-  if (hour >= 17 && hour < 21) return { english: "Good evening", dangme: "Í táá mo ámā?" };
+  if (hour >= 12 && hour < 17) return { english: "Good afternoon", dangme: "Í haā mo" };
+  if (hour >= 17 && hour < 21) return { english: "Good evening", dangme: "Í táá mo ámā" };
   return { english: "Good night", dangme: "Ó kɛ hwɔm'" };
 }
 

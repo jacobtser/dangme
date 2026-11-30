@@ -38,5 +38,9 @@ RUN cp data/MODEL_TRAINER.json "MODEL TRAINER.json" \
 
 USER appuser
 
+# glibc gives each thread its own memory arena; with 4 threads that wastes
+# memory on the 512 MB plan. Two arenas keep translation models within limits.
+ENV MALLOC_ARENA_MAX=2
+
 # Render injects $PORT. One worker (512 MB plan); threads keep TTS from blocking requests.
 CMD ["sh", "-c", "gunicorn -w 1 --threads 4 -b 0.0.0.0:${PORT:-10000} --timeout 120 --access-logfile - wsgi:app"]
