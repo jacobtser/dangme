@@ -150,15 +150,7 @@ export default function UploadsPage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Library</p>
-            <h1 className="mt-1 text-3xl font-extrabold text-fg sm:text-4xl">
-              Dangme learning materials
-            </h1>
-            <p className="mt-2 max-w-2xl text-muted">
-              Share worksheets, pictures, documents and audio for learning Dã́ngme. Public
-              uploads are reviewed before they appear here; developer-only uploads stay
-              private to the team.
-            </p>
+            <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Materials</h1>
           </div>
           <div className="flex gap-2">
             <Button variant={tab === "library" ? "primary" : "secondary"} size="sm" onClick={() => setTab("library")}>

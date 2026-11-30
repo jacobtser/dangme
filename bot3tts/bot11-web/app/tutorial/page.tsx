@@ -185,16 +185,9 @@ export default function TutorialPage() {
       <SiteNav active="tutorial" />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-            Start here
-          </p>
-          <h1 className="mt-1 text-3xl font-extrabold text-fg sm:text-4xl">
+          <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">
             How to use Kwēnɔ̄kĩ́
           </h1>
-          <p className="mt-3 text-muted">
-            A plain, step-by-step guide to every part of the app. You do not need to read
-            it all at once: use the list to jump to the module you need.
-          </p>
         </div>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
