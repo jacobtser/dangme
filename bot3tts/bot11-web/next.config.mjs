@@ -44,24 +44,17 @@ const nextConfig = {
         headers: [{ key: "Content-Type", value: "application/manifest+json" }],
       },
       {
-        source: "/keyboard-app/sw.js",
-        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
-      },
-      {
-        source: "/keyboard-app/manifest.webmanifest",
-        headers: [{ key: "Content-Type", value: "application/manifest+json" }],
-      },
-      {
-        source: "/keyboard/:file*",
-        headers: [{ key: "Content-Disposition", value: "attachment" }],
+        // The keyboard installer is the one file the site offers to save.
+        source: "/download/DangmeKeyboard-1.4.1.apk",
+        headers: [
+          { key: "Content-Disposition", value: "attachment" },
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+        ],
       },
     ];
   },
   async rewrites() {
     return [
-      // Static keyboard app: serve its index at the clean install URL.
-      { source: "/keyboard-app", destination: "/keyboard-app/index.html" },
-      { source: "/keyboard-app/", destination: "/keyboard-app/index.html" },
       // JSON API
       { source: "/api/:path*", destination: `${FLASK}/api/:path*` },
       // Flask static assets (images, audio, game JS)

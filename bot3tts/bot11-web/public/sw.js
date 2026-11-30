@@ -124,7 +124,8 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/auth/") ||
     url.pathname.startsWith("/bot11/") ||
-    url.pathname.startsWith("/tts")
+    url.pathname.startsWith("/tts") ||
+    url.pathname.startsWith("/download/")
   ) {
     return;
   }

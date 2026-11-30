@@ -35,7 +35,6 @@ const GROUPS: { title: string; items: { href: string; label: string; key: string
       { href: "/app/speech", label: "Speech", key: "speech" },
       { href: "/app/look-tell", label: "Look & Tell", key: "look-tell" },
       { href: "/app/chat", label: "Dangme Buddy", key: "chat" },
-      { href: "/app/keyboard", label: "Keyboard", key: "keyboard" },
     ],
   },
   {
@@ -53,6 +52,7 @@ const GROUPS: { title: string; items: { href: string; label: string; key: string
       { href: "/app/profile", label: "Profile", key: "profile" },
       { href: "/calendar", label: "Calendar", key: "calendar" },
       { href: "/tutorial", label: "How to use the app", key: "tutorial" },
+      { href: "/download", label: "Download the keyboard", key: "download" },
       // Phone testing over Wi-Fi only makes sense on the laptop copy.
       ...(process.env.NODE_ENV !== "production"
         ? [{ href: "/connect", label: "Open on a phone (local)", key: "connect" }]
@@ -94,8 +94,8 @@ export default function SiteNav({ active }: { active?: string }) {
         ? "study"
         : pathname.startsWith("/app/orature")
           ? "orature"
-          : pathname.startsWith("/app/keyboard")
-          ? "keyboard"
+          : pathname.startsWith("/download")
+          ? "download"
           : pathname.startsWith("/app/look-tell")
             ? "look-tell"
             : pathname.startsWith("/app/chat")
@@ -130,7 +130,7 @@ export default function SiteNav({ active }: { active?: string }) {
         <Link href="/" className="group flex items-center gap-2.5">
           <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-xl border border-line bg-surface">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-256.png" alt="" className="h-full w-full object-contain" />
+            <img src="/logo-96.png" alt="" className="h-full w-full object-contain" />
           </span>
           <span className="dialect whitespace-nowrap text-xl font-semibold text-fg">Kwēnɔ̄kĩ́</span>
         </Link>

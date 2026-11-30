@@ -85,15 +85,16 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-8 text-sm text-subtle sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© Nikola {new Date().getFullYear()}</p>
+        <div className="mx-auto max-w-5xl px-4 py-8 text-sm text-subtle sm:px-6">
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/tutorial" className="hover:text-accent">How to use the app</Link>
             <Link href="/ideas" className="hover:text-accent">Ideas</Link>
+            <Link href="/download" className="hover:text-accent">Download the keyboard</Link>
             <Link href="/about" className="hover:text-accent">About</Link>
             <Link href="/terms" className="hover:text-accent">Terms</Link>
             <Link href="/privacy" className="hover:text-accent">Privacy</Link>
           </nav>
+          <p className="mt-6 border-t border-line pt-4">© {new Date().getFullYear()} Nikola</p>
         </div>
       </footer>
     </div>

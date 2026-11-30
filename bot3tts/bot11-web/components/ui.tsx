@@ -100,7 +100,7 @@ export function Loader({
       <span className="absolute inset-0 animate-ping rounded-full bg-accent/20" aria-hidden />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/logo-256.png"
+        src="/logo-96.png"
         alt=""
         className="relative h-full w-full rounded-full object-contain drop-shadow-sm"
       />

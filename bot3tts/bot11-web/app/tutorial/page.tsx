@@ -110,12 +110,13 @@ const GUIDES: Guide[] = [
   },
   {
     id: "keyboard",
-    title: "Keyboard",
-    href: "/app/keyboard",
-    what: "Type Dangme letters and tone marks without installing anything.",
+    title: "Dangme keyboard",
+    href: "/download",
+    what: "Install the Dangme keyboard on your Android phone to type ɛ, ɔ and tone marks in any app.",
     steps: [
-      "Open Keyboard and type with the on-screen keys.",
-      "Press Copy and paste the text where you need it.",
+      "Open Download the keyboard from the menu and press Download for Android.",
+      "Open the downloaded file and install it, then turn on Dangme Keyboard in your phone's keyboard settings.",
+      "Inside this app you can also use the Dangme letter buttons in Translate, Speech and Dangme Buddy.",
     ],
   },
   {
