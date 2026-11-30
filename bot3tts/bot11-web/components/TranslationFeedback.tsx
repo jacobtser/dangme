@@ -140,7 +140,7 @@ export default function TranslationFeedback({
     <div className={cn("mt-4 border-t border-line pt-4", className)}>
       {variants.length > 0 && (
         <div className="mb-4">
-          <p className="text-[11px] font-bold text-subtle">
+          <p className="text-sm font-bold text-fg">
             Other ways to say it
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
@@ -152,7 +152,7 @@ export default function TranslationFeedback({
                     setSuggestion(variant.text);
                     setOpen(true);
                   }}
-                  className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-fg transition hover:border-accent hover:text-accent"
+                  className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-fg transition-colors hover:border-accent"
                 >
                   <span className={to === "dangme" ? "dialect" : undefined}>{variant.text}</span>
                   {variant.dialect ? (

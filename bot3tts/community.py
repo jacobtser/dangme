@@ -690,6 +690,28 @@ def _dictionary_forms(table: dict, table_name: str, key: str) -> list[str]:
     return index.get(key, [])[:8]
 
 
+_reverse_index: dict[str, dict[str, list[str]]] = {}
+
+
+def _reverse_forms(table: dict, table_name: str, key: str) -> list[str]:
+    """Entries of ``table`` whose meaning is exactly ``key`` (short entries only)."""
+    index = _reverse_index.get(table_name)
+    if index is None:
+        index = {}
+        for raw_key, raw_value in table.items():
+            entry = str(raw_key).strip()
+            if not entry or len(entry.split()) > 4:
+                continue
+            values = raw_value if isinstance(raw_value, list) else [raw_value]
+            for value in values:
+                meaning = str(value or "").casefold().strip(" .!?")
+                bucket = index.setdefault(meaning, [])
+                if entry not in bucket:
+                    bucket.append(entry)
+        _reverse_index[table_name] = index
+    return index.get(key.strip(" .!?"), [])[:8]
+
+
 @community_bp.route("/api/translate/variants", methods=["GET"])
 @login_required
 def translation_variants():
@@ -710,14 +732,17 @@ def translation_variants():
     seen: set[tuple[str, str]] = set()
 
     def add(value: str, source: str, dialect: str | None = None) -> None:
-        value = (value or "").strip()
-        if not value:
-            return
-        fingerprint = (value.casefold(), (dialect or "").casefold())
-        if fingerprint in seen:
-            return
-        seen.add(fingerprint)
-        variants.append({"text": value, "source": source, "dialect": dialect})
+        # "júkuɛ, jókuɛ" lists two forms; "Ba!" and "Ba." are the same word.
+        parts = [value] if source == "community" else str(value or "").split(",")
+        for part in parts:
+            text = (part or "").strip().strip(" .!?;")
+            if not text:
+                continue
+            fingerprint = (text.casefold(), (dialect or "").casefold())
+            if fingerprint in seen:
+                continue
+            seen.add(fingerprint)
+            variants.append({"text": text, "source": source, "dialect": dialect})
 
     try:
         from routes import translator  # local import avoids a circular import
@@ -729,6 +754,13 @@ def translation_variants():
         }.get((source_lang, target_lang))
         if table_name:
             for value in _dictionary_forms(rules.get(table_name, {}), table_name, key):
+                add(value, "dictionary")
+            # The reverse table often holds more forms for the same meaning
+            # (other spellings and dialect words), so list those as well.
+            reverse_name = (
+                "dangme_to_english" if table_name == "english_to_dangme" else "english_to_dangme"
+            )
+            for value in _reverse_forms(rules.get(reverse_name, {}), reverse_name, key):
                 add(value, "dictionary")
     except Exception as exc:  # the community list below still answers
         current_app.logger.warning("Dictionary variants unavailable: %s", exc)

@@ -57,7 +57,13 @@ export default function Pwa() {
 
     if (isIos() && !snoozed()) setShowIos(true);
 
-    if ("serviceWorker" in navigator) {
+    // Development serves code under stable names; a cache-first worker would
+    // keep showing old code, so only production registers it.
+    if ("serviceWorker" in navigator && process.env.NODE_ENV !== "production") {
+      void navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => void r.unregister()));
+    }
+
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
       const register = async () => {
         try {
           const reg = await navigator.serviceWorker.register("/sw.js");
