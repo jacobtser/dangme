@@ -88,7 +88,7 @@ export default function PrivacyPage() {
 
       <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
         <Reveal>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+          <p className="text-xs font-bold text-accent">
             Legal
           </p>
           <h1 className="mt-2 text-3xl font-extrabold text-fg sm:text-4xl">
@@ -117,15 +117,15 @@ export default function PrivacyPage() {
         <div className="mt-12 flex flex-wrap gap-3 border-t border-line pt-8">
           <Link
             href="/terms"
-            className="inline-flex items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-6 py-3 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition-transform hover:-translate-y-0.5"
+            className="inline-flex items-center rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-on-accent transition-transform"
           >
             Read the Terms
           </Link>
           <Link
-            href="/connect"
+            href="/app/messages"
             className="inline-flex items-center rounded-full border border-line bg-surface px-6 py-3 text-sm font-semibold text-fg transition-colors hover:border-line-strong"
           >
-            Contact us
+            Message the team
           </Link>
           <Link
             href="/"

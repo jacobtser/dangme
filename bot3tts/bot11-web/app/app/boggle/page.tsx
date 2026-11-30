@@ -182,7 +182,7 @@ export default function BogglePage() {
                         className={cn(
                           "aspect-square rounded-2xl border text-xl font-extrabold uppercase transition-all sm:text-2xl",
                           active
-                            ? "border-accent bg-accent text-white shadow-[var(--shadow-glow)]"
+                            ? "border-accent bg-accent text-on-accent"
                             : "border-line bg-elevated text-fg hover:border-accent hover:bg-accent-soft",
                         )}
                       >
@@ -207,7 +207,7 @@ export default function BogglePage() {
                   autoCapitalize="off"
                   autoComplete="off"
                   spellCheck={false}
-                  className="h-12 flex-1 rounded-2xl border border-line bg-surface px-4 text-base font-semibold uppercase tracking-wide text-fg placeholder:normal-case placeholder:tracking-normal placeholder:text-muted focus:border-accent focus:outline-none"
+                  className="h-12 flex-1 rounded-2xl border border-line bg-surface px-4 text-base font-semibold text-fg placeholder:normal-case placeholder:tracking-normal placeholder:text-muted focus:border-accent focus:outline-none"
                 />
                 <Button onClick={() => void submit(typed)} disabled={!typed.trim() || checking}>
                   {checking ? "Checking…" : "Submit word"}
@@ -226,7 +226,7 @@ export default function BogglePage() {
             </Card>
 
             <Card className="p-5">
-              <h2 className="text-sm font-bold uppercase tracking-widest text-subtle">Found words</h2>
+              <h2 className="text-sm font-bold text-subtle">Found words</h2>
               {found.length === 0 ? (
                 <p className="mt-3 text-sm text-muted">No words yet. Start tracing!</p>
               ) : (

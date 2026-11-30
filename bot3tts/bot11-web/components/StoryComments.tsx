@@ -51,7 +51,7 @@ function CommentBody({
 }) {
   return (
     <div className="flex gap-3">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700 text-xs font-bold text-white">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-xs font-bold text-on-accent">
         {initials(comment.author.name)}
       </span>
       <div className="min-w-0 flex-1">
@@ -216,7 +216,7 @@ export default function StoryComments({ storyId }: { storyId: string }) {
           </p>
           <Link
             href="/login"
-            className="mt-4 inline-flex rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-5 py-2.5 text-sm font-semibold text-white"
+            className="mt-4 inline-flex rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent"
           >
             Sign in
           </Link>

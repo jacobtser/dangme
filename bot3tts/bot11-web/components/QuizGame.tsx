@@ -20,8 +20,9 @@ export type QuizAdapter<T> = {
   hint?: (q: T) => ReactNode;
   /** Optional Dangme word to make pronounceable. */
   audioWord?: (q: T) => string | null;
-  /** Optional per-option label (defaults to the option text). */
-  optionLabel?: (q: T, option: string) => ReactNode;
+  /** Optional per-option label (defaults to the option text). `answered` is
+   * true once the learner has chosen, so hints can wait until then. */
+  optionLabel?: (q: T, option: string, answered: boolean) => ReactNode;
   /** Optional richer feedback; return null for the default. */
   feedback?: (q: T, correct: boolean) => ReactNode;
   /** Optional server-side check (keeps the authoritative validation). */
@@ -231,7 +232,6 @@ export default function QuizGame<T>({
 
       {phase === "signedout" && (
         <Card className="p-10 text-center">
-          <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-line bg-elevated text-2xl">🔒</span>
           <p className="text-muted">Sign in to play {title}.</p>
           <div className="mt-5 flex justify-center">
             <Button onClick={() => (window.location.href = "/login")}>Sign in</Button>
@@ -245,7 +245,6 @@ export default function QuizGame<T>({
 
       {phase === "finished" && (
         <Card className="p-7 text-center sm:p-10">
-          <p className="text-4xl">{score >= roundSize * points * 0.7 ? "🏆" : "🎉"}</p>
           <h2 className="mt-3 text-2xl font-extrabold text-fg">Round complete</h2>
           <p className="mt-1 text-muted">
             You answered {correctCount} of {roundSize} correctly.
@@ -263,7 +262,7 @@ export default function QuizGame<T>({
             ].map((item) => (
               <div key={item.label} className="rounded-2xl border border-line bg-elevated/60 px-3 py-4">
                 <p className="text-xl font-extrabold text-fg">{item.value}</p>
-                <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-subtle">{item.label}</p>
+                <p className="mt-1 text-[11px] font-bold text-subtle">{item.label}</p>
               </div>
             ))}
           </div>
@@ -343,7 +342,7 @@ export default function QuizGame<T>({
                     )}
                   >
                     <span className="min-w-0 break-words">
-                      {adapterRef.current.optionLabel?.(q, opt) ?? opt}
+                      {adapterRef.current.optionLabel?.(q, opt, phase === "answered") ?? opt}
                     </span>
                     {phase === "answered" && isCorrectOpt && <span className="shrink-0 text-kente-500">✓</span>}
                     {phase === "answered" && isPicked && !correct && <span className="shrink-0 text-danger-500">✕</span>}

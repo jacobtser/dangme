@@ -68,7 +68,7 @@ export default function MathGame() {
         </select>
         <div className="flex rounded-full border border-line bg-surface p-1">
           {(["english", "dangme"] as const).map((d) => (
-            <button key={d} type="button" onClick={() => setDisplay(d)} className={cn("rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition", display === d ? "bg-gradient-to-br from-clay-500 to-clay-700 text-white" : "text-muted hover:text-fg")}>
+            <button key={d} type="button" onClick={() => setDisplay(d)} className={cn("rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition", display === d ? "bg-accent text-on-accent" : "text-muted hover:text-fg")}>
               {d}
             </button>
           ))}

@@ -86,7 +86,7 @@ export default function HangmanGame() {
             ]}
           />
           <Card className="p-5 sm:p-8">
-            <p className="dialect break-words text-center text-2xl tracking-[0.18em] text-accent sm:text-4xl sm:tracking-[0.35em]">{display}</p>
+            <p className="dialect break-words text-center text-2xl text-accent sm:text-4xl sm:">{display}</p>
             {q.hint && (
               <p className="mt-3 text-center text-sm text-subtle">
                 {showHint ? (

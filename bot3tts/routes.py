@@ -110,7 +110,8 @@ _GLOSS_INDEX = None
 
 
 def _gloss_key(value):
-    normalized = unicodedata.normalize('NFD', value or '')
+    # "lɛ." in a sentence is the dictionary word "lɛ".
+    normalized = unicodedata.normalize('NFD', (value or '').strip().strip('.,!?;:'))
     normalized = ''.join(ch for ch in normalized if not unicodedata.combining(ch))
     return re.sub(r'\s+', ' ', normalized).strip().casefold()
 
@@ -126,8 +127,13 @@ def _word_gloss_index():
                 if len(parts) != 1:
                     continue
                 key = _gloss_key(parts[0])
-                if key and key not in index:
-                    index[key] = str(english).strip()
+                if not key or key in index:
+                    continue
+                # Dictionary values are lists of meanings: show the first two.
+                meanings = english if isinstance(english, list) else [english]
+                meanings = [str(m).strip() for m in meanings if str(m).strip()]
+                if meanings:
+                    index[key] = ", ".join(meanings[:2])
         except Exception as exc:  # pragma: no cover - defensive only
             logger.debug(f"Could not build the word gloss index: {exc}")
         _GLOSS_INDEX = index
@@ -507,6 +513,7 @@ api_counter = 0
 # full dictionary still holds long scripture sentences and some poor pairs, so
 # it is only the last resort when the lexicon file is missing.
 GAME_MIN_SCORE = 0.6
+GAME_MIN_SENTENCE_SCORE = 0.75
 GAME_MIN_WORDS = 400
 _game_source_cache = None
 
@@ -520,7 +527,14 @@ def game_word_source(translator):
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'game_lexicon.json')
     try:
         with open(path, encoding='utf-8') as handle:
-            words = (json.load(handle) or {}).get('words', {})
+            lexicon = json.load(handle) or {}
+        words = lexicon.get('words', {})
+        sentences = {
+            dangme: {'english': [row['english']], 'score': row.get('score')}
+            for dangme, row in (lexicon.get('sentences') or {}).items()
+            # Unscored rows come from a --no-model build and are kept.
+            if row.get('english') and (row.get('score') is None or row['score'] >= GAME_MIN_SENTENCE_SCORE)
+        }
     except (OSError, ValueError) as exc:
         logger.warning(f"Game lexicon unavailable, using the full dictionary: {exc}")
         return fallback
@@ -530,11 +544,14 @@ def game_word_source(translator):
     }
     filtered = {dangme: entry['english'] for dangme, entry in words.items() if entry.get('english')}
     if len(checked) >= GAME_MIN_WORDS:
-        _game_source_cache = checked
+        base = checked
     elif len(filtered) >= GAME_MIN_WORDS:
-        _game_source_cache = filtered
+        base = filtered
     else:
         return fallback
+    # Short checked sentences for the sentence, fill-in and preposition games.
+    # Built in full first so no request ever sees a half-filled cache.
+    _game_source_cache = {**base, **{k: v['english'] for k, v in sentences.items()}}
     logger.info(f"Games use {len(_game_source_cache)} lexicon words")
     return _game_source_cache
 
@@ -2321,6 +2338,8 @@ def init_routes(app):
                 ),
                 'v2_models': [spec.id for spec in translation_models.available_specs()],
                 'audio_directory': os.path.exists(audio_dir),
+                # Yes/no only: whether Look & Tell can reach its vision service.
+                'look_tell': bool(OPENROUTER_API_KEY),
             }
         }
         try:

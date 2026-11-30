@@ -11,7 +11,7 @@ import {
   translationReady,
 } from "@/lib/feedback";
 import { Reveal } from "@/components/motion";
-import { Badge, EmptyState, LinkButton, Loader, cn } from "@/components/ui";
+import { EmptyState, LinkButton, Loader, cn } from "@/components/ui";
 import DangmeInput from "@/components/DangmeInput";
 import VoiceMicButton from "@/components/VoiceMicButton";
 import TranslationFeedback from "@/components/TranslationFeedback";
@@ -120,63 +120,37 @@ export default function TranslatePage() {
     }
   }
 
-  const selectCls =
-    "w-full min-w-0 rounded-full border border-line bg-surface px-2 py-2 text-sm font-semibold text-fg outline-none transition focus:border-accent sm:px-4 sm:py-1.5";
 
   return (
     <div className="min-h-dvh">
       <SiteNav active="translate" />
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-14">
-        <Reveal className="text-center">
-          <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Translator</h1>
-          <div className="mt-4 flex justify-center">
-            <div className="inline-flex rounded-full border border-line bg-surface p-1 shadow-[var(--shadow-soft)]">
-              <span
-                aria-current="page"
-                className="rounded-full bg-accent-soft px-4 py-2 text-sm font-semibold text-accent"
-              >
-                ⌨️ Type
-              </span>
-              <Link
-                href="/translate/voice"
-                className="rounded-full px-4 py-2 text-sm font-semibold text-muted transition-colors hover:text-fg"
-              >
-                🎙️ Speak
-              </Link>
-            </div>
-          </div>
-        </Reveal>
+        <h1 className="text-3xl font-bold text-fg">Translate</h1>
+        <nav aria-label="Translate by" className="mt-4 flex gap-1 border-b border-line">
+          <span aria-current="page" className="-mb-px border-b-2 border-accent px-3 py-2 font-bold text-accent">
+            Type
+          </span>
+          <Link href="/translate/voice" className="-mb-px border-b-2 border-transparent px-3 py-2 font-bold text-muted hover:text-fg">
+            Speak
+          </Link>
+        </nav>
 
-        <Reveal delay={0.08} className="mt-6">
-          <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-card)]">
-            {/* language bar */}
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 border-b border-line px-3 py-3 sm:gap-3 sm:px-5">
-              <select
-                aria-label="Translate from"
-                value={from}
-                onChange={(e) => setFrom(e.target.value)}
-                className={selectCls}
-              >
-                <option value="english">English</option>
-                <option value="dangme">Dã́ngme</option>
-              </select>
+        <div className="mt-5">
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+            <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+              <p className="text-lg font-bold text-fg" aria-live="polite">
+                {from === "english" ? "English" : "Dangme"}
+                <span className="mx-2 text-subtle" aria-hidden>to</span>
+                {to === "english" ? "English" : "Dangme"}
+              </p>
               <button
                 type="button"
                 onClick={swap}
-                aria-label="Swap languages"
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-muted transition hover:border-accent hover:text-accent"
+                className="inline-flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm font-bold text-fg transition-colors hover:border-accent hover:text-accent"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 16H3m0 0 3-3m-3 3 3 3M17 8h4m0 0-3-3m3 3-3 3" /></svg>
+                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 16H3m0 0 3-3m-3 3 3 3M17 8h4m0 0-3-3m3 3-3 3" /></svg>
+                Swap
               </button>
-              <select
-                aria-label="Translate to"
-                value={to}
-                onChange={(e) => setTo(e.target.value)}
-                className={selectCls}
-              >
-                <option value="dangme">Dã́ngme</option>
-                <option value="english">English</option>
-              </select>
             </div>
 
             <TranslationModelSelect
@@ -192,7 +166,7 @@ export default function TranslatePage() {
                 role="status"
                 className="border-b border-gold-400/40 bg-gold-100/70 px-4 py-2.5 text-xs text-fg dark:bg-gold-500/10 sm:px-5"
               >
-                Dã́ngme speech input is coming soon.
+                Speaking Dangme into the app is not available yet. Type instead.
               </div>
             )}
 
@@ -239,7 +213,7 @@ export default function TranslatePage() {
                       <path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8" />
                     </svg>
                     Speak Dã́ngme
-                    <span className="rounded-full bg-gold-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold-600 dark:bg-gold-500/15 dark:text-gold-300">
+                    <span className="rounded-full bg-gold-100 px-1.5 py-0.5 text-[10px] font-bold text-gold-600 dark:bg-gold-500/15 dark:text-gold-300">
                       Soon
                     </span>
                   </span>
@@ -266,7 +240,7 @@ export default function TranslatePage() {
                 type="button"
                 onClick={() => void run()}
                 disabled={loading || !text.trim()}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-6 py-3 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition hover:-translate-y-0.5 disabled:opacity-60 sm:w-auto sm:py-2.5"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 font-bold text-on-accent transition-colors hover:bg-accent-strong disabled:opacity-60 sm:w-auto"
               >
                 {loading ? (
                   <Loader
@@ -277,13 +251,10 @@ export default function TranslatePage() {
                 ) : (
                   "Translate"
                 )}
-                {!loading && (
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14m0 0-6-6m6 6-6 6" /></svg>
-                )}
               </button>
             </div>
           </div>
-        </Reveal>
+        </div>
 
         {/* result / auth / error */}
         {needsAuth ? (
@@ -303,11 +274,10 @@ export default function TranslatePage() {
           </Reveal>
         ) : result ? (
           <Reveal className="mt-5">
-            <div className="rounded-3xl border border-line bg-gradient-to-br from-accent-soft/60 to-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
+            <div className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-subtle">
+                <span className="text-sm font-bold text-subtle">
                   {to === "dangme" ? "Dangme" : "English"}
-                  {method ? <Badge tone="accent">{method}</Badge> : null}
                 </span>
                 <div className="flex gap-2">
                   <button

@@ -23,7 +23,7 @@ const GAME_LABELS: Record<string, string> = {
 };
 
 const medal = (rank: number) =>
-  rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank;
+  rank;
 
 export default function LeaderboardPage() {
   const [data, setData] = useState<Leaderboard | null>(null);
@@ -72,7 +72,6 @@ export default function LeaderboardPage() {
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-center gap-4">
-              <IconTile size="lg">🏆</IconTile>
               <div>
                 <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Leaderboard</h1>
                 <p className="mt-1 text-muted">Scores from every game, updated as you play.</p>
@@ -118,7 +117,7 @@ export default function LeaderboardPage() {
                   className={cn(
                     "rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-300",
                     tab === t
-                      ? "bg-gradient-to-br from-clay-500 to-clay-700 text-white shadow-[var(--shadow-glow)]"
+                      ? "bg-accent text-on-accent"
                       : "border border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
                   )}
                 >
@@ -130,7 +129,7 @@ export default function LeaderboardPage() {
             <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-card)]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-line bg-elevated/60 text-xs font-bold uppercase tracking-wider text-subtle">
+                  <thead className="border-b border-line bg-elevated/60 text-xs font-bold text-subtle">
                     <tr>
                       <th className="px-5 py-3.5">#</th>
                       <th className="px-5 py-3.5">Player</th>
@@ -157,7 +156,7 @@ export default function LeaderboardPage() {
                               {r.avatar_url ? (
                                 <Avatar src={r.avatar_url} name={r.username} size="sm" />
                               ) : (
-                                <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700 text-xs font-bold uppercase text-white">
+                                <span className="grid h-8 w-8 place-items-center rounded-xl bg-accent text-xs font-bold uppercase text-on-accent">
                                   {r.username.slice(0, 1)}
                                 </span>
                               )}

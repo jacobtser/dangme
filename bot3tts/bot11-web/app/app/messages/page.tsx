@@ -145,17 +145,10 @@ export default function MessagesPage() {
     <div className="min-h-dvh">
       <SiteNav active="messages" />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Messages</h1>
-          </div>
-          <Link
-            href="/app/orature"
-            className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition hover:border-accent hover:text-accent"
-          >
-            Story discussions
-          </Link>
-        </div>
+        <h1 className="text-3xl font-bold text-fg">Messages</h1>
+        <p className="mt-1 text-muted">
+          Private conversations with other learners and the team. New messages also appear under the bell.
+        </p>
 
         {phase === "loading" && (
           <div className="flex justify-center py-20">
@@ -172,7 +165,7 @@ export default function MessagesPage() {
             action={
               <Link
                 href="/login"
-                className="rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-5 py-2.5 text-sm font-semibold text-white"
+                className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent"
               >
                 Sign in
               </Link>
@@ -225,7 +218,7 @@ export default function MessagesPage() {
                         active === person.username && "bg-accent-soft/60",
                       )}
                     >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700 text-sm font-bold text-white">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-on-accent">
                         {initials(person.name)}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -255,14 +248,10 @@ export default function MessagesPage() {
               </div>
             </Card>
 
-            <Card className="flex min-h-[60vh] flex-col overflow-hidden">
+            <Card className={cn("min-h-[60vh] flex-col overflow-hidden", active ? "flex" : "hidden lg:flex")}>
               {!active ? (
                 <div className="flex flex-1 items-center justify-center p-8">
-                  <EmptyState
-                    icon="💬"
-                    title="Choose someone to talk to"
-                    body="Pick a learner on the left. Your conversation stays private between the two of you."
-                  />
+                  <p className="text-muted">Choose someone on the left to start or continue a conversation.</p>
                 </div>
               ) : (
                 <>
@@ -275,7 +264,7 @@ export default function MessagesPage() {
                     >
                       ←
                     </button>
-                    <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700 text-xs font-bold text-white">
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">
                       {initials(activePerson?.name ?? active)}
                     </span>
                     <div className="min-w-0">
@@ -305,7 +294,7 @@ export default function MessagesPage() {
                             className={cn(
                               "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-6",
                               message.mine
-                                ? "bg-gradient-to-br from-clay-500 to-clay-700 text-white"
+                                ? "bg-accent text-on-accent"
                                 : "border border-line bg-elevated text-fg",
                             )}
                           >
@@ -354,7 +343,7 @@ export default function MessagesPage() {
                         }}
                         rows={2}
                         maxLength={2000}
-                        placeholder="Write a message… (Enter to send, Shift+Enter for a new line)"
+                        placeholder="Write a message"
                         className="max-h-40 min-h-[3rem] flex-1 resize-y rounded-2xl border border-line bg-surface px-4 py-2.5 text-sm text-fg outline-none transition focus:border-accent"
                       />
                       <Button type="submit" disabled={sending || !draft.trim()}>

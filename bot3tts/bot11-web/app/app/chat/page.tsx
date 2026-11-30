@@ -124,7 +124,7 @@ function BotAvatar({ error = false }: { error?: boolean }) {
         "grid h-8 w-8 shrink-0 place-items-center rounded-full",
         error
           ? "bg-danger-500/15 text-danger-500"
-          : "bg-gradient-to-br from-clay-500 to-clay-700",
+          : "bg-accent",
       )}
       aria-hidden
     >
@@ -623,20 +623,10 @@ export default function ChatPage() {
 
       <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
         <Reveal>
-          <Link
-            href="/app"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-fg"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M19 12H5m0 0 6-6m-6 6 6 6" />
-            </svg>
-            All games
-          </Link>
 
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">AI Chatbot</p>
-              <h1 className="mt-1 text-2xl font-extrabold text-fg sm:text-3xl">Dangme Buddy</h1>
+                            <h1 className="text-3xl font-bold text-fg">Dangme Buddy</h1>
               <p className="mt-1 max-w-xl text-sm text-muted">
                 Practise Dangme or chat freely. Translation requests use the
                 Dangme translation system.
@@ -676,10 +666,10 @@ export default function ChatPage() {
           ))}
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-soft)]">
+        <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-surface">
           {/* Header */}
           <div className="flex flex-wrap items-center gap-3 border-b border-line bg-elevated/60 px-4 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent">
               <img src="/bot-avatar.svg" alt="" className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
@@ -759,7 +749,7 @@ export default function ChatPage() {
 
                   {mode === "companion" ? (
                     <div className="mt-5">
-                      <p className="text-xs font-bold uppercase tracking-widest text-subtle">Try asking</p>
+                      <p className="text-xs font-bold text-subtle">Try asking</p>
                       <div className="mt-2 flex flex-wrap justify-center gap-2">
                         {[
                           "How do you say I love you in Dangme?",
@@ -848,7 +838,7 @@ export default function ChatPage() {
                           ) : playingId === message.id ? (
                             <>▶ Playing…</>
                           ) : (
-                            <>🔊 Listen</>
+                            <>Listen</>
                           )}
                         </button>
                       )}
@@ -882,7 +872,7 @@ export default function ChatPage() {
           {/* Language / mode bar */}
           {mode === "general" ? (
             <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-2.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-subtle">Language</span>
+              <span className="text-[10px] font-bold text-subtle">Language</span>
               <select
                 value={inputLang}
                 onChange={(event) => setInputLang(event.target.value as LanguageChoice)}
@@ -1019,11 +1009,6 @@ export default function ChatPage() {
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
           <p>Replies are AI-generated. Check important wording with a speaker or teacher.</p>
-          <p className="flex items-center gap-1.5">
-            <Badge tone={signedIn ? "success" : "neutral"}>
-              {signedIn ? "Puter connected" : "Backend AI active"}
-            </Badge>
-          </p>
         </div>
 
         <audio

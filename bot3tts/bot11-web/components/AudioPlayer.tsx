@@ -193,7 +193,7 @@ export default function AudioPlayerProvider({ children }: { children: ReactNode 
                 type="button"
                 onClick={toggle}
                 aria-label={playing ? "Pause story" : "Play story"}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700 text-white shadow-[var(--shadow-glow)] transition hover:-translate-y-0.5"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent transition"
               >
                 {playing ? (
                   <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden>

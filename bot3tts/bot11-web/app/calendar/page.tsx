@@ -3,19 +3,28 @@ import SiteNav from "@/components/SiteNav";
 import HolidayCalendar from "@/components/HolidayCalendar";
 
 export const metadata: Metadata = {
-  title: "Calendar — Kwēnɔ̄kĩ́",
-  description: "Dangme days, months, and holidays.",
+  title: "Calendar",
+  description: "Dangme days, months, public holidays and observances.",
 };
 
-export default function CalendarPage() {
+export default async function CalendarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ date?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const date = Array.isArray(params.date) ? params.date[0] : params.date;
+
   return (
     <div className="min-h-dvh">
       <SiteNav />
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-        <h1 className="text-2xl font-extrabold tracking-tight text-fg sm:text-3xl">Calendar</h1>
-        <div className="mt-6">
-          <HolidayCalendar />
-        </div>
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+        <h1 className="text-3xl font-bold text-fg">Calendar</h1>
+        <p className="mt-1 text-muted">
+          Day and month names in Dangme, with Ghana&apos;s public holidays and other observances.
+          Tap a marked day to read about it.
+        </p>
+        <HolidayCalendar className="mt-6" initialDate={date} />
       </main>
     </div>
   );

@@ -69,7 +69,7 @@ function Section({
       id={id}
       className="scroll-mt-24 border-t border-line/60 pt-10 first:border-0 first:pt-0"
     >
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{eyebrow}</p>
+      <p className="text-xs font-bold text-accent">{eyebrow}</p>
       <h2 className="mt-2 text-2xl font-extrabold text-fg sm:text-3xl">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
@@ -100,7 +100,7 @@ function Toc({
     <nav aria-label="Lesson contents" className="space-y-6">
       {TOC_GROUPS.map((group) => (
         <div key={group.label}>
-          <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-subtle">
+          <p className="mb-2 px-3 text-[10px] font-bold text-subtle">
             {group.label}
           </p>
           <ul className="space-y-0.5">
@@ -176,29 +176,12 @@ export default function TsitsiKakaDodomPage() {
           href="/app/orature"
           className="inline-flex items-center gap-2 text-sm font-semibold text-muted transition-colors hover:text-accent"
         >
-          <span aria-hidden>←</span> Back to the Orature collection
+          <span aria-hidden>←</span> Orature
         </Link>
 
-        <header className="relative mt-5 overflow-hidden rounded-3xl border border-gold-400/40 bg-gradient-to-br from-gold-100/80 via-surface to-surface p-6 shadow-[var(--shadow-soft)] sm:p-8 dark:from-gold-500/10 dark:via-surface dark:to-surface">
-          <div
-            aria-hidden
-            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-400 via-clay-500 to-kente-500"
-          />
-          <div
-            aria-hidden
-            className="dialect pointer-events-none absolute -right-8 -top-10 select-none text-[12rem] leading-none text-gold-500/10 sm:-right-4"
-          >
-            ɔ
-          </div>
-          <div className="relative">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
-              {lesson.kicker}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Badge tone="neutral">8 parts</Badge>
-              <Badge tone="neutral">Dangme &amp; English</Badge>
-            </div>
-            <h1 className="dialect mt-4 text-4xl font-semibold leading-tight text-fg sm:text-5xl">
+        <header className="mt-5 rounded-2xl border-l-4 border-gold-500 bg-surface p-6 sm:p-8">
+          <div>
+            <h1 className="dialect text-4xl font-semibold leading-tight text-fg sm:text-5xl">
               {lesson.title}
             </h1>
             <p className="mt-2 text-xl font-semibold text-accent sm:text-2xl">
@@ -219,7 +202,7 @@ export default function TsitsiKakaDodomPage() {
             {audioSrc ? (
               <div className="mt-6 max-w-2xl rounded-2xl border border-line bg-surface/80 p-4">
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-muted">
+                  <p className="text-xs font-bold text-muted">
                     Listen to the story
                   </p>
                   <span className="text-xs text-muted">{lesson.storyteller}</span>
@@ -234,7 +217,7 @@ export default function TsitsiKakaDodomPage() {
                         subtitle: `Told by ${lesson.storyteller}`,
                       })
                     }
-                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-4 py-2 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition hover:-translate-y-0.5"
+                    className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-strong"
                   >
                     <span aria-hidden>▶</span>
                     Listen in the player
@@ -288,7 +271,7 @@ export default function TsitsiKakaDodomPage() {
           <div className="mt-10 grid gap-10 xl:grid-cols-[220px_minmax(0,1fr)]">
             <aside className="hidden self-start xl:block">
               <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pr-1">
-                <p className="mb-3 px-3 text-xs font-bold uppercase tracking-[0.18em] text-fg">
+                <p className="mb-3 px-3 text-xs font-bold text-fg">
                   Lesson contents
                 </p>
                 <Toc active={active} />
@@ -353,7 +336,7 @@ export default function TsitsiKakaDodomPage() {
                   <p className="text-sm leading-7 text-muted sm:text-base">
                     {lesson.glance.summary}
                   </p>
-                  <p className="mt-6 text-xs font-bold uppercase tracking-wider text-subtle">
+                  <p className="mt-6 text-xs font-bold text-subtle">
                     The tale moves in six steps
                   </p>
                   <ol className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -509,7 +492,7 @@ export default function TsitsiKakaDodomPage() {
                         <p className="mt-2 flex-1 text-sm leading-7 text-muted">
                           {device.body}
                         </p>
-                        <p className="mt-3 border-t border-line/70 pt-2 text-[11px] font-semibold uppercase tracking-wider text-subtle">
+                        <p className="mt-3 border-t border-line/70 pt-2 text-[11px] font-semibold text-subtle">
                           Find it in <span className="text-accent">{device.where}</span>
                         </p>
                       </div>
@@ -575,7 +558,7 @@ export default function TsitsiKakaDodomPage() {
                   eyebrow="A sentence pattern to practise"
                   title="If you live with…"
                 >
-                  <div className="rounded-3xl border border-gold-400/40 bg-gradient-to-br from-gold-100/70 via-surface to-surface p-5 dark:from-gold-500/10 dark:via-surface dark:to-surface sm:p-6">
+                  <div className="rounded-3xl border border-gold-400/40 bg-surface p-5 dark:from-gold-500/10 dark:via-surface dark:to-surface sm:p-6">
                     <p className="dialect text-xl leading-9 text-fg sm:text-2xl">
                       {lesson.pattern.frame}
                     </p>
@@ -655,7 +638,7 @@ export default function TsitsiKakaDodomPage() {
                     href={`/app/orature/comments?story=${encodeURIComponent(lesson.id)}`}
                     className="mt-3 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition hover:border-accent hover:text-accent"
                   >
-                    Open the comments <span aria-hidden>→</span>
+                    Open the comments
                   </Link>
                 </Section>
 
@@ -690,12 +673,8 @@ export default function TsitsiKakaDodomPage() {
                 </Section>
 
                 <section id="remember" className="scroll-mt-24">
-                  <div className="relative overflow-hidden rounded-3xl border border-gold-400/40 bg-gradient-to-br from-gold-100/80 via-surface to-surface p-6 shadow-[var(--shadow-soft)] dark:from-gold-500/10 dark:via-surface dark:to-surface sm:p-8">
-                    <div
-                      aria-hidden
-                      className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-400 via-clay-500 to-kente-500"
-                    />
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold-600 dark:text-gold-300">
+                  <div className="relative overflow-hidden rounded-3xl border border-gold-400/40 bg-surface p-6 dark:from-gold-500/10 dark:via-surface dark:to-surface sm:p-8">
+                    <p className="text-xs font-bold text-gold-600 dark:text-gold-300">
                       Remember
                     </p>
                     <p className="mt-3 max-w-2xl text-lg leading-8 text-fg">

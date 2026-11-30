@@ -16,19 +16,38 @@ from datetime import datetime, timezone
 from flask import Blueprint, Response, current_app, jsonify, request
 from flask_login import current_user, login_required
 from sqlalchemy import func, or_
+from sqlalchemy.exc import IntegrityError
 from werkzeug.utils import secure_filename
 
 from extensions import db, limiter
 from models import (
     DirectMessage,
+    Idea,
+    IdeaComment,
+    IdeaVote,
     Notification,
     StoryComment,
     StudyMaterial,
+    StudyMaterialFile,
     TranslationFeedback,
     User,
 )
 
 community_bp = Blueprint("community", __name__)
+
+
+@community_bp.before_app_request
+def _hide_legacy_material_files():
+    """Old uploads on disk are only reachable through the access-checked route."""
+    if request.path.startswith("/static/uploads/materials/"):
+        return _json_error("Not found.", 404)
+    return None
+
+
+def _payload() -> dict:
+    """The JSON body as a dict; anything else counts as empty."""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
 
 MATERIAL_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "static", "uploads", "materials"
@@ -39,6 +58,29 @@ MATERIAL_EXTENSIONS = {
     "mp3", "wav", "m4a", "ogg", "opus",
 }
 MAX_MATERIAL_BYTES = 12 * 1024 * 1024
+# The served type comes from the extension, never from the uploader's browser,
+# so a renamed web page can never run inside the site.
+MATERIAL_MIME = {
+    "pdf": "application/pdf",
+    "doc": "application/msword",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "ppt": "application/vnd.ms-powerpoint",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "txt": "text/plain; charset=utf-8",
+    "md": "text/plain; charset=utf-8",
+    "rtf": "application/rtf",
+    "odt": "application/vnd.oasis.opendocument.text",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "png": "image/png",
+    "webp": "image/webp",
+    "gif": "image/gif",
+    "mp3": "audio/mpeg",
+    "wav": "audio/wav",
+    "m4a": "audio/mp4",
+    "ogg": "audio/ogg",
+    "opus": "audio/ogg",
+}
 MAX_MESSAGE_CHARS = 2000
 MAX_COMMENT_CHARS = 2000
 
@@ -456,9 +498,8 @@ def upload_material():
     if size > MAX_MATERIAL_BYTES:
         return _json_error("Files are limited to 12 MB.", 413)
 
-    os.makedirs(MATERIAL_DIR, exist_ok=True)
     stored = f"{uuid.uuid4().hex[:12]}-{original}"
-    upload.save(os.path.join(MATERIAL_DIR, stored))
+    data = upload.read()
 
     material = StudyMaterial(
         user_id=current_user.id,
@@ -467,14 +508,42 @@ def upload_material():
         kind=_material_kind(original, supplied_kind),
         filename=stored,
         original_name=original[:255],
-        mime_type=(upload.mimetype or "")[:120],
+        mime_type=MATERIAL_MIME.get(extension, "application/octet-stream"),
         visibility=visibility,
         status="pending",
     )
     db.session.add(material)
+    db.session.flush()
+    db.session.add(StudyMaterialFile(material_id=material.id, data=data, size=len(data)))
     db.session.commit()
 
     return jsonify({"success": True, "material": material.to_dict(current_user)})
+
+
+@community_bp.route("/api/materials/<int:material_id>/file", methods=["GET"])
+@login_required
+def material_file(material_id: int):
+    """Open a material in the browser, only for people allowed to see it."""
+    material = db.session.get(StudyMaterial, material_id)
+    if not material or not material.to_dict(current_user, include_file=False)["can_open"]:
+        return _json_error("That material is not available to you.", 404)
+    stored = db.session.get(StudyMaterialFile, material_id)
+    if stored is not None:
+        data = stored.data
+    else:  # uploads made before files moved into the database
+        path = os.path.join(MATERIAL_DIR, material.filename)
+        if not os.path.isfile(path):
+            return _json_error("This file is no longer on the server. Ask the uploader to share it again.", 410)
+        with open(path, "rb") as handle:
+            data = handle.read()
+    extension = (material.original_name or material.filename).rsplit(".", 1)[-1].lower()
+    response = Response(data, content_type=MATERIAL_MIME.get(extension, "application/octet-stream"))
+    # Shown inside the site, never offered as a download.
+    response.headers["Content-Disposition"] = "inline"
+    # Access is checked on every request, so the browser must not reuse a copy.
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @community_bp.route("/api/materials/<int:material_id>/review", methods=["POST"])
@@ -524,6 +593,7 @@ def delete_material(material_id: int):
             os.remove(path)
     except OSError:
         pass
+    StudyMaterialFile.query.filter_by(material_id=material.id).delete()
     db.session.delete(material)
     db.session.commit()
     return jsonify({"success": True})
@@ -687,6 +757,32 @@ def _dictionary_forms(table: dict, table_name: str, key: str) -> list[str]:
     return index.get(key, [])[:8]
 
 
+_reverse_index: dict[str, dict[str, list[str]]] = {}
+
+
+def _reverse_forms(table: dict, table_name: str, key: str) -> list[str]:
+    """Entries of ``table`` whose meaning is exactly ``key`` (short entries only)."""
+    index = _reverse_index.get(table_name)
+    if index is None:
+        index = {}
+        for raw_key, raw_value in table.items():
+            entry = str(raw_key).strip()
+            if not entry or len(entry.split()) > 4:
+                continue
+            values = raw_value if isinstance(raw_value, list) else [raw_value]
+            for value in values:
+                full = str(value or "").casefold().strip(" .!?")
+                # "dawn, early morning" is found under each meaning too.
+                for meaning in {full, *(part.strip() for part in full.split(","))}:
+                    if not meaning:
+                        continue
+                    bucket = index.setdefault(meaning, [])
+                    if entry not in bucket:
+                        bucket.append(entry)
+        _reverse_index[table_name] = index
+    return index.get(key.strip(" .!?"), [])[:8]
+
+
 @community_bp.route("/api/translate/variants", methods=["GET"])
 @login_required
 def translation_variants():
@@ -707,14 +803,17 @@ def translation_variants():
     seen: set[tuple[str, str]] = set()
 
     def add(value: str, source: str, dialect: str | None = None) -> None:
-        value = (value or "").strip()
-        if not value:
-            return
-        fingerprint = (value.casefold(), (dialect or "").casefold())
-        if fingerprint in seen:
-            return
-        seen.add(fingerprint)
-        variants.append({"text": value, "source": source, "dialect": dialect})
+        # "júkuɛ, jókuɛ" lists two forms; "Ba!" and "Ba." are the same word.
+        parts = [value] if source == "community" else str(value or "").split(",")
+        for part in parts:
+            text = (part or "").strip().strip(" .!?;")
+            if not text:
+                continue
+            fingerprint = (text.casefold(), (dialect or "").casefold())
+            if fingerprint in seen:
+                continue
+            seen.add(fingerprint)
+            variants.append({"text": text, "source": source, "dialect": dialect})
 
     try:
         from routes import translator  # local import avoids a circular import
@@ -726,6 +825,13 @@ def translation_variants():
         }.get((source_lang, target_lang))
         if table_name:
             for value in _dictionary_forms(rules.get(table_name, {}), table_name, key):
+                add(value, "dictionary")
+            # The reverse table often holds more forms for the same meaning
+            # (other spellings and dialect words), so list those as well.
+            reverse_name = (
+                "dangme_to_english" if table_name == "english_to_dangme" else "english_to_dangme"
+            )
+            for value in _reverse_forms(rules.get(reverse_name, {}), reverse_name, key):
                 add(value, "dictionary")
     except Exception as exc:  # the community list below still answers
         current_app.logger.warning("Dictionary variants unavailable: %s", exc)
@@ -742,3 +848,267 @@ def translation_variants():
             add(row.suggested_translation or "", "community", row.dialect)
 
     return jsonify({"success": True, "variants": variants})
+
+
+# ============================================================
+# Ideas for developing the app
+# ============================================================
+
+IDEA_AREAS = {
+    "translate": "Translate",
+    "study": "Study",
+    "games": "Games",
+    "orature": "Orature",
+    "speech": "Speech",
+    "look-tell": "Look & Tell",
+    "buddy": "Dangme Buddy",
+    "messages": "Messages",
+    "materials": "Shared materials",
+    "calendar": "Calendar",
+    "keyboard": "Keyboard",
+    "app": "The whole app",
+}
+IDEA_KINDS = {
+    "new": "Something new",
+    "improve": "Make it better",
+    "fix": "Something is broken",
+    "content": "Dangme words, stories or audio",
+}
+IDEA_STATUSES = {"open", "planned", "building", "done", "declined"}
+IDEA_STATUS_WORDS = {
+    "planned": "is planned",
+    "building": "is being built",
+    "done": "is done",
+    "declined": "was declined",
+    "open": "is open again",
+}
+
+
+def _idea_dict(idea, votes, mine, comments, author):
+    return {
+        "id": idea.id,
+        "title": idea.title,
+        "problem": idea.problem,
+        "proposal": idea.proposal,
+        "area": idea.area,
+        "area_label": IDEA_AREAS.get(idea.area, idea.area),
+        "kind": idea.kind,
+        "kind_label": IDEA_KINDS.get(idea.kind, idea.kind),
+        "status": idea.status,
+        "team_note": idea.team_note,
+        "votes": votes,
+        "voted": mine,
+        "comments": comments,
+        "author": _public_user(author) if author else None,
+        "mine": idea.user_id == current_user.id,
+        "created_at": idea.created_at.isoformat() if idea.created_at else None,
+    }
+
+
+def _idea_rows(ideas):
+    ids = [i.id for i in ideas]
+    if not ids:
+        return []
+    votes = dict(
+        db.session.query(IdeaVote.idea_id, func.count(IdeaVote.id))
+        .filter(IdeaVote.idea_id.in_(ids))
+        .group_by(IdeaVote.idea_id)
+        .all()
+    )
+    mine = {
+        row[0]
+        for row in db.session.query(IdeaVote.idea_id)
+        .filter(IdeaVote.idea_id.in_(ids), IdeaVote.user_id == current_user.id)
+        .all()
+    }
+    comments = dict(
+        db.session.query(IdeaComment.idea_id, func.count(IdeaComment.id))
+        .filter(IdeaComment.idea_id.in_(ids))
+        .group_by(IdeaComment.idea_id)
+        .all()
+    )
+    users = {u.id: u for u in User.query.filter(User.id.in_({i.user_id for i in ideas})).all()}
+    return [
+        _idea_dict(i, votes.get(i.id, 0), i.id in mine, comments.get(i.id, 0), users.get(i.user_id))
+        for i in ideas
+    ]
+
+
+@community_bp.route("/api/ideas", methods=["GET"])
+@login_required
+def list_ideas():
+    query = Idea.query
+    status = (request.args.get("status") or "").strip().lower()
+    if status == "active":
+        query = query.filter(Idea.status.in_(["open", "planned", "building"]))
+    elif status in IDEA_STATUSES:
+        query = query.filter_by(status=status)
+    area = (request.args.get("area") or "").strip().lower()
+    if area in IDEA_AREAS:
+        query = query.filter_by(area=area)
+    if (request.args.get("sort") or "top") == "top":
+        vote_count = func.count(IdeaVote.id)
+        query = (
+            query.outerjoin(IdeaVote, IdeaVote.idea_id == Idea.id)
+            .group_by(Idea.id)
+            .order_by(vote_count.desc(), Idea.created_at.desc())
+        )
+    else:
+        query = query.order_by(Idea.created_at.desc())
+    rows = _idea_rows(query.limit(300).all())
+    return jsonify({
+        "success": True,
+        "ideas": rows,
+        "areas": IDEA_AREAS,
+        "kinds": IDEA_KINDS,
+        "is_admin": bool(current_user.is_admin),
+    })
+
+
+@community_bp.route("/api/ideas", methods=["POST"])
+@login_required
+@limiter.limit("10/hour")
+def create_idea():
+    payload = _payload()
+    title = str(payload.get("title") or "").strip()
+    problem = str(payload.get("problem") or "").strip()
+    proposal = str(payload.get("proposal") or "").strip()
+    area = str(payload.get("area") or "").strip().lower()
+    kind = str(payload.get("kind") or "").strip().lower()
+    if len(title) < 6:
+        return _json_error("Give the idea a short title (at least 6 characters).", 400)
+    if len(problem) < 10 or len(proposal) < 10:
+        return _json_error("Say what happens now and what should happen instead.", 400)
+    if area not in IDEA_AREAS or kind not in IDEA_KINDS:
+        return _json_error("Choose which part of the app this is about, and the kind of idea.", 400)
+    if len(title) > 140 or len(problem) > 3000 or len(proposal) > 3000:
+        return _json_error("That idea is too long. Keep each part under 3,000 characters.", 413)
+    idea = Idea(
+        user_id=current_user.id, title=title, problem=problem,
+        proposal=proposal, area=area, kind=kind,
+    )
+    db.session.add(idea)
+    db.session.flush()
+    db.session.add(IdeaVote(idea_id=idea.id, user_id=current_user.id))
+    db.session.commit()
+    return jsonify({"success": True, "idea": _idea_rows([idea])[0]}), 201
+
+
+@community_bp.route("/api/ideas/<int:idea_id>", methods=["GET"])
+@login_required
+def idea_detail(idea_id):
+    idea = db.session.get(Idea, idea_id)
+    if not idea:
+        return _json_error("That idea no longer exists.", 404)
+    comments = (
+        IdeaComment.query.filter_by(idea_id=idea_id)
+        .order_by(IdeaComment.created_at.asc())
+        .all()
+    )
+    author_ids = {c.user_id for c in comments} or {0}
+    users = {u.id: u for u in User.query.filter(User.id.in_(author_ids)).all()}
+    return jsonify({
+        "success": True,
+        "idea": _idea_rows([idea])[0],
+        "comments": [
+            {
+                "id": c.id,
+                "body": c.body,
+                "author": _public_user(users[c.user_id]) if c.user_id in users else None,
+                "mine": c.user_id == current_user.id,
+                "created_at": c.created_at.isoformat() if c.created_at else None,
+            }
+            for c in comments
+        ],
+        "is_admin": bool(current_user.is_admin),
+    })
+
+
+@community_bp.route("/api/ideas/<int:idea_id>/vote", methods=["POST"])
+@login_required
+@limiter.limit("120/hour")
+def vote_idea(idea_id):
+    idea = db.session.get(Idea, idea_id)
+    if not idea:
+        return _json_error("That idea no longer exists.", 404)
+    existing = IdeaVote.query.filter_by(idea_id=idea_id, user_id=current_user.id).first()
+    if existing:
+        db.session.delete(existing)
+    else:
+        db.session.add(IdeaVote(idea_id=idea_id, user_id=current_user.id))
+    try:
+        db.session.commit()
+    except IntegrityError:
+        # Another tab voted at the same moment; the vote exists, which is the
+        # state this request wanted.
+        db.session.rollback()
+    return jsonify({"success": True, "idea": _idea_rows([idea])[0]})
+
+
+@community_bp.route("/api/ideas/<int:idea_id>/comments", methods=["POST"])
+@login_required
+@limiter.limit("30/hour")
+def comment_idea(idea_id):
+    idea = db.session.get(Idea, idea_id)
+    if not idea:
+        return _json_error("That idea no longer exists.", 404)
+    body = str(_payload().get("body") or "").strip()
+    if not body:
+        return _json_error("Write a comment first.", 400)
+    if len(body) > MAX_COMMENT_CHARS:
+        return _json_error("That comment is too long.", 413)
+    db.session.add(IdeaComment(idea_id=idea_id, user_id=current_user.id, body=body))
+    db.session.commit()
+    if idea.user_id != current_user.id:
+        _notify(
+            idea.user_id,
+            "idea_comment",
+            f"New comment on your idea: {idea.title[:80]}",
+            body[:140],
+            f"/ideas/{idea.id}",
+            actor_id=current_user.id,
+        )
+    return jsonify({"success": True}), 201
+
+
+@community_bp.route("/api/ideas/<int:idea_id>/status", methods=["POST"])
+@login_required
+def set_idea_status(idea_id):
+    if not current_user.is_admin:
+        return _json_error("Admin access required.", 403)
+    idea = db.session.get(Idea, idea_id)
+    if not idea:
+        return _json_error("That idea no longer exists.", 404)
+    payload = _payload()
+    status = str(payload.get("status") or "").strip().lower()
+    if status not in IDEA_STATUSES:
+        return _json_error("Choose open, planned, building, done or declined.", 400)
+    idea.status = status
+    idea.team_note = str(payload.get("note") or "").strip()[:2000] or None
+    idea.updated_at = _now()
+    db.session.commit()
+    if idea.user_id != current_user.id:
+        _notify(
+            idea.user_id,
+            "idea_status",
+            f"Your idea {IDEA_STATUS_WORDS[status]}: {idea.title[:80]}",
+            idea.team_note or "",
+            f"/ideas/{idea.id}",
+            actor_id=current_user.id,
+        )
+    return jsonify({"success": True, "idea": _idea_rows([idea])[0]})
+
+
+@community_bp.route("/api/ideas/<int:idea_id>", methods=["DELETE"])
+@login_required
+def delete_idea(idea_id):
+    idea = db.session.get(Idea, idea_id)
+    if not idea:
+        return _json_error("That idea no longer exists.", 404)
+    if not (current_user.is_admin or (idea.user_id == current_user.id and idea.status == "open")):
+        return _json_error("You can remove your own idea while it is still open.", 403)
+    IdeaVote.query.filter_by(idea_id=idea_id).delete()
+    IdeaComment.query.filter_by(idea_id=idea_id).delete()
+    db.session.delete(idea)
+    db.session.commit()
+    return jsonify({"success": True})

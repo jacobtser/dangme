@@ -217,11 +217,11 @@ export default function LoginPage() {
       </Link>
 
       {/* brand panel */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-clay-600 via-clay-700 to-clay-900 p-6 text-white shadow-inset sm:p-10 md:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-clay-700 p-6 text-white sm:p-10 md:flex">
         <div className="relative flex flex-col gap-8">
           <Link
             href="/"
-            className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-white/90 backdrop-blur-sm transition hover:bg-white/15"
+            className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-sm transition hover:bg-white/15"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-kente-400" />
             Bot3TTS
@@ -380,7 +380,7 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <label
                   htmlFor="login-username"
-                  className="text-xs font-semibold uppercase tracking-wide text-muted"
+                  className="text-xs font-semibold text-muted"
                 >
                   Username
                 </label>
@@ -399,12 +399,12 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <label
                   htmlFor="login-password"
-                  className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-muted"
+                  className="flex items-center justify-between text-xs font-semibold text-muted"
                 >
                   <span>Password</span>
                   <Link
                     href="/forgot-password"
-                    className="text-[10px] font-semibold uppercase tracking-wide text-accent transition hover:text-accent/80 sm:text-xs"
+                    className="text-[10px] font-semibold text-accent transition hover:text-accent/80 sm:text-xs"
                   >
                     Forgot password?
                   </Link>
@@ -422,7 +422,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-clay-500 to-clay-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-clay-600/20 transition hover:from-clay-600 hover:to-clay-700 focus:outline-none focus:ring-2 focus:ring-clay-500/30 disabled:cursor-not-allowed disabled:opacity-70"
+                className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-on-accent transition hover:from-clay-600 hover:to-clay-700 focus:outline-none focus:ring-2 focus:ring-clay-500/30 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <span className="relative z-10">
                   {busy ? (
@@ -482,7 +482,7 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <label
                   htmlFor="reg-names"
-                  className="text-xs font-semibold uppercase tracking-wide text-muted"
+                  className="text-xs font-semibold text-muted"
                 >
                   Full name
                 </label>
@@ -498,7 +498,7 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <label
                   htmlFor="reg-username"
-                  className="text-xs font-semibold uppercase tracking-wide text-muted"
+                  className="text-xs font-semibold text-muted"
                 >
                   Username
                 </label>
@@ -515,7 +515,7 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <label
                   htmlFor="reg-email"
-                  className="text-xs font-semibold uppercase tracking-wide text-muted"
+                  className="text-xs font-semibold text-muted"
                 >
                   Email
                 </label>
@@ -533,7 +533,7 @@ export default function LoginPage() {
                 <div className="space-y-2">
                   <label
                     htmlFor="reg-password"
-                    className="text-xs font-semibold uppercase tracking-wide text-muted"
+                    className="text-xs font-semibold text-muted"
                   >
                     Password
                   </label>
@@ -551,7 +551,7 @@ export default function LoginPage() {
                 <div className="space-y-2">
                   <label
                     htmlFor="reg-confirm"
-                    className="text-xs font-semibold uppercase tracking-wide text-muted"
+                    className="text-xs font-semibold text-muted"
                   >
                     Confirm
                   </label>
@@ -601,7 +601,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={busy || !agreed}
-                className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-kente-500 to-kente-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-kente-600/20 transition hover:from-kente-600 hover:to-kente-700 focus:outline-none focus:ring-2 focus:ring-kente-500/30 disabled:cursor-not-allowed disabled:opacity-70"
+                className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-kente-500 px-4 py-3 text-sm font-semibold text-white transition hover:from-kente-600 hover:to-kente-700 focus:outline-none focus:ring-2 focus:ring-kente-500/30 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <span className="relative z-10">
                   {busy ? (

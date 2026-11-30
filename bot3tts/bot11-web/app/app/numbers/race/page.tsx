@@ -319,7 +319,6 @@ export default function NumberRacePage() {
 
       {phase === "finished" && board && (
         <Card className="p-7 text-center sm:p-10">
-          <p className="text-4xl">{matched.length === board.pairs.length ? "🏆" : "⏱️"}</p>
           <h2 className="mt-3 text-2xl font-extrabold text-fg">
             {matched.length === board.pairs.length ? "Board cleared!" : "Time!"}
           </h2>
@@ -334,7 +333,7 @@ export default function NumberRacePage() {
             ].map((item) => (
               <div key={item.label} className="rounded-2xl border border-line bg-elevated/60 px-3 py-4">
                 <p className="text-xl font-extrabold text-fg">{item.value}</p>
-                <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-subtle">{item.label}</p>
+                <p className="mt-1 text-[11px] font-bold text-subtle">{item.label}</p>
               </div>
             ))}
           </div>
@@ -412,7 +411,7 @@ export default function NumberRacePage() {
               ) : null}
             </svg>
             <Card className="p-3 lg:p-4">
-              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-subtle">Dangme</h2>
+              <h2 className="text-xs font-bold text-subtle">Dangme</h2>
               <div className="mt-3 grid gap-2">
                 {board.dangme_column.map((item) => {
                   const isMatched = matched.includes(item.pair_id);
@@ -458,7 +457,7 @@ export default function NumberRacePage() {
             </Card>
 
             <Card className="p-4 sm:p-5">
-              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-subtle">Numeral</h2>
+              <h2 className="text-xs font-bold text-subtle">Numeral</h2>
               <div className="mt-3 grid gap-2">
                 {board.numeral_column.map((item) => {
                   const isMatched = matched.includes(item.pair_id);

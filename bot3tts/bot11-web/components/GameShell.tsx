@@ -1,35 +1,36 @@
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
-import { Card, IconTile, LinkButton, Loader } from "@/components/ui";
+import { Card, LinkButton, Loader } from "@/components/ui";
 
+/** `emoji` is accepted for old callers but no longer drawn. */
 export default function GameShell({
   title,
   subtitle,
-  emoji,
+  back = { href: "/app", label: "Games" },
   children,
 }: {
   title: string;
   subtitle?: string;
   emoji?: string;
+  back?: { href: string; label: string } | null;
   children: React.ReactNode;
 }) {
   return (
     <div className="min-h-dvh">
       <SiteNav />
       <main className="mx-auto max-w-3xl px-4 py-7 sm:px-6 sm:py-10">
-        <div className="mb-6 flex items-start gap-4">
-          {emoji && <IconTile size="lg">{emoji}</IconTile>}
-          <div className="min-w-0">
+        <div className="mb-6">
+          {back ? (
             <Link
-              href="/app"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-muted transition-colors hover:text-accent"
+              href={back.href}
+              className="inline-flex items-center gap-1 text-sm font-bold text-accent hover:underline"
             >
-              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5m0 0 6-6m-6 6 6 6" /></svg>
-              All activities
+              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 18l-6-6 6-6" /></svg>
+              {back.label}
             </Link>
-            <h1 className="mt-1 text-3xl font-extrabold text-fg">{title}</h1>
-            {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
-          </div>
+          ) : null}
+          <h1 className="mt-1 text-3xl font-bold text-fg">{title}</h1>
+          {subtitle && <p className="mt-1 max-w-2xl text-muted">{subtitle}</p>}
         </div>
         {children}
       </main>
@@ -39,11 +40,8 @@ export default function GameShell({
 
 export function SignInPrompt({ message = "Sign in to play." }: { message?: string }) {
   return (
-    <Card className="p-10 text-center">
-      <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-line bg-elevated text-2xl">
-        🔒
-      </span>
-      <p className="text-muted">{message}</p>
+    <Card className="p-8 text-center">
+      <p className="text-fg">{message}</p>
       <div className="mt-5 flex justify-center">
         <LinkButton href="/login">Sign in</LinkButton>
       </div>
@@ -53,7 +51,7 @@ export function SignInPrompt({ message = "Sign in to play." }: { message?: strin
 
 export function ScoreBar({ items }: { items: { label: string; value: React.ReactNode }[] }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-line bg-surface px-5 py-3 text-sm shadow-[var(--shadow-soft)]">
+    <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-line bg-surface px-5 py-3 text-sm">
       {items.map((it, i) => (
         <span key={i} className="text-muted">
           {it.label} <span className="ml-1 font-bold text-fg">{it.value}</span>

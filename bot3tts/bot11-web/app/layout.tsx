@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   ),
   title: {
     default: "Kwēnɔ̄kĩ́ — Play while you learn",
-    template: "%s · ",
+    template: "%s · Kwēnɔ̄kĩ́",
   },
   description: "Learn Dangme: translation, speech and practice games.",
   keywords: ["Dangme", "Dangbe", "Ghana", "language learning", "translation"],
@@ -43,8 +43,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f9f4eb" },
-    { media: "(prefers-color-scheme: dark)", color: "#13100b" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f7f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1715" },
   ],
 };
 
@@ -66,7 +66,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&display=swap"
           rel="stylesheet"
         />
         {/* crypto.randomUUID shim for non-secure (HTTP) contexts — the Puter.js

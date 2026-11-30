@@ -14,7 +14,7 @@ import {
   DEFAULT_ENGLISH_VOICE,
   type AudioClip,
 } from "@/lib/api";
-import { downloadReady, notify, speechReady } from "@/lib/feedback";
+import { notify, speechReady } from "@/lib/feedback";
 import { Reveal } from "@/components/motion";
 import { Badge, Button, Card, ErrorCard, IconTile, Loader, cn } from "@/components/ui";
 import WordSuggestions from "../../components/word-suggestions";
@@ -102,16 +102,6 @@ function fmtSpeed(speed: number): string {
   return `${speed.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}×`;
 }
 
-function slugify(text: string): string {
-  const slug = text
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40);
-  return slug || "dangme-speech";
-}
 
 /* ================================================================= page === */
 
@@ -290,17 +280,6 @@ export default function SpeechPage() {
     setPosition(value);
   }
 
-  function download() {
-    if (!current) return;
-    const a = document.createElement("a");
-    a.href = current.clip.url;
-    a.download = `${slugify(current.text)}-${current.voice}.wav`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    notify(downloadReady());
-  }
-
   function insertChar(ch: string) {
     const el = textareaRef.current;
     if (!el) {
@@ -327,9 +306,8 @@ export default function SpeechPage() {
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
         <Reveal>
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-            <IconTile size="lg">🔊</IconTile>
             <div>
-              <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Text to Speech</h1>
+              <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Speech</h1>
             </div>
           </div>
         </Reveal>
@@ -362,7 +340,7 @@ export default function SpeechPage() {
                           onClick={() => setLang(l)}
                           className={cn(
                             "rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
-                            lang === l ? "bg-surface text-accent shadow-[var(--shadow-soft)]" : "text-muted hover:text-fg",
+                            lang === l ? "bg-surface text-accent" : "text-muted hover:text-fg",
                           )}
                         >
                           {l === "dangme" ? "Dã́ngme" : "English"}
@@ -403,7 +381,7 @@ export default function SpeechPage() {
 
                   {lang === "dangme" && (
                     <div className="border-t border-line px-5 py-3">
-                      <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-subtle">
+                      <p className="mb-2 text-[11px] font-bold text-subtle">
                         Dangme characters
                       </p>
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -414,7 +392,7 @@ export default function SpeechPage() {
                               key={ch}
                               type="button"
                               onClick={() => insertChar(shown)}
-                              className="dialect h-9 min-w-9 rounded-lg border border-line bg-elevated px-2 text-base font-semibold text-fg transition-all hover:-translate-y-0.5 hover:border-accent hover:text-accent"
+                              className="dialect h-9 min-w-9 rounded-lg border border-line bg-elevated px-2 text-base font-semibold text-fg transition-all hover:border-accent hover:text-accent"
                             >
                               {shown}
                             </button>
@@ -509,7 +487,7 @@ export default function SpeechPage() {
                   {current ? (
                     <>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-bold uppercase tracking-[0.15em] text-subtle">
+                        <span className="text-xs font-bold text-subtle">
                           Now playing
                         </span>
                         <div className="flex flex-wrap items-center gap-2">
@@ -517,7 +495,7 @@ export default function SpeechPage() {
                             <span className="h-1.5 w-1.5 rounded-full bg-kente-500" /> Ready
                           </Badge>
                           <Badge tone="accent">
-                            {VOICE_BY_KEY[current.voice]?.emoji} {VOICE_BY_KEY[current.voice]?.label ?? current.voice}
+                            {VOICE_BY_KEY[current.voice]?.label ?? current.voice}
                           </Badge>
                           <Badge>{fmtSpeed(current.speed)}</Badge>
                         </div>
@@ -529,7 +507,7 @@ export default function SpeechPage() {
                           <span
                             key={i}
                             className={cn(
-                              "w-full flex-1 rounded-full bg-gradient-to-t from-clay-600 to-gold-400",
+                              "w-full flex-1 rounded-full bg-accent",
                               playing ? "eq-bar" : "opacity-30",
                             )}
                             style={{
@@ -558,7 +536,7 @@ export default function SpeechPage() {
                             type="button"
                             onClick={togglePlay}
                             aria-label={playing ? "Pause" : "Play"}
-                            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700 text-white shadow-[var(--shadow-glow)] transition-transform hover:-translate-y-0.5"
+                            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-on-accent transition-transform"
                           >
                             {playing ? (
                               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
@@ -575,12 +553,6 @@ export default function SpeechPage() {
                             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
                           </button>
 
-                          <Button variant="secondary" size="sm" onClick={download} className="ml-auto shrink-0">
-                            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-                            </svg>
-                            WAV
-                          </Button>
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -603,7 +575,6 @@ export default function SpeechPage() {
                     </>
                   ) : (
                     <div className="flex flex-col items-center py-10 text-center">
-                      <span className="mb-3 text-4xl" aria-hidden>🎧</span>
                       <p className="text-sm text-muted">
                         Nothing yet — type something and press{" "}
                         <span className="font-semibold text-fg">Generate speech</span>.
@@ -619,7 +590,7 @@ export default function SpeechPage() {
                 <Reveal>
                   <Card className="p-5">
                     <div className="mb-3 flex items-center justify-between">
-                      <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-subtle">
+                      <h2 className="text-sm font-bold text-subtle">
                         Recent phrases
                       </h2>
                       <button
@@ -654,9 +625,6 @@ export default function SpeechPage() {
                                   : "border-transparent hover:border-line hover:bg-elevated",
                               )}
                             >
-                              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-surface text-sm">
-                                {v?.emoji ?? "🔊"}
-                              </span>
                               <span className={cn("min-w-0 flex-1 truncate text-fg", h.lang === "dangme" && "dialect")}>
                                 {h.text}
                               </span>
@@ -680,15 +648,14 @@ export default function SpeechPage() {
               {/* Voice */}
               <Reveal>
                 <Card className="p-5">
-                  <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.15em] text-subtle">
-                    <span aria-hidden>🎤</span> Voice
+                  <h2 className="flex items-center gap-2 text-sm font-bold text-subtle"> Voice
                   </h2>
                   <div className="mt-3 space-y-4">
                     {lang === "dangme" ? (
                       <>{
                         VOICE_GROUPS.map((group) => (
                           <div key={group.id}>
-                            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-accent">
+                            <p className="mb-1.5 text-[11px] font-bold text-accent">
                               {group.title}
                             </p>
                             <div className="grid grid-cols-1 gap-1.5">
@@ -703,11 +670,10 @@ export default function SpeechPage() {
                                       className={cn(
                                         "flex w-full items-center gap-3 rounded-2xl border px-3 py-2 pr-11 text-left transition-all",
                                         selected
-                                          ? "border-accent bg-accent-soft/50 shadow-[var(--shadow-soft)]"
+                                          ? "border-accent bg-accent-soft/50"
                                           : "border-line bg-surface hover:border-line-strong",
                                       )}
                                     >
-                                      <span className="text-xl" aria-hidden>{v.emoji}</span>
                                       <span className="min-w-0">
                                         <span className={cn("block truncate text-sm font-semibold", selected ? "text-accent" : "text-fg")}>
                                           {v.label}
@@ -750,11 +716,10 @@ export default function SpeechPage() {
                                 className={cn(
                                   "flex w-full items-center gap-3 rounded-2xl border px-3 py-2 pr-11 text-left transition-all",
                                   selected
-                                    ? "border-accent bg-accent-soft/50 shadow-[var(--shadow-soft)]"
+                                    ? "border-accent bg-accent-soft/50"
                                     : "border-line bg-surface hover:border-line-strong",
                                 )}
                               >
-                                <span className="text-xl" aria-hidden>🌍</span>
                                 <span className="min-w-0">
                                   <span className={cn("block truncate text-sm font-semibold", selected ? "text-accent" : "text-fg")}>
                                     {v.label}
@@ -787,8 +752,8 @@ export default function SpeechPage() {
               <Reveal>
                 <Card className="p-5">
                   <div className="flex items-center justify-between">
-                    <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.15em] text-subtle">
-                      <span aria-hidden>⏱️</span> Speed
+                    <h2 className="flex items-center gap-2 text-sm font-bold text-subtle">
+                      Speed
                     </h2>
                     <span className="text-sm font-bold tabular-nums text-accent">{fmtSpeed(speed)}</span>
                   </div>
@@ -830,22 +795,18 @@ export default function SpeechPage() {
               {/* Tips */}
               <Reveal>
                 <Card className="p-5">
-                  <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-subtle">Tips</h2>
+                  <h2 className="text-sm font-bold text-subtle">Tips</h2>
                   <ul className="mt-3 space-y-2 text-sm text-muted">
                     <li className="flex gap-2">
-                      <span aria-hidden>🔢</span>
                       <span>Digits are read in Dangme — try <span className="font-semibold text-fg">2026</span>.</span>
                     </li>
                     <li className="flex gap-2">
-                      <span aria-hidden>✍️</span>
                       <span>Tone marks matter. Use the <span className="font-semibold text-fg">Dangme characters</span> row to type them.</span>
                     </li>
                     <li className="flex gap-2">
-                      <span aria-hidden>⚡</span>
                       <span>Repeat phrases are cached, so replays are instant.</span>
                     </li>
                     <li className="flex gap-2">
-                      <span aria-hidden>🌍</span>
                       <span>English mode uses African voices first (Nigerian, South African, Kenyan), then British voices.</span>
                     </li>
                   </ul>

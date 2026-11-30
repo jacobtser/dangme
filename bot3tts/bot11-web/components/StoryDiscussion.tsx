@@ -48,7 +48,7 @@ export default function StoryDiscussion({ storyId }: { storyId: string }) {
   return (
     <>
       <header className="mt-5 border-b border-line pb-5">
-        <p className="text-xs font-bold uppercase tracking-wider text-muted">Comments</p>
+        <p className="text-xs font-bold text-muted">Comments</p>
         <h1 className="dialect mt-1 break-words text-2xl font-extrabold text-fg sm:text-3xl">
           {story?.title ?? "Story discussion"}
         </h1>

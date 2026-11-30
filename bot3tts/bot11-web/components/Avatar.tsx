@@ -38,7 +38,7 @@ export default function Avatar({
   return (
     <span
       className={cn(
-        "relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-clay-500 to-clay-700 font-bold uppercase text-white",
+        "relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-accent font-bold uppercase text-white",
         SIZES[size],
         ring && "ring-2 ring-surface ring-offset-2 ring-offset-line",
         className,

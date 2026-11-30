@@ -10,15 +10,15 @@ type ToastItem = ToastPayload & { id: number };
 const TONES: Record<ToastTone, { card: string; icon: string }> = {
   success: {
     card: "border-kente-500/35 bg-kente-500/10",
-    icon: "bg-kente-500/15 text-kente-600 dark:text-kente-400",
+    icon: "bg-kente-500",
   },
   info: {
     card: "border-info-500/30 bg-info-500/10",
-    icon: "bg-info-500/15 text-info-500",
+    icon: "bg-info-500",
   },
   error: {
     card: "border-danger-500/35 bg-danger-500/10",
-    icon: "bg-danger-500/15 text-danger-500",
+    icon: "bg-danger-500",
   },
 };
 
@@ -83,15 +83,8 @@ export default function ToastHost() {
               )}
               role={item.tone === "error" ? "alert" : "status"}
             >
-              <span
-                className={cn(
-                  "grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg",
-                  tone.icon,
-                )}
-                aria-hidden
-              >
-                {item.icon ?? (item.tone === "error" ? "⚠️" : "✨")}
-              </span>
+              {/* A coloured bar says success or problem; emoji icons were decoration. */}
+              <span className={cn("mt-1 h-8 w-1 shrink-0 rounded-full", tone.icon)} aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-fg">{item.title}</p>
                 {item.dangme && (

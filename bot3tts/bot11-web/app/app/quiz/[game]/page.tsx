@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import QuizGame, { type QuizAdapter } from "@/components/QuizGame";
 import LevelPicker from "@/components/LevelPicker";
-import { Button, Card } from "@/components/ui";
+import { Button, Card, cn } from "@/components/ui";
 import { levelDifficulty, useGameLevel } from "@/lib/levels";
 import {
   antonymQuestion,
@@ -48,7 +48,7 @@ import {
 
 /* ---------------------------------------------------------------- shared UI */
 
-const EYEBROW = "text-xs font-bold uppercase tracking-[0.2em] text-subtle";
+const EYEBROW = "text-xs font-bold text-subtle";
 
 function Prompt({
   eyebrow,
@@ -150,7 +150,7 @@ type Def = {
   answer: (q: unknown) => string;
   hint?: (q: unknown) => ReactNode;
   audioWord?: (q: unknown) => string | null;
-  optionLabel?: (q: unknown, option: string) => ReactNode;
+  optionLabel?: (q: unknown, option: string, answered: boolean) => ReactNode;
   feedback?: (q: unknown, correct: boolean) => ReactNode;
   check?: (q: unknown, picked: string) => Promise<{ is_correct: boolean; feedback?: string } | void>;
   onAnswer?: (q: unknown, correct: boolean) => void;
@@ -228,23 +228,24 @@ const GAMES: Record<string, Def> = {
       const reverse = q.question.toLowerCase().includes("in english");
       return (
         <Prompt
-          eyebrow={q.category === "mixed" ? "Time & seasons" : q.category.replace(/_/g, " ")}
+          eyebrow={q.category === "mixed" ? "Time and seasons" : q.category.replace(/_/g, " ")}
           main={q.question}
           dialect={reverse}
         />
       );
     },
     options: (raw) => CAST<TimeQuestion>(raw).options,
-    optionLabel: (raw, option) => {
+    optionLabel: (raw, option, answered) => {
       const q = CAST<TimeQuestion>(raw);
-      const gloss = q.option_translations?.[option];
+      // Meanings appear after answering, so every option is still taught
+      // without giving the answer away.
+      const gloss = answered ? q.option_translations?.[option] : undefined;
+      const reverse = q.question.toLowerCase().includes("in english");
       return (
         <span>
-          {option}
+          <span className={reverse ? undefined : "dialect"}>{option}</span>
           {gloss ? (
-            <span className="mt-0.5 block text-xs font-medium normal-case tracking-normal text-muted">
-              {gloss}
-            </span>
+            <span className={cn("mt-0.5 block text-sm font-normal text-muted", reverse && "dialect")}>{gloss}</span>
           ) : null}
         </span>
       );
@@ -572,7 +573,6 @@ export default function QuizRoute() {
     return (
       <div className="mx-auto max-w-xl px-4 py-20">
         <Card className="p-10 text-center">
-          <p className="text-4xl">🧭</p>
           <h1 className="mt-3 text-2xl font-extrabold text-fg">Game not found</h1>
           <p className="mt-1 text-muted">That game is not part of this collection.</p>
           <div className="mt-6 flex justify-center">

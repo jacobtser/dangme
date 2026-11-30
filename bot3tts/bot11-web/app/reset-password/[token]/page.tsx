@@ -90,7 +90,6 @@ export default function ResetPasswordPage() {
 
         <div className="mt-8 space-y-6">
           <div className="space-y-3 text-center">
-            <IconTile className="mx-auto">{done ? "✅" : "🛡️"}</IconTile>
             <div className="space-y-1">
               <h1 className="text-2xl font-black tracking-tight text-fg sm:text-3xl">
                 {done ? "Password updated" : "Choose a new password"}
@@ -118,7 +117,7 @@ export default function ResetPasswordPage() {
               <div className="space-y-2">
                 <label
                   htmlFor="new-password"
-                  className="text-xs font-semibold uppercase tracking-wide text-muted"
+                  className="text-xs font-semibold text-muted"
                 >
                   New password
                 </label>
@@ -136,7 +135,7 @@ export default function ResetPasswordPage() {
               <div className="space-y-2">
                 <label
                   htmlFor="confirm-new-password"
-                  className="text-xs font-semibold uppercase tracking-wide text-muted"
+                  className="text-xs font-semibold text-muted"
                 >
                   Confirm new password
                 </label>
@@ -154,7 +153,7 @@ export default function ResetPasswordPage() {
               <button
                 type="submit"
                 disabled={busy || !token}
-                className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-clay-500 to-clay-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-clay-600/20 transition hover:from-clay-600 hover:to-clay-700 focus:outline-none focus:ring-2 focus:ring-clay-500/30 disabled:cursor-not-allowed disabled:opacity-70"
+                className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-on-accent transition hover:from-clay-600 hover:to-clay-700 focus:outline-none focus:ring-2 focus:ring-clay-500/30 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <span className="relative z-10">
                   {busy ? (
@@ -175,7 +174,7 @@ export default function ResetPasswordPage() {
           {done ? (
             <Link
               href="/login?reset=1"
-              className="inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-kente-500 to-kente-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-kente-600/20 transition hover:from-kente-600 hover:to-kente-700"
+              className="inline-flex w-full items-center justify-center rounded-2xl bg-kente-500 px-4 py-3 text-sm font-semibold text-white transition hover:from-kente-600 hover:to-kente-700"
             >
               Sign in
             </Link>

@@ -1,6 +1,26 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+
+const INSTALL_SNOOZE = "pwa-install-snoozed-until";
+const SNOOZE_DAYS = 30;
+
+function snoozed(): boolean {
+  try {
+    return Number(window.localStorage.getItem(INSTALL_SNOOZE) || 0) > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+function snooze() {
+  try {
+    window.localStorage.setItem(INSTALL_SNOOZE, String(Date.now() + SNOOZE_DAYS * 86_400_000));
+  } catch {
+    // Private mode: the banner simply returns next visit.
+  }
+}
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -19,6 +39,7 @@ function isStandalone() {
 }
 
 export default function Pwa() {
+  const pathname = usePathname();
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIos, setShowIos] = useState(false);
   const [updateReady, setUpdateReady] = useState<ServiceWorkerRegistration | null>(null);
@@ -34,12 +55,15 @@ export default function Pwa() {
     };
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
 
-    if (isIos()) {
-      const seen = window.localStorage.getItem("pwa-ios-hint-dismissed");
-      if (!seen) setShowIos(true);
+    if (isIos() && !snoozed()) setShowIos(true);
+
+    // Development serves code under stable names; a cache-first worker would
+    // keep showing old code, so only production registers it.
+    if ("serviceWorker" in navigator && process.env.NODE_ENV !== "production") {
+      void navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => void r.unregister()));
     }
 
-    if ("serviceWorker" in navigator) {
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
       const register = async () => {
         try {
           const reg = await navigator.serviceWorker.register("/sw.js");
@@ -76,6 +100,9 @@ export default function Pwa() {
   }, []);
 
   if (dismissed) return null;
+  // The install suggestion only appears on the home page, so it never covers
+  // a lesson, a game or a form. Update notices can appear anywhere.
+  const onHome = pathname === "/";
 
   const install = async () => {
     if (!installEvent) return;
@@ -90,37 +117,37 @@ export default function Pwa() {
 
   if (updateReady) {
     return (
-      <div className="fixed bottom-4 inset-x-4 z-[300] mx-auto max-w-md rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
+      <div className="fixed bottom-4 inset-x-4 z-[300] mx-auto max-w-md rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-float)]">
         <p className="text-sm font-semibold text-fg">Update available</p>
         <p className="mt-1 text-sm text-muted">A new version is ready. Reload to get the latest updates.</p>
         <div className="mt-3 flex gap-2">
-          <button onClick={applyUpdate} className="rounded-full bg-clay-600 px-4 py-2 text-sm font-semibold text-white">Reload</button>
-          <button onClick={() => setDismissed(true)} className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg">Later</button>
+          <button onClick={applyUpdate} className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-on-accent">Reload</button>
+          <button onClick={() => setDismissed(true)} className="rounded-xl border border-line px-4 py-2 text-sm font-bold text-fg">Later</button>
         </div>
       </div>
     );
   }
 
-  if (installEvent) {
+  if (installEvent && onHome && !snoozed()) {
     return (
-      <div className="fixed bottom-4 inset-x-4 z-[300] mx-auto max-w-md rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
-        <p className="text-sm font-semibold text-fg">Install Kwēnɔ̄kĩ́</p>
-        <p className="mt-1 text-sm text-muted">Install Kwēnɔ̄kĩ́ for quick access from your home screen.</p>
+      <div className="fixed bottom-4 inset-x-4 z-[300] mx-auto max-w-md rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-float)]">
+        <p className="text-sm font-bold text-fg">Add Kwēnɔ̄kĩ́ to your home screen</p>
+        <p className="mt-1 text-sm text-muted">It opens full screen and keeps the lessons you have used for offline use.</p>
         <div className="mt-3 flex gap-2">
-          <button onClick={install} className="rounded-full bg-clay-600 px-4 py-2 text-sm font-semibold text-white">Install</button>
-          <button onClick={() => setDismissed(true)} className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg">Not now</button>
+          <button onClick={install} className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-on-accent">Install</button>
+          <button onClick={() => { snooze(); setDismissed(true); }} className="rounded-xl border border-line px-4 py-2 text-sm font-bold text-fg">Not now</button>
         </div>
       </div>
     );
   }
 
-  if (showIos) {
+  if (showIos && onHome) {
     return (
-      <div className="fixed bottom-4 inset-x-4 z-[300] mx-auto max-w-md rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-card)]">
-        <p className="text-sm font-semibold text-fg">Install on iPhone/iPad</p>
+      <div className="fixed bottom-4 inset-x-4 z-[300] mx-auto max-w-md rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-float)]">
+        <p className="text-sm font-bold text-fg">Add Kwēnɔ̄kĩ́ to your home screen</p>
         <p className="mt-1 text-sm text-muted">Tap Share, then <strong>Add to Home Screen</strong> to install Kwēnɔ̄kĩ́.</p>
         <div className="mt-3 flex gap-2">
-          <button onClick={() => { window.localStorage.setItem("pwa-ios-hint-dismissed", "1"); setShowIos(false); }} className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-fg">Got it</button>
+          <button onClick={() => { snooze(); setShowIos(false); }} className="rounded-xl border border-line px-4 py-2 text-sm font-bold text-fg">Got it</button>
         </div>
       </div>
     );

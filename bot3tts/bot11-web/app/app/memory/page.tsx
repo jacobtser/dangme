@@ -91,7 +91,7 @@ export default function MemoryGame() {
                       ? c.type === "dangme"
                         ? "border-clay-300 bg-accent-soft"
                         : "border-kente-500/30 bg-kente-500/5"
-                      : "border-line bg-gradient-to-br from-clay-500 to-clay-700 text-white hover:-translate-y-0.5",
+                      : "border-line bg-accent text-on-accent",
                   )}
                 >
                   {faceUp ? (

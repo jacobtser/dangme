@@ -69,7 +69,7 @@ export default function CurrencyGame() {
         </select>
         <div className="flex rounded-full border border-line bg-surface p-1">
           {(["numerals", "words"] as const).map((f) => (
-            <button key={f} type="button" onClick={() => setFormat(f)} className={cn("rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition", format === f ? "bg-gradient-to-br from-clay-500 to-clay-700 text-white" : "text-muted hover:text-fg")}>
+            <button key={f} type="button" onClick={() => setFormat(f)} className={cn("rounded-full px-4 py-1.5 text-sm font-semibold capitalize transition", format === f ? "bg-accent text-on-accent" : "text-muted hover:text-fg")}>
               {f}
             </button>
           ))}

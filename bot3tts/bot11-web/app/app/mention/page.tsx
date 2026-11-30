@@ -250,7 +250,6 @@ export default function MentionPage() {
 
       {phase === "finished" && (
         <Card className="p-7 text-center sm:p-10">
-          <p className="text-4xl">🎙️</p>
           <h2 className="mt-3 text-2xl font-extrabold text-fg">Practice complete</h2>
           <p className="mt-1 text-muted">
             You matched {correctCount} of {TOTAL_ROUNDS} words for {score} points.
@@ -266,7 +265,7 @@ export default function MentionPage() {
 
       {(phase === "ready" || phase === "recording" || phase === "analyzing" || phase === "result") && word && (
         <Card className="p-5 text-center sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-subtle">Say this word</p>
+          <p className="text-xs font-bold text-subtle">Say this word</p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
             <p className="dialect break-words text-4xl font-semibold text-accent sm:text-5xl">{word}</p>
             <button
@@ -302,7 +301,7 @@ export default function MentionPage() {
                 type="button"
                 onClick={() => void startRecording()}
                 disabled={phase === "analyzing"}
-                className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-accent text-white shadow-[var(--shadow-glow)] transition hover:brightness-110 disabled:opacity-50"
+                className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-accent text-on-accent transition hover:brightness-110 disabled:opacity-50"
                 aria-label="Start recording"
               >
                 <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

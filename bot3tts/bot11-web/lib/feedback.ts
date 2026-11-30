@@ -80,7 +80,7 @@ export function speechReady(voiceLabel: string): ToastPayload {
     tone: "success",
     icon: "🎙️",
     title: "Speech generated successfully!",
-    body: `${voiceLabel} is ready — replay it or download the WAV.`,
+    body: `${voiceLabel} is ready. Press play to hear it again.`,
     dangme: praise.dangme,
     duration: 5600,
   };
