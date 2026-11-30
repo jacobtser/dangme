@@ -117,13 +117,8 @@ export default function OraturePage() {
     <div className="min-h-dvh">
       <SiteNav active="orature" />
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">
-              <span className="dialect text-accent">Kenney Nyanya</span>
-            </h1>
-          </div>
-        </div>
+        <h1 className="text-3xl font-bold text-fg">Orature</h1>
+        <p className="mt-1 text-muted">Dangme stories told by Kenney Nyanya.</p>
 
         {phase === "loading" && (
           <div className="flex justify-center py-24">
@@ -149,27 +144,22 @@ export default function OraturePage() {
         {phase === "ready" && (
           <>
             {/* Featured lesson — the one complete bilingual lesson in the collection. */}
-            <section className="relative mt-8 overflow-hidden rounded-3xl border border-gold-400/40 bg-surface p-6 sm:p-8 dark:from-gold-500/10 dark:via-surface dark:to-surface">
-              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+            <section className="mt-6 rounded-2xl border-l-4 border-gold-500 bg-surface p-5 sm:p-6">
+              <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone="gold">Featured lesson</Badge>
-                    <Badge tone="neutral">8 parts</Badge>
-                    <Badge tone="neutral">Bilingual</Badge>
-                  </div>
-                  <h2 className="dialect mt-3 text-3xl font-semibold text-fg sm:text-4xl">
+                  <p className="text-sm font-bold text-gold-600 dark:text-gold-300">
+                    Full lesson in Dangme and English
+                  </p>
+                  <h2 className="dialect mt-1 text-3xl font-semibold text-fg sm:text-4xl">
                     {tsitsiKakaDodomLesson.title}
                   </h2>
                   <p className="mt-1 text-lg font-semibold text-accent">
                     {tsitsiKakaDodomLesson.englishTitle}
                   </p>
-                  <p className="mt-2 text-xs font-semibold text-muted">
-                    Told by {tsitsiKakaDodomLesson.storyteller}
-                  </p>
+
                 </div>
                 <LinkButton
                   href={TSITSI_LESSON_PATH}
-                  variant="gold"
                   size="lg"
                   className="justify-self-start lg:justify-self-end"
                 >
@@ -187,7 +177,7 @@ export default function OraturePage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search stories…"
                 aria-label="Search stories"
-                className="w-full max-w-xs rounded-full border border-line bg-surface px-4 py-2.5 text-fg outline-none transition-colors focus:border-accent"
+                className="w-full max-w-sm rounded-xl border border-line bg-surface px-4 py-2.5 text-fg outline-none transition-colors focus:border-accent"
               />
             </div>
 
@@ -198,15 +188,15 @@ export default function OraturePage() {
               {/* Story list — a swipeable rail on phones, a sidebar on desktop. */}
               <aside
                 aria-label="Story collection"
-                className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] lg:mx-0 lg:block lg:space-y-3 lg:overflow-visible lg:px-0 lg:pb-0"
+                className="space-y-2"
               >
                 {stories === null && !error && (
-                  <Card className="min-w-[15rem] p-6 lg:min-w-0">
+                  <Card className="p-6">
                     <Loader label="Loading the collection…" inline={false} />
                   </Card>
                 )}
                 {stories && filtered.length === 0 && (
-                  <div className="min-w-[15rem] lg:min-w-0">
+                  <div>
                     <EmptyState icon="🔍" title="Nothing matches" body="Try another word." />
                   </div>
                 )}
@@ -219,14 +209,11 @@ export default function OraturePage() {
                       type="button"
                       onClick={() => openStory(s.id)}
                       className={cn(
-                        "w-full min-w-[15rem] shrink-0 snap-start rounded-2xl border border-line bg-surface p-4 text-left transition-all hover:border-line-strong lg:min-w-0 lg:shrink",
+                        "w-full rounded-xl border border-line bg-surface p-3 text-left transition-colors hover:border-line-strong",
                         isOpen && "border-accent bg-elevated ring-2 ring-accent/25",
                       )}
                     >
                       <div className="flex items-start gap-3">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-elevated text-lg">
-                          🎧
-                        </span>
                         <div className="min-w-0 flex-1">
                           <p
                             className={cn(
@@ -262,11 +249,8 @@ export default function OraturePage() {
               {/* Reader */}
               <section ref={readerRef} className="min-w-0 scroll-mt-24">
                 {!selected && (
-                  <Card className="p-6 text-center sm:p-10">
-                    <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-line bg-elevated text-3xl">
-                      📖
-                    </span>
-                    <p className="font-bold text-fg">Choose a story</p>
+                  <Card className="hidden p-6 text-center sm:p-10 lg:block">
+                    <p className="text-muted">Choose a story from the list to listen and read.</p>
                   </Card>
                 )}
 

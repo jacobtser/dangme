@@ -129,7 +129,7 @@ export default function NotificationBell() {
             onClick={() => setOpen(false)}
             className="fixed inset-0 z-40 cursor-default bg-transparent"
           />
-          <div className="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-3xl border border-line bg-surface">
+          <div className="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-float)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[22rem]">
             <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
               <p className="text-sm font-bold text-fg">Notifications</p>
               {unread > 0 ? (

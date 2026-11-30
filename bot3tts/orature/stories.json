@@ -261,14 +261,15 @@
       }
     },
     {
-      "id": "ke-ofo-ne-mole",
-      "slug": "ke-ofo-ne-mole",
+      "id": "ke-ofo-ne-mole-remastered",
+      "slug": "ke-ofo-ne-mole-remastered",
       "title": "Ké o fɔ́ nɛ̃́ mō hlɛ̄",
       "title_dangme": "Ké o fɔ́ nɛ̃́ mō hlɛ̄",
       "storyteller": "Kenney Nyanya",
       "tags": [
         "folktale",
-        "moral"
+        "moral",
+        "remastered recording"
       ],
       "moral": "",
       "media": {
@@ -287,14 +288,15 @@
       }
     },
     {
-      "id": "ke-lo-ke-sowe-be",
-      "slug": "ke-lo-ke-sowe-be",
+      "id": "ke-lo-ke-sowe-be-legendary",
+      "slug": "ke-lo-ke-sowe-be-legendary",
       "title": "Kɛ lo kɛ sowe be",
       "title_dangme": "Kɛ lo kɛ sowe be",
       "storyteller": "Kene Nyã́nyã́-Kenney Nyanya",
       "tags": [
         "folktale",
-        "moral"
+        "moral",
+        "second recording"
       ],
       "moral": "",
       "media": {
