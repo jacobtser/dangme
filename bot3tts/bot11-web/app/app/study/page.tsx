@@ -107,7 +107,6 @@ function useAudio(): Speaker {
 /* ============================================================== Pieces --- */
 
 function SectionHeading({
-  emoji,
   title,
   body,
 }: {
@@ -117,10 +116,7 @@ function SectionHeading({
 }) {
   return (
     <div className="mb-4">
-      <h2 className="flex items-center gap-2 text-lg font-bold text-fg">
-        {emoji && <span aria-hidden>{emoji}</span>}
-        {title}
-      </h2>
+      <h2 className="text-xl font-bold text-fg">{title}</h2>
       {body && <p className="mt-1 text-sm text-muted">{body}</p>}
     </div>
   );
@@ -1071,7 +1067,6 @@ function PicturesSection({ play, playing }: Speaker) {
                   : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
               )}
             >
-              <span aria-hidden className="mr-1">{c.emoji}</span>
               {c.label}
               {c.dangme ? <span className="dialect ml-1 opacity-80">{c.dangme}</span> : null}
             </button>
@@ -1208,9 +1203,9 @@ export default function StudyPage() {
 
   return (
     <GameShell
-      title="Study Dã́ngme"
-      subtitle="Phonetics, numbers, examples, currency and pictures — the whole study desk."
-      emoji="🎓"
+      title="Study"
+      subtitle="Sounds, numbers, example sentences, money and a picture library. Tap anything in Dangme to hear it."
+      back={null}
     >
       {phase === "loading" && <Spinner label="Opening the study desk…" />}
       {phase === "signedout" && (
@@ -1219,20 +1214,21 @@ export default function StudyPage() {
 
       {phase === "ready" && (
         <>
-          <div className="mb-5 flex flex-wrap gap-2">
+          <div className="mb-6 flex flex-wrap gap-x-1 border-b border-line" role="tablist">
             {TABS.map((t) => (
               <button
                 key={t.key}
                 type="button"
+                role="tab"
+                aria-selected={tab === t.key}
                 onClick={() => setTab(t.key)}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all",
+                  "-mb-px border-b-2 px-3 py-2 font-bold transition-colors",
                   tab === t.key
-                    ? "border-accent bg-accent/10 text-accent"
-                    : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
+                    ? "border-accent text-accent"
+                    : "border-transparent text-muted hover:text-fg",
                 )}
               >
-                <span aria-hidden>{t.emoji}</span>
                 {t.label}
               </button>
             ))}

@@ -89,7 +89,7 @@ export function Loader({
     xs: "h-4 w-4",
     sm: "h-5 w-5",
     md: "h-7 w-7",
-    lg: "h-24 w-24",
+    lg: "h-12 w-12",
   };
   const mark = (
     <span
