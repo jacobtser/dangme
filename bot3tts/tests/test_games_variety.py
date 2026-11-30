@@ -91,3 +91,16 @@ def test_boggle_check_matches_whole_tiles():
     assert _boggle_word_on_board("ɛkpo", grid)
     assert not _boggle_word_on_board("bɛɛ", grid)
     assert not _boggle_word_on_board("bɛ́ɛ́", grid)
+
+
+def test_tts_units_join_without_inner_silence():
+    import numpy as np
+    from routes import tighten_unit
+    sr = 16000
+    tone = (0.3 * np.sin(np.arange(int(sr * 0.15)) * 2 * np.pi * 220 / sr)).astype(np.float32)
+    quiet = np.zeros(int(sr * 0.2), dtype=np.float32)
+    unit = np.concatenate([quiet, tone, quiet, tone, quiet])
+    out = tighten_unit(unit, sr)
+    # Edges trimmed, the 200 ms inside pause shortened to about 30 ms,
+    # and both voiced parts kept.
+    assert 0.30 * sr <= len(out) <= 0.35 * sr + 400
