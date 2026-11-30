@@ -296,6 +296,13 @@ export default function OraturePage() {
                         src={mediaUrl(detail.media.audio)}
                         title={detail.title}
                         storyteller={detail.storyteller}
+                        queue={(stories ?? [])
+                          .filter((s) => s.media?.audio)
+                          .map((s) => ({
+                            src: mediaUrl(s.media.audio) as string,
+                            title: s.id === TSITSI_LESSON_ID ? tsitsiKakaDodomLesson.title : s.title,
+                            subtitle: s.storyteller ? `Told by ${s.storyteller}` : undefined,
+                          }))}
                       />
 
                       <div className="rounded-2xl border border-line bg-elevated/60 p-4">

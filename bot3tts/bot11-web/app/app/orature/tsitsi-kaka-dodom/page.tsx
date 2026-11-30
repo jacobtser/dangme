@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import SiteNav from "@/components/SiteNav";
-import { useAudioPlayer } from "@/components/AudioPlayer";
+import StoryAudioControls from "@/components/StoryAudioControls";
 import { Badge, EmptyState, LinkButton, Loader, cn } from "@/components/ui";
 import {
   AuthError,
@@ -129,7 +129,6 @@ function Toc({
 }
 
 export default function TsitsiKakaDodomPage() {
-  const player = useAudioPlayer();
   const [phase, setPhase] = useState<"loading" | "ready" | "signedout">("loading");
   const [story, setStory] = useState<OratureStoryDetail | null>(null);
   const [storyError, setStoryError] = useState(false);
@@ -200,42 +199,13 @@ export default function TsitsiKakaDodomPage() {
             </div>
 
             {audioSrc ? (
-              <div className="mt-6 max-w-2xl rounded-2xl border border-line bg-surface/80 p-4">
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <p className="text-xs font-bold text-muted">
-                    Listen to the story
-                  </p>
-                  <span className="text-xs text-muted">{lesson.storyteller}</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      player.play({
-                        src: audioSrc,
-                        title: lesson.title,
-                        subtitle: `Told by ${lesson.storyteller}`,
-                      })
-                    }
-                    className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-strong"
-                  >
-                    <span aria-hidden>▶</span>
-                    Listen in the player
-                  </button>
-                  {player.current?.src === audioSrc ? (
-                    <button
-                      type="button"
-                      onClick={player.toggle}
-                      className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition hover:border-accent hover:text-accent"
-                    >
-                      {player.playing ? "Pause" : "Resume"}
-                    </button>
-                  ) : null}
-                </div>
-                <p className="mt-2 text-xs text-muted">
-                  Keeps playing while you move through the app, and with the screen off
-                  on supported phones.
-                </p>
+              <div className="mt-6 max-w-2xl">
+                <StoryAudioControls
+                  storyId={lesson.id}
+                  src={audioSrc}
+                  title={lesson.title}
+                  storyteller={lesson.storyteller}
+                />
               </div>
             ) : phase === "ready" && !story && !storyError ? (
               <div className="mt-6 flex items-center gap-2 text-sm text-muted">
