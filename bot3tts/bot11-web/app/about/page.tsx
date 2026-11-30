@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 type Credit = {
   english: string;
   dangme: string;
-  author: string;
+  by: string;
   license: string;
   license_url: string;
   source: string;
@@ -68,7 +68,7 @@ export default function AboutPage() {
                 rel="noopener noreferrer"
                 className="text-fg underline decoration-line-strong underline-offset-2 hover:text-accent"
               >
-                {row.author || "Wikimedia Commons contributor"}
+                {row.by || "Wikimedia Commons contributor"}
               </a>
               <span className="text-muted">, </span>
               {row.license_url ? (

@@ -1,2 +1,4 @@
 # Old GitHub token committed in the first commit; rotated by the owner on 2026-11-23 (no longer valid).
 8f2903f7d2449c1cf7cf4aeaee1a5c1d90bc282f:platform-ops/.env.githubtoken.json:github-fine-grained-pat:1
+# Picture-credit author name, not a secret (renamed key in a later commit)
+5b020fdaf1962c63c6dc472ef7d7ba2f28606768:bot3tts/bot11-web/lib/image-credits.json:generic-api-key:413
