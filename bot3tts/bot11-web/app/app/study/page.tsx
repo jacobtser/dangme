@@ -977,6 +977,7 @@ function PicturesSection({ play, playing }: Speaker) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const swipeStart = useRef<number | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -1024,7 +1025,12 @@ function PicturesSection({ play, playing }: Speaker) {
       if (event.key === "ArrowLeft") move(-1);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [selected, move]);
 
   if (status === "loading") return <Spinner label="Loading the picture library…" />;
@@ -1038,7 +1044,7 @@ function PicturesSection({ play, playing }: Speaker) {
         <SectionHeading
           emoji="🖼️"
           title="Picture library"
-          body="Tap a picture to open it large, with the English and Dã́ngme names below."
+          body="Tap a picture to see it full screen. Swipe to move between pictures."
         />
         <div className="mb-4 flex flex-wrap gap-2">
           <button
@@ -1068,7 +1074,6 @@ function PicturesSection({ play, playing }: Speaker) {
               <span aria-hidden className="mr-1">{c.emoji}</span>
               {c.label}
               {c.dangme ? <span className="dialect ml-1 opacity-80">{c.dangme}</span> : null}
-              <span className="ml-1 text-xs opacity-70">{c.count}</span>
             </button>
           ))}
         </div>
@@ -1116,55 +1121,71 @@ function PicturesSection({ play, playing }: Speaker) {
           role="dialog"
           aria-modal="true"
           aria-label={`${selected.english} — ${selected.dangme}`}
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-ink-900/80 p-4 backdrop-blur-sm"
-          onClick={() => setSelectedIndex(null)}
+          className="fixed inset-0 z-[80] flex flex-col bg-black"
+          onTouchStart={(event) => {
+            swipeStart.current = event.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(event) => {
+            const start = swipeStart.current;
+            swipeStart.current = null;
+            const end = event.changedTouches[0]?.clientX;
+            if (start === null || end === undefined) return;
+            if (Math.abs(end - start) > 50) move(end < start ? 1 : -1);
+          }}
         >
-          <div
-            className="w-full max-w-lg overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="relative bg-ink-900">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={selected.image_url}
-                alt={selected.english}
-                className="max-h-[55vh] w-full object-contain"
-              />
-              <button
-                type="button"
-                onClick={() => setSelectedIndex(null)}
-                aria-label="Close picture"
-                className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-black/60 text-lg text-white backdrop-blur transition hover:bg-black/80"
-              >
-                ×
-              </button>
-            </div>
-            <div className="p-5 text-center">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-subtle">
-                Dã́ngme
-              </p>
-              <p className="dialect mt-1 break-words text-3xl font-bold text-accent sm:text-4xl">
-                {selected.dangme}
-              </p>
-              <p className="mt-3 text-xl font-bold text-fg">{selected.english}</p>
-              <p className="mt-1 text-xs text-subtle">
-                {selected.category}
-                {selected.category_dangme ? ` · ${selected.category_dangme}` : ""}
-              </p>
+          <div className="flex items-center justify-end gap-2 p-3">
+            <button
+              type="button"
+              onClick={() => play(selected.dangme)}
+              aria-label={`Hear ${selected.dangme}`}
+              className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+            >
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M11 5 6 9H3v6h3l5 4V5z" />
+                <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedIndex(null)}
+              aria-label="Close picture"
+              className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-2xl leading-none text-white transition hover:bg-white/20"
+            >
+              ×
+            </button>
+          </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                <Button size="sm" onClick={() => play(selected.dangme)}>
-                  <span aria-hidden>🔊</span>
-                  Hear it
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => move(-1)} aria-label="Previous picture">
-                  ←
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => move(1)} aria-label="Next picture">
-                  →
-                </Button>
-              </div>
-            </div>
+          <div className="relative flex min-h-0 flex-1 items-center justify-center px-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={selected.image_url}
+              alt={selected.english}
+              draggable={false}
+              className="max-h-full max-w-full select-none object-contain"
+            />
+            <button
+              type="button"
+              onClick={() => move(-1)}
+              aria-label="Previous picture"
+              className="absolute left-2 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:grid"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              onClick={() => move(1)}
+              aria-label="Next picture"
+              className="absolute right-2 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:grid"
+            >
+              →
+            </button>
+          </div>
+
+          <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 text-center">
+            <p className="dialect break-words text-xl font-semibold text-white sm:text-2xl">
+              {selected.dangme}
+            </p>
+            <p className="mt-0.5 text-sm text-white/60">{selected.english}</p>
           </div>
         </div>
       )}

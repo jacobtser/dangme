@@ -499,6 +499,46 @@ else:
 api_counter = 0
 
 
+# ---------------------------------------------------------------------------
+# Game word list
+# ---------------------------------------------------------------------------
+# Games draw from data/game_lexicon.json (scripts/build_game_lexicon.py): short,
+# clean dictionary entries, each checked both ways by the Version 2 models. The
+# full dictionary still holds long scripture sentences and some poor pairs, so
+# it is only the last resort when the lexicon file is missing.
+GAME_MIN_SCORE = 0.6
+GAME_MIN_WORDS = 400
+_game_source_cache = None
+
+
+def game_word_source(translator):
+    """Return ``{dangme: [english, ...]}`` for the games."""
+    global _game_source_cache
+    if _game_source_cache is not None:
+        return _game_source_cache
+    fallback = translator.rules.translations.get('dangme_to_english', {})
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'game_lexicon.json')
+    try:
+        with open(path, encoding='utf-8') as handle:
+            words = (json.load(handle) or {}).get('words', {})
+    except (OSError, ValueError) as exc:
+        logger.warning(f"Game lexicon unavailable, using the full dictionary: {exc}")
+        return fallback
+    checked = {
+        dangme: entry['english'] for dangme, entry in words.items()
+        if entry.get('english') and (entry.get('score') or 0) >= GAME_MIN_SCORE
+    }
+    filtered = {dangme: entry['english'] for dangme, entry in words.items() if entry.get('english')}
+    if len(checked) >= GAME_MIN_WORDS:
+        _game_source_cache = checked
+    elif len(filtered) >= GAME_MIN_WORDS:
+        _game_source_cache = filtered
+    else:
+        return fallback
+    logger.info(f"Games use {len(_game_source_cache)} lexicon words")
+    return _game_source_cache
+
+
 def _llm_translate_dangme_to_english(text):
     """Last-resort Dangme->English translation using the LLM as a translator."""
     url = "https://api.groq.com/openai/v1/chat/completions"
@@ -2204,7 +2244,7 @@ def init_routes(app):
             
         try:
             from collections import defaultdict
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             
             _all_dangme_words_cache = [w for w in source.keys() if len(w.split()) == 1 and len(w) >= 3]
             
@@ -4153,7 +4193,7 @@ def init_routes(app):
             if difficulty not in ('easy', 'medium', 'hard'):
                 difficulty = 'easy'
 
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data available'}), 404
 
@@ -4646,7 +4686,7 @@ def init_routes(app):
         try:
             from game_vocab import get_vocab_game
             difficulty = request.args.get('difficulty', 'medium')
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             game = get_vocab_game(source)
             question = game.get_question(difficulty)
             return jsonify(question)
@@ -5019,7 +5059,7 @@ def init_routes(app):
             if size not in (4, 5):
                 size = 4
                 
-            game = get_boggle_game(translator.rules.translations.get('dangme_to_english', {}))
+            game = get_boggle_game(game_word_source(translator))
             board_data = game.generate_board(size)
             
             if not board_data:
@@ -5063,7 +5103,7 @@ def init_routes(app):
             if len(word) > 60:
                 return jsonify({'success': True, 'is_valid': False, 'score': 0, 'reason': 'Word is too long.'})
             
-            game = get_boggle_game(translator.rules.translations.get('dangme_to_english', {}))
+            game = get_boggle_game(game_word_source(translator))
             known_word = bool(game.check_word(word))
             on_board = _boggle_word_on_board(word, grid)
             result = {
@@ -5100,7 +5140,7 @@ def init_routes(app):
         try:
             from game_memory import get_memory_match_game
             pairs = int(request.args.get('pairs', 6))
-            game = get_memory_match_game(translator.rules.translations.get('dangme_to_english', {}))
+            game = get_memory_match_game(game_word_source(translator))
             if not game:
                 return jsonify({'success': False, 'error': 'Memory game not available'}), 500
             board = game.get_board(pairs)
@@ -5122,7 +5162,7 @@ def init_routes(app):
         try:
             from game_typing import get_typing_game
             difficulty = request.args.get('difficulty', 'medium')
-            game = get_typing_game(translator.rules.translations.get('dangme_to_english', {}))
+            game = get_typing_game(game_word_source(translator))
             if not game:
                 return jsonify({'success': False, 'error': 'Typing game not available'}), 500
             return jsonify(game.get_question(difficulty))
@@ -5142,7 +5182,7 @@ def init_routes(app):
     def scramble_question():
         try:
             from game_scramble import get_word_scramble_game
-            game = get_word_scramble_game(translator.rules.translations.get('dangme_to_english', {}))
+            game = get_word_scramble_game(game_word_source(translator))
             if not game:
                 return jsonify({'success': False, 'error': 'Scramble game not available'}), 500
             return jsonify(game.get_question())
@@ -5158,7 +5198,7 @@ def init_routes(app):
             data = request.json or {}
             answer = data.get('answer', '')
             correct_answer = data.get('correct_answer', '')
-            game = get_word_scramble_game(translator.rules.translations.get('dangme_to_english', {}))
+            game = get_word_scramble_game(game_word_source(translator))
             is_correct = game.check_answer(answer, correct_answer)
             return jsonify({'is_correct': is_correct})
         except Exception as e:
@@ -5178,7 +5218,7 @@ def init_routes(app):
         try:
             from game_hangman import get_hangman_game
             difficulty = request.args.get('difficulty', 'medium')
-            game = get_hangman_game(translator.rules.translations.get('dangme_to_english', {}))
+            game = get_hangman_game(game_word_source(translator))
             if not game:
                 return jsonify({'success': False, 'error': 'Hangman game not available'}), 500
             return jsonify(game.get_question(difficulty))
@@ -5195,7 +5235,7 @@ def init_routes(app):
             word = data.get('word', '')
             guess = data.get('guess', '')
             current_display = data.get('current_display', '')
-            game = get_hangman_game(translator.rules.translations.get('dangme_to_english', {}))
+            game = get_hangman_game(game_word_source(translator))
             display, is_correct = game.check_guess(word, guess, current_display)
             return jsonify({'is_correct_guess': is_correct, 'display': display})
         except Exception as e:
@@ -5214,7 +5254,7 @@ def init_routes(app):
     def wordladder_question():
         try:
             from game_wordladder import get_word_ladder_game
-            game = get_word_ladder_game(translator.rules.translations.get('dangme_to_english', {}))
+            game = get_word_ladder_game(game_word_source(translator))
             if not game:
                 return jsonify({'success': False, 'error': 'Word ladder game not available'}), 500
             return jsonify(game.get_question())
@@ -5230,7 +5270,7 @@ def init_routes(app):
             data = request.json or {}
             current = data.get('current', '')
             next_word = data.get('next_word', '')
-            game = get_word_ladder_game(translator.rules.translations.get('dangme_to_english', {}))
+            game = get_word_ladder_game(game_word_source(translator))
             valid_step = game.check_step(current, next_word)
             return jsonify({'valid_step': valid_step})
         except Exception as e:
@@ -5249,7 +5289,7 @@ def init_routes(app):
     def flashcard_question():
         try:
             from game_flashcard import get_flashcard_game
-            game = get_flashcard_game(translator.rules.translations.get('dangme_to_english', {}))
+            game = get_flashcard_game(game_word_source(translator))
             if not game:
                 return jsonify({'success': False, 'error': 'Flashcard game not available'}), 500
             return jsonify(game.get_question())
@@ -5265,7 +5305,7 @@ def init_routes(app):
             data = request.json or {}
             word = data.get('word', '')
             quality = int(data.get('quality', 3))
-            game = get_flashcard_game(translator.rules.translations.get('dangme_to_english', {}))
+            game = get_flashcard_game(game_word_source(translator))
             result = game.submit_review(word, quality)
             return jsonify(result)
         except Exception as e:
@@ -5284,7 +5324,7 @@ def init_routes(app):
     def wordfamilies_themes():
         try:
             from game_wordfamilies import get_word_families_game
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             game = get_word_families_game(source)
@@ -5298,7 +5338,7 @@ def init_routes(app):
     def wordfamilies_question():
         try:
             from game_wordfamilies import get_word_families_game
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             theme = request.args.get('theme', 'food')
@@ -5324,7 +5364,7 @@ def init_routes(app):
     def compound_question():
         try:
             from game_compound import get_compound_builder_game
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             difficulty = request.args.get('difficulty', 'medium')
@@ -5408,7 +5448,7 @@ def init_routes(app):
     def preposition_question():
         try:
             from game_preposition import get_preposition_game
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             difficulty = request.args.get('difficulty', 'medium')
@@ -5429,7 +5469,7 @@ def init_routes(app):
             data = request.json or {}
             answer = data.get('answer', '')
             correct_answer = data.get('correct_answer', '')
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             game = get_preposition_game(source)
@@ -5451,7 +5491,7 @@ def init_routes(app):
     def sentence_question():
         try:
             from game_sentence import get_sentence_builder_game
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             difficulty = request.args.get('difficulty', 'medium')
@@ -5476,7 +5516,7 @@ def init_routes(app):
             data = request.json or {}
             answer = data.get('answer', '')
             correct_answer = data.get('correct_answer', '')
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             game = get_sentence_builder_game(source)
@@ -5498,7 +5538,7 @@ def init_routes(app):
     def fillblank_question():
         try:
             from game_fillblank import get_fill_blank_game
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             difficulty = request.args.get('difficulty', 'medium')
@@ -5519,7 +5559,7 @@ def init_routes(app):
             data = request.json or {}
             answer = data.get('answer', '')
             correct_answer = data.get('correct_answer', '')
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             game = get_fill_blank_game(source)
@@ -5541,7 +5581,7 @@ def init_routes(app):
     def minimalpairs_question():
         try:
             from game_minimalpairs import get_minimal_pairs_game
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             difficulty = request.args.get('difficulty', 'medium')
@@ -5562,7 +5602,7 @@ def init_routes(app):
             data = request.json or {}
             answer = data.get('answer', '')
             correct_answer = data.get('correct_answer', '')
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             game = get_minimal_pairs_game(source)
@@ -5643,7 +5683,7 @@ def init_routes(app):
     def dailychallenge():
         try:
             from game_dailychallenge import get_daily_challenge
-            source = translator.rules.translations.get('dangme_to_english', {})
+            source = game_word_source(translator)
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             mode = request.args.get('mode')

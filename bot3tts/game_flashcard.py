@@ -101,7 +101,9 @@ class FlashcardSystem:
         return common / max(len(a), len(b))
 
     def get_question(self, user_id='default'):
-        due = self.get_due_cards(10)
+        # Only review cards that are still in the game word list; older saved
+        # cards can hold long sentences from the full dictionary.
+        due = [c for c in self.get_due_cards(10) if c.get('word') in self.vocab]
         if not due:
             keys = list(self.vocab.keys())
             random.shuffle(keys)

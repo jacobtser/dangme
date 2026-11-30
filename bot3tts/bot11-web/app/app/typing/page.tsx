@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import GameShell, { ScoreBar } from "@/components/GameShell";
 import DangmeInput from "@/components/DangmeInput";
-import { Button, Card, ErrorCard, Loader, cn } from "@/components/ui";
+import { Button, LinkButton, Card, ErrorCard, Loader, cn } from "@/components/ui";
 import { AuthError, pronounce, recordSession, typingQuestion, type TypingQuestion } from "@/lib/api";
 
 const ROUND_SECONDS = 60;
@@ -221,7 +221,7 @@ export default function TypingGamePage() {
           <p className="mt-1 text-muted">You typed {correctCount} correctly and scored {score} points.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Button onClick={() => void load(difficulty)}>Play again</Button>
-            <Button variant="secondary" onClick={() => (window.location.href = "/app")}>All games</Button>
+            <LinkButton variant="secondary" href="/app">All games</LinkButton>
           </div>
         </Card>
       )}

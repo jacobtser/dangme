@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import GameShell, { ScoreBar } from "@/components/GameShell";
-import { Button, Card, ErrorCard, Loader, cn } from "@/components/ui";
+import { Button, LinkButton, Card, ErrorCard, Loader, cn } from "@/components/ui";
 import {
   AuthError,
   mentionCompare,
@@ -257,9 +257,9 @@ export default function MentionPage() {
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Button onClick={restart}>Practise again</Button>
-            <Button variant="secondary" onClick={() => (window.location.href = "/app")}>
+            <LinkButton variant="secondary" href="/app">
               All games
-            </Button>
+            </LinkButton>
           </div>
         </Card>
       )}
