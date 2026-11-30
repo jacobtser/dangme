@@ -54,3 +54,31 @@ def test_math_has_four_options():
         q = get_math_game().get_question(level, "english")
         assert len(q["options"]) == 4
         assert str(q["correct_answer"]) in [str(o) for o in q["options"]]
+
+
+def test_picture_game_four_options_one_name_per_thing():
+    import collections
+
+    from game_picture import get_picture_game
+
+    game = get_picture_game()
+    library = [e for entries in game.entries.values() for e in entries if e.get("file")]
+    names = collections.defaultdict(set)
+    for e in library:
+        names[e["english"].strip().casefold()].add(e["dangme"])
+    for _ in range(150):
+        p2w = game.get_question(mode="p2w")
+        assert len(p2w["options"]) == 4
+        same_thing = names.get(p2w["english"].strip().casefold(), set())
+        assert len([o for o in p2w["options"] if o in same_thing]) == 1
+        w2p = game.get_question(mode="w2p")
+        assert len({o["english"].strip().casefold() for o in w2p["options"]}) == 4
+
+
+def test_minimal_pairs_has_four_options():
+    from game_minimalpairs import MinimalPairsGame
+
+    game = MinimalPairsGame(SOURCE)
+    for _ in range(10):
+        q = game.get_question()
+        assert len(q["options"]) == 4 and q["correct_answer"] in q["options"]

@@ -1,4 +1,13 @@
 import random
+import unicodedata
+
+
+def _strip_tones(word):
+    """Letters without tone marks, for comparing how words look."""
+    return "".join(
+        ch for ch in unicodedata.normalize("NFD", word.lower()) if not unicodedata.combining(ch)
+    )
+
 import logging
 import unicodedata
 from collections import defaultdict
@@ -90,7 +99,25 @@ class MinimalPairsGame:
         # The learner hears `prompt_word`; the correct answer must be exactly
         # that word. The other family members are the tonal distractors.
         correct_word = prompt_word
-        options = family['members'][:]
+        options = family['members'][:4]
+        if prompt_word not in options:
+            options[-1] = prompt_word
+        if len(options) < 4:
+            # Families are often a tone pair; add the closest-looking other
+            # words so there are always four to choose from.
+            base = _strip_tones(prompt_word)
+            others = sorted(
+                (w for w in self.vocab if len(w.split()) == 1 and w not in options),
+                key=lambda w: (
+                    -sum(1 for a, b in zip(_strip_tones(w), base) if a == b)
+                    + abs(len(_strip_tones(w)) - len(base))
+                ),
+            )
+            for word in others[:12]:
+                if len(options) >= 4:
+                    break
+                if word.casefold() not in {o.casefold() for o in options}:
+                    options.append(word)
         random.shuffle(options)
         eng = self.vocab.get(prompt_word, '')
         if isinstance(eng, list):
