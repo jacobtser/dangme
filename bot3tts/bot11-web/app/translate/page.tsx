@@ -11,7 +11,7 @@ import {
   translationReady,
 } from "@/lib/feedback";
 import { Reveal } from "@/components/motion";
-import { Badge, EmptyState, IconTile, LinkButton, Loader, cn } from "@/components/ui";
+import { Badge, EmptyState, LinkButton, Loader, cn } from "@/components/ui";
 import DangmeInput from "@/components/DangmeInput";
 import VoiceMicButton from "@/components/VoiceMicButton";
 import TranslationFeedback from "@/components/TranslationFeedback";
@@ -128,14 +128,8 @@ export default function TranslatePage() {
       <SiteNav active="translate" />
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-14">
         <Reveal className="text-center">
-          <div className="mb-4 flex justify-center">
-            <IconTile size="lg">🌍</IconTile>
-          </div>
           <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Translator</h1>
-          <p className="mt-2 text-muted">
-            English ⇄ Dã́ngme. Type in either language, or tap the mic to speak English.
-          </p>
-          <div className="mt-5 flex justify-center">
+          <div className="mt-4 flex justify-center">
             <div className="inline-flex rounded-full border border-line bg-surface p-1 shadow-[var(--shadow-soft)]">
               <span
                 aria-current="page"
@@ -196,16 +190,9 @@ export default function TranslatePage() {
             {from === "dangme" && (
               <div
                 role="status"
-                className="flex items-start gap-2 border-b border-gold-400/40 bg-gold-100/70 px-4 py-3 text-xs leading-relaxed text-fg dark:bg-gold-500/10 sm:px-5"
+                className="border-b border-gold-400/40 bg-gold-100/70 px-4 py-2.5 text-xs text-fg dark:bg-gold-500/10 sm:px-5"
               >
-                <span aria-hidden className="text-base leading-none">
-                  🚧
-                </span>
-                <p>
-                  <span className="font-bold">Dã́ngme speech recognition is under development.</span>{" "}
-                  Please type Dã́ngme for now. To use your microphone, switch the first language
-                  back to English.
-                </p>
+                Dã́ngme speech input is coming soon.
               </div>
             )}
 
@@ -260,12 +247,7 @@ export default function TranslatePage() {
               }
             />
 
-            {from === "english" && (
-              <p className="px-4 pb-3 text-[11px] leading-relaxed text-subtle sm:px-5">
-                Tap <span className="font-semibold text-fg">Speak English</span> and talk naturally
-                — your words appear above and translate automatically.
-              </p>
-            )}
+
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-5">
               <div className="flex flex-wrap gap-2">

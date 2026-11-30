@@ -265,18 +265,13 @@ export default function TranslationFeedback({
           </div>
         </form>
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="text-xs font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent"
-          >
-            Suggest a better translation
-          </button>
-          <span className="text-[11px] text-subtle">
-            Your correction is saved and used to improve the model.
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="text-xs font-semibold text-accent underline decoration-accent/40 underline-offset-4 transition hover:decoration-accent"
+        >
+          Suggest a better translation
+        </button>
       )}
     </div>
   );
