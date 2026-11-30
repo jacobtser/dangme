@@ -101,7 +101,14 @@ export default function QuizGame<T>({
       const adapter = adapterRef.current;
       let question = await adapter.load(roundRef.current);
       for (let attempt = 0; attempt < 4; attempt += 1) {
-        const key = `${adapter.answer(question)}|${adapter.options(question).join("|")}`;
+        // Identity of the question: its answer and (when plain text) its
+        // prompt. Not the options, whose order and distractors are random.
+        const prompt = adapter.prompt(question);
+        const key = [
+          normalise(adapter.answer(question)),
+          typeof prompt === "string" || typeof prompt === "number" ? String(prompt) : "",
+          adapter.audioWord?.(question) ?? "",
+        ].join("|");
         if (!seenRef.current.has(key)) {
           seenRef.current.add(key);
           break;

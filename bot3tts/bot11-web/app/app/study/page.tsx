@@ -151,7 +151,11 @@ function OfflineCard() {
       {info ? (
         <p className="mt-1 text-sm text-muted">
           Saved in the app on {new Date(info.savedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}:
-          lists, {info.sounds} sounds{info.pictures ? " and the picture library" : ""}. It opens even when you are offline.
+          lists, {info.sounds} sounds{info.pictures
+            ? " and the picture library"
+            : info.picturesSaved
+              ? ` and ${info.picturesSaved} pictures (some did not save; press Update to try again)`
+              : ""}. It opens even when you are offline.
         </p>
       ) : (
         <p className="mt-1 text-sm text-muted">

@@ -170,7 +170,13 @@ export default function SpeechPage() {
     }
   }, []);
 
+  const keepVoiceRef = useRef(false);
   useEffect(() => {
+    if (keepVoiceRef.current) {
+      // The voice was just restored together with the language.
+      keepVoiceRef.current = false;
+      return;
+    }
     if (lang === "english") {
       setVoice(DEFAULT_ENGLISH_VOICE);
     } else if (voice && voice.startsWith("en-")) {
@@ -197,11 +203,22 @@ export default function SpeechPage() {
     }
     restoredRef.current = true;
     setStatus("idle");
+    if (speechTask.status === "error") {
+      // It failed while the learner was elsewhere: show why.
+      if (speechTask.error === "AUTH") setPhase("signedout");
+      else setError(new Error(speechTask.error || "Speech could not be generated."));
+      return;
+    }
     if (speechTask.status === "done" && speechTask.result && !current) {
       const { input, result } = speechTask;
       const url = URL.createObjectURL(result.blob);
       urlRef.current = url;
       setText(input.text);
+      // Put the controls back as they were, so Generate repeats the same voice.
+      keepVoiceRef.current = input.lang !== lang; // only when the language effect will run
+      setLang(input.lang);
+      setVoice(input.voice);
+      setSpeed(input.speed);
       setCurrent({ clip: { ...result, url }, text: input.text, voice: input.voice, speed: input.speed, lang: input.lang });
       if (audioRef.current) audioRef.current.src = url;
     }

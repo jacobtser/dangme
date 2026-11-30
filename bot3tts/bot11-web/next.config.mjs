@@ -44,6 +44,11 @@ const nextConfig = {
         headers: [{ key: "Content-Type", value: "application/manifest+json" }],
       },
       {
+        // Retiring worker for old web-keyboard installs: always re-fetched.
+        source: "/keyboard-app/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+      {
         // The keyboard installer is the one file the site offers to save.
         source: "/download/DangmeKeyboard-1.4.1.apk",
         headers: [
@@ -51,6 +56,14 @@ const nextConfig = {
           { key: "Content-Type", value: "application/vnd.android.package-archive" },
         ],
       },
+    ];
+  },
+  async redirects() {
+    return [
+      // The retired web keyboard now points to the keyboard download page.
+      { source: "/keyboard-app", destination: "/download", permanent: false },
+      { source: "/keyboard-app/index.html", destination: "/download", permanent: false },
+      { source: "/keyboard-app/", destination: "/download", permanent: false },
     ];
   },
   async rewrites() {

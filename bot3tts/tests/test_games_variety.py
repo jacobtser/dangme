@@ -82,3 +82,12 @@ def test_minimal_pairs_has_four_options():
     for _ in range(10):
         q = game.get_question()
         assert len(q["options"]) == 4 and q["correct_answer"] in q["options"]
+
+
+def test_boggle_check_matches_whole_tiles():
+    from routes import _boggle_word_on_board
+    grid = [["b", "ɛ́", "x"], ["y", "ɛ", "z"], ["q", "kp", "o"]]
+    assert _boggle_word_on_board("bɛ́ɛ", grid)
+    assert _boggle_word_on_board("ɛkpo", grid)
+    assert not _boggle_word_on_board("bɛɛ", grid)
+    assert not _boggle_word_on_board("bɛ́ɛ́", grid)

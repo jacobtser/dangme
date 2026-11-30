@@ -84,10 +84,11 @@ class DangmeVocabGame:
 
             # Fallback if pools are empty
             if not self.easy_pool:
-                self.easy_pool = self.medium_pool[:100] if self.medium_pool else [
+                self.easy_pool = self.medium_pool[:100] if self.medium_pool else (self.hard_pool[:100] or [
                     {'dangme': k, 'english': v[0] if isinstance(v, list) else v, 'frequency': 100, 'length': len(k), 'is_phrase': False}
-                    for k, v in list(self.translations.items())[:10]
-                ]
+                    for k, v in self.translations.items()
+                    if 0 < len(k.split()) <= 3
+                ][:10])
             if not self.medium_pool:
                 self.medium_pool = self.hard_pool[:100] if self.hard_pool else self.easy_pool
             if not self.hard_pool:

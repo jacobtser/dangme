@@ -31,7 +31,10 @@ export default function DownloadPage() {
             Download for Android
           </a>
           <ol className="mt-5 list-decimal space-y-2 pl-6 leading-7 text-fg">
-            <li>Open the downloaded file. If Android asks, allow installs from your browser for this one app.</li>
+            <li>
+              Open the downloaded file. If Android asks, allow installs from your browser. After the keyboard is
+              installed, you can turn that permission off again in the same setting.
+            </li>
             <li>Open Settings, then System, then Keyboard (or Languages and input).</li>
             <li>Turn on Dangme Keyboard.</li>
             <li>In any app, tap the keyboard icon at the bottom of the screen and choose Dangme Keyboard.</li>

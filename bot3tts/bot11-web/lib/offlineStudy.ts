@@ -21,7 +21,7 @@ export const STUDY_DATA_URLS = [
   "/api/currency/table",
 ];
 
-export type OfflineInfo = { savedAt: string; pictures: boolean; sounds: number };
+export type OfflineInfo = { savedAt: string; pictures: boolean; sounds: number; picturesSaved?: number };
 
 function cachesAvailable() {
   return typeof window !== "undefined" && "caches" in window;
@@ -92,7 +92,8 @@ export async function saveStudyOffline({
 
   for (const url of STUDY_DATA_URLS) {
     const response = await fetch(url, { credentials: "include" });
-    if (response.ok) await keepJson(url, await response.json());
+    if (!response.ok) throw new Error("Study could not be saved. Check your connection and try again.");
+    await keepJson(url, await response.json());
     tick();
   }
 
@@ -111,6 +112,7 @@ export async function saveStudyOffline({
     tick();
   }
 
+  let savedPictures = 0;
   if (pictureUrls.length) {
     const media = await caches.open(MEDIA_CACHE);
     // Four at a time keeps a phone responsive.
@@ -118,9 +120,14 @@ export async function saveStudyOffline({
       await Promise.all(
         pictureUrls.slice(i, i + 4).map(async (url) => {
           try {
-            if (!(await media.match(url))) {
+            if (await media.match(url)) {
+              savedPictures += 1;
+            } else {
               const response = await fetch(url);
-              if (response.ok) await media.put(url, response);
+              if (response.ok) {
+                await media.put(url, response);
+                savedPictures += 1;
+              }
             }
           } catch {
             // Skip a picture that fails; the rest still saves.
@@ -133,7 +140,9 @@ export async function saveStudyOffline({
 
   const info: OfflineInfo = {
     savedAt: new Date().toISOString(),
-    pictures: pictureUrls.length > 0,
+    // Only call the library saved when (nearly) every picture made it.
+    pictures: pictureUrls.length > 0 && savedPictures >= pictureUrls.length * 0.95,
+    picturesSaved: savedPictures,
     sounds: savedSounds,
   };
   window.localStorage.setItem(INFO_KEY, JSON.stringify(info));

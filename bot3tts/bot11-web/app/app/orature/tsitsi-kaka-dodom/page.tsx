@@ -8,9 +8,11 @@ import { Badge, EmptyState, LinkButton, Loader, cn } from "@/components/ui";
 import {
   AuthError,
   currentUser,
+  oratureStories,
   oratureStory,
   type OratureStoryDetail,
 } from "@/lib/api";
+import type { AudioTrack } from "@/components/AudioPlayer";
 import { tsitsiKakaDodomLesson } from "@/lib/orature-lesson";
 
 const lesson = tsitsiKakaDodomLesson;
@@ -132,6 +134,7 @@ export default function TsitsiKakaDodomPage() {
   const [phase, setPhase] = useState<"loading" | "ready" | "signedout">("loading");
   const [story, setStory] = useState<OratureStoryDetail | null>(null);
   const [storyError, setStoryError] = useState(false);
+  const [queue, setQueue] = useState<AudioTrack[] | undefined>(undefined);
   const [active, setActive] = useState(SECTION_IDS[0]);
   const mobileTocRef = useRef<HTMLDetailsElement | null>(null);
 
@@ -147,6 +150,22 @@ export default function TsitsiKakaDodomPage() {
     oratureStory(lesson.id)
       .then((r) => setStory(r.story))
       .catch(() => setStoryError(true));
+    // The whole collection, so Previous and Next work from this page too.
+    oratureStories()
+      .then((r) =>
+        setQueue(
+          (r.stories ?? [])
+            .filter((s) => s.media?.audio)
+            .map((s) => ({
+              src: mediaUrl(s.media.audio) as string,
+              title: s.id === lesson.id ? lesson.title : s.title,
+              subtitle: s.storyteller ? `Told by ${s.storyteller}` : undefined,
+            })),
+        ),
+      )
+      .catch(() => {
+        /* the story still plays on its own */
+      });
   }, [phase]);
 
   useEffect(() => {
@@ -205,6 +224,7 @@ export default function TsitsiKakaDodomPage() {
                   src={audioSrc}
                   title={lesson.title}
                   storyteller={lesson.storyteller}
+                  queue={queue}
                 />
               </div>
             ) : phase === "ready" && !story && !storyError ? (

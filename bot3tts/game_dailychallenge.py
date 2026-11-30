@@ -70,19 +70,24 @@ class DailyChallenge:
         return str(value or '')
 
     @staticmethod
-    def _four(correct, pool, rng):
-        """The correct answer plus three different distractors, shuffled."""
+    def _four(correct, pool, rng, fallback=()):
+        """The correct answer plus three different distractors, shuffled.
+
+        Distractors come from `pool` first (e.g. same-length entries) and are
+        topped up from `fallback` when the pool is too small.
+        """
         seen = {str(correct).casefold()}
         options = [correct]
-        candidates = list(pool)
-        rng.shuffle(candidates)
-        for item in candidates:
-            key = str(item).casefold()
-            if item and key not in seen:
-                seen.add(key)
-                options.append(item)
-            if len(options) == 4:
-                break
+        for source in (pool, fallback):
+            candidates = list(source)
+            rng.shuffle(candidates)
+            for item in candidates:
+                if len(options) == 4:
+                    break
+                key = str(item).casefold()
+                if item and key not in seen:
+                    seen.add(key)
+                    options.append(item)
         rng.shuffle(options)
         return options
 
@@ -116,7 +121,7 @@ class DailyChallenge:
     def _translation_challenge(self, word, english, rng):
         english = english or self._english(word)
         others = [w for w in self.words if w != word]
-        same_size = [w for w in others if len(w.split()) == len(word.split())] or others
+        same_size = [w for w in others if len(w.split()) == len(word.split())]
         if rng.choice([True, False]):
             return {
                 'success': True,
@@ -124,7 +129,10 @@ class DailyChallenge:
                 'word': word,
                 'question': f'What does "{word}" mean?',
                 'correct_answer': english,
-                'options': self._four(english, [self._english(w) for w in same_size], rng),
+                'options': self._four(
+                    english, [self._english(w) for w in same_size], rng,
+                    fallback=[self._english(w) for w in others[:60]],
+                ),
                 'hint': '',
                 'date': str(date.today())
             }
@@ -134,7 +142,7 @@ class DailyChallenge:
             'word': english,
             'question': f'Which Dangme means "{english}"?',
             'correct_answer': word,
-            'options': self._four(word, same_size, rng),
+            'options': self._four(word, same_size, rng, fallback=others),
             'hint': '',
             'date': str(date.today())
         }
@@ -245,10 +253,12 @@ class DailyChallenge:
 
     def _vocab_choice_challenge(self, word, english, rng):
         distractors = []
-        pool = [w for w in self.words if w != word and len(w.split()) == len(word.split())] or [
-            w for w in self.words if w != word
-        ]
-        rng.shuffle(pool)
+        others = [w for w in self.words if w != word]
+        same_size = [w for w in others if len(w.split()) == len(word.split())]
+        rest = [w for w in others if len(w.split()) != len(word.split())]
+        rng.shuffle(same_size)
+        rng.shuffle(rest)
+        pool = same_size + rest  # same length first, then anything else
         for w in pool:
             if len(distractors) >= 3:
                 break
@@ -270,7 +280,7 @@ class DailyChallenge:
                 'date': str(date.today())
             }
         else:
-            options = self._four(word, [w for w in pool if len(w.split()) == len(word.split())], rng)
+            options = self._four(word, same_size, rng, fallback=others)
             return {
                 'success': True,
                 'mode': 'vocab_choice',

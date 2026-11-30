@@ -117,3 +117,25 @@ export function useTask<I, R>(key: string): TaskState<I, R> | undefined {
   }, [key]);
   return state;
 }
+
+/**
+ * Forget every task, in memory and in sessionStorage. Called on sign-out and
+ * on the sign-in page, so the next account on this browser never sees the
+ * previous person's translations or speech.
+ */
+export function clearAllTasks() {
+  const keys = new Set(tasks.keys());
+  tasks.clear();
+  try {
+    for (let i = window.sessionStorage.length - 1; i >= 0; i -= 1) {
+      const name = window.sessionStorage.key(i);
+      if (name?.startsWith(STORE_PREFIX)) {
+        keys.add(name.slice(STORE_PREFIX.length));
+        window.sessionStorage.removeItem(name);
+      }
+    }
+  } catch {
+    // Storage blocked: nothing was kept there.
+  }
+  keys.forEach(emit);
+}

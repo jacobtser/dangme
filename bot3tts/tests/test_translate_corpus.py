@@ -57,3 +57,11 @@ def test_clean_spelling_is_preferred(auth_client):
     best = data["translated_text"]
     assert not any("Ͱ" <= ch <= "Ͽ" for ch in best)
     assert best.endswith("?")
+
+
+def test_unknown_model_is_rejected_before_corpus(auth_client):
+    resp = auth_client.post(
+        "/api/translate",
+        json={"text": "Good morning", "from_language": "english", "to_language": "dangme", "model": "no-such-model"},
+    )
+    assert resp.status_code == 400

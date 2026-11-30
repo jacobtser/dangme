@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getCsrf, postJsonRaw } from "@/lib/api";
+import { forgetPersonalWork, getCsrf, postJsonRaw } from "@/lib/api";
 import ThemeToggle from "@/components/theme";
 import { Reveal } from "@/components/motion";
 import { Loader, cn } from "@/components/ui";
@@ -39,6 +39,11 @@ export default function LoginPage() {
   const [pending, setPending] = useState<PendingConfirmation | null>(null);
   const [resendBusy, setResendBusy] = useState(false);
   const [resendNotice, setResendNotice] = useState("");
+
+  useEffect(() => {
+    // A new sign-in starts clean: no translations left by someone else.
+    forgetPersonalWork();
+  }, []);
 
   useEffect(() => {
     getCsrf()

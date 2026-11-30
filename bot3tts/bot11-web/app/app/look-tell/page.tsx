@@ -162,15 +162,17 @@ export default function LookTellPage() {
       stream.getVideoTracks()[0]?.getSettings().facingMode as string | undefined;
 
     let lastError: unknown = new Error("No camera available.");
-    for (const video of [
-      { facingMode: { exact: mode }, ...size },
-      { facingMode: { exact: mode } },
-      { facingMode: mode, ...size },
-    ] as MediaTrackConstraints[]) {
+    for (const [video, exact] of [
+      [{ facingMode: { exact: mode }, ...size }, true],
+      [{ facingMode: { exact: mode } }, true],
+      [{ facingMode: mode, ...size }, false],
+    ] as [MediaTrackConstraints, boolean][]) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video });
         const actual = facingOf(stream);
-        if (!actual || actual === mode) return stream;
+        // An exact request only succeeds with a matching camera. A preferred
+        // one may hand back any camera, so it must say which way it faces.
+        if (actual === mode || (!actual && exact)) return stream;
         stream.getTracks().forEach((track) => track.stop());
       } catch (error) {
         if (blocked(error)) throw error;
@@ -185,17 +187,25 @@ export default function LookTellPage() {
     );
     const wanted = mode === "environment" ? /back|rear|environment|world/i : /front|user|face|selfie/i;
     const named = cameras.filter((camera) => wanted.test(camera.label));
+    // With one unnamed camera there is no second (back) camera to find.
     const ordered = named.length
       ? named
-      : mode === "environment"
-        ? [...cameras].reverse()
-        : cameras;
+      : cameras.length < 2
+        ? mode === "user"
+          ? cameras
+          : []
+        : mode === "environment"
+          ? [...cameras].reverse()
+          : cameras;
     for (const camera of ordered) {
       try {
-        return await navigator.mediaDevices.getUserMedia({
+        const stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
           video: { deviceId: { exact: camera.deviceId }, ...size },
         });
+        const actual = facingOf(stream);
+        if (!actual || actual === mode) return stream;
+        stream.getTracks().forEach((track) => track.stop());
       } catch (error) {
         if (blocked(error)) throw error;
         lastError = error;

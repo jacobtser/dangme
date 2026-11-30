@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import SiteNav from "@/components/SiteNav";
 import { AuthError, errorMessage, isOffline, pronounce, translate, type TranslateResult } from "@/lib/api";
-import { clearTask, startTask, useTask } from "@/lib/backgroundTasks";
+import { clearTask, getTask, startTask, useTask } from "@/lib/backgroundTasks";
 import TranslationAlternatives from "@/components/TranslationAlternatives";
 import WaitingWords from "@/components/WaitingWords";
 import {
@@ -44,7 +44,15 @@ export default function TranslatePage() {
   const restored = useRef(false);
 
   useEffect(() => {
-    setModel(recommended);
+    // A restored translation keeps the model it was made with; otherwise use
+    // the recommended model for this direction.
+    const saved = getTask<TranslateInput, TranslateResult>(TASK_KEY);
+    if (saved?.input.model && saved.input.from === from && saved.input.to === to) {
+      setModel(saved.input.model);
+    } else {
+      setModel(recommended);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recommended]);
 
   // Coming back to the page: show what was being translated and its result.
@@ -54,15 +62,21 @@ export default function TranslatePage() {
     setText(task.input.text);
     setFrom(task.input.from);
     setTo(task.input.to);
+    if (task.input.model) setModel(task.input.model);
   }, [task]);
 
   const loading = task?.status === "running";
   const answer = task?.status === "done" && task.result?.success ? task.result : null;
   const result = answer ? answer.translated_text ?? "" : null;
   const resultNeedsReview = answer?.needs_review === true;
+  // Sign-in needed: from this visit, or from a request that finished while
+  // the learner was on another page.
+  const authNeeded = needsAuth || (task?.status === "error" && task.error === "AUTH");
   const taskError =
     task?.status === "error"
-      ? task.error
+      ? task.error === "AUTH"
+        ? null
+        : task.error
       : task?.status === "done" && task.result && !task.result.success
         ? task.result.error || "Translation failed"
         : null;
@@ -93,7 +107,6 @@ export default function TranslatePage() {
       (e) => (e instanceof AuthError ? "AUTH" : errorMessage(e, "Something went wrong")),
     );
     if (finished.status === "error" && finished.error === "AUTH") {
-      clearTask(TASK_KEY);
       setNeedsAuth(true);
     } else if (finished.status === "done" && finished.result?.success) {
       notify(
@@ -280,7 +293,7 @@ export default function TranslatePage() {
           <div className="mt-5">
             <WaitingWords label="Translating…" />
           </div>
-        ) : needsAuth ? (
+        ) : authNeeded ? (
           <Reveal className="mt-5">
             <EmptyState
               icon="🔐"
@@ -330,7 +343,7 @@ export default function TranslatePage() {
                 result={result}
                 from={from}
                 to={to}
-                model={model}
+                model={task?.input.model || model}
               />
             </div>
           </Reveal>

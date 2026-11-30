@@ -253,7 +253,12 @@ export default function AudioPlayerProvider({ children }: { children: ReactNode 
 
   const setRate = useCallback((value: number) => {
     const audio = audioRef.current;
-    if (audio) audio.playbackRate = value;
+    if (audio) {
+      // A new story resets playbackRate to defaultPlaybackRate on load, so set
+      // both: the chosen speed carries on to the next story.
+      audio.defaultPlaybackRate = value;
+      audio.playbackRate = value;
+    }
     setRateState(value);
   }, []);
 

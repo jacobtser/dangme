@@ -1,3 +1,4 @@
+import { clearAllTasks } from "@/lib/backgroundTasks";
 import { keepJson, savedJson } from "@/lib/offlineStudy";
 // Client-side helpers for talking to the (proxied) Flask backend.
 //
@@ -643,18 +644,33 @@ export async function translate(text: string, from: string, to: string, model?: 
     ? Math.min(...(confidences as number[]))
     : null;
   const needsReview = returnedReviewFlags.length === 1 ? returnedReviewFlags[0] : true;
+  const methods = Array.from(new Set(results.map((result) => result.method).filter(Boolean)));
+  // Whole-text alternatives: swap one sentence for one of its alternatives.
+  const texts = results.map((result) => result.translated_text ?? "");
+  const alternatives: TranslationAlternative[] = [];
+  results.forEach((result, index) => {
+    for (const alt of result.alternatives ?? []) {
+      const swapped = texts.map((text, i) => (i === index ? alt.text : text)).join(" ");
+      const others = confidences.filter((_, i) => i !== index);
+      const confidence =
+        typeof alt.confidence === "number" && others.every((value) => typeof value === "number")
+          ? Math.min(alt.confidence, ...(others as number[]))
+          : null;
+      alternatives.push({ ...alt, text: swapped, confidence });
+    }
+  });
   return {
     success: true,
     original: text,
     translated_text: results.map((result) => result.translated_text ?? "").join(" "),
     from_language: from,
     to_language: to,
-    method: results.map((result) => result.method).filter(Boolean).join(" + ") || `neural:${selected}`,
+    method: methods.join(" + ") || `neural:${selected}`,
     model: aggregateModel,
     needs_review: needsReview,
     model_fallback: fallback,
     confidence: aggregateConfidence,
-    alternatives: [],
+    alternatives: alternatives.slice(0, 6),
   } satisfies TranslateResult;
 }
 
@@ -1258,9 +1274,21 @@ export const setGameLevel = (gameType: string, level: number, auto = false) =>
 
 /** Clear the Flask session and return to the landing page. */
 export function signOut(): void {
+  forgetPersonalWork();
   // GET /auth/logout proxies through to Flask's /logout, which clears the
   // session and redirects home.
   window.location.href = "/auth/logout";
+}
+
+/** Drop this browser's unfinished/finished tasks and cached translations. */
+export function forgetPersonalWork(): void {
+  clearAllTasks();
+  translationCache = null;
+  try {
+    window.localStorage.removeItem(TRANSLATION_CACHE_STORE);
+  } catch {
+    // Storage blocked: nothing was kept.
+  }
 }
 
 /* --------------------------------------------------------------- Session */

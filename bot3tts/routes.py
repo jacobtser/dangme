@@ -2273,29 +2273,33 @@ This link expires in 24 hours. Your account cannot sign in until the email is co
 
 
 def _boggle_word_on_board(word, grid):
-    """True when ``word`` can be traced through adjacent cells of ``grid``."""
-    target = str(word or "").strip().lower()
+    """True when ``word`` can be traced through adjacent cells of ``grid``.
+
+    Cells are whole tiles: a letter with its tone marks ("ɛ́") or a digraph
+    ("kp"), so the word is matched tile by tile, not character by character.
+    """
+    target = unicodedata.normalize('NFC', str(word or "").strip().lower())
     if not target or not grid:
         return False
     size = len(grid)
     if any(len(row) != size for row in grid):
         return False
+    tiles = [[unicodedata.normalize('NFC', str(cell)).lower() for cell in row] for row in grid]
 
     def walk(r, c, index, seen):
+        if not (0 <= r < size and 0 <= c < size) or (r, c) in seen:
+            return False
+        tile = tiles[r][c]
+        if not tile or not target.startswith(tile, index):
+            return False
+        index += len(tile)
         if index == len(target):
             return True
-        if not (0 <= r < size and 0 <= c < size):
-            return False
-        if (r, c) in seen:
-            return False
-        if str(grid[r][c]).lower() != target[index]:
-            return False
         seen.add((r, c))
         for dr in (-1, 0, 1):
             for dc in (-1, 0, 1):
-                if dr == 0 and dc == 0:
-                    continue
-                if walk(r + dr, c + dc, index + 1, seen):
+                if (dr or dc) and walk(r + dr, c + dc, index, seen):
+                    seen.remove((r, c))
                     return True
         seen.remove((r, c))
         return False
@@ -3002,6 +3006,10 @@ def init_routes(app):
 
             # Phrases the corpus already holds (greetings, everyday words) come
             # straight from it, with every recorded form, before any model runs.
+            try:
+                translation_models.resolve_spec(requested_model)
+            except translation_models.UnknownTranslationModel as exc:
+                return jsonify({'success': False, 'error': str(exc)}), 400
             forms = corpus_forms(text, from_lang, to_lang) if len(text) <= 120 else []
             if forms:
                 payload = {
@@ -3090,6 +3098,7 @@ def init_routes(app):
                 return jsonify({'success': False, 'error': 'Both Dangme and English are required'}), 400
 
             translator.add_translation(dangme, english)
+            _CORPUS_INDEX.clear()  # corpus-first lookups see the correction now
             
             log_activity(current_user.id, current_user.username, request.remote_addr,
                         f"Added translation: {dangme} -> {english}")

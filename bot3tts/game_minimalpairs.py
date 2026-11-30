@@ -113,11 +113,15 @@ class MinimalPairsGame:
                     + abs(len(_strip_tones(w)) - len(base))
                 ),
             )
-            for word in others[:12]:
+            sounds = {self._sound_profile(o) for o in options}
+            for word in others[:40]:
                 if len(options) >= 4:
                     break
-                if word.casefold() not in {o.casefold() for o in options}:
+                sound = self._sound_profile(word)
+                # Skip spellings that sound the same as an option (be / bè).
+                if sound not in sounds and word.casefold() not in {o.casefold() for o in options}:
                     options.append(word)
+                    sounds.add(sound)
         random.shuffle(options)
         eng = self.vocab.get(prompt_word, '')
         if isinstance(eng, list):
