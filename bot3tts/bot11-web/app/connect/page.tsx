@@ -193,8 +193,7 @@ export default function ConnectPage() {
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Connect</p>
-              <h1 className="mt-1 text-3xl font-extrabold text-fg sm:text-4xl">Scan to open</h1>
+              <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Scan to open</h1>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <StatusPill ok={Boolean(info?.health.backend)} label="Backend" />
