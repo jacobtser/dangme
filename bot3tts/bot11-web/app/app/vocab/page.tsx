@@ -97,7 +97,7 @@ export default function VocabGame() {
 
         {(phase === "playing" || phase === "answered") && q && (
           <>
-            <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-subtle">
+            <p className="text-center text-xs font-bold text-subtle">
               What does this mean in English?
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">

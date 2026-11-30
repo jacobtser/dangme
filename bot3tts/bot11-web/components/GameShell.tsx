@@ -53,7 +53,7 @@ export function SignInPrompt({ message = "Sign in to play." }: { message?: strin
 
 export function ScoreBar({ items }: { items: { label: string; value: React.ReactNode }[] }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-line bg-surface px-5 py-3 text-sm shadow-[var(--shadow-soft)]">
+    <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-line bg-surface px-5 py-3 text-sm">
       {items.map((it, i) => (
         <span key={i} className="text-muted">
           {it.label} <span className="ml-1 font-bold text-fg">{it.value}</span>

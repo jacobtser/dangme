@@ -1,141 +1,131 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   Dã́ngme Kãnélɔ — Premium Design System (v2)
+   Kwēnɔ̄kĩ́ design system (v3, 2026-11-30)
    ----------------------------------------------------------------------------
-   • Geometric-sans UI type (Plus Jakarta Sans body / Inter display)
-   • Elevates the clay / gold / kente cultural identity
-   • Full light + dark themes (class-based, no flash)
-   • Dialect text (.dialect) is pinned to Times New Roman — non-negotiable
-   • Depth: layered shadows, micro-borders, glass, organic radii
+   Grounded in the Dangme coast: Songor lagoon green, salt-flat white, and
+   Krobo-bead gold used sparingly for "today" and achievements.
+   • UI type: Andika (SIL), made for new readers and African Latin scripts
+   • Dangme text (.dialect) stays in Times New Roman — owner requirement
+   • Flat surfaces, thin lines, little shadow; motion only answers a tap
+   The old scale names (clay, gold, kente, sand, ink) are kept so every page
+   picks up the new palette; clay now means lagoon, gold means bead.
    ========================================================================== */
 
 /* Class-based dark mode: `dark:` utilities key off `.dark` on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ==========================================================================
-   1. Brand scales + static design tokens
-   ========================================================================== */
 @theme {
-  /* Clay — primary brand (elevated orig #b4612f) */
-  --color-clay-50: #fbf2ea;
-  --color-clay-100: #f6e3d3;
-  --color-clay-200: #ecc6a8;
-  --color-clay-300: #dea278;
-  --color-clay-400: #cd7f4c;
-  --color-clay-500: #b4612f;
-  --color-clay-600: #9a4e23;
-  --color-clay-700: #7c3e1d;
-  --color-clay-800: #5f3017;
-  --color-clay-900: #472411;
+  /* Lagoon — primary (was clay) */
+  --color-clay-50: #eef6f4;
+  --color-clay-100: #dcebe7;
+  --color-clay-200: #b6d6ce;
+  --color-clay-300: #85b9ad;
+  --color-clay-400: #4f978a;
+  --color-clay-500: #1d7268;
+  --color-clay-600: #0f5c56;
+  --color-clay-700: #0b4844;
+  --color-clay-800: #083633;
+  --color-clay-900: #052523;
 
-  /* Gold — accent / highlights */
-  --color-gold-100: #fdf3dc;
-  --color-gold-200: #f8e3b3;
-  --color-gold-300: #efcf87;
-  --color-gold-400: #e4b75a;
-  --color-gold-500: #d6a03a;
-  --color-gold-600: #b98420;
+  /* Bead — sparing highlight (was gold) */
+  --color-gold-100: #fbf0d6;
+  --color-gold-200: #f5dda6;
+  --color-gold-300: #ecc46b;
+  --color-gold-400: #e2ab3c;
+  --color-gold-500: #d99a1e;
+  --color-gold-600: #a87412;
 
-  /* Ink — warm neutrals */
-  --color-ink-400: #8a7a64;
-  --color-ink-500: #6d5f4e;
-  --color-ink-600: #5c4e3e;
-  --color-ink-700: #463a2c;
-  --color-ink-800: #33291e;
-  --color-ink-900: #251d15;
+  /* Ink — cool neutrals */
+  --color-ink-400: #7d8a86;
+  --color-ink-500: #5f6c68;
+  --color-ink-600: #4a5754;
+  --color-ink-700: #33403d;
+  --color-ink-800: #222d2a;
+  --color-ink-900: #16201e;
 
-  /* Sand — surfaces */
-  --color-sand-50: #fdfbf7;
-  --color-sand-100: #f9f4eb;
-  --color-sand-200: #f1e8d9;
-  --color-sand-300: #e7d9c4;
-  --color-sand-400: #d8c6ab;
+  /* Salt — surfaces (was sand) */
+  --color-sand-50: #fbfcfa;
+  --color-sand-100: #f6f7f4;
+  --color-sand-200: #eceee9;
+  --color-sand-300: #dce2de;
+  --color-sand-400: #c5cdc9;
 
-  /* Semantic hues */
-  --color-kente-400: #2a9a63;
-  --color-kente-500: #1f7a4d;
-  --color-kente-600: #196540;
-  --color-info-500: #2f6fa8;
-  --color-danger-500: #bb3a2b;
-  --color-warning-500: #c07a12;
+  /* Meaning */
+  --color-kente-400: #3f9a5c;
+  --color-kente-500: #2e7d4a;
+  --color-kente-600: #25663c;
+  --color-info-500: #2f6690;
+  --color-danger-500: #b3362b;
+  --color-warning-500: #a8670d;
 
-  /* Type: geometric sans for all UI + headings; Times New Roman for dialect. */
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, sans-serif;
-  --font-display: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui,
-    -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Andika", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  --font-display: "Andika", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
   --font-dangme: "Times New Roman", "Charis SIL", "Gentium Plus", "Noto Serif",
     Times, Georgia, serif;
 
-  /* Organic radii */
-  --radius-xl: 0.875rem;
-  --radius-2xl: 1.125rem;
-  --radius-3xl: 1.5rem;
-  --radius-4xl: 2rem;
+  /* Two radii: controls are softly rounded, sections are almost square. */
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 0.875rem;
+  --radius-4xl: 1rem;
 
-  /* Layered depth */
-  --shadow-soft: 0 1px 2px rgba(37, 29, 21, 0.04),
-    0 8px 24px -12px rgba(37, 29, 21, 0.18);
-  --shadow-card: 0 2px 6px rgba(37, 29, 21, 0.05),
-    0 18px 40px -22px rgba(37, 29, 21, 0.28);
-  --shadow-float: 0 24px 60px -24px rgba(37, 29, 21, 0.42);
-  --shadow-glow: 0 12px 34px -10px rgba(180, 97, 47, 0.55);
-  --shadow-glow-gold: 0 12px 34px -10px rgba(214, 160, 58, 0.5);
+  /* Depth is a line, not a glow. */
+  --shadow-soft: 0 0 0 1px transparent;
+  --shadow-card: 0 1px 2px rgba(22, 32, 30, 0.06);
+  --shadow-float: 0 12px 32px -12px rgba(22, 32, 30, 0.28);
+  --shadow-glow: none;
+  --shadow-glow-gold: none;
 
-  /* Easing */
   --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-floaty: floaty 7s var(--ease-premium) infinite;
+  --animate-floaty: none;
   --animate-shimmer: shimmer 2.4s linear infinite;
-  --animate-pulse-ring: pulse-ring 2.4s var(--ease-premium) infinite;
+  --animate-pulse-ring: none;
 }
 
-/* ==========================================================================
-   2. Semantic theme tokens (light default, .dark override)
-   ========================================================================== */
 :root {
   color-scheme: light;
-  --canvas: #f9f4eb;
+  --canvas: #f6f7f4;
   --surface: #ffffff;
-  --surface-2: #fdfbf7;
-  --surface-glass: rgba(255, 255, 255, 0.72);
-  --fg: #251d15;
-  --fg-muted: #5c4e3e;
-  --fg-subtle: #8a7a64;
-  --line: #ece0cd;
-  --line-strong: #d8c6ab;
-  --accent: #b4612f;
-  --accent-strong: #7c3e1d;
+  --surface-2: #eef1ed;
+  --surface-glass: rgba(246, 247, 244, 0.92);
+  --fg: #16201e;
+  --fg-muted: #4a5754;
+  --fg-subtle: #6b7774;
+  --line: #dce2de;
+  --line-strong: #b9c3bf;
+  --accent: #0f5c56;
+  --accent-strong: #0b4844;
   --on-accent: #ffffff;
-  --accent-soft: #f6e3d3;
-  --ring: rgba(180, 97, 47, 0.45);
-  --shadow-tint: 37 29 21;
+  --accent-soft: #dcebe7;
+  --ring: rgba(15, 92, 86, 0.45);
+  --shadow-tint: 22 32 30;
 }
 
 .dark {
   color-scheme: dark;
-  --canvas: #13100b;
-  --surface: #1c1710;
-  --surface-2: #241d14;
-  --surface-glass: rgba(28, 23, 16, 0.66);
-  --fg: #f6ede0;
-  --fg-muted: #c3b49e;
-  --fg-subtle: #9a8b76;
-  --line: #322819;
-  --line-strong: #4a3a26;
-  --accent: #e09a63;
-  --accent-strong: #b4612f;
-  --on-accent: #1a120a;
-  --accent-soft: #3a2a1a;
-  --ring: rgba(224, 154, 99, 0.5);
+  --canvas: #0f1715;
+  --surface: #16211e;
+  --surface-2: #1c2a26;
+  --surface-glass: rgba(15, 23, 21, 0.92);
+  --fg: #e7eeea;
+  --fg-muted: #b3c0bb;
+  --fg-subtle: #8c9a95;
+  --line: #26342f;
+  --line-strong: #3a4b45;
+  --accent: #6cc0b1;
+  --accent-strong: #9ad6ca;
+  --on-accent: #0b1f1c;
+  --accent-soft: #1c3a35;
+  --ring: rgba(108, 192, 177, 0.5);
   --shadow-tint: 0 0 0;
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.5),
-    0 10px 26px -14px rgba(0, 0, 0, 0.75);
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.55),
-    0 22px 48px -26px rgba(0, 0, 0, 0.9);
-  --shadow-float: 0 28px 70px -28px rgba(0, 0, 0, 0.95);
-  --shadow-glow: 0 12px 36px -10px rgba(224, 154, 99, 0.45);
+  --shadow-soft: 0 0 0 1px transparent;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 16px 40px -16px rgba(0, 0, 0, 0.8);
+  --shadow-glow: none;
 }
 
 /* Map semantic tokens to Tailwind color utilities (bg-surface, text-fg, …). */
@@ -171,23 +161,6 @@
        document instead of letting them turn into a horizontal scrollbar. */
     overflow-x: clip;
     background-color: var(--canvas);
-    background-image:
-      radial-gradient(
-        1100px 560px at 100% -10%,
-        color-mix(in oklab, var(--accent) 15%, transparent),
-        transparent 62%
-      ),
-      radial-gradient(
-        980px 520px at -12% 0%,
-        color-mix(in oklab, #1f7a4d 11%, transparent),
-        transparent 58%
-      ),
-      radial-gradient(
-        900px 620px at 50% 118%,
-        color-mix(in oklab, #d6a03a 12%, transparent),
-        transparent 60%
-      );
-    background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     transition: background-color 0.4s var(--ease-premium),
@@ -217,7 +190,7 @@
   h5,
   h6 {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
@@ -260,15 +233,7 @@
 
   /* ---- Gradient text ------------------------------------------------------ */
   .text-gradient {
-    background-image: linear-gradient(
-      120deg,
-      var(--accent) 0%,
-      #d6a03a 55%,
-      var(--accent-strong) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--accent);
   }
 
   /* ---- Hairline divider --------------------------------------------------- */

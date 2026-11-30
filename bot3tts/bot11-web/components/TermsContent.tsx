@@ -72,7 +72,7 @@ export default function TermsContent({
             className={cn(
               "rounded-full px-5 py-2 text-sm font-semibold transition-colors",
               language === key
-                ? "bg-surface text-accent shadow-[var(--shadow-soft)]"
+                ? "bg-surface text-accent"
                 : "text-muted hover:text-fg",
             )}
           >

@@ -114,7 +114,7 @@ export default function SentenceBuilderPage() {
             ]}
           />
           <Card className="p-5 sm:p-8">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-subtle">Build this sentence</p>
+            <p className="text-xs font-bold text-subtle">Build this sentence</p>
             <p className="mt-2 text-center text-lg font-semibold text-fg">“{question.english}”</p>
 
             <div className={cn("mt-6 min-h-24 rounded-2xl border-2 border-dashed p-3", isCorrect && checked ? "border-kente-500 bg-kente-500/5" : checked ? "border-danger-500 bg-danger-500/5" : "border-line bg-elevated/40")}>

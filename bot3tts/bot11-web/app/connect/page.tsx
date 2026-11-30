@@ -104,7 +104,7 @@ function QrCard({
     <Card className={`overflow-hidden border ${toneRing}`}>
       <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-accent">{label}</p>
+          <p className="text-[11px] font-bold text-accent">{label}</p>
           <h2 className="mt-1 text-xl font-extrabold text-fg">{title}</h2>
 
           {url ? (
@@ -133,7 +133,7 @@ function QrCard({
 
         <div className="shrink-0 self-center">
           {url ? (
-            <div className="rounded-2xl border border-line bg-white p-3 shadow-[var(--shadow-soft)]">
+            <div className="rounded-2xl border border-line bg-white p-3">
               <QRCodeSVG
                 value={url}
                 size={184}
@@ -256,7 +256,7 @@ export default function ConnectPage() {
                   >
                     {wifiAddresses.length > 1 && (
                       <div className="mt-4 rounded-2xl border border-line bg-elevated/60 p-3">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-subtle">
+                        <p className="text-[11px] font-bold text-subtle">
                           Other local addresses
                         </p>
                         <ul className="mt-2 space-y-1.5">

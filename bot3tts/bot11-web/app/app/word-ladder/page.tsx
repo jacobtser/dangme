@@ -140,13 +140,13 @@ export default function WordLadderPage() {
           <Card className="p-5 sm:p-8">
             <div className="flex flex-wrap items-center justify-center gap-3 text-center">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-subtle">Start</p>
+                <p className="text-[10px] font-bold text-subtle">Start</p>
                 <p className="dialect mt-1 text-2xl font-semibold text-fg">{question.start_word}</p>
                 {question.start_english && <p className="text-xs text-muted">{question.start_english}</p>}
               </div>
               <span className="text-2xl text-subtle">→</span>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-subtle">Target</p>
+                <p className="text-[10px] font-bold text-subtle">Target</p>
                 <p className="dialect mt-1 text-2xl font-semibold text-accent">{question.target_word}</p>
                 {question.target_english && <p className="text-xs text-muted">{question.target_english}</p>}
               </div>

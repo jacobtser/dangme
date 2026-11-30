@@ -544,7 +544,7 @@ export default function LookTellPage() {
                     className={cn(
                       "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                       mode === option
-                        ? "bg-gradient-to-br from-clay-500 to-clay-700 text-white shadow-[var(--shadow-soft)]"
+                        ? "bg-accent text-on-accent"
                         : "text-muted hover:text-fg",
                     )}
                   >
@@ -606,7 +606,7 @@ export default function LookTellPage() {
 
               <span
                 className={cn(
-                  "absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur",
+                  "absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold backdrop-blur",
                   camera === "on" ? "bg-kente-500/90 text-white" : "bg-black/50 text-white/75",
                 )}
               >
@@ -771,7 +771,7 @@ export default function LookTellPage() {
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                      <p className="text-xs font-bold text-accent">
                         Text captured
                       </p>
                       <p className="mt-1 text-sm text-muted">
@@ -789,7 +789,7 @@ export default function LookTellPage() {
 
                   {translateText && (
                     <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
-                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-subtle">
+                      <p className="text-xs font-bold text-subtle">
                         In Dangme
                       </p>
                       {textResult.dangme ? (
@@ -826,7 +826,7 @@ export default function LookTellPage() {
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                      <p className="text-xs font-bold text-accent">
                         You are looking at
                       </p>
                       <p className="mt-1 break-words text-2xl font-extrabold text-fg sm:text-3xl">
@@ -837,7 +837,7 @@ export default function LookTellPage() {
                   </div>
 
                   <div className="mt-5 rounded-2xl border border-line bg-elevated/60 p-5 text-center">
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-subtle">
+                    <p className="text-xs font-bold text-subtle">
                       In Dangme
                     </p>
                     <p className="dialect mt-1 break-words text-3xl font-bold text-accent sm:text-4xl">
@@ -858,7 +858,7 @@ export default function LookTellPage() {
                             onClick={() => setOutputLang(opt)}
                             className={cn(
                               "rounded-full px-3 py-1 text-[11px] font-semibold capitalize transition-colors",
-                              outputLang === opt ? "bg-gradient-to-br from-clay-500 to-clay-700 text-white shadow-[var(--shadow-soft)]" : "text-muted hover:text-fg",
+                              outputLang === opt ? "bg-accent text-on-accent" : "text-muted hover:text-fg",
                             )}
                           >
                             {opt}

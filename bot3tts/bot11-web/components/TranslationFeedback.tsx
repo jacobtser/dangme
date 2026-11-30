@@ -140,7 +140,7 @@ export default function TranslationFeedback({
     <div className={cn("mt-4 border-t border-line pt-4", className)}>
       {variants.length > 0 && (
         <div className="mb-4">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-subtle">
+          <p className="text-[11px] font-bold text-subtle">
             Other ways to say it
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
@@ -158,7 +158,7 @@ export default function TranslationFeedback({
                   {variant.dialect ? (
                     <Badge tone="neutral">{variant.dialect}</Badge>
                   ) : (
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-subtle">
+                    <span className="text-[10px] font-bold text-subtle">
                       {variant.source === "community" ? "Community" : "Dictionary"}
                     </span>
                   )}
@@ -178,7 +178,7 @@ export default function TranslationFeedback({
           <div>
             <label
               htmlFor="feedback-suggestion"
-              className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle"
+              className="mb-1 block text-[11px] font-bold text-subtle"
             >
               Your translation
             </label>
@@ -195,7 +195,7 @@ export default function TranslationFeedback({
             <div>
               <label
                 htmlFor="feedback-dialect"
-                className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle"
+                className="mb-1 block text-[11px] font-bold text-subtle"
               >
                 Dialect
               </label>
@@ -215,7 +215,7 @@ export default function TranslationFeedback({
             <div>
               <label
                 htmlFor="feedback-reason"
-                className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle"
+                className="mb-1 block text-[11px] font-bold text-subtle"
               >
                 Reason
               </label>
@@ -236,7 +236,7 @@ export default function TranslationFeedback({
           <div>
             <label
               htmlFor="feedback-note"
-              className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle"
+              className="mb-1 block text-[11px] font-bold text-subtle"
             >
               Note for the reviewers (optional)
             </label>

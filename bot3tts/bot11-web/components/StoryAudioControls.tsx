@@ -33,7 +33,7 @@ export default function StoryAudioControls({
             <button
               type="button"
               onClick={player.toggle}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-4 py-2 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-strong"
             >
               <span aria-hidden>{player.playing ? "❚❚" : "▶"}</span>
               {player.playing ? "Pause" : "Resume"}
@@ -48,7 +48,7 @@ export default function StoryAudioControls({
                   subtitle: storyteller ? `Told by ${storyteller}` : undefined,
                 })
               }
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-4 py-2 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-strong"
             >
               <span aria-hidden>▶</span>
               Listen

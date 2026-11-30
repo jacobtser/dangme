@@ -155,7 +155,7 @@ export default function IdeasPage() {
             <Card className="p-4 sm:p-5">
               <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
                 <div>
-                  <label htmlFor="idea-title" className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle">
+                  <label htmlFor="idea-title" className="mb-1 block text-[11px] font-bold text-subtle">
                     Title
                   </label>
                   <input
@@ -168,7 +168,7 @@ export default function IdeasPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="idea-category" className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle">
+                  <label htmlFor="idea-category" className="mb-1 block text-[11px] font-bold text-subtle">
                     Area
                   </label>
                   <select
@@ -184,7 +184,7 @@ export default function IdeasPage() {
                 </div>
               </div>
               <div className="mt-3">
-                <label htmlFor="idea-body" className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle">
+                <label htmlFor="idea-body" className="mb-1 block text-[11px] font-bold text-subtle">
                   Details
                 </label>
                 <textarea

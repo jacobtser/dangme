@@ -12,15 +12,15 @@ type Variant = "primary" | "secondary" | "ghost" | "gold";
 type Size = "sm" | "md" | "lg";
 
 const BASE =
-  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-all duration-300 ease-[var(--ease-premium)] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-xl font-bold transition-colors duration-150 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-gradient-to-br from-clay-500 to-clay-700 text-white shadow-[var(--shadow-glow)] hover:-translate-y-0.5",
+    "bg-accent text-on-accent hover:bg-accent-strong",
   secondary:
     "border border-line bg-surface text-fg hover:border-line-strong hover:bg-elevated",
   ghost: "text-fg-muted hover:bg-elevated hover:text-fg",
-  gold: "bg-gradient-to-br from-gold-400 to-gold-600 text-ink-900 shadow-[var(--shadow-glow-gold)] hover:-translate-y-0.5",
+  gold: "bg-gold-400 text-ink-900 hover:bg-gold-300",
 };
 
 const SIZES: Record<Size, string> = {
@@ -136,9 +136,8 @@ export function Card({
   return (
     <As
       className={cn(
-        "rounded-3xl border border-line bg-surface shadow-[var(--shadow-soft)]",
-        hover &&
-          "transition-all duration-300 ease-[var(--ease-premium)] hover:-translate-y-1 hover:border-line-strong hover:shadow-[var(--shadow-card)]",
+        "rounded-2xl border border-line bg-surface",
+        hover && "transition-colors duration-150 hover:border-line-strong",
         className,
       )}
     >
@@ -171,7 +170,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider",
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-bold",
         tones[tone],
         className,
       )}
@@ -200,7 +199,7 @@ export function IconTile({
   return (
     <span
       className={cn(
-        "grid place-items-center border border-line bg-elevated",
+        "grid place-items-center rounded-xl bg-accent-soft text-accent",
         sizes[size],
         className,
       )}
@@ -212,8 +211,8 @@ export function IconTile({
 
 /* ---------------------------------------------------------- SectionTitle --- */
 
+/** `eyebrow` is accepted for old callers but not shown: the heading says it. */
 export function SectionTitle({
-  eyebrow,
   title,
   body,
   align = "center",
@@ -232,12 +231,7 @@ export function SectionTitle({
         className,
       )}
     >
-      {eyebrow && (
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-accent">
-          {eyebrow}
-        </p>
-      )}
-      <h2 className="text-3xl font-bold text-fg md:text-4xl">{title}</h2>
+      <h2 className="text-2xl font-bold text-fg md:text-3xl">{title}</h2>
       {body && <p className="mt-3 text-muted">{body}</p>}
     </div>
   );
@@ -245,8 +239,8 @@ export function SectionTitle({
 
 /* ------------------------------------------------------------ EmptyState --- */
 
+/** `icon` is accepted for old callers but not shown: the title carries the message. */
 export function EmptyState({
-  icon,
   title,
   body,
   action,
@@ -261,15 +255,10 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center rounded-3xl border border-dashed border-line-strong bg-elevated/60 px-8 py-14 text-center",
+        "flex flex-col items-center rounded-2xl border border-line bg-surface px-6 py-10 text-center",
         className,
       )}
     >
-      {icon && (
-        <span className="mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-line bg-surface text-3xl text-accent shadow-[var(--shadow-soft)]">
-          {icon}
-        </span>
-      )}
       <h3 className="text-lg font-bold text-fg">{title}</h3>
       {body && <p className="mt-2 max-w-sm text-sm text-muted">{body}</p>}
       {action && <div className="mt-6">{action}</div>}
@@ -295,12 +284,9 @@ export function ErrorCard({
 }) {
   const offline = isOffline(error);
   return (
-    <div className="flex flex-col items-center rounded-3xl border border-dashed border-line-strong bg-elevated/60 px-8 py-14 text-center">
-      <span className="mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-line bg-surface text-3xl shadow-[var(--shadow-soft)]">
-        {offline ? "🔌" : "⚠️"}
-      </span>
+    <div className="flex flex-col items-center rounded-2xl border border-line bg-surface px-6 py-10 text-center">
       <h3 className="text-lg font-bold text-fg">
-        {offline ? "The app server isn't running" : title}
+        {offline ? "You are offline" : title}
       </h3>
       <p className="mt-2 max-w-sm text-sm text-muted">
         {errorMessage(error, "Something went wrong. Please try again in a moment.")}

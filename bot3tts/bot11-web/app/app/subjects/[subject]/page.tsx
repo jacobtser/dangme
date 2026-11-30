@@ -80,7 +80,7 @@ export default function SubjectPage() {
             <div className="flex min-w-0 items-start gap-4">
               <IconTile size="lg">{subject.emoji}</IconTile>
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                <p className="text-xs font-bold text-accent">
                   Subject
                 </p>
                 <h1 className="mt-1 text-3xl font-extrabold text-fg sm:text-4xl">{subject.title}</h1>
@@ -106,7 +106,7 @@ export default function SubjectPage() {
             {user && (
               <Link
                 href="/app/profile"
-                className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-2 shadow-[var(--shadow-soft)] transition-colors hover:border-line-strong"
+                className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-2 transition-colors hover:border-line-strong"
               >
                 <Avatar src={user.avatar_url} name={fullName || user.username} size="sm" />
                 <span className="min-w-0">
@@ -145,8 +145,7 @@ export default function SubjectPage() {
             return (
               <StaggerItem key={game.key} className="h-full">
                 <Link href={game.href} className="group block h-full">
-                  <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface p-5 shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-card)] sm:p-6">
-                    <div className={cn("pointer-events-none absolute inset-x-0 -top-20 h-36 bg-gradient-to-br opacity-70 blur-2xl transition-opacity group-hover:opacity-100", game.tone)} />
+                  <div className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface p-5 transition-all duration-300 hover:border-line-strong sm:p-6">
                     <div className="relative flex items-start justify-between gap-3">
                       <IconTile>{game.emoji}</IconTile>
                       <div className="flex flex-wrap items-center justify-end gap-1.5">

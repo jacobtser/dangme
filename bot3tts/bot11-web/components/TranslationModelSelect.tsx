@@ -125,7 +125,7 @@ export default function TranslationModelSelect({
     <div className={cn("px-4 pb-3 sm:px-5", className)}>
       <label
         htmlFor="translation-model"
-        className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle"
+        className="mb-1 block text-[11px] font-bold text-subtle"
       >
         {data.copy.selector_label}
       </label>

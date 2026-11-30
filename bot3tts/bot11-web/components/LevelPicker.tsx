@@ -31,7 +31,7 @@ export default function LevelPicker({
         className,
       )}
     >
-      <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-subtle">
+      <span className="text-[10px] font-bold text-subtle">
         Level
       </span>
       <button
@@ -63,7 +63,7 @@ export default function LevelPicker({
               className={cn(
                 "grid h-7 w-7 place-items-center rounded-full border text-xs font-bold transition-all disabled:opacity-50",
                 active
-                  ? "border-transparent bg-gradient-to-br from-clay-500 to-clay-700 text-white shadow-[var(--shadow-soft)]"
+                  ? "border-transparent bg-accent text-on-accent"
                   : "border-line bg-surface text-muted hover:border-accent hover:text-accent",
                 !active && auto && value <= level && "border-accent/40 text-accent",
               )}

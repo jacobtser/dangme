@@ -180,7 +180,7 @@ export default function UploadsPage() {
             action={
               <Link
                 href="/login"
-                className="rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-5 py-2.5 text-sm font-semibold text-white"
+                className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white"
               >
                 Sign in
               </Link>
@@ -283,7 +283,7 @@ export default function UploadsPage() {
               </p>
               <form onSubmit={submitUpload} className="mt-4 space-y-3">
                 <div>
-                  <label htmlFor="material-title" className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle">
+                  <label htmlFor="material-title" className="mb-1 block text-[11px] font-bold text-subtle">
                     Title
                   </label>
                   <input
@@ -297,7 +297,7 @@ export default function UploadsPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="material-description" className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle">
+                  <label htmlFor="material-description" className="mb-1 block text-[11px] font-bold text-subtle">
                     Description (optional)
                   </label>
                   <textarea
@@ -312,7 +312,7 @@ export default function UploadsPage() {
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="material-kind" className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle">
+                    <label htmlFor="material-kind" className="mb-1 block text-[11px] font-bold text-subtle">
                       Type
                     </label>
                     <select
@@ -328,7 +328,7 @@ export default function UploadsPage() {
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="material-visibility" className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle">
+                    <label htmlFor="material-visibility" className="mb-1 block text-[11px] font-bold text-subtle">
                       Who can see it
                     </label>
                     <select
@@ -343,7 +343,7 @@ export default function UploadsPage() {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="material-file" className="mb-1 block text-[11px] font-bold uppercase tracking-widest text-subtle">
+                  <label htmlFor="material-file" className="mb-1 block text-[11px] font-bold text-subtle">
                     File
                   </label>
                   <input

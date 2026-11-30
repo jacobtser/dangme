@@ -118,7 +118,7 @@ export default function LeaderboardPage() {
                   className={cn(
                     "rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-300",
                     tab === t
-                      ? "bg-gradient-to-br from-clay-500 to-clay-700 text-white shadow-[var(--shadow-glow)]"
+                      ? "bg-accent text-on-accent"
                       : "border border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
                   )}
                 >
@@ -130,7 +130,7 @@ export default function LeaderboardPage() {
             <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-surface shadow-[var(--shadow-card)]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-line bg-elevated/60 text-xs font-bold uppercase tracking-wider text-subtle">
+                  <thead className="border-b border-line bg-elevated/60 text-xs font-bold text-subtle">
                     <tr>
                       <th className="px-5 py-3.5">#</th>
                       <th className="px-5 py-3.5">Player</th>
@@ -157,7 +157,7 @@ export default function LeaderboardPage() {
                               {r.avatar_url ? (
                                 <Avatar src={r.avatar_url} name={r.username} size="sm" />
                               ) : (
-                                <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700 text-xs font-bold uppercase text-white">
+                                <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-xs font-bold uppercase text-white">
                                   {r.username.slice(0, 1)}
                                 </span>
                               )}

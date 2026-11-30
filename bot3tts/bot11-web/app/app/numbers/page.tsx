@@ -117,7 +117,7 @@ export default function NumbersGame() {
         <>
           <ScoreBar items={[{ label: "Score", value: score }, { label: "Streak", value: streak }]} />
           <Card className="p-5 text-center sm:p-8">
-            {q.instructions && <p className="text-xs font-bold uppercase tracking-widest text-subtle">{q.instructions}</p>}
+            {q.instructions && <p className="text-xs font-bold text-subtle">{q.instructions}</p>}
             <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
               <p className={cn("break-words text-2xl font-semibold text-accent sm:text-4xl", isAudio ? "font-display" : "dialect")}>{q.prompt_display}</p>
               {q.prompt_audio_lang && (

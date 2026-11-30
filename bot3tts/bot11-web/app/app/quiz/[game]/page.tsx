@@ -48,7 +48,7 @@ import {
 
 /* ---------------------------------------------------------------- shared UI */
 
-const EYEBROW = "text-xs font-bold uppercase tracking-[0.2em] text-subtle";
+const EYEBROW = "text-xs font-bold text-subtle";
 
 function Prompt({
   eyebrow,

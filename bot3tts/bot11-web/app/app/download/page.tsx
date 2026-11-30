@@ -16,7 +16,7 @@ export default function DownloadPage() {
         <div className="flex items-center gap-3">
           <IconTile size="lg">📱</IconTile>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+            <p className="text-xs font-bold text-accent">
               Offline &amp; access
             </p>
             <h1 className="mt-1 text-3xl font-extrabold text-fg sm:text-4xl">

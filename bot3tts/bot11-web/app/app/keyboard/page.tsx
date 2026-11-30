@@ -253,7 +253,7 @@ export default function KeyboardPage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-accent">Keyboard</p>
+            <p className="text-xs font-bold text-accent">Keyboard</p>
             <h1 className="mt-1 text-3xl font-extrabold text-fg sm:text-4xl">Dã́ngme Keyboard</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted sm:text-base">
               Type with tone/vowel keys, get word &amp; sentence suggestions from the full Dangme⇄English data,
@@ -268,7 +268,7 @@ export default function KeyboardPage() {
         </div>
 
         <Card className="mt-7 overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 bg-gradient-to-r from-surface to-elevated/40">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 bg-surface">
             <div>
               <p className="text-sm font-semibold text-fg">Type in Dã́ngme or English</p>
               <p className="text-xs text-muted">
@@ -283,7 +283,7 @@ export default function KeyboardPage() {
 
           <div className="border-b border-line bg-surface/70 px-3 py-2">
             <div className="mb-1 flex items-center justify-between gap-2">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-subtle">Suggestions (word/sentence + faint meaning)</p>
+              <p className="text-[10px] font-bold text-subtle">Suggestions (word/sentence + faint meaning)</p>
               <p className="text-[10px] text-muted">
                 {suggestLoading ? "Loading data…" : suggestMeta ? `${(suggestMeta.full || suggestMeta.count).toLocaleString()} entries indexed` : "Suggestions unavailable"}
               </p>
@@ -313,7 +313,7 @@ export default function KeyboardPage() {
                 <span className="font-semibold text-fg">{recentMeaning.s.d}</span>
                 <span className="text-muted">→</span>
                 <span className="text-muted/90 italic">{recentMeaning.s.e}</span>
-                <span className="ml-auto text-[10px] uppercase tracking-wide text-subtle">meaning</span>
+                <span className="ml-auto text-[10px] text-subtle">meaning</span>
               </div>
             )}
           </div>
@@ -344,7 +344,7 @@ export default function KeyboardPage() {
         <Card className="mt-6 p-4 sm:p-6 shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-accent">On-screen keyboard</p>
+              <p className="text-xs font-bold text-accent">On-screen keyboard</p>
               <p className="mt-0.5 text-xs text-muted">Tone/vowel keys, symbols, and suggestion-aware typing.</p>
             </div>
             <div className="flex gap-1.5">
@@ -366,7 +366,7 @@ export default function KeyboardPage() {
           </div>
 
           <div className="mt-5 border-t border-line pt-4">
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-wider text-subtle">Dangme vowels, tones &amp; nasalisation</p>
+            <p className="mb-3 text-[10px] font-bold text-subtle">Dangme vowels, tones &amp; nasalisation</p>
             <div className="space-y-3">
               {DANGME_VOWELS.map((group) => (
                 <div key={group.base} className="flex flex-wrap items-center gap-1.5">
@@ -380,7 +380,7 @@ export default function KeyboardPage() {
           </div>
 
           <div className="mt-5 border-t border-line pt-4">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-subtle">Numbers</p>
+            <p className="mb-2 text-[10px] font-bold text-subtle">Numbers</p>
             <div className="flex gap-1.5 sm:gap-2">
               {NUMBERS.map((number) => (
                 <Key key={number} label={number} onPress={() => insertText(number)} />
@@ -389,7 +389,7 @@ export default function KeyboardPage() {
           </div>
 
           <div className="mt-4">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-subtle">Symbols &amp; currency</p>
+            <p className="mb-2 text-[10px] font-bold text-subtle">Symbols &amp; currency</p>
             <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {CURRENCY.map((char) => (<Key key={char} label={char} onPress={() => insertText(char, true)} />))}
               {SYMBOLS.map((char) => (<Key key={char} label={char} onPress={() => insertText(char)} />))}

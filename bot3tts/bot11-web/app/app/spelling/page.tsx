@@ -87,7 +87,7 @@ export default function SpellingGame() {
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="flex rounded-full border border-line bg-surface p-1">
           {([4, 5] as const).map((s) => (
-            <button key={s} type="button" onClick={() => setSize(s)} className={cn("rounded-full px-4 py-1.5 text-sm font-semibold transition", size === s ? "bg-gradient-to-br from-clay-500 to-clay-700 text-white" : "text-muted hover:text-fg")}>
+            <button key={s} type="button" onClick={() => setSize(s)} className={cn("rounded-full px-4 py-1.5 text-sm font-semibold transition", size === s ? "bg-accent text-on-accent" : "text-muted hover:text-fg")}>
               {s}×{s}
             </button>
           ))}
@@ -117,7 +117,7 @@ export default function SpellingGame() {
                     className={cn(
                       "grid aspect-square place-items-center rounded-xl border text-lg font-semibold uppercase transition-all duration-200",
                       active
-                        ? "border-clay-500 bg-gradient-to-br from-clay-500 to-clay-700 text-white"
+                        ? "border-clay-500 bg-accent text-on-accent"
                         : "border-line bg-surface text-fg hover:border-accent",
                     )}
                   >

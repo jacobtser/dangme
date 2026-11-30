@@ -131,7 +131,7 @@ export default function ProfilePage() {
                 <img src={avatar} alt="Profile picture" className="h-full w-full object-cover" />
               </div>
               {preview && (
-                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-gold-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink-900">
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-gold-500 px-2 py-0.5 text-[10px] font-bold text-ink-900">
                   Preview
                 </span>
               )}
@@ -148,7 +148,7 @@ export default function ProfilePage() {
                   </p>
                   {user?.is_admin && (
                     <div className="mt-2 flex flex-wrap items-center gap-3">
-                      <p className="text-xs font-bold uppercase tracking-widest text-gold-600">Administrator</p>
+                      <p className="text-xs font-bold text-gold-600">Administrator</p>
                       <Link href="/app/review" className="text-xs font-semibold text-accent hover:underline">
                         Review translation suggestions
                       </Link>

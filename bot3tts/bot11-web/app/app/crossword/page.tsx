@@ -317,7 +317,7 @@ export default function CrosswordPage() {
                 { title: "Down", words: down },
               ].map((group) => (
                 <Card key={group.title} className="p-5">
-                  <h2 className="text-sm font-bold uppercase tracking-widest text-subtle">{group.title}</h2>
+                  <h2 className="text-sm font-bold text-subtle">{group.title}</h2>
                   <ul className="mt-3 space-y-2">
                     {group.words.map((word) => (
                       <li key={`${word.clue_num}-${word.direction}`}>

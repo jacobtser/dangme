@@ -73,7 +73,7 @@ export default function PictureGame() {
       <div className="mb-5 flex flex-wrap gap-3">
         <div className="flex w-full rounded-full border border-line bg-surface p-1 sm:w-auto">
           {(["p2w", "w2p"] as const).map((m) => (
-            <button key={m} type="button" onClick={() => setMode(m)} className={cn("flex-1 rounded-full px-3 py-2 text-sm font-semibold transition sm:flex-none sm:px-4 sm:py-1.5", mode === m ? "bg-gradient-to-br from-clay-500 to-clay-700 text-white" : "text-muted hover:text-fg")}>
+            <button key={m} type="button" onClick={() => setMode(m)} className={cn("flex-1 rounded-full px-3 py-2 text-sm font-semibold transition sm:flex-none sm:px-4 sm:py-1.5", mode === m ? "bg-accent text-on-accent" : "text-muted hover:text-fg")}>
               <span className="sm:hidden">{m === "p2w" ? "Pic → word" : "Word → pic"}</span>
               <span className="hidden sm:inline">{m === "p2w" ? "Picture → word" : "Word → picture"}</span>
             </button>

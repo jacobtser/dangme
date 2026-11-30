@@ -172,7 +172,7 @@ export default function MessagesPage() {
             action={
               <Link
                 href="/login"
-                className="rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-5 py-2.5 text-sm font-semibold text-white"
+                className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white"
               >
                 Sign in
               </Link>
@@ -225,7 +225,7 @@ export default function MessagesPage() {
                         active === person.username && "bg-accent-soft/60",
                       )}
                     >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700 text-sm font-bold text-white">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-white">
                         {initials(person.name)}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -275,7 +275,7 @@ export default function MessagesPage() {
                     >
                       ←
                     </button>
-                    <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700 text-xs font-bold text-white">
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-accent text-xs font-bold text-white">
                       {initials(activePerson?.name ?? active)}
                     </span>
                     <div className="min-w-0">
@@ -305,7 +305,7 @@ export default function MessagesPage() {
                             className={cn(
                               "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-6",
                               message.mine
-                                ? "bg-gradient-to-br from-clay-500 to-clay-700 text-white"
+                                ? "bg-accent text-on-accent"
                                 : "border border-line bg-elevated text-fg",
                             )}
                           >

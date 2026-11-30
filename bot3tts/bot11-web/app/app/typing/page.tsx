@@ -177,7 +177,7 @@ export default function TypingGamePage() {
             </div>
 
             <div className="mt-6 text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-subtle">Type this word</p>
+              <p className="text-xs font-bold text-subtle">Type this word</p>
               <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
                 <p className="dialect break-words text-4xl font-semibold text-accent sm:text-5xl">{current}</p>
                 <button

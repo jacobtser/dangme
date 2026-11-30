@@ -57,9 +57,12 @@ type Focus = { date: Date; key: string } | null;
  */
 export default function HolidayCalendar({
   focus = null,
+  initialDate,
   className,
 }: {
   focus?: Focus;
+  /** `YYYY-MM-DD`: open on this day (links from the home page use it). */
+  initialDate?: string;
   className?: string;
 }) {
   const [month, setMonth] = useState<Date | null>(null);
@@ -68,10 +71,13 @@ export default function HolidayCalendar({
 
   useEffect(() => {
     const now = new Date();
-    setMonth(startOfMonth(now));
-    setSelected(now);
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(initialDate ?? "");
+    const start = match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : now;
+    const opening = Number.isNaN(start.getTime()) ? now : start;
+    setMonth(startOfMonth(opening));
+    setSelected(opening);
     setUpcoming(upcomingOccasions(now, 150).slice(0, 5));
-  }, []);
+  }, [initialDate]);
 
   useEffect(() => {
     if (!focus) return;
@@ -101,7 +107,7 @@ export default function HolidayCalendar({
     return (
       <div
         className={cn(
-          "min-h-[22rem] animate-pulse rounded-3xl border border-line bg-elevated/40",
+          "min-h-[22rem] rounded-2xl border border-line bg-surface",
           className,
         )}
         aria-hidden
@@ -110,11 +116,10 @@ export default function HolidayCalendar({
   }
 
   return (
-    <div className={cn("rounded-3xl border border-line bg-surface p-4 sm:p-5", className)}>
+    <div className={cn("rounded-2xl border border-line bg-surface p-4 sm:p-5", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Calendar</p>
-          <p className="mt-1 text-lg font-extrabold text-fg">
+          <p className="text-lg font-extrabold text-fg">
             {MONTHS[month.getMonth()].english}{" "}
             <span className="text-subtle">{month.getFullYear()}</span>
           </p>
@@ -156,7 +161,7 @@ export default function HolidayCalendar({
           <div
             key={day.english}
             role="columnheader"
-            className="pb-1 text-center text-[10px] font-bold uppercase tracking-wide text-subtle"
+            className="pb-1 text-center text-[10px] font-bold text-subtle"
           >
             <span className="sm:hidden">{day.english.slice(0, 1)}</span>
             <span className="hidden sm:inline">{day.english.slice(0, 3)}</span>
@@ -227,7 +232,7 @@ export default function HolidayCalendar({
 
       {upcoming.length > 0 && (
         <div className="mt-4 border-t border-line pt-3">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-subtle">
+          <p className="text-[11px] font-bold text-subtle">
             Coming up
           </p>
           <ul className="mt-2 grid gap-1 sm:grid-cols-2">

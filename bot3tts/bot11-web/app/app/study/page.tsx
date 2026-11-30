@@ -144,7 +144,7 @@ function Tile({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-3 py-3 text-center transition-all duration-300 ease-[var(--ease-premium)] hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
+        "flex flex-col items-center justify-center gap-0.5 rounded-2xl border border-line bg-surface px-3 py-3 text-center transition-all duration-300 ease-[var(--ease-premium)] hover:border-line-strong hover: focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
         active && "border-accent ring-2 ring-accent/30",
         className,
       )}
@@ -199,7 +199,7 @@ function PhoneticsSection({ play, playing }: Speaker) {
         <div className="space-y-4">
           {VOWEL_GROUPS.map((group) => (
             <div key={group.id}>
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-accent">
+              <p className="mb-2 text-xs font-bold text-accent">
                 {group.title}
               </p>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-7">
@@ -242,7 +242,7 @@ function PhoneticsSection({ play, playing }: Speaker) {
             />
           ))}
         </div>
-        <p className="mt-4 mb-2 text-xs font-bold uppercase tracking-[0.15em] text-accent">
+        <p className="mt-4 mb-2 text-xs font-bold text-accent">
           Multi-letter onsets
         </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
@@ -315,7 +315,7 @@ function PhoneticsSection({ play, playing }: Speaker) {
           <table className="min-w-full border-separate border-spacing-0 text-left">
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 border-b border-r border-line bg-elevated px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-muted">
+                <th className="sticky left-0 z-10 border-b border-r border-line bg-elevated px-3 py-2 text-[11px] font-bold text-muted">
                   Onset
                 </th>
                 {family.columns.map((column) => (
@@ -334,7 +334,7 @@ function PhoneticsSection({ play, playing }: Speaker) {
                 <tr key={row.onset} className="odd:bg-surface even:bg-elevated/40">
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 border-b border-r border-line bg-inherit px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-accent"
+                    className="sticky left-0 z-10 border-b border-r border-line bg-inherit px-3 py-1.5 text-xs font-extrabold text-accent"
                   >
                     {row.onset}
                   </th>
@@ -347,7 +347,7 @@ function PhoneticsSection({ play, playing }: Speaker) {
                           onClick={() => play(cell)}
                           aria-label={`Play ${cell}`}
                           className={cn(
-                            "dialect grid min-h-9 w-full min-w-[3.25rem] place-items-center rounded-lg border border-transparent px-2 py-1 text-base font-bold leading-tight text-fg transition-all hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
+                            "dialect grid min-h-9 w-full min-w-[3.25rem] place-items-center rounded-lg border border-transparent px-2 py-1 text-base font-bold leading-tight text-fg transition-all hover:border-line-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
                             playing === cell && "border-accent bg-accent-soft text-accent ring-2 ring-accent/30",
                             matched && playing !== cell && "border-accent/40 bg-accent-soft/40",
                           )}
@@ -659,7 +659,7 @@ function ExampleGroup({
             type="button"
             onClick={() => play(item.dg)}
             className={cn(
-              "flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-line-strong",
+              "flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5 text-left transition-all hover:border-line-strong",
               playing === item.dg && "border-accent ring-2 ring-accent/30",
             )}
           >
@@ -910,7 +910,7 @@ function CurrencySection() {
             </div>
             <div className="overflow-hidden rounded-2xl border border-line">
               <table className="w-full text-sm">
-                <thead className="bg-elevated text-left text-xs uppercase tracking-wide text-muted">
+                <thead className="bg-elevated text-left text-xs text-muted">
                   <tr>
                     <th className="px-3 py-2">Unit</th>
                     <th className="px-3 py-2">Dangme</th>
@@ -942,7 +942,7 @@ function CurrencySection() {
         {table && (
           <div className="overflow-x-auto rounded-2xl border border-line">
             <table className="w-full min-w-[520px] text-sm">
-              <thead className="bg-elevated text-left text-xs uppercase tracking-wide text-muted">
+              <thead className="bg-elevated text-left text-xs text-muted">
                 <tr>
                   <th className="px-3 py-2">Unit</th>
                   <th className="px-3 py-2">Dangme</th>
@@ -1096,7 +1096,7 @@ function PicturesSection({ play, playing }: Speaker) {
               type="button"
               onClick={() => setSelectedIndex(index)}
               className={cn(
-                "group overflow-hidden rounded-2xl border border-line bg-surface text-left transition-all hover:-translate-y-1 hover:border-line-strong hover:shadow-[var(--shadow-card)]",
+                "group overflow-hidden rounded-2xl border border-line bg-surface text-left transition-all hover:border-line-strong",
                 selected?.key === noun.key && "border-accent ring-2 ring-accent/30",
               )}
             >
@@ -1228,7 +1228,7 @@ export default function StudyPage() {
                 className={cn(
                   "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-all",
                   tab === t.key
-                    ? "border-accent bg-accent/10 text-accent shadow-[var(--shadow-soft)]"
+                    ? "border-accent bg-accent/10 text-accent"
                     : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
                 )}
               >

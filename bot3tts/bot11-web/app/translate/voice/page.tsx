@@ -484,7 +484,7 @@ export default function VoiceTranslatePage() {
             English speech only · Dã́ngme speech recognition is under development.
           </p>
           <div className="mt-5 flex justify-center">
-            <div className="inline-flex rounded-full border border-line bg-surface p-1 shadow-[var(--shadow-soft)]">
+            <div className="inline-flex rounded-full border border-line bg-surface p-1">
               <Link
                 href="/translate"
                 className="rounded-full px-4 py-2 text-sm font-semibold text-muted transition-colors hover:text-fg"
@@ -530,7 +530,6 @@ export default function VoiceTranslatePage() {
             <Reveal>
               <Card className="overflow-hidden">
                 <div className="relative flex flex-col items-center px-5 py-9 text-center sm:py-12">
-                  <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-br from-clay-400/20 to-gold-400/10 blur-2xl" />
 
                   <button
                     type="button"
@@ -538,10 +537,10 @@ export default function VoiceTranslatePage() {
                     disabled={busy || (!recording && !!micProblem)}
                     aria-label={recording ? "Stop recording" : "Start recording English speech"}
                     className={cn(
-                      "relative grid h-24 w-24 place-items-center rounded-full text-white shadow-[var(--shadow-glow)] transition-all duration-300 sm:h-28 sm:w-28",
+                      "relative grid h-24 w-24 place-items-center rounded-full text-white transition-all duration-300 sm:h-28 sm:w-28",
                       recording
                         ? "bg-danger-500 hover:brightness-110"
-                        : "bg-gradient-to-br from-clay-500 to-clay-700 hover:-translate-y-0.5",
+                        : "bg-accent",
                       busy && "opacity-70",
                     )}
                   >
@@ -601,7 +600,7 @@ export default function VoiceTranslatePage() {
                       <span
                         key={index}
                         className={cn(
-                          "w-1 rounded-full bg-gradient-to-t from-clay-600 to-gold-400",
+                          "w-1 rounded-full bg-accent",
                           recording ? "eq-bar" : "opacity-20",
                         )}
                         style={{
@@ -640,7 +639,7 @@ export default function VoiceTranslatePage() {
                 <Card className="flex min-h-[19rem] flex-col p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-[0.15em] text-subtle">
+                      <span className="text-xs font-bold text-subtle">
                         English
                       </span>
                       <Badge tone="accent">Speech to text</Badge>
@@ -697,7 +696,7 @@ export default function VoiceTranslatePage() {
                 <Card className="flex min-h-[19rem] flex-col p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-[0.15em] text-subtle">
+                      <span className="text-xs font-bold text-subtle">
                         Dã́ngme
                       </span>
                       {method && <Badge tone="accent">{method}</Badge>}
@@ -788,7 +787,7 @@ export default function VoiceTranslatePage() {
               <Card className="p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-subtle">
+                    <h2 className="text-sm font-bold text-subtle">
                       Dangme voice
                     </h2>
                     <p className="mt-1 text-xs text-muted">
@@ -865,7 +864,7 @@ export default function VoiceTranslatePage() {
             {/* ----------------------------------------------------------- notes */}
             <Reveal delay={0.15}>
               <Card className="p-5 sm:p-6">
-                <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-subtle">
+                <h2 className="text-sm font-bold text-subtle">
                   How this stays accurate
                 </h2>
                 <ul className="mt-3 grid gap-2.5 text-sm text-muted sm:grid-cols-2">

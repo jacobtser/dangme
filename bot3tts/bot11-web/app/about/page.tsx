@@ -30,7 +30,7 @@ export default function AboutPage() {
 
           <div className="grid gap-5 sm:grid-cols-2">
             {FEATURES.map((f) => (
-              <div key={f.title} className="rounded-2xl bg-surface p-4 shadow-[var(--shadow-soft)]">
+              <div key={f.title} className="rounded-2xl bg-surface p-4">
                 <IconTile size="lg">{f.emoji}</IconTile>
                 <h3 className="mt-2 text-lg font-bold text-fg">{f.title}</h3>
                 <p className="mt-1 text-sm text-muted">{f.description}</p>

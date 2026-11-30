@@ -14,25 +14,56 @@ import { EASE } from "@/components/motion";
 
 type User = { id: number; username: string; full_names?: string[]; is_admin?: boolean; avatar_url?: string | null };
 
+/** Shown in the top bar on wide screens. */
 const NAV = [
   { href: "/translate", label: "Translate", key: "translate" },
-  { href: "/app/speech", label: "Speech", key: "speech" },
-  { href: "/app", label: "Games", key: "games" },
   { href: "/app/study", label: "Study", key: "study" },
+  { href: "/app", label: "Games", key: "games" },
   { href: "/app/orature", label: "Orature", key: "orature" },
-  { href: "/app/look-tell", label: "Look & Tell", key: "look-tell" },
-  { href: "/app/chat", label: "Chat", key: "chat" },
   { href: "/app/messages", label: "Messages", key: "messages" },
 ];
 
-const MORE = [
-  { href: "/tutorial", label: "Tutorial", key: "tutorial" },
-  { href: "/app/keyboard", label: "Keyboard", key: "keyboard" },
-  { href: "/app/uploads", label: "Uploads", key: "uploads" },
-  { href: "/ideas", label: "Ideas", key: "ideas" },
-  { href: "/leaderboard", label: "Leaderboard", key: "leaderboard" },
-  { href: "/app/profile", label: "Profile", key: "profile" },
+/** Everything, grouped, for the phone menu and the desktop "More" list. */
+const GROUPS: { title: string; items: { href: string; label: string; key: string }[] }[] = [
+  {
+    title: "Learn",
+    items: [
+      { href: "/translate", label: "Translate", key: "translate" },
+      { href: "/app/study", label: "Study", key: "study" },
+      { href: "/app", label: "Games", key: "games" },
+      { href: "/app/orature", label: "Orature", key: "orature" },
+      { href: "/app/speech", label: "Speech", key: "speech" },
+      { href: "/app/look-tell", label: "Look & Tell", key: "look-tell" },
+      { href: "/app/chat", label: "Dangme Buddy", key: "chat" },
+      { href: "/app/keyboard", label: "Keyboard", key: "keyboard" },
+    ],
+  },
+  {
+    title: "Community",
+    items: [
+      { href: "/app/messages", label: "Messages", key: "messages" },
+      { href: "/app/uploads", label: "Shared materials", key: "uploads" },
+      { href: "/ideas", label: "Ideas", key: "ideas" },
+      { href: "/leaderboard", label: "Leaderboard", key: "leaderboard" },
+    ],
+  },
+  {
+    title: "You",
+    items: [
+      { href: "/app/profile", label: "Profile", key: "profile" },
+      { href: "/calendar", label: "Calendar", key: "calendar" },
+      { href: "/tutorial", label: "How to use the app", key: "tutorial" },
+      // Phone testing over Wi-Fi only makes sense on the laptop copy.
+      ...(process.env.NODE_ENV !== "production"
+        ? [{ href: "/connect", label: "Open on a phone (local)", key: "connect" }]
+        : []),
+    ],
+  },
 ];
+
+const MORE = GROUPS.flatMap((group) => group.items).filter(
+  (item) => !NAV.some((main) => main.key === item.key),
+);
 
 export default function SiteNav({ active }: { active?: string }) {
   const pathname = usePathname();
@@ -77,6 +108,10 @@ export default function SiteNav({ active }: { active?: string }) {
             ? "tutorial"
             : pathname.startsWith("/ideas")
             ? "ideas"
+            : pathname.startsWith("/app/profile")
+            ? "profile"
+            : pathname.startsWith("/calendar")
+            ? "calendar"
             : pathname.startsWith("/app")
               ? "games"
               : pathname.startsWith("/leaderboard")
@@ -86,19 +121,18 @@ export default function SiteNav({ active }: { active?: string }) {
                   : "");
 
   return (
-    <header className="glass sticky top-0 z-50 border-b border-line">
+    <header className="sticky top-0 z-50 border-b border-line bg-canvas">
       <nav
         aria-label="Main navigation"
         className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6"
       >
         {/* Brand — the name is Dangme, so it uses the dialect face */}
         <Link href="/" className="group flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-xl border border-line bg-surface shadow-[var(--shadow-soft)] transition-transform duration-300 group-hover:-rotate-6">
+          <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-xl border border-line bg-surface">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-256.png" alt="" className="h-full w-full object-contain" />
           </span>
-          <span className="dialect whitespace-nowrap text-lg font-semibold text-fg sm:hidden">Dã́ngme</span>
-          <span className="dialect hidden whitespace-nowrap text-lg font-semibold text-fg sm:inline">Kwēnɔ̄kĩ́</span>
+          <span className="dialect whitespace-nowrap text-xl font-semibold text-fg">Kwēnɔ̄kĩ́</span>
         </Link>
 
         {/* Desktop nav — xl keeps 1024px tablets comfortable instead of squeezing
@@ -112,18 +146,11 @@ export default function SiteNav({ active }: { active?: string }) {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition-colors duration-300",
-                  isActive ? "text-accent" : "text-muted hover:text-fg",
+                  "whitespace-nowrap rounded-lg px-3 py-2 text-[15px] font-bold transition-colors",
+                  isActive ? "bg-accent-soft text-accent" : "text-muted hover:text-fg",
                 )}
               >
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    className="absolute inset-0 rounded-full bg-accent-soft"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  />
-                )}
-                <span className="relative">{item.label}</span>
+                {item.label}
               </Link>
             );
           })}
@@ -162,7 +189,7 @@ export default function SiteNav({ active }: { active?: string }) {
                   onClick={() => setMoreOpen(false)}
                   className="fixed inset-0 z-40 cursor-default bg-transparent"
                 />
-                <div className="absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-soft)]">
+                <div className="absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-line bg-surface p-1.5">
                   {MORE.map((item) => (
                     <Link
                       key={item.key}
@@ -187,18 +214,6 @@ export default function SiteNav({ active }: { active?: string }) {
         {/* Right cluster */}
         <div className="flex items-center gap-2">
           <NotificationBell />
-          <Link
-            href="/connect"
-            aria-label="Phone access"
-            title="Open on your phone"
-            className="relative grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-fg-muted transition-colors duration-300 hover:border-accent hover:text-accent"
-          >
-            <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="7" y="2" width="10" height="20" rx="2" />
-              <path d="M11 18h2" />
-            </svg>
-            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-surface bg-kente-500" />
-          </Link>
           <ThemeToggle />
 
           {!checked ? (
@@ -230,7 +245,7 @@ export default function SiteNav({ active }: { active?: string }) {
               </Link>
               <Link
                 href="/login?register=1"
-                className="rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-4 py-2 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition-transform duration-300 hover:-translate-y-0.5"
+                className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-strong"
               >
                 Get started
               </Link>
@@ -262,47 +277,27 @@ export default function SiteNav({ active }: { active?: string }) {
             transition={{ duration: 0.3, ease: EASE }}
             className="overflow-hidden border-t border-line xl:hidden"
           >
-            <div className="max-h-[calc(100dvh-4.5rem)] space-y-1 overflow-y-auto overscroll-contain px-4 py-4">
-              {NAV.map((item) => (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  aria-current={activeKey === item.key ? "page" : undefined}
-                  className={cn(
-                    "block rounded-2xl px-4 py-3 text-sm font-semibold",
-                    activeKey === item.key ? "bg-accent-soft text-accent" : "text-muted hover:bg-elevated",
-                  )}
-                >
-                  {item.label}
-                </Link>
+            <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain px-4 py-3">
+              {GROUPS.map((group) => (
+                <div key={group.title} className="border-b border-line py-2 last:border-b-0">
+                  <p className="px-3 pb-1 pt-1 text-sm text-subtle">{group.title}</p>
+                  <div className="grid grid-cols-2 gap-x-2">
+                    {group.items.map((item) => (
+                      <Link
+                        key={item.key}
+                        href={item.href}
+                        aria-current={activeKey === item.key ? "page" : undefined}
+                        className={cn(
+                          "block rounded-lg px-3 py-2.5 text-[15px] font-bold",
+                          activeKey === item.key ? "bg-accent-soft text-accent" : "text-fg hover:bg-elevated",
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               ))}
-              <div className="mt-2 space-y-1 border-t border-line pt-2">
-                {MORE.map((item) => (
-                  <Link
-                    key={item.key}
-                    href={item.href}
-                    aria-current={activeKey === item.key ? "page" : undefined}
-                    className={cn(
-                      "block rounded-2xl px-4 py-2.5 text-sm font-semibold",
-                      activeKey === item.key
-                        ? "bg-accent-soft text-accent"
-                        : "text-muted hover:bg-elevated",
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-              <Link
-                href="/connect"
-                className="mt-1 flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-muted hover:bg-elevated"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="7" y="2" width="10" height="20" rx="2" />
-                  <path d="M11 18h2" />
-                </svg>
-                Phone access &amp; QR codes
-              </Link>
               <div className="mt-2 flex gap-2 border-t border-line pt-3">
                 {user ? (
                   <button
@@ -317,7 +312,7 @@ export default function SiteNav({ active }: { active?: string }) {
                     <Link href="/login" className="flex-1 rounded-2xl border border-line px-4 py-3 text-center text-sm font-semibold text-fg">
                       Sign in
                     </Link>
-                    <Link href="/login?register=1" className="flex-1 rounded-2xl bg-gradient-to-br from-clay-500 to-clay-700 px-4 py-3 text-center text-sm font-semibold text-white">
+                    <Link href="/login?register=1" className="flex-1 rounded-xl bg-accent px-4 py-3 text-center text-sm font-bold text-on-accent">
                       Get started
                     </Link>
                   </>

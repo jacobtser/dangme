@@ -263,7 +263,7 @@ export default function QuizGame<T>({
             ].map((item) => (
               <div key={item.label} className="rounded-2xl border border-line bg-elevated/60 px-3 py-4">
                 <p className="text-xl font-extrabold text-fg">{item.value}</p>
-                <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-subtle">{item.label}</p>
+                <p className="mt-1 text-[11px] font-bold text-subtle">{item.label}</p>
               </div>
             ))}
           </div>

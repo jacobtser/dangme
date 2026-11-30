@@ -130,7 +130,7 @@ export default function TranslatePage() {
         <Reveal className="text-center">
           <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Translator</h1>
           <div className="mt-4 flex justify-center">
-            <div className="inline-flex rounded-full border border-line bg-surface p-1 shadow-[var(--shadow-soft)]">
+            <div className="inline-flex rounded-full border border-line bg-surface p-1">
               <span
                 aria-current="page"
                 className="rounded-full bg-accent-soft px-4 py-2 text-sm font-semibold text-accent"
@@ -239,7 +239,7 @@ export default function TranslatePage() {
                       <path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8" />
                     </svg>
                     Speak Dã́ngme
-                    <span className="rounded-full bg-gold-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold-600 dark:bg-gold-500/15 dark:text-gold-300">
+                    <span className="rounded-full bg-gold-100 px-1.5 py-0.5 text-[10px] font-bold text-gold-600 dark:bg-gold-500/15 dark:text-gold-300">
                       Soon
                     </span>
                   </span>
@@ -266,7 +266,7 @@ export default function TranslatePage() {
                 type="button"
                 onClick={() => void run()}
                 disabled={loading || !text.trim()}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-6 py-3 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition hover:-translate-y-0.5 disabled:opacity-60 sm:w-auto sm:py-2.5"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white transition disabled:opacity-60 sm:w-auto sm:py-2.5"
               >
                 {loading ? (
                   <Loader
@@ -303,9 +303,9 @@ export default function TranslatePage() {
           </Reveal>
         ) : result ? (
           <Reveal className="mt-5">
-            <div className="rounded-3xl border border-line bg-gradient-to-br from-accent-soft/60 to-surface p-5 shadow-[var(--shadow-soft)] sm:p-6">
+            <div className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-subtle">
+                <span className="flex items-center gap-2 text-xs font-bold text-subtle">
                   {to === "dangme" ? "Dangme" : "English"}
                   {method ? <Badge tone="accent">{method}</Badge> : null}
                 </span>

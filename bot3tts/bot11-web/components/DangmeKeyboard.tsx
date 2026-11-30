@@ -83,7 +83,7 @@ export default function DangmeKeyboard({
       {open && (
         <div className="mt-2 rounded-2xl border border-line bg-elevated/60 p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-subtle">
+            <p className="text-[11px] font-bold text-subtle">
               {label} — click to insert at the cursor
             </p>
             <div className="flex flex-wrap gap-1">
@@ -120,7 +120,7 @@ export default function DangmeKeyboard({
                     onClick={() => onInsert(variant)}
                     aria-label={`Insert ${variant}`}
                     title={`Insert ${variant}`}
-                    className="dialect h-8 min-w-8 rounded-lg border border-line bg-surface px-1.5 text-sm font-semibold text-fg transition-all hover:-translate-y-0.5 hover:border-accent hover:text-accent"
+                    className="dialect h-8 min-w-8 rounded-lg border border-line bg-surface px-1.5 text-sm font-semibold text-fg transition-all hover:border-accent hover:text-accent"
                   >
                     {variant}
                   </button>

@@ -149,11 +149,7 @@ export default function OraturePage() {
         {phase === "ready" && (
           <>
             {/* Featured lesson — the one complete bilingual lesson in the collection. */}
-            <section className="relative mt-8 overflow-hidden rounded-3xl border border-gold-400/40 bg-gradient-to-br from-gold-100/70 via-surface to-surface p-6 shadow-[var(--shadow-soft)] sm:p-8 dark:from-gold-500/10 dark:via-surface dark:to-surface">
-              <div
-                aria-hidden
-                className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-gold-400 via-clay-500 to-kente-500"
-              />
+            <section className="relative mt-8 overflow-hidden rounded-3xl border border-gold-400/40 bg-surface p-6 sm:p-8 dark:from-gold-500/10 dark:via-surface dark:to-surface">
               <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -167,7 +163,7 @@ export default function OraturePage() {
                   <p className="mt-1 text-lg font-semibold text-accent">
                     {tsitsiKakaDodomLesson.englishTitle}
                   </p>
-                  <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-muted">
+                  <p className="mt-2 text-xs font-semibold text-muted">
                     Told by {tsitsiKakaDodomLesson.storyteller}
                   </p>
                 </div>
@@ -177,7 +173,7 @@ export default function OraturePage() {
                   size="lg"
                   className="justify-self-start lg:justify-self-end"
                 >
-                  Open the full lesson <span aria-hidden>→</span>
+                  Open the full lesson
                 </LinkButton>
               </div>
             </section>
@@ -223,7 +219,7 @@ export default function OraturePage() {
                       type="button"
                       onClick={() => openStory(s.id)}
                       className={cn(
-                        "w-full min-w-[15rem] shrink-0 snap-start rounded-2xl border border-line bg-surface p-4 text-left shadow-[var(--shadow-soft)] transition-all hover:border-line-strong lg:min-w-0 lg:shrink",
+                        "w-full min-w-[15rem] shrink-0 snap-start rounded-2xl border border-line bg-surface p-4 text-left transition-all hover:border-line-strong lg:min-w-0 lg:shrink",
                         isOpen && "border-accent bg-elevated ring-2 ring-accent/25",
                       )}
                     >
@@ -257,11 +253,6 @@ export default function OraturePage() {
                             )}
                           </div>
                         </div>
-                        {isLesson && (
-                          <span aria-hidden className="ml-auto pt-1 text-accent">
-                            →
-                          </span>
-                        )}
                       </div>
                     </button>
                   );
@@ -324,7 +315,7 @@ export default function OraturePage() {
                       />
 
                       <div className="rounded-2xl border border-line bg-elevated/60 p-4">
-                        <p className="text-xs font-bold uppercase tracking-wider text-muted">
+                        <p className="text-xs font-bold text-muted">
                           Transcript
                         </p>
                         {detail.transcripts.dangme.text ? (
@@ -348,7 +339,7 @@ export default function OraturePage() {
 
                       {detail.moral ? (
                         <div className="rounded-2xl border border-gold-400/40 bg-gold-100/60 p-4 dark:bg-gold-500/10">
-                          <p className="text-xs font-bold uppercase tracking-wider text-gold-600 dark:text-gold-300">
+                          <p className="text-xs font-bold text-gold-600 dark:text-gold-300">
                             Moral of the story
                           </p>
                           <p className="mt-1 text-fg">{detail.moral}</p>

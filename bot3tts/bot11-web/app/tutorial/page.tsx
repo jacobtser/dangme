@@ -193,7 +193,7 @@ export default function TutorialPage() {
         <div className="mt-8 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <aside className="lg:sticky lg:top-24 lg:h-fit">
             <Card className="p-3">
-              <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-widest text-subtle">
+              <p className="px-2 pb-2 text-[11px] font-bold text-subtle">
                 On this page
               </p>
               <nav aria-label="Tutorial sections" className="space-y-0.5">
@@ -353,7 +353,7 @@ export default function TutorialPage() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Link
                     href="/translate"
-                    className="rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-4 py-2 text-sm font-semibold text-white"
+                    className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white"
                   >
                     Open Translate
                   </Link>
