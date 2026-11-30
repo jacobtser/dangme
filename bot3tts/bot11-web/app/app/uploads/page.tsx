@@ -174,7 +174,7 @@ export default function UploadsPage() {
             action={
               <Link
                 href="/login"
-                className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white"
+                className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent"
               >
                 Sign in
               </Link>

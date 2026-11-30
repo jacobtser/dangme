@@ -24,7 +24,7 @@ function shortDate(value?: string | null): string {
 
 export default function IdeaDetail({ id }: { id: number }) {
   const router = useRouter();
-  const [phase, setPhase] = useState<"loading" | "ready" | "signedout" | "missing">("loading");
+  const [phase, setPhase] = useState<"loading" | "ready" | "signedout" | "missing" | "error">("loading");
   const [idea, setIdea] = useState<IdeaRow | null>(null);
   const [comments, setComments] = useState<IdeaComment[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -35,17 +35,23 @@ export default function IdeaDetail({ id }: { id: number }) {
   const [note, setNote] = useState("");
   const [saved, setSaved] = useState(false);
 
-  const load = useCallback(async () => {
+  /** `resetForm` is false when only the comments changed, so unsaved team
+   * status edits are kept. */
+  const load = useCallback(async (resetForm = true) => {
     try {
       const response = await ideaDetail(id);
       setIdea(response.idea);
       setComments(response.comments);
       setIsAdmin(response.is_admin);
-      setStatus(response.idea.status);
-      setNote(response.idea.team_note ?? "");
+      if (resetForm) {
+        setStatus(response.idea.status);
+        setNote(response.idea.team_note ?? "");
+      }
       setPhase("ready");
     } catch (err) {
-      setPhase(err instanceof AuthError ? "signedout" : "missing");
+      if (err instanceof AuthError) setPhase("signedout");
+      else if (/no longer exists|404/i.test(errorMessage(err, ""))) setPhase("missing");
+      else setPhase("error");
     }
   }, [id]);
 
@@ -60,7 +66,7 @@ export default function IdeaDetail({ id }: { id: number }) {
     try {
       await commentOnIdea(id, body);
       setBody("");
-      await load();
+      await load(false);
     } catch (err) {
       setError(errorMessage(err, "Your comment was not posted. Try again."));
     } finally {
@@ -91,6 +97,15 @@ export default function IdeaDetail({ id }: { id: number }) {
   if (phase === "signedout") {
     return <EmptyState title="Sign in to read this idea" action={<LinkButton href="/login">Sign in</LinkButton>} />;
   }
+  if (phase === "error") {
+    return (
+      <EmptyState
+        title="This idea could not be loaded"
+        body="Check your connection and try again."
+        action={<Button onClick={() => { setPhase("loading"); void load(); }}>Try again</Button>}
+      />
+    );
+  }
   if (phase === "missing" || !idea) {
     return (
       <EmptyState
@@ -104,7 +119,12 @@ export default function IdeaDetail({ id }: { id: number }) {
   return (
     <article>
       <div className="flex gap-3">
-        <VoteButton idea={idea} onChange={setIdea} />
+        <VoteButton
+          idea={idea}
+          onChange={(voted) =>
+            setIdea((current) => (current ? { ...current, votes: voted.votes, voted: voted.voted } : voted))
+          }
+        />
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-fg sm:text-3xl">{idea.title}</h1>
           <p className="mt-1 text-sm text-muted">
@@ -160,7 +180,7 @@ export default function IdeaDetail({ id }: { id: number }) {
             <Button size="sm" disabled={busy} onClick={() => void saveStatus()}>
               Save status
             </Button>
-            {saved ? <span role="status" className="text-sm font-semibold text-kente-600">Saved. The author was notified.</span> : null}
+            {saved ? <span role="status" className="text-sm font-semibold text-kente-600">Saved.</span> : null}
           </div>
         </section>
       ) : null}
@@ -210,8 +230,12 @@ export default function IdeaDetail({ id }: { id: number }) {
           type="button"
           onClick={async () => {
             if (!window.confirm("Remove this idea and its comments?")) return;
-            await deleteIdea(id);
-            router.push("/ideas");
+            try {
+              await deleteIdea(id);
+              router.push("/ideas");
+            } catch (err) {
+              setError(errorMessage(err, "The idea was not removed. Try again."));
+            }
           }}
           className="mt-10 text-sm font-semibold text-danger-500 hover:underline"
         >

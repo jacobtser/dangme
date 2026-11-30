@@ -70,6 +70,12 @@ SENSITIVE_WORDS = {
     "grave", "enemy", "enemies", "destroy", "destroyed", "punish", "punished",
 }
 
+# Word starts, so "killer", "slaughtered" or "deaths" are caught as well.
+SENSITIVE_STEMS = (
+    "kill", "murder", "slaughter", "stab", "shoot", "wound", "corpse", "suicid",
+    "rape", "blood", "sword", "beaten", "death", "dead", "slave", "curse", "naked",
+)
+
 BAD_CHARS = re.compile(r"[0-9;:\[\]{}()<>\"“”‘’/\\|_=+*#@$%^&~`ʹ·]")
 
 
@@ -155,7 +161,9 @@ def sentence_candidates() -> dict[str, str]:
         if BAD_CHARS.search(english):
             continue
         lowered = {w.lower().strip(".,!?'") for w in e_words}
-        if lowered & (SCRIPTURE_WORDS | SENSITIVE_WORDS):
+        if lowered & (SCRIPTURE_WORDS | SENSITIVE_WORDS) or any(
+            token.startswith(stem) for token in lowered for stem in SENSITIVE_STEMS
+        ):
             continue
         if any(w[:1].isupper() and w not in {"I", "I'm", "I've", "I'll"} for w in e_words[1:]):
             continue

@@ -1217,13 +1217,12 @@ export default function StudyPage() {
 
       {phase === "ready" && (
         <>
-          <div className="mb-6 flex flex-wrap gap-x-1 border-b border-line" role="tablist">
+          <div className="mb-6 flex flex-wrap gap-x-1 border-b border-line" role="group" aria-label="Study sections">
             {TABS.map((t) => (
               <button
                 key={t.key}
                 type="button"
-                role="tab"
-                aria-selected={tab === t.key}
+                aria-pressed={tab === t.key}
                 onClick={() => setTab(t.key)}
                 className={cn(
                   "-mb-px border-b-2 px-3 py-2 font-bold transition-colors",

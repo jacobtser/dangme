@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from flask import Blueprint, Response, current_app, jsonify, request
 from flask_login import current_user, login_required
 from sqlalchemy import func, or_
+from sqlalchemy.exc import IntegrityError
 from werkzeug.utils import secure_filename
 
 from extensions import db, limiter
@@ -33,6 +34,20 @@ from models import (
 )
 
 community_bp = Blueprint("community", __name__)
+
+
+@community_bp.before_app_request
+def _hide_legacy_material_files():
+    """Old uploads on disk are only reachable through the access-checked route."""
+    if request.path.startswith("/static/uploads/materials/"):
+        return _json_error("Not found.", 404)
+    return None
+
+
+def _payload() -> dict:
+    """The JSON body as a dict; anything else counts as empty."""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
 
 MATERIAL_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "static", "uploads", "materials"
@@ -525,7 +540,8 @@ def material_file(material_id: int):
     response = Response(data, content_type=MATERIAL_MIME.get(extension, "application/octet-stream"))
     # Shown inside the site, never offered as a download.
     response.headers["Content-Disposition"] = "inline"
-    response.headers["Cache-Control"] = "private, max-age=86400"
+    # Access is checked on every request, so the browser must not reuse a copy.
+    response.headers["Cache-Control"] = "private, no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
@@ -755,10 +771,14 @@ def _reverse_forms(table: dict, table_name: str, key: str) -> list[str]:
                 continue
             values = raw_value if isinstance(raw_value, list) else [raw_value]
             for value in values:
-                meaning = str(value or "").casefold().strip(" .!?")
-                bucket = index.setdefault(meaning, [])
-                if entry not in bucket:
-                    bucket.append(entry)
+                full = str(value or "").casefold().strip(" .!?")
+                # "dawn, early morning" is found under each meaning too.
+                for meaning in {full, *(part.strip() for part in full.split(","))}:
+                    if not meaning:
+                        continue
+                    bucket = index.setdefault(meaning, [])
+                    if entry not in bucket:
+                        bucket.append(entry)
         _reverse_index[table_name] = index
     return index.get(key.strip(" .!?"), [])[:8]
 
@@ -926,10 +946,16 @@ def list_ideas():
     area = (request.args.get("area") or "").strip().lower()
     if area in IDEA_AREAS:
         query = query.filter_by(area=area)
-    ideas = query.order_by(Idea.created_at.desc()).limit(300).all()
-    rows = _idea_rows(ideas)
     if (request.args.get("sort") or "top") == "top":
-        rows.sort(key=lambda r: (r["votes"], r["created_at"] or ""), reverse=True)
+        vote_count = func.count(IdeaVote.id)
+        query = (
+            query.outerjoin(IdeaVote, IdeaVote.idea_id == Idea.id)
+            .group_by(Idea.id)
+            .order_by(vote_count.desc(), Idea.created_at.desc())
+        )
+    else:
+        query = query.order_by(Idea.created_at.desc())
+    rows = _idea_rows(query.limit(300).all())
     return jsonify({
         "success": True,
         "ideas": rows,
@@ -943,7 +969,7 @@ def list_ideas():
 @login_required
 @limiter.limit("10/hour")
 def create_idea():
-    payload = request.get_json(silent=True) or {}
+    payload = _payload()
     title = str(payload.get("title") or "").strip()
     problem = str(payload.get("problem") or "").strip()
     proposal = str(payload.get("proposal") or "").strip()
@@ -962,7 +988,7 @@ def create_idea():
         proposal=proposal, area=area, kind=kind,
     )
     db.session.add(idea)
-    db.session.commit()
+    db.session.flush()
     db.session.add(IdeaVote(idea_id=idea.id, user_id=current_user.id))
     db.session.commit()
     return jsonify({"success": True, "idea": _idea_rows([idea])[0]}), 201
@@ -1010,7 +1036,12 @@ def vote_idea(idea_id):
         db.session.delete(existing)
     else:
         db.session.add(IdeaVote(idea_id=idea_id, user_id=current_user.id))
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        # Another tab voted at the same moment; the vote exists, which is the
+        # state this request wanted.
+        db.session.rollback()
     return jsonify({"success": True, "idea": _idea_rows([idea])[0]})
 
 
@@ -1021,7 +1052,7 @@ def comment_idea(idea_id):
     idea = db.session.get(Idea, idea_id)
     if not idea:
         return _json_error("That idea no longer exists.", 404)
-    body = str((request.get_json(silent=True) or {}).get("body") or "").strip()
+    body = str(_payload().get("body") or "").strip()
     if not body:
         return _json_error("Write a comment first.", 400)
     if len(body) > MAX_COMMENT_CHARS:
@@ -1048,7 +1079,7 @@ def set_idea_status(idea_id):
     idea = db.session.get(Idea, idea_id)
     if not idea:
         return _json_error("That idea no longer exists.", 404)
-    payload = request.get_json(silent=True) or {}
+    payload = _payload()
     status = str(payload.get("status") or "").strip().lower()
     if status not in IDEA_STATUSES:
         return _json_error("Choose open, planned, building, done or declined.", 400)

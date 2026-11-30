@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, EmptyState, LinkButton, Loader, cn } from "@/components/ui";
 import {
   AuthError,
@@ -41,7 +41,9 @@ const field =
 
 export function VoteButton({ idea, onChange }: { idea: IdeaRow; onChange: (idea: IdeaRow) => void }) {
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   return (
+    <span className="flex shrink-0 flex-col items-center gap-1">
     <button
       type="button"
       disabled={busy}
@@ -49,8 +51,11 @@ export function VoteButton({ idea, onChange }: { idea: IdeaRow; onChange: (idea:
       aria-label={idea.voted ? `Remove your vote (${idea.votes})` : `Vote for this idea (${idea.votes})`}
       onClick={async () => {
         setBusy(true);
+        setFailed(false);
         try {
           onChange((await voteIdea(idea.id)).idea);
+        } catch {
+          setFailed(true);
         } finally {
           setBusy(false);
         }
@@ -67,6 +72,8 @@ export function VoteButton({ idea, onChange }: { idea: IdeaRow; onChange: (idea:
       </svg>
       {idea.votes}
     </button>
+    {failed ? <span role="alert" className="text-xs font-bold text-danger-500">Not saved</span> : null}
+    </span>
   );
 }
 
@@ -90,14 +97,20 @@ export default function IdeasBoard() {
   const [formError, setFormError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
 
+  const request = useRef(0);
+
   const load = useCallback(async () => {
+    const ticket = ++request.current;
     try {
       const response = await listIdeas(status, area, sort);
+      // A newer filter choice may have been made while this one loaded.
+      if (ticket !== request.current) return;
       setIdeas(response.ideas);
       setAreas(response.areas);
       setKinds(response.kinds);
       setPhase("ready");
     } catch (err) {
+      if (ticket !== request.current) return;
       if (err instanceof AuthError) setPhase("signedout");
       else {
         setError(errorMessage(err, "Ideas could not be loaded. Check your connection and try again."));
@@ -116,7 +129,10 @@ export default function IdeasBoard() {
     setFormError(null);
     try {
       const response = await createIdea({ title, problem, proposal, area: formArea, kind });
-      setIdeas((current) => [response.idea, ...current]);
+      const fits =
+        (status === "" || status === "active" || status === response.idea.status) &&
+        (area === "" || area === response.idea.area);
+      if (fits) setIdeas((current) => [response.idea, ...current]);
       setTitle("");
       setProblem("");
       setProposal("");
@@ -130,7 +146,10 @@ export default function IdeasBoard() {
   };
 
   const replace = (updated: IdeaRow) =>
-    setIdeas((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+    setIdeas((current) => {
+      const next = current.map((item) => (item.id === updated.id ? updated : item));
+      return sort === "top" ? [...next].sort((a, b) => b.votes - a.votes) : next;
+    });
 
   if (phase === "loading") {
     return (

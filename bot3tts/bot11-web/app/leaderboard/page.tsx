@@ -156,7 +156,7 @@ export default function LeaderboardPage() {
                               {r.avatar_url ? (
                                 <Avatar src={r.avatar_url} name={r.username} size="sm" />
                               ) : (
-                                <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-xs font-bold uppercase text-white">
+                                <span className="grid h-8 w-8 place-items-center rounded-xl bg-accent text-xs font-bold uppercase text-on-accent">
                                   {r.username.slice(0, 1)}
                                 </span>
                               )}

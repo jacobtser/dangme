@@ -217,7 +217,7 @@ export default function LoginPage() {
       </Link>
 
       {/* brand panel */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-accent p-6 text-white shadow-inset sm:p-10 md:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-accent p-6 text-on-accent shadow-inset sm:p-10 md:flex">
         <div className="relative flex flex-col gap-8">
           <Link
             href="/"
@@ -422,7 +422,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-white transition hover:from-clay-600 hover:to-clay-700 focus:outline-none focus:ring-2 focus:ring-clay-500/30 disabled:cursor-not-allowed disabled:opacity-70"
+                className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-accent px-4 py-3 text-sm font-semibold text-on-accent transition hover:from-clay-600 hover:to-clay-700 focus:outline-none focus:ring-2 focus:ring-clay-500/30 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <span className="relative z-10">
                   {busy ? (

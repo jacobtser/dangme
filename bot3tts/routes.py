@@ -110,7 +110,8 @@ _GLOSS_INDEX = None
 
 
 def _gloss_key(value):
-    normalized = unicodedata.normalize('NFD', value or '')
+    # "lɛ." in a sentence is the dictionary word "lɛ".
+    normalized = unicodedata.normalize('NFD', (value or '').strip().strip('.,!?;:'))
     normalized = ''.join(ch for ch in normalized if not unicodedata.combining(ch))
     return re.sub(r'\s+', ' ', normalized).strip().casefold()
 
@@ -531,7 +532,8 @@ def game_word_source(translator):
         sentences = {
             dangme: {'english': [row['english']], 'score': row.get('score')}
             for dangme, row in (lexicon.get('sentences') or {}).items()
-            if row.get('english') and (row.get('score') or 0) >= GAME_MIN_SENTENCE_SCORE
+            # Unscored rows come from a --no-model build and are kept.
+            if row.get('english') and (row.get('score') is None or row['score'] >= GAME_MIN_SENTENCE_SCORE)
         }
     except (OSError, ValueError) as exc:
         logger.warning(f"Game lexicon unavailable, using the full dictionary: {exc}")
@@ -542,13 +544,14 @@ def game_word_source(translator):
     }
     filtered = {dangme: entry['english'] for dangme, entry in words.items() if entry.get('english')}
     if len(checked) >= GAME_MIN_WORDS:
-        _game_source_cache = checked
+        base = checked
     elif len(filtered) >= GAME_MIN_WORDS:
-        _game_source_cache = filtered
+        base = filtered
     else:
         return fallback
     # Short checked sentences for the sentence, fill-in and preposition games.
-    _game_source_cache = {**_game_source_cache, **{k: v['english'] for k, v in sentences.items()}}
+    # Built in full first so no request ever sees a half-filled cache.
+    _game_source_cache = {**base, **{k: v['english'] for k, v in sentences.items()}}
     logger.info(f"Games use {len(_game_source_cache)} lexicon words")
     return _game_source_cache
 

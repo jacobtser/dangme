@@ -286,7 +286,7 @@ export function ErrorCard({
   return (
     <div className="flex flex-col items-center rounded-2xl border border-line bg-surface px-6 py-10 text-center">
       <h3 className="text-lg font-bold text-fg">
-        {offline ? "You are offline" : title}
+        {offline ? "The app could not reach its server" : title}
       </h3>
       <p className="mt-2 max-w-sm text-sm text-muted">
         {errorMessage(error, "Something went wrong. Please try again in a moment.")}

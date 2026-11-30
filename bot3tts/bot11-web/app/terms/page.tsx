@@ -120,7 +120,7 @@ export default function TermsPage() {
         <div className="mt-12 flex flex-wrap gap-3 border-t border-line pt-8">
           <Link
             href="/login?register=1"
-            className="inline-flex items-center rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white transition-transform"
+            className="inline-flex items-center rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-on-accent transition-transform"
           >
             Back to sign up
           </Link>
