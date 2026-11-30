@@ -33,45 +33,6 @@ const CURRENCY = ["₵", "₦", "₣", "R", "$", "€", "£", "¢"];
 type Suggestion = { d: string; e: string; t?: string; w?: number; _dl?: string; _el?: string };
 type SuggestionFile = { version: number; count: number; entries: Suggestion[]; full_count?: number };
 
-const KEYMAN_PLATFORMS = [
-  {
-    platform: "Android",
-    emoji: "🤖",
-    packageUrl: "/keyboard/dangme-android.kmp",
-    keymanUrl: "https://play.google.com/store/apps/details?id=com.tavultesoft.keyman",
-    keymanLabel: "Get Keyman for Android",
-    steps: [
-      "Install Keyman from Google Play.",
-      "Download the Dangme package below and open it with Keyman.",
-      "Enable Keyman in Android settings, then pick Dã́ngme.",
-    ],
-  },
-  {
-    platform: "iOS",
-    emoji: "🍎",
-    packageUrl: "/keyboard/dangme-ios.kmp",
-    keymanUrl: "https://apps.apple.com/app/keyman/id359510111",
-    keymanLabel: "Get Keyman for iOS",
-    steps: [
-      "Install Keyman from the App Store.",
-      "Download the Dangme package in Safari and open it in Keyman.",
-      "Add the Keyman keyboard in Settings → General → Keyboard.",
-    ],
-  },
-  {
-    platform: "Windows",
-    emoji: "🪟",
-    packageUrl: "/keyboard/dangme-windows.kmp",
-    keymanUrl: "https://keyman.com/downloads/",
-    keymanLabel: "Get Keyman for Windows",
-    steps: [
-      "Install Keyman for Windows.",
-      "Download the Dangme package and open it — Keyman installs it locally.",
-      "Switch to Dã́ngme with the Keyman language menu or Win + Space.",
-    ],
-  },
-];
-
 const isLetter = (value: string) => value.toUpperCase() !== value.toLowerCase();
 
 /* --------------------------------------------------------------- Key --- */
@@ -445,94 +406,13 @@ export default function KeyboardPage() {
         </Card>
 
         <section className="mt-10">
-          <div className="flex flex-wrap items-end justify-between gap-3">
+          <Card className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-accent">System-wide</p>
-              <h2 className="mt-1 text-2xl font-extrabold text-fg">Install on your device</h2>
-              <p className="mt-1 text-sm text-muted">
-                Separate packages for Android, iOS and Windows. No Keyman Cloud account is needed — the package installs locally.
-              </p>
-            </div>
-            <Link href="/keyboard-app/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition-colors hover:border-accent hover:text-accent">
-              Open web keyboard <span aria-hidden>↗</span>
-            </Link>
-          </div>
-
-          <Card className="mt-4 flex flex-col gap-4 border-accent/40 bg-accent-soft/30 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent text-xl text-white" aria-hidden>📱</span>
-              <div>
-                <h3 className="font-extrabold text-fg">Android APK v1.4.1 — ready to install</h3>
-                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted">
-                  The native Dã́ngme keyboard with the real cowry icon, light/dark themes, narrowing Dangme⇄English suggestions with faint meanings, ɛ and ɔ always on the main keyboard, long-press/slide variations for all 7 vowels, a ?123 page with every vowel variation, punctuation and standard currency symbols (₵ ₦ ₣ R $ € £ ¢), and a 😀 button that opens a full categorized emoji page. v1.4.1 removes the blank band under the special vowels, fixes clipped symbols, adds theme/photo/transparent-background settings behind a ⚙ gear, and puts backspace on every page with long-press to clear all. 1.9 MB, signed for sideloading.
-                </p>
-              </div>
-            </div>
-            <a href="/download/DangmeKeyboard-1.4.1.apk" download className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-5 py-3 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition-transform hover:-translate-y-0.5">
-              Download APK <span aria-hidden>↓</span>
-            </a>
-          </Card>
-
-          <Card className="mt-4 flex flex-col gap-4 border-accent/40 bg-accent-soft/30 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent text-xl text-white" aria-hidden>🍏</span>
-              <div>
-                <h3 className="font-extrabold text-fg">iOS v1.3 — unsigned build</h3>
-                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted">
-                  The same keyboard features as the Android app, built for iPhone and iPad: emoji Recents/skin tones/ZWJ, a pinned bottom row, 44pt targets and input-type-aware return keys. Install with Sideloadly or AltStore and your Apple ID (free signing expires after 7 days). Then enable Dã́ngme Keyboard in Settings → General → Keyboard → Keyboards. The final SHA-256 is published in the v1.3 release/changelog.
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-col items-center gap-2">
-              <a href="https://github.com/jacobtser/Dangme-keyboard/releases/tag/ios-v1.3" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-5 py-3 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition-transform hover:-translate-y-0.5">
-                iOS v1.3 release <span aria-hidden>↗</span>
-              </a>
-              <a href="/download/DangmeKeyboard-unsigned.ipa" download className="text-[11px] text-muted underline hover:text-accent">
-                Local unsigned IPA fallback
-              </a>
-            </div>
-          </Card>
-
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            {KEYMAN_PLATFORMS.map((platform) => (
-              <Card key={platform.platform} className="flex h-full flex-col p-5">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-elevated text-xl" aria-hidden>{platform.emoji}</span>
-                  <div>
-                    <h3 className="text-lg font-extrabold text-fg">{platform.platform}</h3>
-                    <p className="text-xs text-muted">Keyman keyboard package</p>
-                  </div>
-                </div>
-                <ol className="mt-4 flex-1 space-y-2">
-                  {platform.steps.map((step, index) => (
-                    <li key={step} className="flex gap-2 text-xs leading-relaxed text-muted">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-elevated text-[10px] font-bold text-accent">{index + 1}</span>
-                      <span>{step}</span>
-                    </li>
-                  ))}
-                </ol>
-                <div className="mt-5 flex flex-col gap-2">
-                  <a href={platform.packageUrl} download className="inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-4 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition-transform hover:-translate-y-0.5">
-                    Download keyboard <span aria-hidden>↓</span>
-                  </a>
-                  <a href={platform.keymanUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-fg transition-colors hover:border-accent hover:text-accent">
-                    {platform.keymanLabel} <span aria-hidden>↗</span>
-                  </a>
-                </div>
-              </Card>
-            ))}
-          </div>
-
-          <Card className="mt-4 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-xl" aria-hidden>⌨️</span>
-              <div>
-                <h3 className="font-extrabold text-fg">Installable web keyboard</h3>
-                <p className="text-xs text-muted">A standalone keyboard app for Android, iOS and Windows. Install it from the browser; it opens without signing in and keeps working offline after the first load.</p>
-              </div>
+              <h2 className="text-lg font-extrabold text-fg">Web keyboard</h2>
+              <p className="mt-1 text-sm text-muted">Use the keyboard here in the app, on phone or desktop.</p>
             </div>
             <Link href="/keyboard-app/" target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-semibold text-fg transition-colors hover:border-accent hover:text-accent">
-              Open keyboard app <span aria-hidden>↗</span>
+              Open web keyboard <span aria-hidden>↗</span>
             </Link>
           </Card>
         </section>
