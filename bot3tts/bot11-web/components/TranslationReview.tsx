@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+
+const PAGE_SIZE = 50;
 import { Badge, Button, Card, EmptyState, LinkButton, Loader, cn } from "@/components/ui";
 import {
   AuthError,
@@ -36,28 +38,60 @@ const REASONS: Record<string, string> = {
 export default function TranslationReview() {
   const [phase, setPhase] = useState<Phase>("loading");
   const [rows, setRows] = useState<TranslationFeedbackRow[]>([]);
+  const [counts, setCounts] = useState<Partial<Record<TranslationFeedbackRow["status"], number>>>({});
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [filter, setFilter] = useState<Filter>("pending");
-  const [busy, setBusy] = useState<number | null>(null);
+  const [busy, setBusy] = useState<ReadonlySet<number>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    try {
-      const response = await translationFeedbackList();
-      setRows(response.feedback ?? []);
-      setPhase("ready");
-    } catch (err) {
-      if (err instanceof AuthError) setPhase("signedout");
-      else if (errorMessage(err, "").toLowerCase().includes("admin")) setPhase("forbidden");
-      else {
-        setError(errorMessage(err, "Could not load the suggestions."));
-        setPhase("error");
-      }
-    }
-  }, []);
+  const fetchPage = useCallback(
+    async (which: Filter, offset: number) => {
+      const response = await translationFeedbackList(which === "all" ? "" : which, offset, PAGE_SIZE);
+      setCounts(response.counts ?? {});
+      setHasMore(Boolean(response.has_more));
+      return response.feedback ?? [];
+    },
+    [],
+  );
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let alive = true;
+    setRows([]);
+    fetchPage(filter, 0)
+      .then((page) => {
+        if (!alive) return;
+        setRows(page);
+        setPhase("ready");
+      })
+      .catch((err) => {
+        if (!alive) return;
+        if (err instanceof AuthError) setPhase("signedout");
+        else if (errorMessage(err, "").toLowerCase().includes("admin")) setPhase("forbidden");
+        else {
+          setError(errorMessage(err, "Could not load the suggestions."));
+          setPhase("error");
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [filter, fetchPage]);
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    try {
+      const page = await fetchPage(filter, rows.length);
+      setRows((current) => {
+        const seen = new Set(current.map((row) => row.id));
+        return [...current, ...page.filter((row) => !seen.has(row.id))];
+      });
+    } catch (err) {
+      setError(errorMessage(err, "Could not load more suggestions."));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const visible = useMemo(
     () => (filter === "all" ? rows : rows.filter((row) => row.status === filter)),
@@ -65,15 +99,24 @@ export default function TranslationReview() {
   );
 
   const decide = async (row: TranslationFeedbackRow, status: TranslationFeedbackRow["status"]) => {
-    setBusy(row.id);
+    setBusy((current) => new Set(current).add(row.id));
     setError(null);
     try {
       const response = await reviewTranslationFeedback(row.id, status);
       setRows((current) => current.map((item) => (item.id === row.id ? response.feedback : item)));
+      setCounts((current) => ({
+        ...current,
+        [row.status]: Math.max(0, (current[row.status] ?? 1) - 1),
+        [status]: (current[status] ?? 0) + 1,
+      }));
     } catch (err) {
       setError(errorMessage(err, "That change was not saved."));
     } finally {
-      setBusy(null);
+      setBusy((current) => {
+        const next = new Set(current);
+        next.delete(row.id);
+        return next;
+      });
     }
   };
 
@@ -109,7 +152,10 @@ export default function TranslationReview() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         {FILTERS.map((item) => {
-          const count = item.key === "all" ? rows.length : rows.filter((r) => r.status === item.key).length;
+          const count =
+            item.key === "all"
+              ? (counts.pending ?? 0) + (counts.approved ?? 0) + (counts.rejected ?? 0)
+              : counts[item.key] ?? 0;
           return (
             <button
               key={item.key}
@@ -130,7 +176,7 @@ export default function TranslationReview() {
           href="/api/translate/feedback?format=csv"
           className="ml-auto text-sm font-semibold text-accent hover:underline"
         >
-          Export all (CSV)
+          Export everything (CSV)
         </a>
       </div>
 
@@ -183,17 +229,17 @@ export default function TranslationReview() {
 
             <div className="mt-4 flex flex-wrap gap-2">
               {row.status !== "approved" && row.suggested_translation ? (
-                <Button size="sm" disabled={busy === row.id} onClick={() => void decide(row, "approved")}>
+                <Button size="sm" disabled={busy.has(row.id)} onClick={() => void decide(row, "approved")}>
                   Accept
                 </Button>
               ) : null}
               {row.status !== "rejected" ? (
-                <Button size="sm" variant="secondary" disabled={busy === row.id} onClick={() => void decide(row, "rejected")}>
+                <Button size="sm" variant="secondary" disabled={busy.has(row.id)} onClick={() => void decide(row, "rejected")}>
                   Decline
                 </Button>
               ) : null}
               {row.status !== "pending" ? (
-                <Button size="sm" variant="ghost" disabled={busy === row.id} onClick={() => void decide(row, "pending")}>
+                <Button size="sm" variant="ghost" disabled={busy.has(row.id)} onClick={() => void decide(row, "pending")}>
                   Move back to waiting
                 </Button>
               ) : null}
@@ -201,6 +247,14 @@ export default function TranslationReview() {
           </Card>
         ))
       )}
+
+      {hasMore ? (
+        <div className="flex justify-center">
+          <Button variant="secondary" disabled={loadingMore} onClick={() => void loadMore()}>
+            {loadingMore ? "Loading…" : "Show more"}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

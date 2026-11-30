@@ -584,9 +584,19 @@ def list_translation_feedback():
     dialect = (request.args.get("dialect") or "").strip()
     if dialect:
         query = query.filter_by(dialect=dialect)
-    rows = query.limit(500).all()
+    status = (request.args.get("status") or "").strip().lower()
+    if status in {"pending", "approved", "rejected"}:
+        query = query.filter_by(status=status)
+    as_csv = (request.args.get("format") or "").lower() == "csv"
+    try:
+        offset = max(0, int(request.args.get("offset") or 0))
+        limit = min(200, max(1, int(request.args.get("limit") or 50)))
+    except ValueError:
+        return _json_error("offset and limit must be numbers.", 400)
+    # The CSV export is the full record for model training: no page limit.
+    rows = query.all() if as_csv else query.offset(offset).limit(limit + 1).all()
 
-    if (request.args.get("format") or "").lower() == "csv":
+    if as_csv:
         buffer = io.StringIO()
         writer = csv.writer(buffer)
         writer.writerow(
@@ -614,7 +624,18 @@ def list_translation_feedback():
             },
         )
 
-    return jsonify({"success": True, "feedback": [row.to_dict() for row in rows]})
+    has_more = len(rows) > limit
+    counts = dict(
+        db.session.query(TranslationFeedback.status, func.count(TranslationFeedback.id))
+        .group_by(TranslationFeedback.status)
+        .all()
+    )
+    return jsonify({
+        "success": True,
+        "feedback": [row.to_dict() for row in rows[:limit]],
+        "has_more": has_more,
+        "counts": counts,
+    })
 
 
 @community_bp.route("/api/translate/feedback/<int:feedback_id>/review", methods=["POST"])

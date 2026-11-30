@@ -1167,7 +1167,7 @@ function PicturesSection({ play, playing }: Speaker) {
               type="button"
               onClick={() => move(-1)}
               aria-label="Previous picture"
-              className="absolute left-2 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:grid"
+              className="absolute left-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/40 text-white transition hover:bg-white/20"
             >
               ←
             </button>
@@ -1175,7 +1175,7 @@ function PicturesSection({ play, playing }: Speaker) {
               type="button"
               onClick={() => move(1)}
               aria-label="Next picture"
-              className="absolute right-2 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:grid"
+              className="absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/40 text-white transition hover:bg-white/20"
             >
               →
             </button>

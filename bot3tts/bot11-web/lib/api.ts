@@ -527,7 +527,7 @@ async function postChunk(chunk: string, from: string, to: string, model?: string
  * repeated phrase answers instantly and still works offline. Only successful
  * results are kept, keyed by model, direction and exact text.
  */
-const TRANSLATION_CACHE_KEY = "kwenoki.translations.v1";
+const TRANSLATION_CACHE_STORE = "kwenoki.translations.v1";
 const TRANSLATION_CACHE_LIMIT = 400;
 let translationCache: Map<string, TranslateResult> | null = null;
 
@@ -536,9 +536,18 @@ function cacheStore(): Map<string, TranslateResult> {
   translationCache = new Map();
   if (typeof window === "undefined") return translationCache;
   try {
-    const raw = window.localStorage.getItem(TRANSLATION_CACHE_KEY);
-    const entries = raw ? (JSON.parse(raw) as [string, TranslateResult][]) : [];
-    for (const [key, value] of entries) translationCache.set(key, value);
+    const raw = window.localStorage.getItem(TRANSLATION_CACHE_STORE);
+    const entries: unknown = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(entries)) {
+      for (const entry of entries) {
+        if (!Array.isArray(entry) || typeof entry[0] !== "string") continue;
+        const value = entry[1] as Partial<TranslateResult> | null;
+        // Only a successful, non-empty result counts as a cache hit.
+        if (value?.success === true && typeof value.translated_text === "string" && value.translated_text.trim()) {
+          translationCache.set(entry[0], value as TranslateResult);
+        }
+      }
+    }
   } catch {
     // A corrupt or blocked store just means no cache.
   }
@@ -555,7 +564,7 @@ function cacheSave(key: string, value: TranslateResult) {
     store.delete(oldest);
   }
   try {
-    window.localStorage.setItem(TRANSLATION_CACHE_KEY, JSON.stringify(Array.from(store.entries())));
+    window.localStorage.setItem(TRANSLATION_CACHE_STORE, JSON.stringify(Array.from(store.entries())));
   } catch {
     // Storage full or disabled: the in-memory copy still helps this visit.
   }
@@ -654,12 +663,16 @@ export type TranslationFeedbackRow = TranslationFeedbackInput & {
   created_at?: string | null;
 };
 
-/** Admin only: every saved suggestion and flag, newest first. */
-export function translationFeedbackList(dialect = "") {
-  const query = dialect ? `?dialect=${encodeURIComponent(dialect)}` : "";
-  return getJson<{ success: boolean; feedback: TranslationFeedbackRow[] }>(
-    `/api/translate/feedback${query}`,
-  );
+/** Admin only: saved suggestions and flags, newest first, one page at a time. */
+export function translationFeedbackList(status = "", offset = 0, limit = 50) {
+  const params = new URLSearchParams({ offset: String(offset), limit: String(limit) });
+  if (status) params.set("status", status);
+  return getJson<{
+    success: boolean;
+    feedback: TranslationFeedbackRow[];
+    has_more: boolean;
+    counts: Partial<Record<TranslationFeedbackRow["status"], number>>;
+  }>(`/api/translate/feedback?${params.toString()}`);
 }
 
 /** Admin only: approved suggestions appear as alternatives for everyone. */
