@@ -508,13 +508,13 @@ export default function LookTellPage() {
   return (
     <GameShell
       title="Look & Tell"
-      subtitle="Point your camera at one object and learn its name in Dangme."
+      subtitle="Camera, object, or text."
       emoji="📸"
     >
       {auth === "checking" && <Spinner label="Checking your session…" />}
 
       {auth === "out" && (
-        <SignInPrompt message="Sign in to use Look & Tell and keep your activity in one place." />
+        <SignInPrompt message="Sign in to use Look & Tell." />
       )}
 
       {auth === "error" && (
