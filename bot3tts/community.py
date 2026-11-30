@@ -21,6 +21,9 @@ from werkzeug.utils import secure_filename
 from extensions import db, limiter
 from models import (
     DirectMessage,
+    Idea,
+    IdeaComment,
+    IdeaVote,
     Notification,
     StoryComment,
     StudyMaterial,
@@ -742,3 +745,256 @@ def translation_variants():
             add(row.suggested_translation or "", "community", row.dialect)
 
     return jsonify({"success": True, "variants": variants})
+
+
+# ============================================================
+# Ideas for developing the app
+# ============================================================
+
+IDEA_AREAS = {
+    "translate": "Translate",
+    "study": "Study",
+    "games": "Games",
+    "orature": "Orature",
+    "speech": "Speech",
+    "look-tell": "Look & Tell",
+    "buddy": "Dangme Buddy",
+    "messages": "Messages",
+    "materials": "Shared materials",
+    "calendar": "Calendar",
+    "keyboard": "Keyboard",
+    "app": "The whole app",
+}
+IDEA_KINDS = {
+    "new": "Something new",
+    "improve": "Make it better",
+    "fix": "Something is broken",
+    "content": "Dangme words, stories or audio",
+}
+IDEA_STATUSES = {"open", "planned", "building", "done", "declined"}
+IDEA_STATUS_WORDS = {
+    "planned": "is planned",
+    "building": "is being built",
+    "done": "is done",
+    "declined": "was declined",
+    "open": "is open again",
+}
+
+
+def _idea_dict(idea, votes, mine, comments, author):
+    return {
+        "id": idea.id,
+        "title": idea.title,
+        "problem": idea.problem,
+        "proposal": idea.proposal,
+        "area": idea.area,
+        "area_label": IDEA_AREAS.get(idea.area, idea.area),
+        "kind": idea.kind,
+        "kind_label": IDEA_KINDS.get(idea.kind, idea.kind),
+        "status": idea.status,
+        "team_note": idea.team_note,
+        "votes": votes,
+        "voted": mine,
+        "comments": comments,
+        "author": _public_user(author) if author else None,
+        "mine": idea.user_id == current_user.id,
+        "created_at": idea.created_at.isoformat() if idea.created_at else None,
+    }
+
+
+def _idea_rows(ideas):
+    ids = [i.id for i in ideas]
+    if not ids:
+        return []
+    votes = dict(
+        db.session.query(IdeaVote.idea_id, func.count(IdeaVote.id))
+        .filter(IdeaVote.idea_id.in_(ids))
+        .group_by(IdeaVote.idea_id)
+        .all()
+    )
+    mine = {
+        row[0]
+        for row in db.session.query(IdeaVote.idea_id)
+        .filter(IdeaVote.idea_id.in_(ids), IdeaVote.user_id == current_user.id)
+        .all()
+    }
+    comments = dict(
+        db.session.query(IdeaComment.idea_id, func.count(IdeaComment.id))
+        .filter(IdeaComment.idea_id.in_(ids))
+        .group_by(IdeaComment.idea_id)
+        .all()
+    )
+    users = {u.id: u for u in User.query.filter(User.id.in_({i.user_id for i in ideas})).all()}
+    return [
+        _idea_dict(i, votes.get(i.id, 0), i.id in mine, comments.get(i.id, 0), users.get(i.user_id))
+        for i in ideas
+    ]
+
+
+@community_bp.route("/api/ideas", methods=["GET"])
+@login_required
+def list_ideas():
+    query = Idea.query
+    status = (request.args.get("status") or "").strip().lower()
+    if status == "active":
+        query = query.filter(Idea.status.in_(["open", "planned", "building"]))
+    elif status in IDEA_STATUSES:
+        query = query.filter_by(status=status)
+    area = (request.args.get("area") or "").strip().lower()
+    if area in IDEA_AREAS:
+        query = query.filter_by(area=area)
+    ideas = query.order_by(Idea.created_at.desc()).limit(300).all()
+    rows = _idea_rows(ideas)
+    if (request.args.get("sort") or "top") == "top":
+        rows.sort(key=lambda r: (r["votes"], r["created_at"] or ""), reverse=True)
+    return jsonify({
+        "success": True,
+        "ideas": rows,
+        "areas": IDEA_AREAS,
+        "kinds": IDEA_KINDS,
+        "is_admin": bool(current_user.is_admin),
+    })
+
+
+@community_bp.route("/api/ideas", methods=["POST"])
+@login_required
+@limiter.limit("10/hour")
+def create_idea():
+    payload = request.get_json(silent=True) or {}
+    title = str(payload.get("title") or "").strip()
+    problem = str(payload.get("problem") or "").strip()
+    proposal = str(payload.get("proposal") or "").strip()
+    area = str(payload.get("area") or "").strip().lower()
+    kind = str(payload.get("kind") or "").strip().lower()
+    if len(title) < 6:
+        return _json_error("Give the idea a short title (at least 6 characters).", 400)
+    if len(problem) < 10 or len(proposal) < 10:
+        return _json_error("Say what happens now and what should happen instead.", 400)
+    if area not in IDEA_AREAS or kind not in IDEA_KINDS:
+        return _json_error("Choose which part of the app this is about, and the kind of idea.", 400)
+    if len(title) > 140 or len(problem) > 3000 or len(proposal) > 3000:
+        return _json_error("That idea is too long. Keep each part under 3,000 characters.", 413)
+    idea = Idea(
+        user_id=current_user.id, title=title, problem=problem,
+        proposal=proposal, area=area, kind=kind,
+    )
+    db.session.add(idea)
+    db.session.commit()
+    db.session.add(IdeaVote(idea_id=idea.id, user_id=current_user.id))
+    db.session.commit()
+    return jsonify({"success": True, "idea": _idea_rows([idea])[0]}), 201
+
+
+@community_bp.route("/api/ideas/<int:idea_id>", methods=["GET"])
+@login_required
+def idea_detail(idea_id):
+    idea = db.session.get(Idea, idea_id)
+    if not idea:
+        return _json_error("That idea no longer exists.", 404)
+    comments = (
+        IdeaComment.query.filter_by(idea_id=idea_id)
+        .order_by(IdeaComment.created_at.asc())
+        .all()
+    )
+    author_ids = {c.user_id for c in comments} or {0}
+    users = {u.id: u for u in User.query.filter(User.id.in_(author_ids)).all()}
+    return jsonify({
+        "success": True,
+        "idea": _idea_rows([idea])[0],
+        "comments": [
+            {
+                "id": c.id,
+                "body": c.body,
+                "author": _public_user(users[c.user_id]) if c.user_id in users else None,
+                "mine": c.user_id == current_user.id,
+                "created_at": c.created_at.isoformat() if c.created_at else None,
+            }
+            for c in comments
+        ],
+        "is_admin": bool(current_user.is_admin),
+    })
+
+
+@community_bp.route("/api/ideas/<int:idea_id>/vote", methods=["POST"])
+@login_required
+@limiter.limit("120/hour")
+def vote_idea(idea_id):
+    idea = db.session.get(Idea, idea_id)
+    if not idea:
+        return _json_error("That idea no longer exists.", 404)
+    existing = IdeaVote.query.filter_by(idea_id=idea_id, user_id=current_user.id).first()
+    if existing:
+        db.session.delete(existing)
+    else:
+        db.session.add(IdeaVote(idea_id=idea_id, user_id=current_user.id))
+    db.session.commit()
+    return jsonify({"success": True, "idea": _idea_rows([idea])[0]})
+
+
+@community_bp.route("/api/ideas/<int:idea_id>/comments", methods=["POST"])
+@login_required
+@limiter.limit("30/hour")
+def comment_idea(idea_id):
+    idea = db.session.get(Idea, idea_id)
+    if not idea:
+        return _json_error("That idea no longer exists.", 404)
+    body = str((request.get_json(silent=True) or {}).get("body") or "").strip()
+    if not body:
+        return _json_error("Write a comment first.", 400)
+    if len(body) > MAX_COMMENT_CHARS:
+        return _json_error("That comment is too long.", 413)
+    db.session.add(IdeaComment(idea_id=idea_id, user_id=current_user.id, body=body))
+    db.session.commit()
+    if idea.user_id != current_user.id:
+        _notify(
+            idea.user_id,
+            "idea_comment",
+            f"New comment on your idea: {idea.title[:80]}",
+            body[:140],
+            f"/ideas/{idea.id}",
+            actor_id=current_user.id,
+        )
+    return jsonify({"success": True}), 201
+
+
+@community_bp.route("/api/ideas/<int:idea_id>/status", methods=["POST"])
+@login_required
+def set_idea_status(idea_id):
+    if not current_user.is_admin:
+        return _json_error("Admin access required.", 403)
+    idea = db.session.get(Idea, idea_id)
+    if not idea:
+        return _json_error("That idea no longer exists.", 404)
+    payload = request.get_json(silent=True) or {}
+    status = str(payload.get("status") or "").strip().lower()
+    if status not in IDEA_STATUSES:
+        return _json_error("Choose open, planned, building, done or declined.", 400)
+    idea.status = status
+    idea.team_note = str(payload.get("note") or "").strip()[:2000] or None
+    idea.updated_at = _now()
+    db.session.commit()
+    if idea.user_id != current_user.id:
+        _notify(
+            idea.user_id,
+            "idea_status",
+            f"Your idea {IDEA_STATUS_WORDS[status]}: {idea.title[:80]}",
+            idea.team_note or "",
+            f"/ideas/{idea.id}",
+            actor_id=current_user.id,
+        )
+    return jsonify({"success": True, "idea": _idea_rows([idea])[0]})
+
+
+@community_bp.route("/api/ideas/<int:idea_id>", methods=["DELETE"])
+@login_required
+def delete_idea(idea_id):
+    idea = db.session.get(Idea, idea_id)
+    if not idea:
+        return _json_error("That idea no longer exists.", 404)
+    if not (current_user.is_admin or (idea.user_id == current_user.id and idea.status == "open")):
+        return _json_error("You can remove your own idea while it is still open.", 403)
+    IdeaVote.query.filter_by(idea_id=idea_id).delete()
+    IdeaComment.query.filter_by(idea_id=idea_id).delete()
+    db.session.delete(idea)
+    db.session.commit()
+    return jsonify({"success": True})

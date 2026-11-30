@@ -1766,3 +1766,79 @@ export const numberMatchingRaceComplete = (payload: {
     "/api/number-game/matching-race/complete",
     payload,
   );
+
+/* ------------------------------------------------------------------ Ideas */
+
+export type IdeaStatus = "open" | "planned" | "building" | "done" | "declined";
+
+export type IdeaRow = {
+  id: number;
+  title: string;
+  problem: string;
+  proposal: string;
+  area: string;
+  area_label: string;
+  kind: string;
+  kind_label: string;
+  status: IdeaStatus;
+  team_note?: string | null;
+  votes: number;
+  voted: boolean;
+  comments: number;
+  mine: boolean;
+  author: { id: number; username: string; name: string; is_admin?: boolean } | null;
+  created_at?: string | null;
+};
+
+export type IdeaComment = {
+  id: number;
+  body: string;
+  mine: boolean;
+  author: { id: number; username: string; name: string; is_admin?: boolean } | null;
+  created_at?: string | null;
+};
+
+export function listIdeas(status: string, area: string, sort: "top" | "new") {
+  const params = new URLSearchParams({ sort });
+  if (status) params.set("status", status);
+  if (area) params.set("area", area);
+  return getJson<{
+    success: boolean;
+    ideas: IdeaRow[];
+    areas: Record<string, string>;
+    kinds: Record<string, string>;
+    is_admin: boolean;
+  }>(`/api/ideas?${params.toString()}`);
+}
+
+export function createIdea(body: {
+  title: string;
+  problem: string;
+  proposal: string;
+  area: string;
+  kind: string;
+}) {
+  return postJson<{ success: boolean; idea: IdeaRow }>("/api/ideas", body);
+}
+
+export function ideaDetail(id: number) {
+  return getJson<{ success: boolean; idea: IdeaRow; comments: IdeaComment[]; is_admin: boolean }>(
+    `/api/ideas/${id}`,
+  );
+}
+
+export function voteIdea(id: number) {
+  return postJson<{ success: boolean; idea: IdeaRow }>(`/api/ideas/${id}/vote`, {});
+}
+
+export function commentOnIdea(id: number, body: string) {
+  return postJson<{ success: boolean }>(`/api/ideas/${id}/comments`, { body });
+}
+
+export function setIdeaStatus(id: number, status: IdeaStatus, note: string) {
+  return postJson<{ success: boolean; idea: IdeaRow }>(`/api/ideas/${id}/status`, { status, note });
+}
+
+export function deleteIdea(id: number) {
+  return deleteJson<{ success: boolean }>(`/api/ideas/${id}`);
+}

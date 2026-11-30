@@ -467,6 +467,49 @@ class TranslationFeedback(db.Model):
         }
 
 
+class Idea(db.Model):
+    """A suggestion for developing the app itself (not general chat).
+
+    ``area`` names the part of the app, ``kind`` says whether it is new,
+    an improvement, a fault or Dangme content. The team moves ``status``
+    through open -> planned -> building -> done (or declined) with a note.
+    """
+
+    __tablename__ = 'ideas'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    title = db.Column(db.String(140), nullable=False)
+    problem = db.Column(db.Text, nullable=False)
+    proposal = db.Column(db.Text, nullable=False)
+    area = db.Column(db.String(40), nullable=False, index=True)
+    kind = db.Column(db.String(20), nullable=False, default='improve')
+    status = db.Column(db.String(20), nullable=False, default='open', index=True)
+    team_note = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class IdeaVote(db.Model):
+    __tablename__ = 'idea_votes'
+    __table_args__ = (db.UniqueConstraint('idea_id', 'user_id', name='uq_idea_vote'),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    idea_id = db.Column(db.Integer, db.ForeignKey('ideas.id', ondelete='CASCADE'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class IdeaComment(db.Model):
+    __tablename__ = 'idea_comments'
+
+    id = db.Column(db.Integer, primary_key=True)
+    idea_id = db.Column(db.Integer, db.ForeignKey('ideas.id', ondelete='CASCADE'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    body = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
+
 class StudyMaterial(db.Model):
     """A Dangme educational file uploaded for review.
 
