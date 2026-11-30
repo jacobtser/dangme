@@ -138,7 +138,7 @@ export default function TodayBanner({
         )}
         {snap?.occasion && <Badge tone="gold">{snap.occasion.name}</Badge>}
         <a
-          href="#calendar"
+          href="/calendar"
           className="font-semibold text-accent underline decoration-accent/30 underline-offset-4 transition hover:decoration-accent"
         >
           Calendar

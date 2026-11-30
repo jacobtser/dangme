@@ -1,32 +1,30 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import TodayBanner from "@/components/TodayBanner";
-import HolidayCalendar from "@/components/HolidayCalendar";
-import { Reveal, Stagger, StaggerItem, MotionCard } from "@/components/motion";
-import { Badge, IconTile, LinkButton, SectionTitle } from "@/components/ui";
+import { Reveal } from "@/components/motion";
+import { LinkButton } from "@/components/ui";
 
 const FEATURES = [
   {
     title: "Translation",
-    body: "Translate between English and Dangme.",
+    href: "/translate",
     icon: "M3 5h12M9 3v2m3.5 6L9 21l-3.5-9M5 12h8m6-7v2m0 8v2m-2-6l2 2 2-2",
   },
   {
     title: "Text to speech",
-    body: "Hear words and sentences in Dangme with tone-aware pronunciation.",
+    href: "/translate/voice",
     icon: "M11 5 6 9H3v6h3l5 4V5zm4 3a5 5 0 0 1 0 8",
   },
   {
     title: "Games",
-    body: "Vocabulary, currency, pictures, spelling and more, with scores for each round.",
+    href: "/app",
     icon: "M6 12h4m-2-2v4m7-1h.01M17 9h.01M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
   },
   {
-    title: "Study paths",
-    body: "Phonetics, numbers, everyday words and the historic Dangme currency system.",
+    title: "Study",
+    href: "/app/study",
     icon: "M12 6.5 4 4v13l8 2.5 8-2.5V4l-8 2.5zM12 6.5V19",
   },
 ];
@@ -42,187 +40,110 @@ const WORDS = [
   { dg: "tītā", en: "mandible" },
   { dg: "sɔ̃̄tɛ́", en: "anvil" },
   { dg: "òpléú", en: "squirrel" },
-  { dg: "àgɛ̀wúlòló", en: "date palm" }
-
+  { dg: "àgɛ̀wúlòló", en: "date palm" },
 ];
 
 export default function Home() {
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setReady(true);
-  }, []);
-
   return (
     <div className="min-h-dvh">
       <SiteNav />
 
       <main>
-        {!ready && (
-          <section className="mx-auto max-w-4xl px-4 pt-10 text-center">
-            <img src="/logo-512.png" alt="Dangme Klã́mã́ logo" className="animate-logo-reveal mx-auto h-auto w-full max-w-xs md:max-w-sm drop-shadow-xl" />
-          </section>
-        )}
+        <section className="relative overflow-x-clip px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-12">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(70%_55%_at_50%_0%,color-mix(in_oklab,var(--accent)_12%,transparent),transparent_72%)]"
+          />
+          <div className="mx-auto max-w-4xl">
+            <Reveal>
+              <h1 className="max-w-3xl text-[clamp(2.6rem,11vw,5.5rem)] leading-[0.94] tracking-[-0.04em] text-fg">
+                <span className="dialect block font-normal">Í táá mo ámā?</span>
+                <span className="mt-3 block text-[clamp(1.2rem,4.5vw,2.2rem)] font-medium leading-[1.2] tracking-[-0.02em] text-muted">
+                  Good evening — how are you?
+                </span>
+              </h1>
 
-        {/* ---------------------------------------------------------- Hero -- */}
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-14 sm:px-6 md:grid-cols-[1.05fr_0.95fr] md:pt-24">
-          <Reveal>
-            <Badge tone="success" className="mb-5">
-              <span className="h-1.5 w-1.5 rounded-full bg-kente-500" /> A living Dangme language platform
-            </Badge>
-            <h1 className="text-4xl font-extrabold leading-[1.04] text-fg sm:text-5xl md:text-[3.4rem]">
-              Learn Dangme the way it&rsquo;s
-              <span className="text-gradient"> actually spoken</span>.
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
-              Translate, listen and play with Dangme text and speech. Free for
-              every learner.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <LinkButton href="/login?register=1" size="lg">
-                Start learning free
-              </LinkButton>
-              <LinkButton href="/translate" size="lg" variant="secondary">
-                Try a translation
-              </LinkButton>
-              <LinkButton href="/translate/voice" size="lg" variant="secondary">
-                🎙️ Speak to translate
-              </LinkButton>
-            </div>
-            <p className="mt-4 text-sm text-subtle">
-              Free for learners and classrooms.
-            </p>
-            <div className="mt-6">
-              <TodayBanner variant="compact" />
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.1} className="relative">
-            <div className="rounded-[1.9rem] border border-line bg-surface p-2 shadow-[var(--shadow-card)]">
-              <div className="rounded-[1.5rem] bg-gradient-to-br from-clay-500 via-clay-600 to-clay-800 p-6 text-white">
-                <div className="mb-4 flex items-center justify-between text-xs font-medium text-white/80">
-                  <span className="inline-flex items-center gap-2">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-white/80" /> Live translator
-                  </span>
-                  <span>EN → Dangme</span>
-                </div>
-                <div className="rounded-2xl bg-white/10 p-4 backdrop-blur">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-white/60">English</p>
-                  <p className="mt-1 text-lg font-semibold">Good evening, how are you?</p>
-                </div>
-                <div className="mt-3 rounded-2xl bg-white p-4 text-ink-900">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">Dangme</p>
-                  <p className="dialect mt-1 text-2xl text-clay-700">Í táá mo ámā, kɛ o ngɛ́ kɛɛ̄?</p>
-                </div>
-                <button className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold backdrop-blur transition hover:bg-white/25">
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M11 5 6 9H3v6h3l5 4V5z" />
-                    <path d="M16 9a4 4 0 0 1 0 6" />
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <LinkButton href="/login?register=1" size="lg" className="w-full sm:w-auto">
+                  Start learning free
+                </LinkButton>
+                <LinkButton href="/translate" size="lg" variant="secondary" className="w-full sm:w-auto">
+                  Try a translation
+                </LinkButton>
+                <LinkButton
+                  href="/translate/voice"
+                  size="lg"
+                  variant="ghost"
+                  className="w-full justify-start px-2 sm:w-auto sm:justify-center sm:px-6"
+                >
+                  <svg
+                    className="h-4 w-4 text-accent"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden
+                  >
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <path d="M12 19v3" />
                   </svg>
-                  Hear it spoken
-                </button>
+                  Speak to translate
+                </LinkButton>
               </div>
-            </div>
 
-          </Reveal>
+              <div className="mt-6">
+                <TodayBanner variant="compact" />
+              </div>
+            </Reveal>
+          </div>
         </section>
 
-        {/* -------------------------------------------------- Dialect strip -- */}
-        <section className="border-y border-line bg-surface/50">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-10 gap-y-4 px-4 py-6 text-center sm:px-6">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-subtle">
-              A language of the Dangme people
-            </span>
+        <section className="border-y border-line bg-surface/40">
+          <div className="mx-auto flex max-w-6xl gap-x-8 gap-y-3 overflow-x-auto px-4 py-5 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-6">
             {WORDS.map((w) => (
-              <span key={w.dg} className="flex items-baseline gap-2">
-                <span className="dialect text-xl text-accent">{w.dg}</span>
+              <span key={w.dg} className="flex shrink-0 items-baseline gap-2">
+                <span className="dialect text-lg text-accent sm:text-xl">{w.dg}</span>
                 <span className="text-sm text-subtle">{w.en}</span>
               </span>
             ))}
           </div>
         </section>
 
-        {/* ------------------------------------------------------ Calendar -- */}
-        <section
-          id="calendar"
-          className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 md:py-20"
-        >
-          <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-            <Reveal>
-              <SectionTitle
-                eyebrow="Time & seasons"
-                title="Know the day, the month and the holiday"
-                body="Dangme names every day and month. The calendar marks Ghana's public holidays and wider observances, and each date is shown in both languages."
-              />
-              <div className="mt-5 flex flex-wrap gap-2">
-                <LinkButton href="/app/quiz/time" variant="secondary">
-                  Play Time &amp; Seasons
-                </LinkButton>
-                <LinkButton href="/app/study" variant="secondary">
-                  Study calendar words
-                </LinkButton>
-              </div>
-              <p className="mt-4 text-sm leading-relaxed text-subtle">
-                Tap a gold day to read its greeting in English and Dã́ngme. The
-                “Coming up” list jumps straight to the next holiday.
-              </p>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <HolidayCalendar />
-            </Reveal>
+        <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map((f) => (
+              <Link
+                key={f.title}
+                href={f.href}
+                className="group flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition-colors duration-200 hover:border-line-strong hover:bg-elevated"
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-elevated text-accent transition-colors duration-200 group-hover:bg-clay-500 group-hover:text-white">
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d={f.icon} />
+                  </svg>
+                </span>
+                <span className="font-semibold text-fg">{f.title}</span>
+              </Link>
+            ))}
           </div>
         </section>
 
-        {/* ------------------------------------------------------ Features -- */}
-        <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
-          <Reveal>
-            <SectionTitle
-              eyebrow="Learn Dangme"
-              title="Translation, speech and practice"
-              body="Translate, listen and practise Dangme in one place."
-            />
-          </Reveal>
-          <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map((f) => (
-              <StaggerItem key={f.title} className="h-full">
-                <MotionCard className="group h-full rounded-3xl border border-line bg-surface p-6 shadow-[var(--shadow-soft)] transition-colors duration-300 hover:border-line-strong">
-                  <IconTile className="text-accent transition-colors duration-300 group-hover:bg-clay-500 group-hover:text-white">
-                    <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d={f.icon} />
-                    </svg>
-                  </IconTile>
-                  <h3 className="mt-4 text-lg font-bold text-fg">{f.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{f.body}</p>
-                </MotionCard>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </section>
-
-        {/* ---------------------------------------------------------- CTA --- */}
-        <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
-          <Reveal>
-            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-clay-600 via-clay-700 to-clay-900 px-8 py-12 text-center text-white shadow-[var(--shadow-float)] md:px-16 md:py-16">
-              <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold-500/20 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-kente-500/20 blur-3xl" />
-              <div className="relative">
-                <h2 className="mx-auto max-w-2xl text-3xl font-extrabold md:text-4xl">
-                  Start speaking Dã́ngme today!
-                </h2>
-                <p className="mx-auto mt-3 max-w-xl text-white/80">
-                  Create a free account and translate your first sentence.
-                </p>
-                <div className="mt-8 flex flex-wrap justify-center gap-3">
-                  <Link href="/login?register=1" className="rounded-full bg-white px-7 py-3.5 font-semibold text-clay-700 shadow-lg transition hover:-translate-y-0.5">
-                    Create free account
-                  </Link>
-                  <Link href="/translate" className="rounded-full border border-white/40 px-7 py-3.5 font-semibold text-white transition hover:bg-white/10">
-                    Try the translator
-                  </Link>
-                </div>
-              </div>
+        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-clay-600 via-clay-700 to-clay-900 px-6 py-10 text-center text-white shadow-[var(--shadow-float)] sm:px-10">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gold-500/20 blur-3xl" aria-hidden />
+            <div className="pointer-events-none absolute -bottom-16 -left-10 h-56 w-56 rounded-full bg-kente-500/20 blur-3xl" aria-hidden />
+            <div className="relative flex flex-wrap justify-center gap-3">
+              <Link href="/login?register=1" className="rounded-full bg-white px-7 py-3.5 font-semibold text-clay-700 shadow-lg transition hover:-translate-y-0.5">
+                Create free account
+              </Link>
+              <Link href="/translate" className="rounded-full border border-white/40 px-7 py-3.5 font-semibold text-white transition hover:bg-white/10">
+                Try the translator
+              </Link>
             </div>
-          </Reveal>
+          </div>
         </section>
       </main>
 
