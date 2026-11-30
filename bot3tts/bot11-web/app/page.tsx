@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import TodayBanner from "@/components/TodayBanner";
 import { Reveal } from "@/components/motion";
 import { LinkButton } from "@/components/ui";
+import { timeGreeting, type Greeting } from "@/lib/greetings";
 
 const FEATURES = [
   {
@@ -44,6 +46,12 @@ const WORDS = [
 ];
 
 export default function Home() {
+  const [greeting, setGreeting] = useState<Greeting | null>(null);
+
+  useEffect(() => {
+    setGreeting(timeGreeting(new Date()));
+  }, []);
+
   return (
     <div className="min-h-dvh">
       <SiteNav />
@@ -57,9 +65,9 @@ export default function Home() {
           <div className="mx-auto max-w-4xl">
             <Reveal>
               <h1 className="max-w-3xl text-[clamp(2.6rem,11vw,5.5rem)] leading-[0.94] tracking-[-0.04em] text-fg">
-                <span className="dialect block font-normal">Í táá mo ámā?</span>
+                <span className="dialect block font-normal">{greeting?.dangme ?? "Í ngã́ã́ mo"}</span>
                 <span className="mt-3 block text-[clamp(1.2rem,4.5vw,2.2rem)] font-medium leading-[1.2] tracking-[-0.02em] text-muted">
-                  Good evening — how are you?
+                  {greeting?.english ?? "Good morning"}
                 </span>
               </h1>
 
