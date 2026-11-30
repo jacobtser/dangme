@@ -147,12 +147,7 @@ export default function MessagesPage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Community</p>
-            <h1 className="mt-1 text-3xl font-extrabold text-fg sm:text-4xl">Messages</h1>
-            <p className="mt-2 max-w-2xl text-muted">
-              Talk with other learners in English or Dã́ngme. New messages appear in the
-              notification bell, even while you study or play.
-            </p>
+            <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Messages</h1>
           </div>
           <Link
             href="/app/orature"
