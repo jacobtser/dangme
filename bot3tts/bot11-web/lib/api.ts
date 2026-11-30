@@ -1679,8 +1679,10 @@ export type DailyChallenge = {
   options?: string[];
   error?: string;
 };
-export const dailyChallenge = (mode?: string) =>
-  getJson<DailyChallenge>(`/api/dailychallenge${mode ? `?mode=${q(mode)}` : ""}`);
+export const dailyChallenge = (mode?: string, index = 0) =>
+  getJson<DailyChallenge>(
+    `/api/dailychallenge?index=${index}${mode ? `&mode=${q(mode)}` : ""}`,
+  );
 
 /* ------------------------------------------------------ Crossword puzzle */
 

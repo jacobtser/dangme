@@ -16,31 +16,80 @@ class DailyChallenge:
         today = date.today()
         return today.year * 10000 + today.month * 100 + today.day
 
-    def get_challenge(self, mode=None):
+    DAILY_SET_SIZE = 10
+
+    def _daily_plan(self):
+        """Today's ten questions: different words, mixed modes, same for everyone."""
         rng = random.Random(self._seed_from_date())
-        if mode is None:
-            mode = rng.choice(CHALLENGE_MODES)
-        word = rng.choice(self.words)
+        count = min(self.DAILY_SET_SIZE, len(self.words))
+        words = rng.sample(self.words, count) if count else []
+        # Every kind of question once, then word-based kinds for the rest, so
+        # small pools (opposites, minimal pairs) never repeat in a day.
+        extra = ['vocab_choice', 'translation', 'fillblank']
+        modes = (CHALLENGE_MODES + [extra[i % len(extra)] for i in range(count)])[:count]
+        rng.shuffle(modes)
+        return list(zip(modes, words))
+
+    def get_challenge(self, mode=None, index=0):
+        plan = self._daily_plan()
+        if not plan:
+            return {'success': False, 'error': 'No words available for today.'}
+        slot = int(index) % len(plan)
+        planned_mode, word = plan[slot]
+        mode = mode or planned_mode
+        # Each question has its own seed so its options are stable all day.
+        rng = random.Random(self._seed_from_date() * 100 + slot)
         english = self.vocab[word]
         if isinstance(english, list):
             english = english[0] if english else ''
 
         if mode == 'fillblank':
-            return self._fillblank_challenge(word, english, rng)
-        elif mode == 'translation':
-            return self._translation_challenge(word, english, rng)
+            result = self._fillblank_challenge(word, english, rng)
         elif mode == 'antonym':
-            return self._antonym_challenge(rng)
+            result = self._antonym_challenge(rng)
         elif mode == 'preposition':
-            return self._preposition_challenge(rng)
+            result = self._preposition_challenge(rng)
         elif mode == 'minimalpair':
-            return self._minimalpair_challenge(rng)
+            result = self._minimalpair_challenge(rng)
         elif mode == 'wordscramble':
-            return self._wordscramble_challenge(word, english, rng)
+            result = self._wordscramble_challenge(word, english, rng)
         elif mode == 'vocab_choice':
-            return self._vocab_choice_challenge(word, english, rng)
+            result = self._vocab_choice_challenge(word, english, rng)
         else:
-            return self._translation_challenge(word, english, rng)
+            result = self._translation_challenge(word, english, rng)
+        if isinstance(result, dict):
+            result['index'] = slot
+            result['total'] = len(plan)
+        return result
+
+
+    def _english(self, word):
+        value = self.vocab.get(word, '')
+        if isinstance(value, list):
+            value = value[0] if value else ''
+        return str(value or '')
+
+    @staticmethod
+    def _four(correct, pool, rng):
+        """The correct answer plus three different distractors, shuffled."""
+        seen = {str(correct).casefold()}
+        options = [correct]
+        candidates = list(pool)
+        rng.shuffle(candidates)
+        for item in candidates:
+            key = str(item).casefold()
+            if item and key not in seen:
+                seen.add(key)
+                options.append(item)
+            if len(options) == 4:
+                break
+        rng.shuffle(options)
+        return options
+
+    @staticmethod
+    def _closeness(a, b):
+        """Shared letters in the same position, for 'sounds alike' choices."""
+        return sum(1 for x, y in zip(a, b) if x == y) - abs(len(a) - len(b))
 
     def _fillblank_challenge(self, word, english, rng):
         parts = word.split()
@@ -53,32 +102,42 @@ class DailyChallenge:
                 'mode': 'fillblank',
                 'sentence': ' '.join(display),
                 'correct_answer': parts[idx],
+                'options': self._four(
+                    parts[idx],
+                    [w for w in self.words if len(w.split()) == 1 and w != parts[idx]],
+                    rng,
+                ),
                 'english': english,
-                'hint': f'This is a fill-in-the-blank challenge. The complete phrase means: {english}',
+                'hint': f'The whole sentence means: {english}',
                 'date': str(date.today())
             }
         return self._translation_challenge(word, english, rng)
 
     def _translation_challenge(self, word, english, rng):
-        is_dangme_to_eng = rng.choice([True, False])
-        if is_dangme_to_eng:
+        english = english or self._english(word)
+        others = [w for w in self.words if w != word]
+        same_size = [w for w in others if len(w.split()) == len(word.split())] or others
+        if rng.choice([True, False]):
             return {
                 'success': True,
                 'mode': 'translation',
                 'word': word,
+                'question': f'What does "{word}" mean?',
                 'correct_answer': english,
-                'hint': 'Translate this Dangme word/phrase to English',
+                'options': self._four(english, [self._english(w) for w in same_size], rng),
+                'hint': '',
                 'date': str(date.today())
             }
-        else:
-            return {
-                'success': True,
-                'mode': 'translation',
-                'word': english,
-                'correct_answer': word,
-                'hint': 'Translate this English word/phrase to Dangme',
-                'date': str(date.today())
-            }
+        return {
+            'success': True,
+            'mode': 'translation',
+            'word': english,
+            'question': f'Which Dangme means "{english}"?',
+            'correct_answer': word,
+            'options': self._four(word, same_size, rng),
+            'hint': '',
+            'date': str(date.today())
+        }
 
     def _antonym_challenge(self, rng):
         antonym_pairs = [
@@ -136,23 +195,23 @@ class DailyChallenge:
 
     def _minimalpair_challenge(self, rng):
         single_words = [w for w in self.words if len(w.split()) == 1 and len(w) >= 2]
-        if len(single_words) < 2:
-            return self._translation_challenge(rng.choice(self.words), '', rng)
-        w1 = rng.choice(single_words)
-        w2 = rng.choice([w for w in single_words if w != w1 and len(w) == len(w1)])
-        options = [w1, w2]
-        rng.shuffle(options)
-        correct = w1
-        eng = self.vocab.get(w1, '')
-        if isinstance(eng, list):
-            eng = eng[0] if eng else ''
+        if len(single_words) < 4:
+            word = rng.choice(self.words)
+            return self._translation_challenge(word, self._english(word), rng)
+        target = rng.choice(single_words)
+        close = sorted(
+            (w for w in single_words if w != target),
+            key=lambda w: self._closeness(w, target),
+            reverse=True,
+        )[:12]
+        eng = self._english(target)
         return {
             'success': True,
             'mode': 'minimalpair',
-            'question': f'Which word do you hear?',
-            'audio_word': w1,
-            'correct_answer': w1,
-            'options': options,
+            'question': 'Which word do you hear?',
+            'audio_word': target,
+            'correct_answer': target,
+            'options': self._four(target, close, rng),
             'hint': f'Meaning: {eng}' if eng else '',
             'date': str(date.today())
         }
@@ -174,6 +233,11 @@ class DailyChallenge:
                 'mode': 'wordscramble',
                 'question': f'Unscramble: {"".join(scrambled)}',
                 'correct_answer': word,
+                'options': self._four(
+                    word,
+                    [w for w in self.words if len(w.split()) == 1 and abs(len(w) - len(word)) <= 1],
+                    rng,
+                ),
                 'hint': f'Meaning: {english}',
                 'date': str(date.today())
             }
@@ -181,7 +245,9 @@ class DailyChallenge:
 
     def _vocab_choice_challenge(self, word, english, rng):
         distractors = []
-        pool = [w for w in self.words if w != word]
+        pool = [w for w in self.words if w != word and len(w.split()) == len(word.split())] or [
+            w for w in self.words if w != word
+        ]
         rng.shuffle(pool)
         for w in pool:
             if len(distractors) >= 3:
@@ -193,8 +259,7 @@ class DailyChallenge:
                 distractors.append(e)
         is_dangme_to_eng = rng.choice([True, False])
         if is_dangme_to_eng:
-            options = [english] + distractors[:3]
-            rng.shuffle(options)
+            options = self._four(english, distractors, rng)
             return {
                 'success': True,
                 'mode': 'vocab_choice',
@@ -205,8 +270,7 @@ class DailyChallenge:
                 'date': str(date.today())
             }
         else:
-            options = [word] + [w for w in pool if len(w.split()) == 1][:3]
-            rng.shuffle(options)
+            options = self._four(word, [w for w in pool if len(w.split()) == len(word.split())], rng)
             return {
                 'success': True,
                 'mode': 'vocab_choice',

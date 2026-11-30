@@ -34,26 +34,75 @@ class DangmeBoggle:
                     words.add(word)
         return sorted(words)
 
+    @staticmethod
+    def _clusters(word):
+        """A word as board tiles: each letter with its tone marks."""
+        tiles = []
+        for ch in unicodedata.normalize('NFD', word):
+            if tiles and unicodedata.combining(ch):
+                tiles[-1] += ch
+            else:
+                tiles.append(ch)
+        return [unicodedata.normalize('NFC', t) for t in tiles]
+
+    def _plant(self, board, size, tiles):
+        """Lay one word along a path of touching cells; True when it fits."""
+        cells = [(r, c) for r in range(size) for c in range(size)]
+        random.shuffle(cells)
+
+        def walk(index, r, c, used):
+            current = board[r][c]
+            if current is not None and current != tiles[index]:
+                return None
+            if index == len(tiles) - 1:
+                return [(r, c)]
+            steps = [(r + dr, c + dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if dr or dc]
+            random.shuffle(steps)
+            for nr, nc in steps:
+                if 0 <= nr < size and 0 <= nc < size and (nr, nc) not in used:
+                    rest = walk(index + 1, nr, nc, used | {(nr, nc)})
+                    if rest:
+                        return [(r, c)] + rest
+            return None
+
+        for r, c in cells:
+            path = walk(0, r, c, {(r, c)})
+            if path:
+                for (pr, pc), tile in zip(path, tiles):
+                    board[pr][pc] = tile
+                return True
+        return False
+
     def generate_board(self, size=4):
+        """A board with three or four real words hidden in it, different each time."""
         if size not in (4, 5):
             size = 4
-        for _ in range(10):
-            board = [[random.choice(LETTER_DISTRIBUTION) for _ in range(size)] for _ in range(size)]
+        candidates = [w for w in self.word_list if 3 <= len(self._clusters(w)) <= size + 2]
+        for _ in range(12):
+            board = [[None] * size for _ in range(size)]
+            planted = []
+            for word in random.sample(candidates, min(len(candidates), 12)):
+                if len(planted) >= (4 if size == 5 else 3):
+                    break
+                trial = [row[:] for row in board]
+                if self._plant(trial, size, self._clusters(word)):
+                    board = trial
+                    planted.append(word)
+            # Fill the gaps with letters from the planted words, so near-misses
+            # look like Dangme rather than random symbols.
+            pool = [t for w in planted for t in self._clusters(w)] or list(LETTER_DISTRIBUTION)
+            for r in range(size):
+                for c in range(size):
+                    if board[r][c] is None:
+                        board[r][c] = random.choice(pool + list(LETTER_DISTRIBUTION)[:30])
             found = self._solve(board, size)
             if len(found) >= 3:
-                return {
-                    'grid': board,
-                    'size': size,
-                    'possible_words': list(found)[:50],
-                    'possible_count': len(found)
-                }
-        board = [[random.choice(LETTER_DISTRIBUTION) for _ in range(size)] for _ in range(size)]
-        found = self._solve(board, size)
+                break
         return {
             'grid': board,
             'size': size,
-            'possible_words': list(found)[:50],
-            'possible_count': len(found)
+            'possible_words': sorted(found)[:50],
+            'possible_count': len(found),
         }
 
     def _solve(self, board, size):

@@ -556,6 +556,20 @@ def game_word_source(translator):
     return _game_source_cache
 
 
+RECENT_LIMIT = 25
+
+
+def _recent(key):
+    """The last questions this learner saw in one game (kept in the session)."""
+    return list(session.get(f'recent_{key}', []))
+
+
+def _remember(key, value):
+    items = [v for v in _recent(key) if v != value]
+    items.append(value)
+    session[f'recent_{key}'] = items[-RECENT_LIMIT:]
+
+
 def _llm_translate_dangme_to_english(text):
     """Last-resort Dangme->English translation using the LLM as a translator."""
     url = "https://api.groq.com/openai/v1/chat/completions"
@@ -4707,7 +4721,9 @@ def init_routes(app):
             difficulty = request.args.get('difficulty', 'medium')
             source = game_word_source(translator)
             game = get_vocab_game(source)
-            question = game.get_question(difficulty)
+            question = game.get_question(difficulty, exclude=set(_recent('vocab')))
+            if question.get('dangme'):
+                _remember('vocab', question['dangme'])
             return jsonify(question)
         except Exception as e:
             logger.error(f"Vocab game question error: {e}")
@@ -4944,7 +4960,14 @@ def init_routes(app):
             
             game = get_math_game()
             question = game.get_question(level, display)
-            
+            recent = set(_recent('math'))
+            for _ in range(12):  # small levels have few sums; avoid repeats
+                key = str(question.get('question') or question.get('expression') or '')
+                if key not in recent:
+                    break
+                question = game.get_question(level, display)
+            _remember('math', str(question.get('question') or question.get('expression') or ''))
+
             if not question.get('success'):
                 return jsonify({'success': False, 'error': 'Failed to generate question'}), 500
 
@@ -5706,8 +5729,12 @@ def init_routes(app):
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             mode = request.args.get('mode')
+            try:
+                index = max(0, int(request.args.get('index', 0)))
+            except ValueError:
+                index = 0
             game = get_daily_challenge(source)
-            challenge = game.get_challenge(mode=mode)
+            challenge = game.get_challenge(mode=mode, index=index)
             if not challenge.get('success'):
                 return jsonify({'success': False, 'error': 'Failed to generate challenge'}), 500
             return jsonify(challenge)
