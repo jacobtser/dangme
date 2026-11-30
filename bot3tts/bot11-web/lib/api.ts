@@ -563,6 +563,8 @@ async function postChunk(chunk: string, from: string, to: string, model?: string
 const TRANSLATION_CACHE_STORE = "kwenoki.translations.v2";
 const TRANSLATION_CACHE_LIMIT = 400;
 let translationCache: Map<string, TranslateResult> | null = null;
+/** Bumped on sign-out/sign-in: requests started before it must not save. */
+let translationCacheGeneration = 0;
 
 function cacheStore(): Map<string, TranslateResult> {
   if (translationCache) return translationCache;
@@ -607,9 +609,13 @@ async function cachedChunk(chunk: string, from: string, to: string, model: strin
   const key = `${model}|${from}|${to}|${chunk.trim()}`;
   const hit = cacheStore().get(key);
   if (hit) return hit;
+  const generation = translationCacheGeneration;
   const result =
     model === "default" ? await postChunk(chunk, from, to) : await postChunk(chunk, from, to, model);
-  if (result.success && !result.model_fallback && (result.translated_text ?? "").trim()) cacheSave(key, result);
+  const sameAccount = generation === translationCacheGeneration;
+  if (sameAccount && result.success && !result.model_fallback && (result.translated_text ?? "").trim()) {
+    cacheSave(key, result);
+  }
   return result;
 }
 
@@ -1284,8 +1290,11 @@ export function signOut(): void {
 export function forgetPersonalWork(): void {
   clearAllTasks();
   translationCache = null;
+  translationCacheGeneration += 1;
   try {
     window.localStorage.removeItem(TRANSLATION_CACHE_STORE);
+    // Speech page history (what was typed to be spoken).
+    window.localStorage.removeItem("dangme-speech-history");
   } catch {
     // Storage blocked: nothing was kept.
   }

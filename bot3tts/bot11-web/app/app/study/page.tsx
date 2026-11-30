@@ -110,7 +110,13 @@ function OfflineCard() {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => setInfo(offlineInfo()), []);
+  useEffect(() => {
+    const saved = offlineInfo();
+    setInfo(saved);
+    // Pictures were kept (fully or partly) last time: keep the box ticked so
+    // Update fills in or refreshes them instead of dropping them.
+    if (saved && (saved.pictures || (saved.picturesSaved ?? 0) > 0)) setWithPictures(true);
+  }, []);
 
   async function pictureUrls() {
     try {

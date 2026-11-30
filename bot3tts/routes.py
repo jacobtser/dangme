@@ -621,8 +621,10 @@ def corpus_forms(text, from_lang, to_lang):
     if not table:
         return []
     forward_name, reverse_name = table
+    indexes = {}
     for name in (forward_name, reverse_name):
-        if name not in _CORPUS_INDEX:
+        index = _CORPUS_INDEX.get(name)
+        if index is None:
             index = {}
             for raw_key, raw_value in _corpus_table(name).items():
                 values = raw_value if isinstance(raw_value, list) else [raw_value]
@@ -630,10 +632,12 @@ def corpus_forms(text, from_lang, to_lang):
                     str(v).strip() for v in values if str(v or '').strip()
                 )
             _CORPUS_INDEX[name] = index
+        # Local copies: a correction may clear the shared index meanwhile.
+        indexes[name] = index
     key = _corpus_key(text)
-    forms = list(_CORPUS_INDEX[forward_name].get(key, []))
+    forms = list(indexes[forward_name].get(key, []))
     # The reverse table often lists extra forms (other dialects, spellings).
-    for other, meanings in _CORPUS_INDEX[reverse_name].items():
+    for other, meanings in indexes[reverse_name].items():
         if any(_corpus_key(m) == key for m in meanings) and other:
             original = next(
                 (k for k in _corpus_table(reverse_name) if _corpus_key(k) == other),

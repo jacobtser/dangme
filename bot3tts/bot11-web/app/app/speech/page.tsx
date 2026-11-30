@@ -90,6 +90,7 @@ type Lang = "dangme" | "english";
 
 type HistoryEntry = { id: string; text: string; voice: string; speed: number; lang: Lang };
 
+// Cleared on sign-out by forgetPersonalWork() in lib/api.ts.
 const HISTORY_KEY = "dangme-speech-history";
 const MAX_HISTORY = 8;
 

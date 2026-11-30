@@ -135,6 +135,9 @@ export default function TsitsiKakaDodomPage() {
   const [story, setStory] = useState<OratureStoryDetail | null>(null);
   const [storyError, setStoryError] = useState(false);
   const [queue, setQueue] = useState<AudioTrack[] | undefined>(undefined);
+  // The player is shown once the collection is known (or failed to load),
+  // so Previous and Next work from the first play.
+  const [queueSettled, setQueueSettled] = useState(false);
   const [active, setActive] = useState(SECTION_IDS[0]);
   const mobileTocRef = useRef<HTMLDetailsElement | null>(null);
 
@@ -165,7 +168,8 @@ export default function TsitsiKakaDodomPage() {
       )
       .catch(() => {
         /* the story still plays on its own */
-      });
+      })
+      .finally(() => setQueueSettled(true));
   }, [phase]);
 
   useEffect(() => {
@@ -217,7 +221,7 @@ export default function TsitsiKakaDodomPage() {
               <span>Read the Dangme, then the English beneath it</span>
             </div>
 
-            {audioSrc ? (
+            {audioSrc && queueSettled ? (
               <div className="mt-6 max-w-2xl">
                 <StoryAudioControls
                   storyId={lesson.id}
@@ -227,7 +231,7 @@ export default function TsitsiKakaDodomPage() {
                   queue={queue}
                 />
               </div>
-            ) : phase === "ready" && !story && !storyError ? (
+            ) : phase === "ready" && (!story || (audioSrc && !queueSettled)) && !storyError ? (
               <div className="mt-6 flex items-center gap-2 text-sm text-muted">
                 <Loader size="sm" />
                 <span>Loading the recording…</span>
