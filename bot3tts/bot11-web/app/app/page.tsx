@@ -50,10 +50,7 @@ export default function HubPage() {
                 />
               )}
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-                  Games &amp; learning
-                </p>
-                <h1 className="mt-1 text-3xl font-extrabold text-fg sm:text-4xl">
+                <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">
                   {user ? (
                     <>
                       <span className="dialect text-accent">Mo hēe Anyɛmĩ́</span>, {fullName}!
@@ -65,10 +62,6 @@ export default function HubPage() {
                 {user && fullName !== user.username && (
                   <p className="mt-1 text-sm font-semibold text-subtle">@{user.username}</p>
                 )}
-                <p className="mt-2 text-muted">
-                  {GAME_COUNT} activities across {SUBJECTS.length} subjects. Every game has five
-                  levels that follow your progress.
-                </p>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -79,10 +72,12 @@ export default function HubPage() {
               <LinkButton href="/translate" variant="secondary" size="md">
                 Open translator
               </LinkButton>
-              <LinkButton href="/connect" variant="secondary" size="md">
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></svg>
-                Open on phone
-              </LinkButton>
+              {process.env.NODE_ENV !== "production" && (
+                <LinkButton href="/connect" variant="secondary" size="md">
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></svg>
+                  Open on phone
+                </LinkButton>
+              )}
             </div>
           </div>
         </Reveal>
