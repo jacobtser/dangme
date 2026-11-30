@@ -118,17 +118,10 @@ export default function OraturePage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-accent">Orature</p>
-            <h1 className="mt-1 text-3xl font-extrabold text-fg sm:text-4xl">
-              Stories of <span className="dialect text-accent">Kenney Nyanya</span>
+            <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">
+              <span className="dialect text-accent">Kenney Nyanya</span>
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-muted sm:text-base">
-              Dangme folk tales and songs of an old master storyteller — serious, moral
-              lessons carried in sound. The first full bilingual lesson is ready to study;
-              more transcripts are on the way.
-            </p>
           </div>
-          <Badge tone="gold">Folklore collection</Badge>
         </div>
 
         {phase === "loading" && (
@@ -172,10 +165,6 @@ export default function OraturePage() {
                   </h2>
                   <p className="mt-1 text-lg font-semibold text-accent">
                     {tsitsiKakaDodomLesson.englishTitle}
-                  </p>
-                  <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">
-                    Read the tale line by line in Dangme and English, then explore its language
-                    notes, moral lessons, literary devices and the observations beneath the story.
                   </p>
                   <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-muted">
                     Told by {tsitsiKakaDodomLesson.storyteller}
@@ -286,9 +275,6 @@ export default function OraturePage() {
                       📖
                     </span>
                     <p className="font-bold text-fg">Choose a story</p>
-                    <p className="mt-1 text-sm text-muted">
-                      Pick a title to listen. The featured lesson opens as a full reading page.
-                    </p>
                   </Card>
                 )}
 

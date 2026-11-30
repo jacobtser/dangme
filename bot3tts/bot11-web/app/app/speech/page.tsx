@@ -329,14 +329,7 @@ export default function SpeechPage() {
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             <IconTile size="lg">🔊</IconTile>
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
-                Dã́ngme voice lab
-              </p>
-              <h1 className="mt-1 text-3xl font-extrabold text-fg sm:text-4xl">Text to Speech</h1>
-              <p className="mt-1 max-w-2xl text-muted">
-                Turn any Dangme text into natural audio — 13 voices, adjustable speed, and a
-                one-click WAV download.
-              </p>
+              <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">Text to Speech</h1>
             </div>
           </div>
         </Reveal>
