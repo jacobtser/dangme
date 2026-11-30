@@ -145,11 +145,14 @@ export default function IdeasBoard() {
     }
   };
 
-  const replace = (updated: IdeaRow) =>
+  const replace = (updated: IdeaRow) => {
+    // A list request started before this vote would bring back the old count.
+    request.current += 1;
     setIdeas((current) => {
       const next = current.map((item) => (item.id === updated.id ? updated : item));
       return sort === "top" ? [...next].sort((a, b) => b.votes - a.votes) : next;
     });
+  };
 
   if (phase === "loading") {
     return (

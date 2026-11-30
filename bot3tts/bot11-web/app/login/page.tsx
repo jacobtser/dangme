@@ -217,7 +217,7 @@ export default function LoginPage() {
       </Link>
 
       {/* brand panel */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-accent p-6 text-on-accent shadow-inset sm:p-10 md:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-clay-700 p-6 text-white sm:p-10 md:flex">
         <div className="relative flex flex-col gap-8">
           <Link
             href="/"

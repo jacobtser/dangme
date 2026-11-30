@@ -102,7 +102,7 @@ export default function IdeaDetail({ id }: { id: number }) {
       <EmptyState
         title="This idea could not be loaded"
         body="Check your connection and try again."
-        action={<Button onClick={() => { setPhase("loading"); void load(); }}>Try again</Button>}
+        action={<Button onClick={() => { setPhase("loading"); void load(idea === null); }}>Try again</Button>}
       />
     );
   }
