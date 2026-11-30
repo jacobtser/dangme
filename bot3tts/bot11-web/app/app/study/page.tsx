@@ -1328,7 +1328,7 @@ export default function StudyPage() {
   return (
     <GameShell
       title="Study"
-      subtitle="Sounds, numbers, example sentences, money and a picture library. Tap anything in Dangme to hear it."
+      subtitle="Sounds, numbers, example words, money and a picture library. Tap anything in Dangme to hear it."
       back={null}
     >
       {phase === "loading" && <Spinner label="Opening the study desk…" />}
