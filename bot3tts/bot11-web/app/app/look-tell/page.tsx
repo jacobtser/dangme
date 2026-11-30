@@ -508,7 +508,7 @@ export default function LookTellPage() {
   return (
     <GameShell
       title="Look & Tell"
-      subtitle="Camera, object, or text."
+      subtitle="Point your camera at an object to learn its Dangme name, or at printed text to read and translate it."
       emoji="📸"
     >
       {auth === "checking" && <Spinner label="Checking your session…" />}
@@ -548,7 +548,7 @@ export default function LookTellPage() {
                         : "text-muted hover:text-fg",
                     )}
                   >
-                    {option === "object" ? "📷 Object" : "📄 Text"}
+                    {option === "object" ? "Object" : "Text"}
                   </button>
                 ))}
               </div>
@@ -582,7 +582,7 @@ export default function LookTellPage() {
 
               {!shotUrl && camera !== "on" && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-8 text-center text-white/80">
-                  <span className="text-5xl">📷</span>
+                  
                   <p className="max-w-xs text-sm font-medium">
                     {camera === "starting"
                       ? "Opening the camera…"
@@ -618,11 +618,7 @@ export default function LookTellPage() {
               <div className="flex flex-wrap items-center gap-2">
                 {camera === "on" && (
                   <Button onClick={() => void capture()} disabled={analyzing}>
-                    {analyzing ? (
-                      <Loader size="sm" className="!border-white/35 !border-t-white" />
-                    ) : (
-                      <span aria-hidden>{mode === "text" ? "📄" : "📸"}</span>
-                    )}
+                    {analyzing ? <Loader size="sm" /> : null}
                     {mode === "text"
                       ? analyzing
                         ? "Reading…"
@@ -638,12 +634,12 @@ export default function LookTellPage() {
                   return (
                     <Button
                       key={mode}
-                      variant={active ? "gold" : "secondary"}
+                      variant={active ? "primary" : "secondary"}
                       onClick={() => switchCamera(mode)}
                       disabled={camera === "starting" || active}
                       aria-pressed={active}
                     >
-                      <span aria-hidden>{mode === "environment" ? "📷" : "🤳"}</span>
+                      
                       {cameraButtonLabel(mode)}
                       {active ? " ✓" : ""}
                     </Button>
@@ -889,15 +885,15 @@ export default function LookTellPage() {
             <ul className="mt-2 grid gap-2 text-sm text-muted sm:grid-cols-3">
               {mode === "text" ? (
                 <>
-                  <li>💡 Use even light and avoid glare on the page.</li>
-                  <li>🎯 Fill the frame with the text you need.</li>
-                  <li>🧍 Hold steady for a moment before capturing.</li>
+                  <li>Use even light and avoid glare on the page.</li>
+                  <li>Fill the frame with the text you need.</li>
+                  <li>Hold steady for a moment before capturing.</li>
                 </>
               ) : (
                 <>
-                  <li>💡 Use good light and avoid strong shadows.</li>
-                  <li>🎯 Keep one object in the frame, close to the camera.</li>
-                  <li>🧍 Hold steady for a moment before capturing.</li>
+                  <li>Use good light and avoid strong shadows.</li>
+                  <li>Keep one object in the frame, close to the camera.</li>
+                  <li>Hold steady for a moment before capturing.</li>
                 </>
               )}
             </ul>

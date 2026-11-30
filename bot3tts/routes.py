@@ -2321,6 +2321,8 @@ def init_routes(app):
                 ),
                 'v2_models': [spec.id for spec in translation_models.available_specs()],
                 'audio_directory': os.path.exists(audio_dir),
+                # Yes/no only: whether Look & Tell can reach its vision service.
+                'look_tell': bool(OPENROUTER_API_KEY),
             }
         }
         try:
