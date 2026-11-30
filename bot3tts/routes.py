@@ -126,8 +126,13 @@ def _word_gloss_index():
                 if len(parts) != 1:
                     continue
                 key = _gloss_key(parts[0])
-                if key and key not in index:
-                    index[key] = str(english).strip()
+                if not key or key in index:
+                    continue
+                # Dictionary values are lists of meanings: show the first two.
+                meanings = english if isinstance(english, list) else [english]
+                meanings = [str(m).strip() for m in meanings if str(m).strip()]
+                if meanings:
+                    index[key] = ", ".join(meanings[:2])
         except Exception as exc:  # pragma: no cover - defensive only
             logger.debug(f"Could not build the word gloss index: {exc}")
         _GLOSS_INDEX = index
@@ -507,6 +512,7 @@ api_counter = 0
 # full dictionary still holds long scripture sentences and some poor pairs, so
 # it is only the last resort when the lexicon file is missing.
 GAME_MIN_SCORE = 0.6
+GAME_MIN_SENTENCE_SCORE = 0.75
 GAME_MIN_WORDS = 400
 _game_source_cache = None
 
@@ -520,7 +526,13 @@ def game_word_source(translator):
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'game_lexicon.json')
     try:
         with open(path, encoding='utf-8') as handle:
-            words = (json.load(handle) or {}).get('words', {})
+            lexicon = json.load(handle) or {}
+        words = lexicon.get('words', {})
+        sentences = {
+            dangme: {'english': [row['english']], 'score': row.get('score')}
+            for dangme, row in (lexicon.get('sentences') or {}).items()
+            if row.get('english') and (row.get('score') or 0) >= GAME_MIN_SENTENCE_SCORE
+        }
     except (OSError, ValueError) as exc:
         logger.warning(f"Game lexicon unavailable, using the full dictionary: {exc}")
         return fallback
@@ -535,6 +547,8 @@ def game_word_source(translator):
         _game_source_cache = filtered
     else:
         return fallback
+    # Short checked sentences for the sentence, fill-in and preposition games.
+    _game_source_cache = {**_game_source_cache, **{k: v['english'] for k, v in sentences.items()}}
     logger.info(f"Games use {len(_game_source_cache)} lexicon words")
     return _game_source_cache
 

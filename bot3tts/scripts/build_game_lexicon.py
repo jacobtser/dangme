@@ -56,8 +56,18 @@ SCRIPTURE_WORDS = {
     "priest", "priests", "altar", "sacrifice", "offering", "kingdom", "apostle",
     "disciples", "scripture", "scriptures", "bible", "verse", "psalm", "genesis",
     "witnesses", "congregation", "elders", "sin", "sins", "righteous", "wicked",
-    "angel", "angels", "satan", "devil", "heaven", "heavens", "holy", "spirit",
+    "angel", "angels", "satan", "devil", "heaven", "heavens", "holy", "spirit", "anointed", "anoint",
     "worship", "idol", "idols", "temple", "sabbath", "circumcision", "babylon",
+}
+
+# Sentences are shown to learners of every age: leave out violence, death,
+# self-harm and similar themes even when the translation is correct.
+SENSITIVE_WORDS = {
+    "kill", "killed", "kills", "killing", "murder", "murdered", "die", "died", "dies",
+    "dead", "death", "beat", "beaten", "beats", "blood", "sword", "war", "wars",
+    "slave", "slaves", "curse", "cursed", "naked", "adultery", "prostitute",
+    "harlot", "rape", "raped", "suicide", "hang", "hanged", "corpse",
+    "grave", "enemy", "enemies", "destroy", "destroyed", "punish", "punished",
 }
 
 BAD_CHARS = re.compile(r"[0-9;:\[\]{}()<>\"“”‘’/\\|_=+*#@$%^&~`ʹ·]")
@@ -122,6 +132,37 @@ def candidates() -> dict[str, list[str]]:
     return out
 
 
+def sentence_candidates() -> dict[str, str]:
+    """Short everyday sentences for the sentence game (3-7 Dangme words)."""
+    data = json.loads(SOURCE.read_text(encoding="utf-8"))
+    out: dict[str, str] = {}
+    for raw_dangme, raw_glosses in data.get("dangme_to_english", {}).items():
+        dangme = nfc(raw_dangme).strip()
+        words = dangme.split()
+        if not 3 <= len(words) <= 7 or len(dangme) > 60:
+            continue
+        if BAD_CHARS.search(dangme) or dangme.count(",") > 1:
+            continue
+        if any(w[:1].isupper() for w in words[1:]):
+            continue
+        glosses = raw_glosses if isinstance(raw_glosses, list) else [raw_glosses]
+        english = nfc(str(glosses[0])).strip() if glosses else ""
+        e_words = english.split()
+        if not 3 <= len(e_words) <= 12 or len(english) > 80:
+            continue
+        if not english[:1].isupper() or english[-1:] not in ".!?":
+            continue
+        if BAD_CHARS.search(english):
+            continue
+        lowered = {w.lower().strip(".,!?'") for w in e_words}
+        if lowered & (SCRIPTURE_WORDS | SENSITIVE_WORDS):
+            continue
+        if any(w[:1].isupper() and w not in {"I", "I'm", "I've", "I'll"} for w in e_words[1:]):
+            continue
+        out[dangme] = english
+    return out
+
+
 def similarity(a: str, b: str) -> float:
     a, b = plain(a), plain(b)
     if not a or not b:
@@ -172,6 +213,19 @@ def main() -> int:
             scores[word] = round(max(to_english, to_dangme), 3)
         model_note = f"V2 CT2 int8 two-way check, {time.time() - started:.0f}s"
 
+    sentences = sentence_candidates()
+    sentence_rows = {}
+    if not args.no_model and EN2DAG.exists() and DAG2EN.exists() and sentences:
+        keys = list(sentences)
+        back = translate_all(DAG2EN, keys)
+        forward = translate_all(EN2DAG, [sentences[k] for k in keys])
+        for key, english_guess, dangme_guess in zip(keys, back, forward):
+            score = round(max(similarity(english_guess, sentences[key]), similarity(dangme_guess, key)), 3)
+            sentence_rows[key] = {"english": sentences[key], "score": score}
+    else:
+        sentence_rows = {k: {"english": v, "score": None} for k, v in sentences.items()}
+    print(f"{len(sentence_rows)} short sentences kept", file=sys.stderr)
+
     lexicon = {
         word: {"english": entries[word], "score": scores[word]}
         for word in sorted(dangme_words, key=lambda w: plain(w))
@@ -182,10 +236,18 @@ def main() -> int:
         "check": model_note,
         "entries": len(lexicon),
         "score_at_least_0.6": sum(1 for s in checked if s >= 0.6),
+        "sentences": len(sentence_rows),
+        "sentences_score_at_least_0.75": sum(
+            1 for row in sentence_rows.values() if (row["score"] or 0) >= 0.75
+        ),
         "built": time.strftime("%Y-%m-%d"),
     }
     OUTPUT.write_text(
-        json.dumps({"about": summary, "words": lexicon}, ensure_ascii=False, indent=1) + "\n",
+        json.dumps(
+            {"about": summary, "words": lexicon, "sentences": sentence_rows},
+            ensure_ascii=False,
+            indent=1,
+        ) + "\n",
         encoding="utf-8",
         newline="\n",
     )

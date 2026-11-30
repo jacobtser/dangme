@@ -10,7 +10,8 @@ class SentenceBuilderGame:
         self.phrases = []
         for w, eng in self.vocab.items():
             parts = w.strip().split()
-            if 2 <= len(parts) <= 8:
+            # Three words or more: two-word dictionary phrases are not sentences.
+            if 3 <= len(parts) <= 8:
                 self.phrases.append({
                     'dangme': unicodedata.normalize('NFC', w.strip()),
                     'english': eng[0] if isinstance(eng, list) else eng

@@ -1,9 +1,11 @@
 {
  "about": {
   "source": "data/MODEL_TRAINER.json (dangme_to_english), filtered",
-  "check": "V2 CT2 int8 two-way check, 136s",
-  "entries": 4039,
-  "score_at_least_0.6": 1511,
+  "check": "V2 CT2 int8 two-way check, 112s",
+  "entries": 4038,
+  "score_at_least_0.6": 1510,
+  "sentences": 1019,
+  "sentences_score_at_least_0.75": 919,
   "built": "2026-11-30"
  },
  "words": {
@@ -1403,7 +1405,7 @@
    "english": [
     "epidemic disease of poultry"
    ],
-   "score": 0.308
+   "score": 0.5
   },
   "àjákpōlú": {
    "english": [
@@ -12581,7 +12583,6 @@
   "kpa": {
    "english": [
     "besmear",
-    "anoint",
     "pour on",
     "smear"
    ],
@@ -21738,12 +21739,6 @@
    ],
    "score": 0.667
   },
-  "pɔ nu": {
-   "english": [
-    "anoint"
-   ],
-   "score": 1.0
-  },
   "pɔ tɔ": {
    "english": [
     "tiredness",
@@ -26837,6 +26832,4084 @@
     "yes"
    ],
    "score": 0.571
+  }
+ },
+ "sentences": {
+  "kɛ o ngέ kέ": {
+   "english": "How are you?",
+   "score": 0.692
+  },
+  "mɛ̃́nĩ́ o ye mwɛ̃nɛ ɔ": {
+   "english": "What have you eaten today?",
+   "score": 0.941
+  },
+  "mɛ̃́nĩ́ jí ó biɛ": {
+   "english": "What is your name?",
+   "score": 1.0
+  },
+  "jíje o je hĩɛ̃": {
+   "english": "Where did you come from yesterday?",
+   "score": 0.812
+  },
+  "o mã tsáke lo": {
+   "english": "Will you repent?",
+   "score": 0.703
+  },
+  "siká nyɛ̃́mɛ̃ o nyέ": {
+   "english": "How much money do you have?",
+   "score": 0.902
+  },
+  "mɛ̃́nĩ́ he je nɛ̃ o pee jã": {
+   "english": "Why did you do that?",
+   "score": 1.0
+  },
+  "yehã ngɛ̃́mɛ̃ o ye": {
+   "english": "How old are you?",
+   "score": 0.839
+  },
+  "hĩɔ̃ nyɛ̃́mɛ̃ o ye": {
+   "english": "How much did you owe?",
+   "score": 0.828
+  },
+  "A ba nɛ a ba.": {
+   "english": "They came and came.",
+   "score": 1.0
+  },
+  "A baɔ wa ngɔ daa ligbi.": {
+   "english": "They come to us every day.",
+   "score": 1.0
+  },
+  "A be anɔkuale ko lee.": {
+   "english": "They don't know any truth.",
+   "score": 0.778
+  },
+  "A be ba we we ɔ mi.": {
+   "english": "They never came to the house.",
+   "score": 0.754
+  },
+  "A be bae.": {
+   "english": "They are not coming.",
+   "score": 1.0
+  },
+  "A be bi ko.": {
+   "english": "They have no children.",
+   "score": 0.824
+  },
+  "A be do we.": {
+   "english": "They never danced.",
+   "score": 0.609
+  },
+  "A be he blɔ kaa a ba.": {
+   "english": "They are not allowed to come.",
+   "score": 1.0
+  },
+  "A be he blɔ kaa e ya.": {
+   "english": "He is not allowed to go.",
+   "score": 0.95
+  },
+  "A be he ko ya we.": {
+   "english": "They didn't go anywhere.",
+   "score": 0.933
+  },
+  "A be hyɛ we nɔ́.": {
+   "english": "They never looked at anything.",
+   "score": 0.78
+  },
+  "A be je we tade.": {
+   "english": "They never removed clothes.",
+   "score": 0.889
+  },
+  "A be kaa mɛ.": {
+   "english": "They are not like them.",
+   "score": 1.0
+  },
+  "A be lae la.": {
+   "english": "They are not singing.",
+   "score": 0.737
+  },
+  "A be le we lɛ.": {
+   "english": "They never knew him.",
+   "score": 0.718
+  },
+  "A be ní ko tsuae po hu.": {
+   "english": "They won't do any work either.",
+   "score": 0.698
+  },
+  "A be nu we he.": {
+   "english": "They never heard.",
+   "score": 0.667
+  },
+  "A be nyɛe maa tu munyu.": {
+   "english": "They cannot speak.",
+   "score": 1.0
+  },
+  "A be nɔ́ ko pee we.": {
+   "english": "They didn't do anything.",
+   "score": 0.884
+  },
+  "A be pee jã kulaa.": {
+   "english": "They will never do that.",
+   "score": 0.894
+  },
+  "A be pee jã.": {
+   "english": "They will not do that.",
+   "score": 1.0
+  },
+  "A be pee ní.": {
+   "english": "They did not work.",
+   "score": 0.636
+  },
+  "A be si we lɛ.": {
+   "english": "They never waited for him.",
+   "score": 0.667
+  },
+  "A be we ɔ mi.": {
+   "english": "They are not in the house.",
+   "score": 0.92
+  },
+  "A be yaae po hu.": {
+   "english": "They won't go either.",
+   "score": 0.667
+  },
+  "A be ye bua wɔ.": {
+   "english": "They did not help us.",
+   "score": 0.878
+  },
+  "A be yɛ fɔ.": {
+   "english": "They are not guilty.",
+   "score": 1.0
+  },
+  "A bi lɛ e biɛ.": {
+   "english": "They asked him what his name was.",
+   "score": 0.836
+  },
+  "A bi lɛ pe wɔ.": {
+   "english": "They ask him more than us.",
+   "score": 1.0
+  },
+  "A bua jɔ pe wɔ.": {
+   "english": "They are happier than us.",
+   "score": 1.0
+  },
+  "A de wɔ kaa wa ba.": {
+   "english": "They told us to come.",
+   "score": 1.0
+  },
+  "A fɔ bi.": {
+   "english": "They gave birth.",
+   "score": 1.0
+  },
+  "A gu blɔ nɛ a ba.": {
+   "english": "They traveled and came.",
+   "score": 0.848
+  },
+  "A ha lɛ nĩ́.": {
+   "english": "He was given food.",
+   "score": 1.0
+  },
+  "A ha mɛ nĩ́.": {
+   "english": "They were given food.",
+   "score": 1.0
+  },
+  "A ha nɛ a de anɔkuale.": {
+   "english": "They made him tell the truth.",
+   "score": 0.947
+  },
+  "A ha nɛ a hɛɛ daka.": {
+   "english": "They made him carry the box.",
+   "score": 0.944
+  },
+  "A ha nɛ a ku tso ɔ.": {
+   "english": "They made him break the stick.",
+   "score": 0.949
+  },
+  "A ha nɛ a kuɔ.": {
+   "english": "They made him go up.",
+   "score": 0.923
+  },
+  "A ha nɛ a le lɛ.": {
+   "english": "They made him know him.",
+   "score": 0.933
+  },
+  "A ha nɛ a ma we ɔ.": {
+   "english": "They had the house built.",
+   "score": 0.692
+  },
+  "A ha nɛ a ma we ɔmɛ.": {
+   "english": "They had the houses built.",
+   "score": 1.0
+  },
+  "A ha nɛ a tu fo.": {
+   "english": "They made him run away.",
+   "score": 0.933
+  },
+  "A ha nɛ a wo la.": {
+   "english": "They made him light fire.",
+   "score": 0.818
+  },
+  "A ha nɛ a wo lɛ tsu.": {
+   "english": "They had him imprisoned.",
+   "score": 1.0
+  },
+  "A ha nɛ wa ba.": {
+   "english": "They let us come.",
+   "score": 1.0
+  },
+  "A ha nɛ wa hi si.": {
+   "english": "They let us sit down.",
+   "score": 1.0
+  },
+  "A ha nɛ wa te si.": {
+   "english": "They let us stand up.",
+   "score": 1.0
+  },
+  "A ha nɛ wa ya.": {
+   "english": "They let us go.",
+   "score": 0.828
+  },
+  "A ha wɔ.": {
+   "english": "They gave us.",
+   "score": 1.0
+  },
+  "A he piɛ pe wɔ.": {
+   "english": "They are more numerous than us.",
+   "score": 0.929
+  },
+  "A hi si nɛ a ye nĩ́.": {
+   "english": "They sat down and ate.",
+   "score": 1.0
+  },
+  "A hla mi.": {
+   "english": "They chose me.",
+   "score": 1.0
+  },
+  "A ho momo.": {
+   "english": "They have left already.",
+   "score": 0.864
+  },
+  "A hɔ lo ɔ.": {
+   "english": "They cooked the meat.",
+   "score": 0.842
+  },
+  "A je tade.": {
+   "english": "They removed clothes.",
+   "score": 1.0
+  },
+  "A juɛmi wa pe wa juɛmi.": {
+   "english": "Their wisdom is greater than our wisdom.",
+   "score": 0.816
+  },
+  "A kase ní pe wɔ.": {
+   "english": "They learn more than us.",
+   "score": 0.868
+  },
+  "A kpa ngmlaa kaa a ye kunimi.": {
+   "english": "They shouted that they had won.",
+   "score": 0.852
+  },
+  "A kpla si.": {
+   "english": "They knelt down.",
+   "score": 1.0
+  },
+  "A kple si.": {
+   "english": "They went down.",
+   "score": 1.0
+  },
+  "A kɛ lɛ ba.": {
+   "english": "They brought him.",
+   "score": 1.0
+  },
+  "A la la pe wɔ.": {
+   "english": "They sing more than us.",
+   "score": 1.0
+  },
+  "A le lɛ konɛ a suɔ lɛ.": {
+   "english": "They knew him to love him.",
+   "score": 1.0
+  },
+  "A ma nyɛ maa ngma womi.": {
+   "english": "They can write a letter.",
+   "score": 0.936
+  },
+  "A ma titima.": {
+   "english": "They erected a pillar.",
+   "score": 1.0
+  },
+  "A ma we ɔ.": {
+   "english": "They built the house.",
+   "score": 1.0
+  },
+  "A maa ba.": {
+   "english": "They will come.",
+   "score": 1.0
+  },
+  "A maa fo ya.": {
+   "english": "They will cry.",
+   "score": 1.0
+  },
+  "A maa ho.": {
+   "english": "They will go.",
+   "score": 1.0
+  },
+  "A maa hɔ lo ɔ.": {
+   "english": "They will cook the meat.",
+   "score": 0.889
+  },
+  "A maa kase ní.": {
+   "english": "They will learn.",
+   "score": 1.0
+  },
+  "A maa kpla si.": {
+   "english": "They will kneel down.",
+   "score": 1.0
+  },
+  "A maa kple si.": {
+   "english": "They will go down.",
+   "score": 1.0
+  },
+  "A maa ma titima.": {
+   "english": "They will erect a pillar.",
+   "score": 1.0
+  },
+  "A maa nyɛɛ e se.": {
+   "english": "They will follow him.",
+   "score": 1.0
+  },
+  "A maa wo tade.": {
+   "english": "They will put on clothes.",
+   "score": 1.0
+  },
+  "A maa ya nɛ a maa na.": {
+   "english": "They will go and see.",
+   "score": 0.93
+  },
+  "A maa ŋɔ lɛ.": {
+   "english": "They will take him.",
+   "score": 0.87
+  },
+  "A muɔ konɛ a pee nyakpɛ.": {
+   "english": "They laughed to make others amazed.",
+   "score": 0.698
+  },
+  "A na a sibi.": {
+   "english": "They saw one another.",
+   "score": 1.0
+  },
+  "A na mɛ kaa dodoehi.": {
+   "english": "They were as numerous as stars.",
+   "score": 0.696
+  },
+  "A na wɔ.": {
+   "english": "They saw us.",
+   "score": 1.0
+  },
+  "A ngmɛ́ mi blɔ.": {
+   "english": "I am permitted.",
+   "score": 1.0
+  },
+  "A ngmɛ mɛ he blɔ.": {
+   "english": "They were permitted.",
+   "score": 0.919
+  },
+  "A ngmɛɛ o he.": {
+   "english": "You are permitted.",
+   "score": 0.72
+  },
+  "A ngmɛɛ we wa he.": {
+   "english": "We were not permitted.",
+   "score": 0.621
+  },
+  "A ngɔ lɛ kɛ ho.": {
+   "english": "He was taken away.",
+   "score": 1.0
+  },
+  "A ngɔ mɛ kɛ ho.": {
+   "english": "They were taken away.",
+   "score": 1.0
+  },
+  "A ngɛ a hɛ mi kpatae.": {
+   "english": "They are lost.",
+   "score": 0.595
+  },
+  "A ngɛ anɔkuale.": {
+   "english": "They have truth.",
+   "score": 0.889
+  },
+  "A ngɛ fuu fuu.": {
+   "english": "There are very very many.",
+   "score": 0.452
+  },
+  "A ngɛ fuu!": {
+   "english": "There are many!",
+   "score": 0.903
+  },
+  "A ngɛ he wami.": {
+   "english": "They have power.",
+   "score": 1.0
+  },
+  "A ngɛ kpee.": {
+   "english": "They are meeting.",
+   "score": 1.0
+  },
+  "A ngɛ la kpae.": {
+   "english": "They are singing.",
+   "score": 1.0
+  },
+  "A ngɛ la lee.": {
+   "english": "They are singing songs.",
+   "score": 0.846
+  },
+  "A ngɛ lejɛ ɔ.": {
+   "english": "They are there.",
+   "score": 1.0
+  },
+  "A ngɛ lo hɔe.": {
+   "english": "They are cooking meat.",
+   "score": 0.88
+  },
+  "A ngɛ lɛ bimi.": {
+   "english": "They are asking him.",
+   "score": 1.0
+  },
+  "A ngɛ lɛ ŋɔe.": {
+   "english": "They are taking him.",
+   "score": 0.872
+  },
+  "A ngɛ ní kasemi.": {
+   "english": "They are learning.",
+   "score": 1.0
+  },
+  "A ngɛ si tee.": {
+   "english": "They are standing up.",
+   "score": 1.0
+  },
+  "A ngɛ tade woe.": {
+   "english": "They are putting on clothes.",
+   "score": 1.0
+  },
+  "A ngɛ titima mae.": {
+   "english": "They are erecting a pillar.",
+   "score": 1.0
+  },
+  "A ngɛ we ɔ mae.": {
+   "english": "They are building the house.",
+   "score": 1.0
+  },
+  "A ngɛ wɔ tsɛe.": {
+   "english": "They are calling us.",
+   "score": 1.0
+  },
+  "A nu wai.": {
+   "english": "They drank wine.",
+   "score": 1.0
+  },
+  "A nyɛɛ e se.": {
+   "english": "They followed him.",
+   "score": 1.0
+  },
+  "A sã we ɔ.": {
+   "english": "They burned the house.",
+   "score": 1.0
+  },
+  "A saminya pe wɔ.": {
+   "english": "They are better than us.",
+   "score": 1.0
+  },
+  "A suɔ a sibi.": {
+   "english": "They love each other.",
+   "score": 1.0
+  },
+  "A suɔ wɔ.": {
+   "english": "They love us.",
+   "score": 1.0
+  },
+  "A suɔmi ɔ be kaa wa suɔmi.": {
+   "english": "Their love is not like our love.",
+   "score": 1.0
+  },
+  "A te si pe wɔ.": {
+   "english": "They stand up more than us.",
+   "score": 1.0
+  },
+  "A tsa lɛ.": {
+   "english": "He was healed.",
+   "score": 1.0
+  },
+  "A tsa mɛ.": {
+   "english": "They were healed.",
+   "score": 1.0
+  },
+  "A tsi ye nya.": {
+   "english": "They prevented me.",
+   "score": 1.0
+  },
+  "A tsu ní tsumi babauu pe wɔ.": {
+   "english": "They work more than us.",
+   "score": 0.776
+  },
+  "A tsui pee kaa tɛ.": {
+   "english": "Their hearts became like stone.",
+   "score": 1.0
+  },
+  "A tsɔ lɛ konɛ e tu munyu.": {
+   "english": "They sent him to speak.",
+   "score": 1.0
+  },
+  "A tsɔ lɛ nɛ e ya.": {
+   "english": "They sent him, so he went.",
+   "score": 0.718
+  },
+  "A tsɔ lɛ.": {
+   "english": "He was sent.",
+   "score": 1.0
+  },
+  "A tsɔ mɛ.": {
+   "english": "They were sent.",
+   "score": 1.0
+  },
+  "A tsɛ lɛ.": {
+   "english": "He was called.",
+   "score": 1.0
+  },
+  "A tsɛ̃ makɛ.": {
+   "english": "They woke up early.",
+   "score": 1.0
+  },
+  "A tsɛ mɛ.": {
+   "english": "They were called.",
+   "score": 1.0
+  },
+  "A wo a nitsɛ nɔ.": {
+   "english": "They exalted themselves.",
+   "score": 0.745
+  },
+  "A wo lɛ matsɛ.": {
+   "english": "He was made king.",
+   "score": 1.0
+  },
+  "A wo lɛ tsu.": {
+   "english": "He was imprisoned.",
+   "score": 1.0
+  },
+  "A wo mɛ matsɛ.": {
+   "english": "They were made kings.",
+   "score": 1.0
+  },
+  "A wo mɛ tsu.": {
+   "english": "They were imprisoned.",
+   "score": 1.0
+  },
+  "A wo tade.": {
+   "english": "They put on clothes.",
+   "score": 1.0
+  },
+  "A ya sukuu konɛ a kase ní.": {
+   "english": "They went to school to learn.",
+   "score": 1.0
+  },
+  "A ye bua a sibi.": {
+   "english": "They helped each other.",
+   "score": 1.0
+  },
+  "A ye mlaa nɔ.": {
+   "english": "They kept the law.",
+   "score": 1.0
+  },
+  "A ŋɔ lɛ.": {
+   "english": "They took him.",
+   "score": 0.8
+  },
+  "Afɔle sami la tɛ ɔmɛ a ma.": {
+   "english": "The altars were built.",
+   "score": 0.776
+  },
+  "Afɔle ɔmɛ a sã.": {
+   "english": "The sacrifices were offered.",
+   "score": 0.824
+  },
+  "Anɛ a de anɔkuale lo?": {
+   "english": "Did they tell the truth?",
+   "score": 1.0
+  },
+  "Anɛ a fɔ bi lo?": {
+   "english": "Did they give birth?",
+   "score": 1.0
+  },
+  "Anɛ a jɔɔ mo lo?": {
+   "english": "Did they bless you?",
+   "score": 1.0
+  },
+  "Anɛ a kple si lo?": {
+   "english": "Did they go down?",
+   "score": 1.0
+  },
+  "Anɛ a kuɔ lo?": {
+   "english": "Did they ascend?",
+   "score": 1.0
+  },
+  "Anɛ a la la lo?": {
+   "english": "Did they sing?",
+   "score": 1.0
+  },
+  "Anɛ a na wɔ lo?": {
+   "english": "Did they see us?",
+   "score": 1.0
+  },
+  "Anɛ a pee lo?": {
+   "english": "Did they do it?",
+   "score": 1.0
+  },
+  "Anɛ a si lɛ lo?": {
+   "english": "Did they wait for him?",
+   "score": 0.828
+  },
+  "Anɛ a suɔ wɔ lo?": {
+   "english": "Do they love us?",
+   "score": 1.0
+  },
+  "Anɛ a sɔle lo?": {
+   "english": "Did they pray?",
+   "score": 1.0
+  },
+  "Anɛ a sɛ we ɔ mi lo?": {
+   "english": "Did they enter the house?",
+   "score": 1.0
+  },
+  "Anɛ a te si lo?": {
+   "english": "Did they stand?",
+   "score": 1.0
+  },
+  "Anɛ a to si lo?": {
+   "english": "Did they encamp?",
+   "score": 1.0
+  },
+  "Anɛ a tsake a tade lo?": {
+   "english": "Did they change their clothes?",
+   "score": 1.0
+  },
+  "Anɛ a tu fo lo?": {
+   "english": "Did they run away?",
+   "score": 1.0
+  },
+  "Anɛ a yi mlaa nɔ lo?": {
+   "english": "Did they break the law?",
+   "score": 1.0
+  },
+  "Anɛ a ŋmɛɛ we ɔ nya lo?": {
+   "english": "Did they open the door?",
+   "score": 0.696
+  },
+  "Anɛ a ŋɔ ní ɔ lo?": {
+   "english": "Did they take the thing?",
+   "score": 0.848
+  },
+  "Anɛ e de lɛ lo?": {
+   "english": "Did he tell him?",
+   "score": 1.0
+  },
+  "Anɛ e fiɛɛ sane kpakpa lo?": {
+   "english": "Did he preach the good news?",
+   "score": 1.0
+  },
+  "Anɛ e fo ya lo?": {
+   "english": "Did he cry?",
+   "score": 1.0
+  },
+  "Anɛ e gba ní lo?": {
+   "english": "Did he divide the thing?",
+   "score": 1.0
+  },
+  "Anɛ e hi si lo?": {
+   "english": "Did he sit down?",
+   "score": 1.0
+  },
+  "Anɛ e hwɔ si lo?": {
+   "english": "Did he sleep?",
+   "score": 1.0
+  },
+  "Anɛ e hyɛ nɔ́ lo?": {
+   "english": "Did he look at something?",
+   "score": 1.0
+  },
+  "Anɛ e je tade lo?": {
+   "english": "Did he remove clothes?",
+   "score": 1.0
+  },
+  "Anɛ e jɛ lo?": {
+   "english": "Did he leave?",
+   "score": 0.909
+  },
+  "Anɛ e kpale se lo?": {
+   "english": "Did he return?",
+   "score": 1.0
+  },
+  "Anɛ e kpe wɔ lo?": {
+   "english": "Did he meet us?",
+   "score": 1.0
+  },
+  "Anɛ e le lo?": {
+   "english": "Does he know?",
+   "score": 1.0
+  },
+  "Anɛ e muɔ lo?": {
+   "english": "Did he laugh?",
+   "score": 1.0
+  },
+  "Anɛ e nũ nyũ̄ lo?": {
+   "english": "Did he drink water?",
+   "score": 1.0
+  },
+  "Anɛ e nyɛ we lo?": {
+   "english": "Did he fail?",
+   "score": 1.0
+  },
+  "Anɛ e se lo?": {
+   "english": "Did he live?",
+   "score": 1.0
+  },
+  "Anɛ e tla blɔ lo?": {
+   "english": "Did he stray?",
+   "score": 1.0
+  },
+  "Anɛ e ya lo?": {
+   "english": "Did he go?",
+   "score": 1.0
+  },
+  "Anɛ e ye mlaa nɔ lo?": {
+   "english": "Did he keep the law?",
+   "score": 1.0
+  },
+  "Anɛ e ŋɔ we ɔ lo?": {
+   "english": "Did he close the house?",
+   "score": 0.848
+  },
+  "Anɛ i jɔɔ mo lo?": {
+   "english": "Did I bless you?",
+   "score": 1.0
+  },
+  "Anɛ i ye nĩ́ lo?": {
+   "english": "Did I eat food?",
+   "score": 1.0
+  },
+  "Anɛ o ba lo?": {
+   "english": "Did you come?",
+   "score": 1.0
+  },
+  "Anɛ o bua jɔ lo?": {
+   "english": "Are you happy?",
+   "score": 1.0
+  },
+  "Anɛ o fo ya lo?": {
+   "english": "Did you cry?",
+   "score": 1.0
+  },
+  "Anɛ o hi si lo?": {
+   "english": "Did you sit?",
+   "score": 1.0
+  },
+  "Anɛ o hiɔ we ɔ mi lo?": {
+   "english": "Did you stay in the house?",
+   "score": 0.974
+  },
+  "Anɛ o kpale se lo?": {
+   "english": "Did you return?",
+   "score": 1.0
+  },
+  "Anɛ o kpe wɔ lo?": {
+   "english": "Did you meet us?",
+   "score": 1.0
+  },
+  "Anɛ o kuɔ lo?": {
+   "english": "Did you go up?",
+   "score": 1.0
+  },
+  "Anɛ o nu he lo?": {
+   "english": "Did you hear?",
+   "score": 0.88
+  },
+  "Anɛ o nyɛ lo?": {
+   "english": "Did you succeed?",
+   "score": 0.759
+  },
+  "Anɛ o sɔle lo?": {
+   "english": "Did you pray?",
+   "score": 1.0
+  },
+  "Anɛ o te si lo?": {
+   "english": "Did you stand up?",
+   "score": 1.0
+  },
+  "Anɛ o to si lo?": {
+   "english": "Did you encamp?",
+   "score": 1.0
+  },
+  "Anɛ o wo tade lo?": {
+   "english": "Did you put on clothes?",
+   "score": 1.0
+  },
+  "Anɛ o ye mlaa nɔ lo?": {
+   "english": "Did you keep the law?",
+   "score": 1.0
+  },
+  "Anɛ o ye nĩ́ lo?": {
+   "english": "Did you eat food?",
+   "score": 1.0
+  },
+  "Anɛ o yi mlaa nɔ lo?": {
+   "english": "Did you break the law?",
+   "score": 1.0
+  },
+  "Anɛ o ŋmɛɛ we ɔ nya lo?": {
+   "english": "Did you open the door?",
+   "score": 0.619
+  },
+  "Anɛ o ŋɔ we ɔ lo?": {
+   "english": "Did you close the house?",
+   "score": 0.848
+  },
+  "Anɛ wa ba lo?": {
+   "english": "Did we come?",
+   "score": 1.0
+  },
+  "Anɛ wa bi lɛ lo?": {
+   "english": "Did we ask him?",
+   "score": 1.0
+  },
+  "Anɛ wa bu tue lo?": {
+   "english": "Did we listen?",
+   "score": 1.0
+  },
+  "Anɛ wa do lo?": {
+   "english": "Did we dance?",
+   "score": 1.0
+  },
+  "Anɛ wa fiɛɛ sane kpakpa lo?": {
+   "english": "Did we preach the good news?",
+   "score": 0.963
+  },
+  "Anɛ wa gba ní lo?": {
+   "english": "Did we divide the thing?",
+   "score": 1.0
+  },
+  "Anɛ wa hwɔ si lo?": {
+   "english": "Did we sleep?",
+   "score": 1.0
+  },
+  "Anɛ wa hyɛ nɔ́ lo?": {
+   "english": "Did we look at something?",
+   "score": 1.0
+  },
+  "Anɛ wa le lɛ lo?": {
+   "english": "Did we know him?",
+   "score": 1.0
+  },
+  "Anɛ wa maa pee jã lo?": {
+   "english": "Will we do that?",
+   "score": 1.0
+  },
+  "Anɛ wa muɔ lo?": {
+   "english": "Did we laugh?",
+   "score": 1.0
+  },
+  "Anɛ wa nu lo?": {
+   "english": "Did we hear?",
+   "score": 1.0
+  },
+  "Anɛ wa nyɛɛ e se lo?": {
+   "english": "Did we follow him?",
+   "score": 1.0
+  },
+  "Anɛ wa pee ní lo?": {
+   "english": "Did we work?",
+   "score": 0.812
+  },
+  "Anɛ wa se lo?": {
+   "english": "Did we live?",
+   "score": 0.706
+  },
+  "Anɛ wa tla blɔ lo?": {
+   "english": "Did we stray?",
+   "score": 1.0
+  },
+  "Anɛ wa tsɛ̃ lo?": {
+   "english": "Did we wake up?",
+   "score": 1.0
+  },
+  "Anɛ wa wo la lo?": {
+   "english": "Did we light fire?",
+   "score": 0.944
+  },
+  "Anɛ wa wo tade lo?": {
+   "english": "Did we wear clothes?",
+   "score": 1.0
+  },
+  "Be mi nɛ e ngɛ bae ɔ.": {
+   "english": "While he was coming.",
+   "score": 0.919
+  },
+  "Be mɛni nɛ a ma ba?": {
+   "english": "When will they come?",
+   "score": 1.0
+  },
+  "Be mɛni nɛ a ma fɔ bi?": {
+   "english": "When will they give birth?",
+   "score": 0.769
+  },
+  "Be mɛni nɛ a maa kojo wɔ?": {
+   "english": "When will they judge us?",
+   "score": 0.875
+  },
+  "Be mɛni nɛ e ma te si?": {
+   "english": "When will he rise?",
+   "score": 0.837
+  },
+  "Be mɛni nɛ e maa ba?": {
+   "english": "When will he come?",
+   "score": 0.842
+  },
+  "Be mɛni nɛ o ma ba?": {
+   "english": "When will you come?",
+   "score": 1.0
+  },
+  "Be mɛni nɛ wa ma na lɛ?": {
+   "english": "When will we see him?",
+   "score": 1.0
+  },
+  "Be mɛni nɛ wa maa ya?": {
+   "english": "When will we go?",
+   "score": 0.85
+  },
+  "Be nɛ a ba ɔ mi.": {
+   "english": "The time when they came.",
+   "score": 1.0
+  },
+  "Be nɛ e ba ɔ mi.": {
+   "english": "The time when he came.",
+   "score": 1.0
+  },
+  "Be nɛ la a je ɔ mi.": {
+   "english": "The time when the sun rose.",
+   "score": 0.69
+  },
+  "Benɛ du bu a, a hwɔ.": {
+   "english": "When it became night, they slept.",
+   "score": 0.634
+  },
+  "Benɛ e ba ta a, wa hwɔ.": {
+   "english": "When he arrived, we slept.",
+   "score": 1.0
+  },
+  "Benɛ e nu he ɔ, e ba.": {
+   "english": "When he heard, he came.",
+   "score": 0.914
+  },
+  "Benɛ je na a, wa te si.": {
+   "english": "When it became day, we got up.",
+   "score": 1.0
+  },
+  "Benɛ o su ɔ, wa maa je.": {
+   "english": "When you arrive, we will leave.",
+   "score": 1.0
+  },
+  "Bi ɔ a fɔ.": {
+   "english": "The child was born.",
+   "score": 1.0
+  },
+  "Blɔ nɛ e tsɔɔ wɔ ɔ.": {
+   "english": "The way that he showed us.",
+   "score": 0.84
+  },
+  "Bɔ nɛ e kle ha!": {
+   "english": "How big it is!",
+   "score": 0.7
+  },
+  "Bɔ nɛ o he ngɛ fɛu ha!": {
+   "english": "How beautiful you are!",
+   "score": 1.0
+  },
+  "Daka ɔ a hɛɛ kɛ gu nine.": {
+   "english": "The box was carried by hand.",
+   "score": 0.889
+  },
+  "Do ɔ a do kɛ gu nane.": {
+   "english": "The dance was danced with the feet.",
+   "score": 0.939
+  },
+  "E ba esɔesɔ nɛ wa nɛ lɛ.": {
+   "english": "He came so quickly that we didn't see him.",
+   "score": 1.0
+  },
+  "E ba hiɛ̃ɛ̃.": {
+   "english": "He came yesterday.",
+   "score": 1.0
+  },
+  "E ba sukuu.": {
+   "english": "He came to school.",
+   "score": 1.0
+  },
+  "E be anɔkuale ko.": {
+   "english": "He doesn't have any truth.",
+   "score": 1.0
+  },
+  "E be ba we.": {
+   "english": "He never came.",
+   "score": 0.632
+  },
+  "E be bae gblegbleegble.": {
+   "english": "He will never come again.",
+   "score": 0.857
+  },
+  "E be bi ko.": {
+   "english": "He has no children.",
+   "score": 0.737
+  },
+  "E be bi.": {
+   "english": "She has no child.",
+   "score": 1.0
+  },
+  "E be fɔ we bi.": {
+   "english": "She never gave birth.",
+   "score": 0.87
+  },
+  "E be ha we wɔ.": {
+   "english": "He never gave us.",
+   "score": 0.87
+  },
+  "E be he blɔ.": {
+   "english": "He is not authorized.",
+   "score": 1.0
+  },
+  "E be he ko yae kulaa.": {
+   "english": "He won't go anywhere at all.",
+   "score": 1.0
+  },
+  "E be kaa wa.": {
+   "english": "He is not like us.",
+   "score": 0.909
+  },
+  "E be na wɔ.": {
+   "english": "He did not see us.",
+   "score": 0.857
+  },
+  "E be nyɛ we.": {
+   "english": "He never succeeded.",
+   "score": 0.842
+  },
+  "E be nyɛe maa ba.": {
+   "english": "He cannot come.",
+   "score": 1.0
+  },
+  "E be nyɛe maa le anɔkuale ɔ.": {
+   "english": "He cannot know the truth.",
+   "score": 1.0
+  },
+  "E be nɔ́ ko bi we.": {
+   "english": "He didn't ask for anything.",
+   "score": 0.69
+  },
+  "E be nɔ́ ko nae gblegbleegble.": {
+   "english": "He will never see anything again.",
+   "score": 1.0
+  },
+  "E be nɔ́ ko nu we.": {
+   "english": "He didn't hear anything.",
+   "score": 0.851
+  },
+  "E be sa kaa o kua.": {
+   "english": "You should not refuse.",
+   "score": 0.667
+  },
+  "E be sa kaa o pee jã.": {
+   "english": "You ought not to do that.",
+   "score": 0.8
+  },
+  "E be sa nɛ o kua.": {
+   "english": "You should not refuse.",
+   "score": 0.828
+  },
+  "E be suɔ we mi.": {
+   "english": "He does not love me.",
+   "score": 0.865
+  },
+  "E be sɔle we.": {
+   "english": "He never prayed.",
+   "score": 0.667
+  },
+  "E be tsake we e he.": {
+   "english": "He never changed himself.",
+   "score": 0.882
+  },
+  "E be tu we lakpa.": {
+   "english": "He never told a lie.",
+   "score": 0.529
+  },
+  "E be we ɔ mi.": {
+   "english": "He is not in the house.",
+   "score": 1.0
+  },
+  "E be ye nĩ́.": {
+   "english": "He did not eat food.",
+   "score": 0.706
+  },
+  "E be yee nĩ́.": {
+   "english": "He is not eating food.",
+   "score": 0.757
+  },
+  "E be yi we mlaa nɔ.": {
+   "english": "He never broke the law.",
+   "score": 0.788
+  },
+  "E bi lɛ jije e yaa.": {
+   "english": "He asked him where he was going.",
+   "score": 0.931
+  },
+  "E bi mi mɛ̃́nĩ́ i ngɛ pee.": {
+   "english": "He asked me what I was doing.",
+   "score": 1.0
+  },
+  "E de anɔkuale.": {
+   "english": "He told the truth.",
+   "score": 1.0
+  },
+  "E de ke e maa ya.": {
+   "english": "He said that he would go.",
+   "score": 1.0
+  },
+  "E fiɛɛ sane kpakpa.": {
+   "english": "He preached the good news.",
+   "score": 1.0
+  },
+  "E fo ya kaa jokuɛ.": {
+   "english": "He cried like a child.",
+   "score": 1.0
+  },
+  "E fo ya nɛ e kpa ngmlaa.": {
+   "english": "He cried and shouted.",
+   "score": 1.0
+  },
+  "E fo ya pe lɛ.": {
+   "english": "He cries more than him.",
+   "score": 1.0
+  },
+  "E gbe e nya.": {
+   "english": "He finished it.",
+   "score": 1.0
+  },
+  "E gbɔjɔɔ pe i.": {
+   "english": "He is more tired than me.",
+   "score": 0.612
+  },
+  "E ha mi sika.": {
+   "english": "He gave me money.",
+   "score": 1.0
+  },
+  "E ha nɛ a fɛ tade ɔ.": {
+   "english": "He made them tear the cloth.",
+   "score": 0.943
+  },
+  "E ha nɛ a gbe la.": {
+   "english": "He made them extinguish fire.",
+   "score": 1.0
+  },
+  "E ha nɛ a kpale se.": {
+   "english": "He made them return.",
+   "score": 1.0
+  },
+  "E ha nɛ a se wami mi.": {
+   "english": "He made them live in peace.",
+   "score": 0.667
+  },
+  "E ha nɛ a to si.": {
+   "english": "He made them encamp.",
+   "score": 1.0
+  },
+  "E ha nɛ a tsake a tade.": {
+   "english": "He made them change their clothes.",
+   "score": 1.0
+  },
+  "E ha nɛ a wo lɛ tsu.": {
+   "english": "He made them imprison him.",
+   "score": 1.0
+  },
+  "E ha nɛ a yi mlaa nɔ.": {
+   "english": "He made them break the law.",
+   "score": 0.9
+  },
+  "E ha nɛ a ŋɔ we ɔ.": {
+   "english": "He made them close the house.",
+   "score": 0.857
+  },
+  "E ha nɛ i le anɔkuale ɔ.": {
+   "english": "He made me know the truth.",
+   "score": 1.0
+  },
+  "E ha nɛ i nu sisi.": {
+   "english": "He made me understand.",
+   "score": 1.0
+  },
+  "E ha nɛ i pee nɔ́ kpakpa.": {
+   "english": "He made me do good.",
+   "score": 1.0
+  },
+  "E ha nɛ i tsake ye juɛmi.": {
+   "english": "He made me change my mind.",
+   "score": 1.0
+  },
+  "E ha nɛ wa ba.": {
+   "english": "She made us come.",
+   "score": 1.0
+  },
+  "E ha nɛ wa nu.": {
+   "english": "She made us drink.",
+   "score": 1.0
+  },
+  "E ha nɛ wa ya.": {
+   "english": "She made us go.",
+   "score": 1.0
+  },
+  "E ha nɛ wa ye.": {
+   "english": "She made us eat.",
+   "score": 1.0
+  },
+  "E he dɔ lɛ.": {
+   "english": "He feels cold.",
+   "score": 0.632
+  },
+  "E he hia nɛ e tsɔɔ wɔ.": {
+   "english": "He needs to show us.",
+   "score": 0.842
+  },
+  "E he hia nɛ o ba.": {
+   "english": "You need to come.",
+   "score": 1.0
+  },
+  "E he hia nɛ o kase ní.": {
+   "english": "You need to learn.",
+   "score": 1.0
+  },
+  "E he hia nɛ wa ba.": {
+   "english": "We need to come.",
+   "score": 1.0
+  },
+  "E he hia wawɛɛ nɛ wa ba.": {
+   "english": "We really need to come.",
+   "score": 0.979
+  },
+  "E he hia we nɛ e ya.": {
+   "english": "He doesn't need to go.",
+   "score": 1.0
+  },
+  "E he jɔ pe o.": {
+   "english": "He is more peaceful than you.",
+   "score": 0.933
+  },
+  "E he nɔ pe i.": {
+   "english": "He answers more than me.",
+   "score": 0.936
+  },
+  "E he wa kaa tɛ.": {
+   "english": "He is as strong as a stone.",
+   "score": 1.0
+  },
+  "E hi si pe o.": {
+   "english": "He sits down more than you.",
+   "score": 0.96
+  },
+  "E hla mi pe lɛ.": {
+   "english": "He chooses me more than him.",
+   "score": 1.0
+  },
+  "E hla mi.": {
+   "english": "He chose me.",
+   "score": 1.0
+  },
+  "E hwɔ si.": {
+   "english": "He lay down.",
+   "score": 1.0
+  },
+  "E hɔ lo ɔ.": {
+   "english": "He cooked the meat.",
+   "score": 0.842
+  },
+  "E hɛ mi ngɛ kpɛe kaa la.": {
+   "english": "His face was shining like light.",
+   "score": 1.0
+  },
+  "E hɛɛ daka.": {
+   "english": "He carried the box.",
+   "score": 1.0
+  },
+  "E je kpo pe i.": {
+   "english": "He goes out more than me.",
+   "score": 0.963
+  },
+  "E je kpo.": {
+   "english": "He went outside.",
+   "score": 1.0
+  },
+  "E kle kaa i.": {
+   "english": "He is as big as me.",
+   "score": 0.917
+  },
+  "E kle kle.": {
+   "english": "It is very very big.",
+   "score": 0.643
+  },
+  "E kle pe lɛ.": {
+   "english": "He is bigger than him.",
+   "score": 1.0
+  },
+  "E kpe wɔ.": {
+   "english": "He met us.",
+   "score": 1.0
+  },
+  "E kpiti pe lɛ.": {
+   "english": "He is shorter than him.",
+   "score": 0.867
+  },
+  "E ku tso ɔ.": {
+   "english": "He broke the stick.",
+   "score": 1.0
+  },
+  "E kɛ lɛ ba.": {
+   "english": "He brought him.",
+   "score": 1.0
+  },
+  "E la la nɛ e nya nya.": {
+   "english": "He sang so much that he became happy.",
+   "score": 0.681
+  },
+  "E la la.": {
+   "english": "He sang a song.",
+   "score": 1.0
+  },
+  "E ma nyɛ maa pee.": {
+   "english": "He can do it.",
+   "score": 1.0
+  },
+  "E ma we ɔ.": {
+   "english": "He built the house.",
+   "score": 1.0
+  },
+  "E maa ba.": {
+   "english": "He will come.",
+   "score": 1.0
+  },
+  "E maa he nɔ.": {
+   "english": "He will answer.",
+   "score": 1.0
+  },
+  "E maa hla mi.": {
+   "english": "He will choose me.",
+   "score": 1.0
+  },
+  "E maa hwɔ si.": {
+   "english": "He will lie down.",
+   "score": 1.0
+  },
+  "E maa hɛɛ daka.": {
+   "english": "He will carry the box.",
+   "score": 1.0
+  },
+  "E maa ku tso ɔ.": {
+   "english": "He will break the stick.",
+   "score": 1.0
+  },
+  "E maa kuɔ.": {
+   "english": "He will go up.",
+   "score": 1.0
+  },
+  "E maa kɛ lɛ ba.": {
+   "english": "He will bring him.",
+   "score": 0.692
+  },
+  "E maa ma we ɔ.": {
+   "english": "He will build the house.",
+   "score": 1.0
+  },
+  "E maa muɔ.": {
+   "english": "He will laugh.",
+   "score": 1.0
+  },
+  "E maa ngmɛ wa he blɔ.": {
+   "english": "He will permit us.",
+   "score": 0.865
+  },
+  "E maa tu fo.": {
+   "english": "He will run away.",
+   "score": 1.0
+  },
+  "E maa wo la.": {
+   "english": "He will light fire.",
+   "score": 1.0
+  },
+  "E maa ye nĩ́.": {
+   "english": "He will eat food.",
+   "score": 1.0
+  },
+  "E mi mi fu pe o.": {
+   "english": "He is angrier than you.",
+   "score": 0.968
+  },
+  "E mi mi wa pe i.": {
+   "english": "He is heavier than me.",
+   "score": 0.615
+  },
+  "E ngmɛɛ we lɛ he.": {
+   "english": "He was not permitted.",
+   "score": 0.621
+  },
+  "E ngɛ bimɛ.": {
+   "english": "She has children.",
+   "score": 0.968
+  },
+  "E ngɛ daka hɛɛe.": {
+   "english": "He is carrying the box.",
+   "score": 0.905
+  },
+  "E ngɛ fɛu.": {
+   "english": "She is beautiful.",
+   "score": 1.0
+  },
+  "E ngɛ he nɔ yee.": {
+   "english": "He is answering.",
+   "score": 0.69
+  },
+  "E ngɛ hemi kɛ yemi.": {
+   "english": "He has faith.",
+   "score": 1.0
+  },
+  "E ngɛ hi si yee.": {
+   "english": "He is sitting down.",
+   "score": 1.0
+  },
+  "E ngɛ kaa jata.": {
+   "english": "He is like a lion.",
+   "score": 1.0
+  },
+  "E ngɛ kaa nyũ̄.": {
+   "english": "It is like water.",
+   "score": 1.0
+  },
+  "E ngɛ kpo jee.": {
+   "english": "He is going out.",
+   "score": 1.0
+  },
+  "E ngɛ la lee.": {
+   "english": "He is singing a song.",
+   "score": 1.0
+  },
+  "E ngɛ la woe.": {
+   "english": "He is lighting fire.",
+   "score": 0.865
+  },
+  "E ngɛ lɛ kɛe bae.": {
+   "english": "He is bringing him.",
+   "score": 0.8
+  },
+  "E ngɛ mi hyɛe.": {
+   "english": "He is watching me.",
+   "score": 1.0
+  },
+  "E ngɛ mi mi fumi mi.": {
+   "english": "He is angry.",
+   "score": 1.0
+  },
+  "E ngɛ nga a nɔ.": {
+   "english": "He is on the farm.",
+   "score": 0.828
+  },
+  "E ngɛ nĩ́ yee.": {
+   "english": "He is eating food.",
+   "score": 1.0
+  },
+  "E ngɛ nɔ hlami.": {
+   "english": "He is choosing someone.",
+   "score": 0.8
+  },
+  "E ngɛ tade womi.": {
+   "english": "He is wearing a cloth.",
+   "score": 0.8
+  },
+  "E ngɛ tso kue.": {
+   "english": "He is breaking the stick.",
+   "score": 1.0
+  },
+  "E ngɛ we ɔ mi hii.": {
+   "english": "He is sitting in the house.",
+   "score": 0.766
+  },
+  "E ngɛ ya foe.": {
+   "english": "He is crying.",
+   "score": 1.0
+  },
+  "E ngɛ yo fɛu.": {
+   "english": "He has a beautiful wife.",
+   "score": 1.0
+  },
+  "E nine su nɔ.": {
+   "english": "He obtained it.",
+   "score": 1.0
+  },
+  "E nu wai babauu nɛ e de.": {
+   "english": "He drank so much wine that he became drunk.",
+   "score": 0.884
+  },
+  "E pee ní loko a tsɛ lɛ.": {
+   "english": "He had worked before they called him.",
+   "score": 0.866
+  },
+  "E pee ní momo.": {
+   "english": "He has worked already.",
+   "score": 0.769
+  },
+  "E pee wawɛɛ wawɛɛ.": {
+   "english": "He did very very much.",
+   "score": 0.533
+  },
+  "E sa nɛ a wo mlaa.": {
+   "english": "A law must be made.",
+   "score": 1.0
+  },
+  "E sa nɛ i pee jã.": {
+   "english": "I ought to do that.",
+   "score": 0.909
+  },
+  "E sa nɛ i ya.": {
+   "english": "I must go.",
+   "score": 0.88
+  },
+  "E sa nɛ o ya.": {
+   "english": "You must go.",
+   "score": 1.0
+  },
+  "E sa nɛ wa sɔle.": {
+   "english": "We must pray.",
+   "score": 0.968
+  },
+  "E sɔmɔ wawɛɛ nɛ e ná hiɔwo.": {
+   "english": "He served so much that he received a reward.",
+   "score": 0.833
+  },
+  "E sɛ nɛ a pee dami.": {
+   "english": "They should do justice.",
+   "score": 0.75
+  },
+  "E sɛ nɛ a wo lɛ tsu.": {
+   "english": "He should be imprisoned.",
+   "score": 0.947
+  },
+  "E sɛ nɛ a ye nɔ́.": {
+   "english": "They should eat.",
+   "score": 0.882
+  },
+  "E te si nɛ e ya.": {
+   "english": "He stood up and went.",
+   "score": 0.867
+  },
+  "E to si konɛ e ya hwɔ.": {
+   "english": "He encamped to sleep.",
+   "score": 0.762
+  },
+  "E tsa e nitsɛ.": {
+   "english": "He healed himself.",
+   "score": 1.0
+  },
+  "E tsake e tade.": {
+   "english": "He changed his clothes.",
+   "score": 1.0
+  },
+  "E tsu ní tsumi.": {
+   "english": "He did the work.",
+   "score": 1.0
+  },
+  "E tu fo kaa lohwe.": {
+   "english": "He ran like an animal.",
+   "score": 1.0
+  },
+  "E tu fo.": {
+   "english": "He ran away.",
+   "score": 1.0
+  },
+  "E wa pe i.": {
+   "english": "He is stronger than me.",
+   "score": 0.818
+  },
+  "E wo la.": {
+   "english": "He lit fire.",
+   "score": 1.0
+  },
+  "E wo tade nɛ e je kpo.": {
+   "english": "He put on clothes and went out.",
+   "score": 1.0
+  },
+  "E ya konɛ e ye nĩ́.": {
+   "english": "He went in order to eat.",
+   "score": 0.919
+  },
+  "E ya ngɔ ní ɔ ba.": {
+   "english": "He went took the thing came.",
+   "score": 0.938
+  },
+  "E ya nɛ e ye nĩ́.": {
+   "english": "He went and ate food.",
+   "score": 1.0
+  },
+  "E ya, anɛ e ya we lo?": {
+   "english": "He went, didn't he?",
+   "score": 1.0
+  },
+  "E yaya pe o.": {
+   "english": "He is worse than you.",
+   "score": 0.9
+  },
+  "E ye nĩ́ babauu nɛ e tɔ.": {
+   "english": "He ate so much that he was full.",
+   "score": 1.0
+  },
+  "E ye nĩ́ babauu pe lɛ.": {
+   "english": "He eats more food than him.",
+   "score": 0.865
+  },
+  "E ye nĩ́.": {
+   "english": "He ate food.",
+   "score": 1.0
+  },
+  "E ye nɛ e ye.": {
+   "english": "He ate and ate.",
+   "score": 1.0
+  },
+  "E yeɔ nĩ́ gbɔkuɛ fɛɛ gbɔkuɛ.": {
+   "english": "He eats food every evening.",
+   "score": 0.981
+  },
+  "E yeɔ nĩ́ mɔtu fɛɛ mɔtu.": {
+   "english": "He eats food every morning.",
+   "score": 0.981
+  },
+  "E yi mi wa!": {
+   "english": "It is very heavy!",
+   "score": 0.571
+  },
+  "E ŋmɛɛ we ɔ nya.": {
+   "english": "He opened the door.",
+   "score": 0.541
+  },
+  "E ŋɔ ní ɔ.": {
+   "english": "He took the thing.",
+   "score": 0.857
+  },
+  "Fiami ɔ a fia kɛ gu nine.": {
+   "english": "The beating was done with the hand.",
+   "score": 0.824
+  },
+  "Fiɛɛ sane kpakpa.": {
+   "english": "Preach the good news.",
+   "score": 1.0
+  },
+  "Gbijlɔ ɔ a ye.": {
+   "english": "The festival was celebrated.",
+   "score": 1.0
+  },
+  "Ha mi nyũ̄.": {
+   "english": "Give me water.",
+   "score": 1.0
+  },
+  "Ha nɛ a ba!": {
+   "english": "Let them come!",
+   "score": 1.0
+  },
+  "Ha nɛ a hi si!": {
+   "english": "Let them sit down!",
+   "score": 1.0
+  },
+  "Ha nɛ a hwɔ!": {
+   "english": "Let them sleep!",
+   "score": 1.0
+  },
+  "Ha nɛ a hyɛ!": {
+   "english": "Let them look!",
+   "score": 1.0
+  },
+  "Ha nɛ a nu!": {
+   "english": "Let them drink!",
+   "score": 1.0
+  },
+  "Ha nɛ e ba!": {
+   "english": "Let him come!",
+   "score": 1.0
+  },
+  "Ha nɛ e kase ní!": {
+   "english": "Let him learn!",
+   "score": 1.0
+  },
+  "Ha nɛ e nyɛɛ!": {
+   "english": "Let him walk!",
+   "score": 1.0
+  },
+  "Ha nɛ e tu munyu!": {
+   "english": "Let him speak!",
+   "score": 1.0
+  },
+  "Ha nɛ e ye nĩ́!": {
+   "english": "Let him eat food!",
+   "score": 1.0
+  },
+  "Ha nɛ i pee!": {
+   "english": "Let me do it!",
+   "score": 1.0
+  },
+  "Ha nɛ wa bu tue!": {
+   "english": "Let us listen!",
+   "score": 1.0
+  },
+  "Ha nɛ wa kpee!": {
+   "english": "Let us meet!",
+   "score": 1.0
+  },
+  "Ha nɛ wa na!": {
+   "english": "Let us see!",
+   "score": 1.0
+  },
+  "Ha nɛ wa sɔle!": {
+   "english": "Let us pray!",
+   "score": 1.0
+  },
+  "Ha nɛ wa te si!": {
+   "english": "Let us stand up!",
+   "score": 1.0
+  },
+  "Ha nɛ waa ya!": {
+   "english": "Let us go!",
+   "score": 0.875
+  },
+  "He nɛ a kɛ lɛ ya ɔ.": {
+   "english": "The place where they took him.",
+   "score": 1.0
+  },
+  "He nɛ a ma we ɔ ɔ.": {
+   "english": "The place where they built the house.",
+   "score": 0.895
+  },
+  "He nɛ a pu lɛ ɔ.": {
+   "english": "The place where they buried him.",
+   "score": 1.0
+  },
+  "He nɛ e nɔ si ɔ.": {
+   "english": "The place where he fell.",
+   "score": 1.0
+  },
+  "He nɛ nyũ̄ ngɛ ɔ.": {
+   "english": "The place where there is water.",
+   "score": 1.0
+  },
+  "He nɛ wa hi ɔ.": {
+   "english": "The place where we live.",
+   "score": 0.979
+  },
+  "He nɛ wa kpe lɛ ɔ.": {
+   "english": "The place where we met him.",
+   "score": 1.0
+  },
+  "Hiɔ we ɔ mi.": {
+   "english": "Stay in the house.",
+   "score": 1.0
+  },
+  "I ba konɛ ma na mo.": {
+   "english": "I came in order to see you.",
+   "score": 1.0
+  },
+  "I ba na lɛ.": {
+   "english": "I came saw him.",
+   "score": 1.0
+  },
+  "I ba nɛ i na lɛ.": {
+   "english": "I came and I saw him.",
+   "score": 1.0
+  },
+  "I be ba hiɛ̃ɛ̃.": {
+   "english": "I did not come yesterday.",
+   "score": 0.7
+  },
+  "I be bu we tue.": {
+   "english": "I never listened.",
+   "score": 1.0
+  },
+  "I be de we lɛ.": {
+   "english": "I never told him.",
+   "score": 1.0
+  },
+  "I be he blɔ.": {
+   "english": "I am not authorized.",
+   "score": 1.0
+  },
+  "I be he wami ko.": {
+   "english": "I have no power.",
+   "score": 1.0
+  },
+  "I be hiɔ we we ɔ mi.": {
+   "english": "I never stayed in the house.",
+   "score": 0.882
+  },
+  "I be kaa mo.": {
+   "english": "I am not like you.",
+   "score": 1.0
+  },
+  "I be kaa o.": {
+   "english": "I am not like you.",
+   "score": 1.0
+  },
+  "I be kpale we kɛ ba.": {
+   "english": "I never returned.",
+   "score": 0.812
+  },
+  "I be kpɛ̃ɛ̃.": {
+   "english": "I will not be wrong.",
+   "score": 0.727
+  },
+  "I be lee kɔkɔɔkɔ.": {
+   "english": "I don't know at all.",
+   "score": 0.667
+  },
+  "I be lee.": {
+   "english": "I will not know.",
+   "score": 1.0
+  },
+  "I li we nɔ́ ko.": {
+   "english": "I never knew anything.",
+   "score": 0.744
+  },
+  "I be nĩ́ ko ye mwɔnɛ ɔ.": {
+   "english": "I will not eat anything today.",
+   "score": 0.93
+  },
+  "I be nɔ ko lee kɔkɔɔkɔ.": {
+   "english": "I will not know anyone at all.",
+   "score": 1.0
+  },
+  "I be nɔ́ ko nae.": {
+   "english": "I will not see anyone.",
+   "score": 1.0
+  },
+  "I be sika.": {
+   "english": "I have no money.",
+   "score": 1.0
+  },
+  "I be tsɔ we lɛ.": {
+   "english": "I will never send him.",
+   "score": 0.706
+  },
+  "I be we ɔ mi.": {
+   "english": "I am not in the house.",
+   "score": 1.0
+  },
+  "I be wo we la.": {
+   "english": "I never lit fire.",
+   "score": 0.686
+  },
+  "I be yaae huɔ.": {
+   "english": "I will not go tomorrow.",
+   "score": 0.846
+  },
+  "I be yaae po hu.": {
+   "english": "I won't go either.",
+   "score": 0.846
+  },
+  "I be yaae.": {
+   "english": "I am not going.",
+   "score": 1.0
+  },
+  "I be yae.": {
+   "english": "I am not going.",
+   "score": 1.0
+  },
+  "I bi lɛ.": {
+   "english": "I asked him.",
+   "score": 1.0
+  },
+  "I de lɛ kaa i suɔ lɛ.": {
+   "english": "I told him that I loved him.",
+   "score": 1.0
+  },
+  "I de lɛ.": {
+   "english": "I told him.",
+   "score": 1.0
+  },
+  "I de mɛ kaa a ko ya.": {
+   "english": "I told them not to go.",
+   "score": 1.0
+  },
+  "I gbe la.": {
+   "english": "I extinguished fire.",
+   "score": 1.0
+  },
+  "I ha nɛ a kpe wɔ.": {
+   "english": "I made them meet us.",
+   "score": 1.0
+  },
+  "I ha nɛ a tsua muɔ.": {
+   "english": "I made them dig a hole.",
+   "score": 1.0
+  },
+  "I ha nɛ a tsɛ lɛ.": {
+   "english": "I caused them to call him.",
+   "score": 1.0
+  },
+  "I ha nɛ a tsɛ̃ makɛ.": {
+   "english": "I made them wake up early.",
+   "score": 1.0
+  },
+  "I ha nɛ a wo lɛ tsu.": {
+   "english": "I caused them to imprison him.",
+   "score": 1.0
+  },
+  "I ha nɛ a ye mlaa nɔ.": {
+   "english": "I made them keep the law.",
+   "score": 1.0
+  },
+  "I ha nɛ e ba.": {
+   "english": "I made him come.",
+   "score": 1.0
+  },
+  "I ha nɛ e fĩ ye se.": {
+   "english": "I let him follow me.",
+   "score": 0.842
+  },
+  "I ha nɛ e fo ya.": {
+   "english": "I made him cry.",
+   "score": 1.0
+  },
+  "I ha nɛ e hi si.": {
+   "english": "I made him sit down.",
+   "score": 1.0
+  },
+  "I ha nɛ e hwɔ.": {
+   "english": "I let him sleep.",
+   "score": 1.0
+  },
+  "I ha nɛ e kase ní.": {
+   "english": "I made him learn.",
+   "score": 1.0
+  },
+  "I ha nɛ e kɛ ya.": {
+   "english": "I let him go with.",
+   "score": 1.0
+  },
+  "I ha nɛ e le.": {
+   "english": "I made him know.",
+   "score": 1.0
+  },
+  "I ha nɛ e muɔ.": {
+   "english": "I made him laugh.",
+   "score": 1.0
+  },
+  "I ha nɛ e nu nyũ̄.": {
+   "english": "I let him drink water.",
+   "score": 1.0
+  },
+  "I ha nɛ e pee ní.": {
+   "english": "I made him work.",
+   "score": 0.812
+  },
+  "I ha nɛ e te si.": {
+   "english": "I made him stand up.",
+   "score": 1.0
+  },
+  "I ha nɛ e ya.": {
+   "english": "I made him go.",
+   "score": 1.0
+  },
+  "I ha nɛ e ye nĩ́.": {
+   "english": "I let him eat.",
+   "score": 1.0
+  },
+  "I hiɔ we ɔ mi.": {
+   "english": "I am inside the house.",
+   "score": 0.769
+  },
+  "I hwɔ si pe e.": {
+   "english": "I lie down more than him.",
+   "score": 0.889
+  },
+  "I hyɛ lɛ nɛ i le lɛ.": {
+   "english": "I looked at him, so I recognized him.",
+   "score": 0.895
+  },
+  "I jɔɔ mo.": {
+   "english": "I bless you.",
+   "score": 1.0
+  },
+  "I kpa mo pɛɛ wa mi.": {
+   "english": "Please help me.",
+   "score": 0.756
+  },
+  "I kpa pɛɛ pe o.": {
+   "english": "I beg more than you.",
+   "score": 1.0
+  },
+  "I kpla tso ɔ.": {
+   "english": "I hung the stick.",
+   "score": 1.0
+  },
+  "I kpɔ̃ lɛ.": {
+   "english": "I saved him.",
+   "score": 1.0
+  },
+  "I le lɛ.": {
+   "english": "I knew him.",
+   "score": 1.0
+  },
+  "I li mɛnɔ e ji.": {
+   "english": "I don't know who he is.",
+   "score": 0.955
+  },
+  "I ma nyɛ maa ya.": {
+   "english": "I can go.",
+   "score": 1.0
+  },
+  "I ma nyɛ maa ye nĩ́.": {
+   "english": "I can eat.",
+   "score": 1.0
+  },
+  "I maa gbe la.": {
+   "english": "I will extinguish fire.",
+   "score": 1.0
+  },
+  "I maa sɔle.": {
+   "english": "I will pray.",
+   "score": 1.0
+  },
+  "I maa te si.": {
+   "english": "I will stand up.",
+   "score": 1.0
+  },
+  "I maa ya.": {
+   "english": "I will go.",
+   "score": 1.0
+  },
+  "I maa ye nĩ́ huɔ.": {
+   "english": "I will eat food tomorrow.",
+   "score": 0.884
+  },
+  "I maa ŋma womi.": {
+   "english": "I will write a letter.",
+   "score": 0.75
+  },
+  "I na mo.": {
+   "english": "I saw you.",
+   "score": 1.0
+  },
+  "I na mɛ.": {
+   "english": "I saw them.",
+   "score": 1.0
+  },
+  "I ngma womi.": {
+   "english": "I wrote a letter.",
+   "score": 0.88
+  },
+  "I ngmɛɛ mo he blɔ.": {
+   "english": "I permit you.",
+   "score": 0.867
+  },
+  "I ngɛ abolo yee.": {
+   "english": "I am eating bread.",
+   "score": 1.0
+  },
+  "I ngɛ hi.": {
+   "english": "I am fine.",
+   "score": 0.667
+  },
+  "I ngɛ hwɔ si yee.": {
+   "english": "I am lying down.",
+   "score": 0.69
+  },
+  "I ngɛ mo lae.": {
+   "english": "I am singing to you.",
+   "score": 0.914
+  },
+  "I ngɛ nĩ́ yee amlɔ nɛ ɔ.": {
+   "english": "I am eating food right now.",
+   "score": 1.0
+  },
+  "I ngɛ pɛɛ kpae.": {
+   "english": "I am begging.",
+   "score": 1.0
+  },
+  "I ngɛ sika hae.": {
+   "english": "I am giving money.",
+   "score": 1.0
+  },
+  "I ngɛ sika.": {
+   "english": "I have money.",
+   "score": 1.0
+  },
+  "I ngɛ tade fɛe.": {
+   "english": "I am tearing the cloth.",
+   "score": 0.667
+  },
+  "I ngɛ tade kpakpa.": {
+   "english": "I have a good cloth.",
+   "score": 1.0
+  },
+  "I ngɛ we ɔ mi.": {
+   "english": "I am in the house.",
+   "score": 1.0
+  },
+  "I ngɛ womi ngmae.": {
+   "english": "I am writing a letter.",
+   "score": 1.0
+  },
+  "I ngɛ yae.": {
+   "english": "I have been going.",
+   "score": 1.0
+  },
+  "I nu nyũ̄ babauu pe o.": {
+   "english": "I drink more water than you.",
+   "score": 0.976
+  },
+  "I nu nyũ̄ babauu pe mo.": {
+   "english": "I drink more water than you.",
+   "score": 1.0
+  },
+  "I nyɛɛ e se.": {
+   "english": "I followed him.",
+   "score": 1.0
+  },
+  "I pee jã konɛ o le.": {
+   "english": "I did that for you to know.",
+   "score": 1.0
+  },
+  "I si lɛ.": {
+   "english": "I waited for him.",
+   "score": 0.667
+  },
+  "I sɔle nɛ i kpa pɛɛ.": {
+   "english": "I prayed and pleaded.",
+   "score": 1.0
+  },
+  "I te si.": {
+   "english": "I stood up.",
+   "score": 1.0
+  },
+  "I wo la.": {
+   "english": "I lit fire.",
+   "score": 1.0
+  },
+  "I yaa daa ligbi.": {
+   "english": "I go every day.",
+   "score": 1.0
+  },
+  "I ye nĩ́ daa ligbi.": {
+   "english": "I eat food every day.",
+   "score": 1.0
+  },
+  "I ye nĩ́ loko e ba.": {
+   "english": "I had eaten before he came.",
+   "score": 1.0
+  },
+  "I ye nĩ́ momo.": {
+   "english": "I have eaten already.",
+   "score": 1.0
+  },
+  "I yeɔ nĩ́ daa ligbi.": {
+   "english": "I eat food every day.",
+   "score": 1.0
+  },
+  "I yeɔ nĩ́ mɔtu fɛɛ mɔtu.": {
+   "english": "I eat food every morning.",
+   "score": 1.0
+  },
+  "I ŋma womi.": {
+   "english": "I wrote a letter.",
+   "score": 0.75
+  },
+  "I ŋɔ we ɔ.": {
+   "english": "I closed the house.",
+   "score": 0.765
+  },
+  "Jije a hi?": {
+   "english": "Where do they live?",
+   "score": 0.919
+  },
+  "Jije a kɛ lɛ ba?": {
+   "english": "Where did they bring him from?",
+   "score": 0.906
+  },
+  "Jije a kɛ lɛ ya?": {
+   "english": "Where did they take him?",
+   "score": 1.0
+  },
+  "Jije a ngɛ?": {
+   "english": "Where are they?",
+   "score": 1.0
+  },
+  "Jije a pu lɛ?": {
+   "english": "Where did they bury him?",
+   "score": 0.857
+  },
+  "Jije a ya kpe lɛ?": {
+   "english": "Where did they meet him?",
+   "score": 1.0
+  },
+  "Jije a ya?": {
+   "english": "Where did they go?",
+   "score": 1.0
+  },
+  "Jije a ŋɔ lɛ kɛ ho?": {
+   "english": "Where did they take him?",
+   "score": 0.667
+  },
+  "Jije e ngɛ?": {
+   "english": "Where is he?",
+   "score": 1.0
+  },
+  "Jije e ya?": {
+   "english": "Where did he go?",
+   "score": 1.0
+  },
+  "Jije o hwɔ?": {
+   "english": "Where did you sleep?",
+   "score": 1.0
+  },
+  "Jije o je?": {
+   "english": "Where are you from?",
+   "score": 1.0
+  },
+  "Jije o kɛ lɛ kpe?": {
+   "english": "Where did you meet him?",
+   "score": 1.0
+  },
+  "Jije o ngɛ?": {
+   "english": "Where are you?",
+   "score": 1.0
+  },
+  "Jije o sɔle?": {
+   "english": "Where did you pray?",
+   "score": 0.914
+  },
+  "Jije o we ɔ ngɛ?": {
+   "english": "Where is your house?",
+   "score": 1.0
+  },
+  "Jije o yaa?": {
+   "english": "Where are you going?",
+   "score": 1.0
+  },
+  "Jokuɛ nɛ e fo ya ɔ.": {
+   "english": "The child who cried.",
+   "score": 1.0
+  },
+  "Jokuɛ nɛ i hyɛ lɛ ɔ.": {
+   "english": "The child whom I watched.",
+   "score": 1.0
+  },
+  "Jɔɔmi nɛ ba o nɔ!": {
+   "english": "May blessing come upon you!",
+   "score": 1.0
+  },
+  "Ke a be bae, wa ko ya.": {
+   "english": "If they don't come, we won't go.",
+   "score": 1.0
+  },
+  "Ke a si lɛ, e maa ba.": {
+   "english": "If they wait for him, he will come.",
+   "score": 0.872
+  },
+  "Ke a tsɛ mo, o ya.": {
+   "english": "If they call you, go.",
+   "score": 0.933
+  },
+  "Ke a tsɛ we mo, ko ya.": {
+   "english": "If they don't call you, don't go.",
+   "score": 0.976
+  },
+  "Ke a tsɛ wɔ, wa maa ba.": {
+   "english": "If they call us, we will come.",
+   "score": 1.0
+  },
+  "Ke e ba a, wa maa ya.": {
+   "english": "If he comes, we will go.",
+   "score": 0.944
+  },
+  "Ke e bi mo, o ha lɛ.": {
+   "english": "If he asks you, give him.",
+   "score": 1.0
+  },
+  "Ke e nyɛ we, e be bae.": {
+   "english": "If he is not able, he won't come.",
+   "score": 0.952
+  },
+  "Ke e nyɛ, e maa ba.": {
+   "english": "If he is able, he will come.",
+   "score": 0.919
+  },
+  "Ke e pee jã a, maa hi.": {
+   "english": "If he does that, it will be good.",
+   "score": 0.952
+  },
+  "Ke e pee jã, e maa hi.": {
+   "english": "If he does that, it will be good.",
+   "score": 0.952
+  },
+  "Ke e sa we, i be pee.": {
+   "english": "If it is not necessary, I won't do it.",
+   "score": 0.818
+  },
+  "Ke e sa, maa pee.": {
+   "english": "If it is necessary, I will do it.",
+   "score": 0.808
+  },
+  "Ke e tsa wɔ, wa maa nya.": {
+   "english": "If he heals us, we will rejoice.",
+   "score": 1.0
+  },
+  "Ke e tsɔ wɔ, wa maa ya.": {
+   "english": "If he sends us, we will go.",
+   "score": 1.0
+  },
+  "Ke e ye nĩ́, e maa nu.": {
+   "english": "If he eats, he will drink.",
+   "score": 1.0
+  },
+  "Ke i na lɛ, ma de lɛ.": {
+   "english": "If I see him, I will tell him.",
+   "score": 0.95
+  },
+  "Ke i ná sika, ma he we.": {
+   "english": "If I get money, I will buy a house.",
+   "score": 1.0
+  },
+  "Ke nyɛ kase ní, nyɛ maa le.": {
+   "english": "If you learn, you will know.",
+   "score": 1.0
+  },
+  "Ke o ba a, wa maa ya.": {
+   "english": "If you come, we will go.",
+   "score": 0.944
+  },
+  "Ke o ba we, wa be yaae.": {
+   "english": "If you don't come, we won't go.",
+   "score": 1.0
+  },
+  "Ke o ba ɔ, wa maa ya.": {
+   "english": "If you come, we will go.",
+   "score": 0.944
+  },
+  "Ke o ba, wa maa ya.": {
+   "english": "If you come, we will go.",
+   "score": 1.0
+  },
+  "Ke o nu we he, ko hao.": {
+   "english": "If you don't hear, don't worry.",
+   "score": 0.898
+  },
+  "Kekleekle ɔ, e ba.": {
+   "english": "First, he came.",
+   "score": 1.0
+  },
+  "Kekleekle ɔ, wa ya.": {
+   "english": "First, we went.",
+   "score": 1.0
+  },
+  "Kikɛ ji bɔ nɛ e pee ɔ.": {
+   "english": "That is how he did it.",
+   "score": 0.8
+  },
+  "Ko ba we yayami ɔ mi.": {
+   "english": "Don't come to the evil house.",
+   "score": 0.976
+  },
+  "Ko bu o he si.": {
+   "english": "Don't be humble.",
+   "score": 0.933
+  },
+  "Ko de ke...": {
+   "english": "Do not say that...",
+   "score": 1.0
+  },
+  "Ko de lakpa.": {
+   "english": "Don't tell lies.",
+   "score": 0.87
+  },
+  "Ko fiɛɛ gbami yaya.": {
+   "english": "Don't preach false prophecies.",
+   "score": 0.889
+  },
+  "Ko fɔ bi kɛ ha nɔ yayami.": {
+   "english": "Don't give birth to children for evil people.",
+   "score": 0.767
+  },
+  "Ko fɔ o tade!": {
+   "english": "Don't wash your clothes!",
+   "score": 1.0
+  },
+  "Ko gba ní kɛ nɔ yayami.": {
+   "english": "Don't divide things with evil people.",
+   "score": 0.784
+  },
+  "Ko ha lɛ nĩ́!": {
+   "english": "Don't give him food!",
+   "score": 1.0
+  },
+  "Ko ha o he wami.": {
+   "english": "Don't exert yourself.",
+   "score": 0.733
+  },
+  "Ko hi si lejɛ ɔ!": {
+   "english": "Don't sit there!",
+   "score": 1.0
+  },
+  "Ko hiɔ we yayami ɔ mi.": {
+   "english": "Don't stay in the evil house.",
+   "score": 0.85
+  },
+  "Ko hwɔ si!": {
+   "english": "Don't lie down!",
+   "score": 1.0
+  },
+  "Ko hyɛ nɔ́.": {
+   "english": "Don't look at anything.",
+   "score": 1.0
+  },
+  "Ko je kpo!": {
+   "english": "Don't go out!",
+   "score": 1.0
+  },
+  "Ko je o tade!": {
+   "english": "Don't remove your clothes!",
+   "score": 1.0
+  },
+  "Ko jɔɔ nɔ yayami.": {
+   "english": "Don't bless evil people.",
+   "score": 1.0
+  },
+  "Ko jɛ blɔ kpakpa ɔ nɔ.": {
+   "english": "Don't leave the good path.",
+   "score": 0.878
+  },
+  "Ko kpale o se!": {
+   "english": "Don't turn back!",
+   "score": 1.0
+  },
+  "Ko kpale se he yayami.": {
+   "english": "Don't return to evil places.",
+   "score": 0.792
+  },
+  "Ko kpe nɔ yayami he.": {
+   "english": "Don't meet evil people.",
+   "score": 0.894
+  },
+  "Ko kpla o he si.": {
+   "english": "Don't humble yourself.",
+   "score": 0.828
+  },
+  "Ko kpɔ̃ lɛ!": {
+   "english": "Don't save him!",
+   "score": 1.0
+  },
+  "Ko le nɔ́ yayami.": {
+   "english": "Don't know evil things.",
+   "score": 0.848
+  },
+  "Ko ma we ɔ!": {
+   "english": "Don't build the house!",
+   "score": 1.0
+  },
+  "Ko ngɔ lɛ kɛ ho!": {
+   "english": "Don't take him away!",
+   "score": 1.0
+  },
+  "Ko nya o he.": {
+   "english": "Don't be proud.",
+   "score": 1.0
+  },
+  "Ko nyɛ nɔ́ yayami.": {
+   "english": "Don't do evil things.",
+   "score": 0.629
+  },
+  "Ko nyɛɛ nɔ yayami se.": {
+   "english": "Don't follow evil people.",
+   "score": 1.0
+  },
+  "Ko pee jã!": {
+   "english": "Don't do that!",
+   "score": 0.947
+  },
+  "Ko pee ní yayami.": {
+   "english": "Don't do bad work.",
+   "score": 0.706
+  },
+  "Ko pee o he nɔ.": {
+   "english": "Don't be brave.",
+   "score": 0.692
+  },
+  "Ko sã we ɔ!": {
+   "english": "Don't burn the house!",
+   "score": 1.0
+  },
+  "Ko se kɛ nɔ yayami.": {
+   "english": "Don't live with evil people.",
+   "score": 0.846
+  },
+  "Ko si nɔ yayami.": {
+   "english": "Don't wait for evil people.",
+   "score": 0.776
+  },
+  "Ko sisi mi!": {
+   "english": "Don't deceive me!",
+   "score": 1.0
+  },
+  "Ko suɔ nɔ́ yayami.": {
+   "english": "Don't love evil things.",
+   "score": 0.97
+  },
+  "Ko sɛ we ɔ mi!": {
+   "english": "Don't enter the house!",
+   "score": 1.0
+  },
+  "Ko te si!": {
+   "english": "Don't stand up!",
+   "score": 0.941
+  },
+  "Ko tla blɔ yayami nɔ.": {
+   "english": "Don't stray on the evil path.",
+   "score": 0.976
+  },
+  "Ko to si he yayami.": {
+   "english": "Don't camp in evil places.",
+   "score": 0.837
+  },
+  "Ko to si lejɛ ɔ!": {
+   "english": "Don't camp there!",
+   "score": 0.857
+  },
+  "Ko tsu ní tsumi yayami.": {
+   "english": "Don't do bad deeds.",
+   "score": 0.743
+  },
+  "Ko tsɛ lɛ!": {
+   "english": "Don't call him!",
+   "score": 1.0
+  },
+  "Ko wo he gbeye!": {
+   "english": "Don't be afraid!",
+   "score": 1.0
+  },
+  "Ko wo lɛ tsu!": {
+   "english": "Don't imprison him!",
+   "score": 0.96
+  },
+  "Ko wo o he gbeye.": {
+   "english": "Don't be afraid.",
+   "score": 1.0
+  },
+  "Ko wo o he wami.": {
+   "english": "Don't be strong.",
+   "score": 0.476
+  },
+  "Ko wo o tade!": {
+   "english": "Don't put on your clothes!",
+   "score": 0.96
+  },
+  "Ko wui o he!": {
+   "english": "Don't wash yourself!",
+   "score": 0.727
+  },
+  "Ko ya he yayami.": {
+   "english": "Don't go to evil places.",
+   "score": 0.968
+  },
+  "Ko ye o he nɔ.": {
+   "english": "Don't be careful.",
+   "score": 0.714
+  },
+  "Ko yi mlaa nɔ.": {
+   "english": "Don't break the law.",
+   "score": 0.947
+  },
+  "Ko ŋmɛɛ we ɔ nya.": {
+   "english": "Don't open the door.",
+   "score": 0.632
+  },
+  "Ko ŋɔ we ɔ.": {
+   "english": "Don't close the house.",
+   "score": 0.78
+  },
+  "Kofi nu nyũ̄.": {
+   "english": "Kofi drank water.",
+   "score": 1.0
+  },
+  "Kojomi ɔ a pee.": {
+   "english": "The judgment was carried out.",
+   "score": 1.0
+  },
+  "Kojomi ɔmɛ a pee ngɛ dami mi.": {
+   "english": "The judgments were carried out justly.",
+   "score": 0.776
+  },
+  "Kpa mo pɛɛ ha mi.": {
+   "english": "Please help me.",
+   "score": 0.698
+  },
+  "Kɛ e maa je kpo kɛɛ?": {
+   "english": "How will he go out?",
+   "score": 1.0
+  },
+  "Kɛ e maa kpale kɛ ba kɛɛ?": {
+   "english": "How will he return?",
+   "score": 1.0
+  },
+  "Kɛ e maa kpɔ̃ wɔ kɛɛ?": {
+   "english": "How will he save us?",
+   "score": 0.85
+  },
+  "Kɛ e maa pee kɛɛ?": {
+   "english": "How will it happen?",
+   "score": 0.524
+  },
+  "Kɛ e maa ye nĩ́ kɛɛ?": {
+   "english": "How will he eat?",
+   "score": 1.0
+  },
+  "Kɛ i maa ya kɛɛ?": {
+   "english": "How will I go?",
+   "score": 0.889
+  },
+  "Kɛ o maa sɔle kɛɛ?": {
+   "english": "How will you pray?",
+   "score": 1.0
+  },
+  "Kɛ o ngɛ ha kɛɛ mwɔnɛ ɔ?": {
+   "english": "How are you today?",
+   "score": 1.0
+  },
+  "Kɛ o ngɛ ha kɛɛ?": {
+   "english": "How are you?",
+   "score": 1.0
+  },
+  "Kɛ wa maa ba kɛɛ?": {
+   "english": "How will we come?",
+   "score": 1.0
+  },
+  "Kɛ wa maa hla nɔ yelɔ kɛɛ?": {
+   "english": "How will we choose a leader?",
+   "score": 0.769
+  },
+  "Kɛ wa maa tu fo kɛɛ?": {
+   "english": "How will we escape?",
+   "score": 0.818
+  },
+  "Kɛ wa maa ya kɛɛ?": {
+   "english": "How will we go?",
+   "score": 1.0
+  },
+  "La nɛ e la ɔ.": {
+   "english": "The song that he sang.",
+   "score": 1.0
+  },
+  "La ɔ a gbe kɛ gu nyũ̄.": {
+   "english": "The fire was extinguished with water.",
+   "score": 0.914
+  },
+  "La ɔ a la kɛ gu tsui.": {
+   "english": "The song was sung with the heart.",
+   "score": 1.0
+  },
+  "La ɔ a la.": {
+   "english": "The song was sung.",
+   "score": 1.0
+  },
+  "La ɔmɛ a la.": {
+   "english": "The songs were sung.",
+   "score": 1.0
+  },
+  "Ligbi kɔlɔ ɔ, e ngɛ nyũ̄ nũe.": {
+   "english": "That day, he was drinking water.",
+   "score": 1.0
+  },
+  "Lo ɔ a hōō lɛ kɛ lā.": {
+   "english": "The meat was cooked with fire.",
+   "score": 0.914
+  },
+  "Lohwehĩ̄ ngɛ nga a nɔ.": {
+   "english": "There are animals in the field.",
+   "score": 1.0
+  },
+  "Lohwe nɛ e tu fo ɔ.": {
+   "english": "The animal that ran away.",
+   "score": 0.947
+  },
+  "Loko e ba a, i je.": {
+   "english": "Before he came, I left.",
+   "score": 1.0
+  },
+  "Loko e ba ɔ, i je.": {
+   "english": "Before he came, I left.",
+   "score": 1.0
+  },
+  "Lɔ ɔ he je nɛ i ba.": {
+   "english": "That is why I came.",
+   "score": 1.0
+  },
+  "Lɔ ɔ se ɔ, e ba.": {
+   "english": "After that, he came.",
+   "score": 1.0
+  },
+  "Lɔ ɔ se ɔ, wa ya.": {
+   "english": "After that, we went.",
+   "score": 1.0
+  },
+  "Ma a mi a gbɛ fĩa.": {
+   "english": "The city was scattered.",
+   "score": 1.0
+  },
+  "Mahi a mi a gbɛ fĩa.": {
+   "english": "The cities were scattered.",
+   "score": 0.788
+  },
+  "Mi lɛ i pee.": {
+   "english": "It was me who did it.",
+   "score": 0.846
+  },
+  "Mlaa a wo.": {
+   "english": "The law was given.",
+   "score": 1.0
+  },
+  "Mlaa ɔmɛ a wo.": {
+   "english": "The laws were given.",
+   "score": 1.0
+  },
+  "Mo lɛ o ya.": {
+   "english": "It was you who went.",
+   "score": 1.0
+  },
+  "Mohu ɔ, e ya.": {
+   "english": "However, he went.",
+   "score": 0.6
+  },
+  "Moo ko ya.": {
+   "english": "Please do not go.",
+   "score": 0.609
+  },
+  "Muɔ ɔ a tsua kɛ gu kpakplaa.": {
+   "english": "The hole was dug with a hoe.",
+   "score": 0.696
+  },
+  "Muɔmi ɔ a muɔ kɛ gu nya.": {
+   "english": "The laughter was done with the mouth.",
+   "score": 0.93
+  },
+  "Mɛ ji gbali.": {
+   "english": "They are prophets.",
+   "score": 1.0
+  },
+  "Mɛ nɛ a ba ɔmɛ.": {
+   "english": "Those who came.",
+   "score": 0.714
+  },
+  "Mɛ̃́nĩ́ a wó?": {
+   "english": "What did they take?",
+   "score": 0.737
+  },
+  "Mɛ̃́nĩ́ be nɛ wa maa ya?": {
+   "english": "What time will we go?",
+   "score": 0.919
+  },
+  "Mɛ̃́nĩ́ he je nɛ a hao?": {
+   "english": "Why are they troubled?",
+   "score": 0.95
+  },
+  "Mɛ̃́nĩ́ he je nɛ a muɔ?": {
+   "english": "Why did they laugh?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ he je nɛ e be bae?": {
+   "english": "Why didn't he come?",
+   "score": 0.857
+  },
+  "Mɛ̃́nĩ́ he je nɛ e fo ya?": {
+   "english": "Why did he cry?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ he je nɛ hiɔwe si?": {
+   "english": "Why did it rain?",
+   "score": 0.783
+  },
+  "Mɛ̃́nĩ́ he je nɛ o ba?": {
+   "english": "Why did you come?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ he je nɛ o fo ya?": {
+   "english": "Why did you cry?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ he je nɛ o he ye?": {
+   "english": "Why did you believe?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ he je nɛ o kua?": {
+   "english": "Why did you refuse?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ he je nɛ o nyɛ we?": {
+   "english": "Why did you fail?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ he je nɛ o pee jã?": {
+   "english": "Why did you do that?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ he je nɛ o ya?": {
+   "english": "Why did you go?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ ji anɔkuale?": {
+   "english": "What is truth?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ ji nɔ́ nɛ he hia?": {
+   "english": "What is the important thing?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ ji o biɛ?": {
+   "english": "What is your name?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ ji o juɛmi?": {
+   "english": "What is your opinion?",
+   "score": 0.649
+  },
+  "Mɛ̃́nĩ́ nɔ́ o suɔ?": {
+   "english": "Which one do you want?",
+   "score": 0.87
+  },
+  "Mɛ̃́nĩ́ nɛ ɔ ji?": {
+   "english": "What is this?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ o bi lɛ?": {
+   "english": "What did you ask him?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ o de lɛ?": {
+   "english": "What did you tell him?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ o ha lɛ?": {
+   "english": "What did you give him?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ o kɛ ba?": {
+   "english": "What did you bring?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ o na?": {
+   "english": "What did you see?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ o ngɛ hlae?": {
+   "english": "What are you looking for?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ o ngɛ mɔde bɔe ha?": {
+   "english": "What are you striving for?",
+   "score": 0.927
+  },
+  "Mɛ̃́nĩ́ o ngɛ pee?": {
+   "english": "What are you doing?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ o ngɛ susue?": {
+   "english": "What are you thinking?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ o suɔ?": {
+   "english": "What do you want?",
+   "score": 1.0
+  },
+  "Mɛ̃́nĩ́ o ye?": {
+   "english": "What did you eat?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ de mo?": {
+   "english": "Who told you?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ e ji?": {
+   "english": "Who is he?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ ha mo nĩ́?": {
+   "english": "Who gave you food?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ ha mo sika?": {
+   "english": "Who gave you money?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ ji mo?": {
+   "english": "Who are you?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ ji nyɛ tsɛ?": {
+   "english": "Who is your father?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ lɛ a tsɛ?": {
+   "english": "Whom did they call?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ maa ye bua wɔ?": {
+   "english": "Who will help us?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ maa ye matsɛ?": {
+   "english": "Who will be king?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ maa ye nɔ yelɔ?": {
+   "english": "Who will be the ruler?",
+   "score": 0.848
+  },
+  "Mɛ̃́nɔ̃ maa ye o nɔ?": {
+   "english": "Who will rule over you?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ ngɛ lejɛ ɔ?": {
+   "english": "Who is there?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ nɔ́ ji nɛ ɔ?": {
+   "english": "Whose is this?",
+   "score": 0.917
+  },
+  "Mɛ̃́nɔ̃ pee nɛ ɔ?": {
+   "english": "Who did this?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ tsɔ mo?": {
+   "english": "Who sent you?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ ye bua mo?": {
+   "english": "Who helped you?",
+   "score": 1.0
+  },
+  "Mɛ̃́nɔ̃ ye odase?": {
+   "english": "Who is the witness?",
+   "score": 0.786
+  },
+  "Ngɔ ní ɔ kɛ ba.": {
+   "english": "Take the thing and come.",
+   "score": 0.774
+  },
+  "Ngɔ ní ɔ.": {
+   "english": "Take the food.",
+   "score": 0.941
+  },
+  "Nĩ́ nɛ a ju ɔ.": {
+   "english": "The food that they stole.",
+   "score": 1.0
+  },
+  "Nĩ́ nɛ a ngɛ ní ɔmɛ.": {
+   "english": "The food that are there.",
+   "score": 0.732
+  },
+  "Nĩ́ nɛ e he hia ɔ.": {
+   "english": "The food that is important.",
+   "score": 1.0
+  },
+  "Nĩ́ nɛ i be nae ɔ.": {
+   "english": "The food that I did not see.",
+   "score": 0.868
+  },
+  "Nĩ́ nɛ i de mo ɔ.": {
+   "english": "The food that I told you.",
+   "score": 1.0
+  },
+  "Nĩ́ nɛ o ngɔ ɔ.": {
+   "english": "The food that you took.",
+   "score": 1.0
+  },
+  "Nɔ̃́ nɛ o ngɛ hlae ɔ.": {
+   "english": "The thing that you are looking for.",
+   "score": 1.0
+  },
+  "Nɔ̃́ nɛ wa ngɔ ɔ.": {
+   "english": "The thing that we took.",
+   "score": 1.0
+  },
+  "Nɔ̃́ nɛ ɔ hi wawɛɛ!": {
+   "english": "This thing is very good!",
+   "score": 0.706
+  },
+  "Nĩ́ tsɔɔmi ɔ a tsɔɔ kɛ nya.": {
+   "english": "The teaching was done with the mouth.",
+   "score": 0.783
+  },
+  "Nɔ̃́ ɔ a he kɛ sika.": {
+   "english": "The thing was bought with money.",
+   "score": 1.0
+  },
+  "Nɔ̃́ ɔ a he.": {
+   "english": "The thing was bought.",
+   "score": 1.0
+  },
+  "Nɔ̃́ ɔ a pee.": {
+   "english": "The thing was done.",
+   "score": 1.0
+  },
+  "Nĩ ɔ a ye kɛ gu nya.": {
+   "english": "The food was eaten with the mouth.",
+   "score": 0.833
+  },
+  "Nɔ̃́ ɔ lɛ i ngɔ.": {
+   "english": "It was the thing that I took.",
+   "score": 0.727
+  },
+  "Ní ɔ ngɛ hi.": {
+   "english": "The thing is good.",
+   "score": 1.0
+  },
+  "Ní ɔmɛ a he.": {
+   "english": "The things were bought.",
+   "score": 1.0
+  },
+  "Ní ɔmɛ a pee.": {
+   "english": "The things were done.",
+   "score": 1.0
+  },
+  "Nihi fuu ngɛ lejɛ ɔ.": {
+   "english": "There are many people there.",
+   "score": 1.0
+  },
+  "Nihi nɛ a ba ɔmɛ.": {
+   "english": "The people who came.",
+   "score": 1.0
+  },
+  "Nihi nɛ a be bae ɔmɛ.": {
+   "english": "The people who did not come.",
+   "score": 1.0
+  },
+  "Nihi nɛ a nu he ɔmɛ.": {
+   "english": "The people who heard.",
+   "score": 0.848
+  },
+  "Nihi nɛ a tade ɔmɛ.": {
+   "english": "The people whose clothes.",
+   "score": 1.0
+  },
+  "Niye ní ngɛ.": {
+   "english": "There is food.",
+   "score": 1.0
+  },
+  "Nyagbe ɔ, a na lɛ.": {
+   "english": "Finally, they saw him.",
+   "score": 1.0
+  },
+  "Nyagbe ɔ, a ye a nɔ kunimi.": {
+   "english": "Finally, they defeated him.",
+   "score": 0.96
+  },
+  "Nyũ̄ ɔ a nu kɛ gu nya.": {
+   "english": "The water was drunk with the mouth.",
+   "score": 0.919
+  },
+  "Nyũ̄mũ̄ nɛ e ba hiɛ̃ɛ̃ ɔ.": {
+   "english": "The man who came yesterday.",
+   "score": 1.0
+  },
+  "Nyũ̄mũ̄ nɛ e ba ɔ.": {
+   "english": "The man who came.",
+   "score": 1.0
+  },
+  "Nyũ̄mũ̄ nɛ e be bae ɔ.": {
+   "english": "The man who did not come.",
+   "score": 0.857
+  },
+  "Nyũ̄mũ̄ nɛ e we ɔ.": {
+   "english": "The man whose house.",
+   "score": 1.0
+  },
+  "Nyũ̄mũ̄ nɛ i kɛ lɛ ya ɔ.": {
+   "english": "The man with whom I went.",
+   "score": 1.0
+  },
+  "Nyũ̄mũ̄ nɛ i na lɛ ɔ.": {
+   "english": "The man whom I saw.",
+   "score": 1.0
+  },
+  "Nyũ̄mũ̄ nɛ o suɔ lɛ ɔ.": {
+   "english": "The man whom you love.",
+   "score": 1.0
+  },
+  "Nyũ̄mũ̄ nɛ wa tsɛ lɛ ɔ.": {
+   "english": "The man whom we called.",
+   "score": 1.0
+  },
+  "Nyũ̄mũ̄ ɔ fɔ jokuɛ.": {
+   "english": "The man fathered a child.",
+   "score": 0.759
+  },
+  "Nyɛ hɛ mi nɛ ba nyami!": {
+   "english": "May you find favor!",
+   "score": 0.9
+  },
+  "Nyɛ ko tu munyu.": {
+   "english": "Do not speak.",
+   "score": 0.815
+  },
+  "Nyɛ ko ya.": {
+   "english": "Do not go.",
+   "score": 0.875
+  },
+  "Nyɛ ngmɛɛ wa he nɛ wa ya.": {
+   "english": "Permit us to go.",
+   "score": 0.667
+  },
+  "Nyɛ se nɛ kɛ!": {
+   "english": "May you live long!",
+   "score": 1.0
+  },
+  "Nɔ ko be we ɔ mi.": {
+   "english": "There is no one in the house.",
+   "score": 1.0
+  },
+  "Nɔ́ ko be.": {
+   "english": "There is nothing.",
+   "score": 1.0
+  },
+  "Nɔ ko nɔ ko be su we.": {
+   "english": "No one arrived.",
+   "score": 0.757
+  },
+  "Nɔ ko nɛ a ma we ɔ.": {
+   "english": "Someone whose house was built.",
+   "score": 0.947
+  },
+  "Nɔ ko nɛ e ba we ɔ.": {
+   "english": "Someone who did not come.",
+   "score": 0.8
+  },
+  "Nɔ ko nɛ e fo ya ɔ.": {
+   "english": "Someone who cried.",
+   "score": 1.0
+  },
+  "Nɔ ko nɛ e he hia ɔ.": {
+   "english": "Someone who is important.",
+   "score": 1.0
+  },
+  "Nɔ ko nɛ i be nae ɔ.": {
+   "english": "Someone whom I did not see.",
+   "score": 0.863
+  },
+  "Nɔ ko nɛ i hyɛ lɛ ɔ.": {
+   "english": "Someone whom I watched.",
+   "score": 1.0
+  },
+  "Nɔ ko nɛ i na lɛ ɔ.": {
+   "english": "Someone whom I saw.",
+   "score": 1.0
+  },
+  "Nɔ ko nɛ o ngɛ hlae ɔ.": {
+   "english": "Someone whom you are looking for.",
+   "score": 0.933
+  },
+  "Nɔ ko nɛ o suɔ lɛ ɔ.": {
+   "english": "Someone whom you love.",
+   "score": 1.0
+  },
+  "Nɔ́ nɛ ɔ ji sika.": {
+   "english": "That thing is money.",
+   "score": 1.0
+  },
+  "Nɔ́ nɛ ɔ lɛ e he hia.": {
+   "english": "This thing is what is important.",
+   "score": 0.762
+  },
+  "O ba momo.": {
+   "english": "You have come already.",
+   "score": 1.0
+  },
+  "O ba, anɛ o ba we lo?": {
+   "english": "You came, didn't you?",
+   "score": 0.914
+  },
+  "O be baae gblegbleegble.": {
+   "english": "You will never come again.",
+   "score": 1.0
+  },
+  "O be baae.": {
+   "english": "You are not coming.",
+   "score": 1.0
+  },
+  "O be be ko mlɛ we.": {
+   "english": "You didn't wait any time.",
+   "score": 0.524
+  },
+  "O be bi we mi.": {
+   "english": "You never asked me.",
+   "score": 1.0
+  },
+  "O be de we anɔkuale.": {
+   "english": "You never told the truth.",
+   "score": 1.0
+  },
+  "O be gbe we la.": {
+   "english": "You never extinguished fire.",
+   "score": 0.764
+  },
+  "O be hemi kɛ yemi ko.": {
+   "english": "You have no faith.",
+   "score": 0.919
+  },
+  "O be jɔ.": {
+   "english": "You are not ready.",
+   "score": 0.786
+  },
+  "O be jɛ we.": {
+   "english": "You never left.",
+   "score": 0.824
+  },
+  "O be kpɔ̃ we nɔ ko.": {
+   "english": "You never saved anyone.",
+   "score": 0.757
+  },
+  "O be nyɛe maa ba.": {
+   "english": "You cannot come.",
+   "score": 1.0
+  },
+  "O be nɔ ko nae gblegbleegble.": {
+   "english": "You will never see anyone again.",
+   "score": 1.0
+  },
+  "O be nɔ ko nu we.": {
+   "english": "You heard no one.",
+   "score": 0.683
+  },
+  "O be sika ko ngɛ.": {
+   "english": "You don't have any money.",
+   "score": 0.958
+  },
+  "O be suɔ we mi.": {
+   "english": "You don't love me.",
+   "score": 0.941
+  },
+  "O be suɔ we wɔ.": {
+   "english": "You never loved us.",
+   "score": 0.824
+  },
+  "O be ya.": {
+   "english": "You did not go.",
+   "score": 0.71
+  },
+  "O be ye bua we nɔ ko.": {
+   "english": "You never helped anyone.",
+   "score": 1.0
+  },
+  "O be yɛ fɔ.": {
+   "english": "You are not guilty.",
+   "score": 1.0
+  },
+  "O bi lɛ.": {
+   "english": "You asked him.",
+   "score": 1.0
+  },
+  "O bi mi.": {
+   "english": "You asked me.",
+   "score": 1.0
+  },
+  "O de mi nɛ i ba.": {
+   "english": "You told me, so I came.",
+   "score": 0.85
+  },
+  "O do pe i.": {
+   "english": "You dance more than me.",
+   "score": 1.0
+  },
+  "O fɛu pe e.": {
+   "english": "You are more beautiful than her.",
+   "score": 0.935
+  },
+  "O gaga pe e.": {
+   "english": "You are taller than her.",
+   "score": 0.917
+  },
+  "O gbe la.": {
+   "english": "You extinguished the fire.",
+   "score": 0.913
+  },
+  "O ha nɛ a fiɛɛ sane kpakpa.": {
+   "english": "You made them preach the good news.",
+   "score": 1.0
+  },
+  "O ha nɛ a fɔ bi.": {
+   "english": "You made them give birth.",
+   "score": 0.889
+  },
+  "O ha nɛ a gba ní.": {
+   "english": "You made them divide the thing.",
+   "score": 1.0
+  },
+  "O ha nɛ a ha lɛ nĩ́.": {
+   "english": "You made them give him food.",
+   "score": 1.0
+  },
+  "O ha nɛ a kple si.": {
+   "english": "You made them go down.",
+   "score": 1.0
+  },
+  "O ha nɛ a ma titima.": {
+   "english": "You made them erect a pillar.",
+   "score": 1.0
+  },
+  "O ha nɛ i ba.": {
+   "english": "You made me come.",
+   "score": 1.0
+  },
+  "O ha nɛ i he do.": {
+   "english": "You made me tremble.",
+   "score": 0.722
+  },
+  "O ha nɛ i nu nyu.": {
+   "english": "You made me drink water.",
+   "score": 1.0
+  },
+  "O ha nɛ i pee ní.": {
+   "english": "You made me work.",
+   "score": 0.812
+  },
+  "O ha nɛ i ya.": {
+   "english": "You made me go.",
+   "score": 1.0
+  },
+  "O ha nɛ i ye gbeye.": {
+   "english": "You made me afraid.",
+   "score": 1.0
+  },
+  "O ha nɛ i ye nĩ́.": {
+   "english": "You made me eat.",
+   "score": 1.0
+  },
+  "O ha nɛ mi mi fu mi.": {
+   "english": "You made me angry.",
+   "score": 1.0
+  },
+  "O ha nɛ mi mi fu mi?": {
+   "english": "You made me angry?",
+   "score": 1.0
+  },
+  "O ha nɛ ye bua jɔ.": {
+   "english": "You made me happy.",
+   "score": 1.0
+  },
+  "O he do pe e.": {
+   "english": "You are more afraid than him.",
+   "score": 0.877
+  },
+  "O he nɛ wa!": {
+   "english": "May you be strong!",
+   "score": 1.0
+  },
+  "O hi saminya!": {
+   "english": "You are very good!",
+   "score": 1.0
+  },
+  "O hi si.": {
+   "english": "You sat down.",
+   "score": 1.0
+  },
+  "O hiɔ we ɔ.": {
+   "english": "You stayed in the house.",
+   "score": 0.818
+  },
+  "O ho loko wa su.": {
+   "english": "You had left before we arrived.",
+   "score": 0.857
+  },
+  "O hyɛ nɔ́.": {
+   "english": "You looked at something.",
+   "score": 1.0
+  },
+  "O hɛngmɛ nɛ na nɔ́ kpakpa!": {
+   "english": "May your eyes see good things!",
+   "score": 0.92
+  },
+  "O kane womi ɔ.": {
+   "english": "You read the book.",
+   "score": 1.0
+  },
+  "O kle pe amɛ tsuo.": {
+   "english": "You are greater than them all.",
+   "score": 0.97
+  },
+  "O ko ye nĩ́ nɛ ɔ.": {
+   "english": "Do not eat that food.",
+   "score": 0.842
+  },
+  "O kple si konɛ o je kpo.": {
+   "english": "You went down to go out.",
+   "score": 1.0
+  },
+  "O kpɔ̃ lɛ.": {
+   "english": "You saved him.",
+   "score": 1.0
+  },
+  "O li nɔ́ ko.": {
+   "english": "You don't know anything.",
+   "score": 1.0
+  },
+  "O ma nyɛ maa nu nyu.": {
+   "english": "You can drink water.",
+   "score": 1.0
+  },
+  "O maa ba.": {
+   "english": "You will come.",
+   "score": 1.0
+  },
+  "O maa bi lɛ.": {
+   "english": "You will ask him.",
+   "score": 1.0
+  },
+  "O maa hi si.": {
+   "english": "You will sit down.",
+   "score": 1.0
+  },
+  "O maa kane womi ɔ.": {
+   "english": "You will read the book.",
+   "score": 1.0
+  },
+  "O maa kpɔ̃ lɛ.": {
+   "english": "You will save him.",
+   "score": 0.833
+  },
+  "O maa nu nyu.": {
+   "english": "You will drink water.",
+   "score": 1.0
+  },
+  "O maa pee jã ke o suɔ.": {
+   "english": "You may do that if you want.",
+   "score": 0.873
+  },
+  "O maa tsua muɔ.": {
+   "english": "You will dig a hole.",
+   "score": 1.0
+  },
+  "O maa tsɛ̃ makɛ.": {
+   "english": "You will wake up early.",
+   "score": 1.0
+  },
+  "O na mi lo?": {
+   "english": "Did you see me?",
+   "score": 1.0
+  },
+  "O na o nitsɛ.": {
+   "english": "You saw yourself.",
+   "score": 1.0
+  },
+  "O ngmɛɛ mi he nɛ ma ya?": {
+   "english": "Will you permit me to go?",
+   "score": 0.81
+  },
+  "O ngmɛɛ we mi he blɔ.": {
+   "english": "You did not permit me.",
+   "score": 1.0
+  },
+  "O ngɔ lɛ.": {
+   "english": "You took him.",
+   "score": 1.0
+  },
+  "O ngɛ ba.": {
+   "english": "You are coming.",
+   "score": 1.0
+  },
+  "O ngɛ doe.": {
+   "english": "You are dancing.",
+   "score": 1.0
+  },
+  "O ngɛ ha kɛɛ?": {
+   "english": "How are you?",
+   "score": 1.0
+  },
+  "O ngɛ jɛmɛ?": {
+   "english": "Are you there?",
+   "score": 1.0
+  },
+  "O ngɛ kaa i.": {
+   "english": "You are like me.",
+   "score": 0.917
+  },
+  "O ngɛ kaa kɔle.": {
+   "english": "You are like an eagle.",
+   "score": 1.0
+  },
+  "O ngɛ kaa mi.": {
+   "english": "You are like me.",
+   "score": 1.0
+  },
+  "O ngɛ ní tsɔɔe.": {
+   "english": "You are teaching.",
+   "score": 1.0
+  },
+  "O ngɛ nyu numi.": {
+   "english": "You are drinking water.",
+   "score": 1.0
+  },
+  "O ngɛ saminya?": {
+   "english": "Are you well?",
+   "score": 1.0
+  },
+  "O ngɛ suɔmi.": {
+   "english": "You have love.",
+   "score": 1.0
+  },
+  "O ngɛ tade jee.": {
+   "english": "You are removing clothes.",
+   "score": 1.0
+  },
+  "O ngɛ tade womi.": {
+   "english": "You are wearing a cloth.",
+   "score": 0.897
+  },
+  "O ngɛ tso ngua.": {
+   "english": "You have a big tree.",
+   "score": 1.0
+  },
+  "O ngɛ wa.": {
+   "english": "You are strong.",
+   "score": 1.0
+  },
+  "O ngɛ we ɔ sãe.": {
+   "english": "You are burning the house.",
+   "score": 1.0
+  },
+  "O ngɛ we?": {
+   "english": "Do you have a house?",
+   "score": 1.0
+  },
+  "O ngɛ womi ɔ kane.": {
+   "english": "You are reading the book.",
+   "score": 1.0
+  },
+  "O ní tsumi nɛ ye manye!": {
+   "english": "May your work succeed!",
+   "score": 1.0
+  },
+  "O nu nyu.": {
+   "english": "You drank water.",
+   "score": 1.0
+  },
+  "O nuɔ nyu be fɛɛ be.": {
+   "english": "You drink water all the time.",
+   "score": 1.0
+  },
+  "O nya wa pe e.": {
+   "english": "You are more difficult than him.",
+   "score": 0.692
+  },
+  "O tsua muɔ.": {
+   "english": "You dug a hole.",
+   "score": 1.0
+  },
+  "O tsɔɔ ní pe e.": {
+   "english": "You teach more than him.",
+   "score": 1.0
+  },
+  "O tsɛ̃ makɛ.": {
+   "english": "You woke up early.",
+   "score": 1.0
+  },
+  "O tu fo.": {
+   "english": "You ran away.",
+   "score": 1.0
+  },
+  "O wa kaa lɛ.": {
+   "english": "You are as strong as him.",
+   "score": 0.88
+  },
+  "O wo tade kpakpa pe e.": {
+   "english": "You wear better clothes than him.",
+   "score": 0.93
+  },
+  "O yi nɛ kɛ!": {
+   "english": "May you live long!",
+   "score": 1.0
+  },
+  "Oya nɔuu nɛ e ba.": {
+   "english": "Immediately, he came.",
+   "score": 0.848
+  },
+  "Oya nɔuu nɛ i yɔse.": {
+   "english": "Immediately, I realized.",
+   "score": 0.718
+  },
+  "Pee se ɔ, a na lɛ.": {
+   "english": "Later, they saw him.",
+   "score": 1.0
+  },
+  "Pee se ɔ, e je kpo.": {
+   "english": "Later, he went out.",
+   "score": 1.0
+  },
+  "Pee se ɔ, wa nu he.": {
+   "english": "Later, we heard.",
+   "score": 0.903
+  },
+  "Sane ɔ a de kɛ gu gbi.": {
+   "english": "The message was told by voice.",
+   "score": 0.557
+  },
+  "Se e kua.": {
+   "english": "But he refused.",
+   "score": 1.0
+  },
+  "Se wami mi.": {
+   "english": "Live in peace.",
+   "score": 0.421
+  },
+  "Sɔlemi ɔ a sɔle kɛ gu tsui.": {
+   "english": "The prayer was prayed with the heart.",
+   "score": 0.939
+  },
+  "Sɛ womi ɔ a ngma.": {
+   "english": "The letter was written.",
+   "score": 1.0
+  },
+  "Sɛ womi ɔmɛ a ngma.": {
+   "english": "The letters were written.",
+   "score": 1.0
+  },
+  "Tade ɔ a fɛ kɛ gu nine.": {
+   "english": "The cloth was torn by hand.",
+   "score": 0.767
+  },
+  "Tade ɔ a wo kɛ gu nine.": {
+   "english": "The garment was put on by hand.",
+   "score": 0.828
+  },
+  "Tade ɔ a wo.": {
+   "english": "The garment was put on.",
+   "score": 1.0
+  },
+  "Tade ɔmɛ a wo.": {
+   "english": "The garments were put on.",
+   "score": 1.0
+  },
+  "Titima ɔ a ma kɛ gu tɛ.": {
+   "english": "The pillar was erected with stone.",
+   "score": 0.781
+  },
+  "Tsake o tade.": {
+   "english": "Change your clothes.",
+   "score": 1.0
+  },
+  "Tso ɔ a kpla kɛ gu kpã.": {
+   "english": "The stick was hung with a rope.",
+   "score": 0.842
+  },
+  "Tue mi jɔmi nɛ ba nyɛ nɔ!": {
+   "english": "May peace come upon you!",
+   "score": 1.0
+  },
+  "Wa be fo we ya.": {
+   "english": "We never cried.",
+   "score": 0.88
+  },
+  "Wa be he ko yae kulaa.": {
+   "english": "We won't go anywhere at all.",
+   "score": 1.0
+  },
+  "Wa be he wami ko.": {
+   "english": "We have no power.",
+   "score": 1.0
+  },
+  "Wa be ju we nɔ́ ko.": {
+   "english": "We never stole anything.",
+   "score": 0.723
+  },
+  "Wa be jɔ.": {
+   "english": "We are not ready.",
+   "score": 0.571
+  },
+  "Wa be jɔɔ we nɔ ko.": {
+   "english": "We never blessed anyone.",
+   "score": 0.909
+  },
+  "Wa be lee kɔkɔɔkɔ.": {
+   "english": "We don't know at all.",
+   "score": 0.486
+  },
+  "Wa be ní ko tsuae po hu.": {
+   "english": "We won't do any work either.",
+   "score": 0.711
+  },
+  "Wa be nu he.": {
+   "english": "We did not hear.",
+   "score": 0.812
+  },
+  "Wa be nu nyu.": {
+   "english": "We did not drink water.",
+   "score": 0.889
+  },
+  "Wa be nue nyu.": {
+   "english": "We are not drinking water.",
+   "score": 0.792
+  },
+  "Wa be nɔ́ ko nae.": {
+   "english": "We saw nothing.",
+   "score": 0.64
+  },
+  "Wa be nɔ ko ye bua we.": {
+   "english": "We didn't help anyone.",
+   "score": 0.818
+  },
+  "Wa be pee jã kulaa.": {
+   "english": "We will never do that.",
+   "score": 0.884
+  },
+  "Wa be pee jã.": {
+   "english": "We won't do that.",
+   "score": 1.0
+  },
+  "Wa be pee we ní.": {
+   "english": "We never worked.",
+   "score": 0.581
+  },
+  "Wa be ya we.": {
+   "english": "We never went.",
+   "score": 0.545
+  },
+  "Wa be ye we mlaa nɔ.": {
+   "english": "We never kept the law.",
+   "score": 0.632
+  },
+  "Wa be ŋmɛɛ we we ɔ nya.": {
+   "english": "We never opened the door.",
+   "score": 0.49
+  },
+  "Wa be ŋɔ we ní ɔ.": {
+   "english": "We never took the thing.",
+   "score": 0.733
+  },
+  "Wa fɛ tade ɔ.": {
+   "english": "We tore the cloth.",
+   "score": 0.833
+  },
+  "Wa gba ní.": {
+   "english": "We divided the thing.",
+   "score": 0.783
+  },
+  "Wa ha lɛ sika.": {
+   "english": "We gave him money.",
+   "score": 1.0
+  },
+  "Wa ha nɛ a hyɛ nɔ́.": {
+   "english": "We made them look at something.",
+   "score": 1.0
+  },
+  "Wa ha nɛ a je tade.": {
+   "english": "We made them remove the clothes.",
+   "score": 0.969
+  },
+  "Wa ha nɛ a jɔɔ lɛ.": {
+   "english": "We made them bless him.",
+   "score": 1.0
+  },
+  "Wa ha nɛ a sã we ɔ.": {
+   "english": "We made them burn the house.",
+   "score": 1.0
+  },
+  "Wa ha nɛ a tla blɔ.": {
+   "english": "We made them stray.",
+   "score": 1.0
+  },
+  "Wa hyɛ nɛ wa hyɛ.": {
+   "english": "We looked and looked.",
+   "score": 1.0
+  },
+  "Wa je kpo.": {
+   "english": "We went outside.",
+   "score": 1.0
+  },
+  "Wa je tade.": {
+   "english": "We removed the cloth.",
+   "score": 0.909
+  },
+  "Wa kuɔ kɛ ho.": {
+   "english": "We got up and went.",
+   "score": 0.5
+  },
+  "Wa kɛ a he kpe.": {
+   "english": "We met them.",
+   "score": 1.0
+  },
+  "Wa la la nɛ wa do.": {
+   "english": "We sang and danced.",
+   "score": 1.0
+  },
+  "Wa ma nyɛ maa sɔle daa ligbi.": {
+   "english": "We can pray every day.",
+   "score": 1.0
+  },
+  "Wa ma nyɛ maa wo we ɔ.": {
+   "english": "We can build the house.",
+   "score": 1.0
+  },
+  "Wa maa do.": {
+   "english": "We will dance.",
+   "score": 1.0
+  },
+  "Wa maa fɛ tade ɔ.": {
+   "english": "We will tear the cloth.",
+   "score": 1.0
+  },
+  "Wa maa ha lɛ sika.": {
+   "english": "We will give him money.",
+   "score": 1.0
+  },
+  "Wa maa je kpo.": {
+   "english": "We will go outside.",
+   "score": 1.0
+  },
+  "Wa maa kpa pɛɛ.": {
+   "english": "We will beg.",
+   "score": 1.0
+  },
+  "Wa maa kpale se.": {
+   "english": "We will return.",
+   "score": 1.0
+  },
+  "Wa maa nu nyu.": {
+   "english": "We will drink water.",
+   "score": 1.0
+  },
+  "Wa maa pee ní.": {
+   "english": "We will work.",
+   "score": 1.0
+  },
+  "Wa na lɛ momo.": {
+   "english": "We have seen him already.",
+   "score": 1.0
+  },
+  "Wa na wa.": {
+   "english": "We saw us.",
+   "score": 0.875
+  },
+  "Wa na we ɔ.": {
+   "english": "We saw the house.",
+   "score": 1.0
+  },
+  "Wa ngɛ kpakpa.": {
+   "english": "We are good.",
+   "score": 1.0
+  },
+  "Wa ngɛ kpe he ɔ.": {
+   "english": "We are at the meeting place.",
+   "score": 1.0
+  },
+  "Wa ngɛ la gbee.": {
+   "english": "We are extinguishing fire.",
+   "score": 1.0
+  },
+  "Wa ngɛ lohwe.": {
+   "english": "We have livestock.",
+   "score": 0.923
+  },
+  "Wa ngɛ lɛ fiae.": {
+   "english": "We are beating him.",
+   "score": 1.0
+  },
+  "Wa ngɛ lɛ hlae.": {
+   "english": "We are searching for him.",
+   "score": 1.0
+  },
+  "Wa ngɛ muɔe.": {
+   "english": "We are laughing.",
+   "score": 1.0
+  },
+  "Wa ngɛ ngmɔ nɔ nyɛɛe.": {
+   "english": "We are walking on the farm.",
+   "score": 1.0
+  },
+  "Wa ngɛ ní babauu.": {
+   "english": "We have many things.",
+   "score": 1.0
+  },
+  "Wa ngɛ ní tsue.": {
+   "english": "We are working.",
+   "score": 1.0
+  },
+  "Wa ngɛ tso kplae.": {
+   "english": "We are hanging the stick.",
+   "score": 0.941
+  },
+  "Wa ngɛ we ɔ mi hii.": {
+   "english": "We are sitting in the house.",
+   "score": 1.0
+  },
+  "Wa ngɛ we ɔ mi sɛe.": {
+   "english": "We are entering the house.",
+   "score": 1.0
+  },
+  "Wa ngɛ ye.": {
+   "english": "We are eating.",
+   "score": 0.818
+  },
+  "Wa nu jije a ya.": {
+   "english": "We heard where they went.",
+   "score": 1.0
+  },
+  "Wa nu nyu.": {
+   "english": "We drank water.",
+   "score": 1.0
+  },
+  "Wa nyɛ konɛ wa ná he wami.": {
+   "english": "We succeeded to gain strength.",
+   "score": 0.958
+  },
+  "Wa peeɔ ní wawɛɛ.": {
+   "english": "We work hard.",
+   "score": 1.0
+  },
+  "Wa suɔ wa sibi.": {
+   "english": "We love one another.",
+   "score": 1.0
+  },
+  "Wa sɔleɔ mɔtu fɛɛ mɔtu.": {
+   "english": "We pray every morning.",
+   "score": 1.0
+  },
+  "Wa sɛ we ɔ mi.": {
+   "english": "We entered the house.",
+   "score": 1.0
+  },
+  "Wa wo tade.": {
+   "english": "We put on clothes.",
+   "score": 1.0
+  },
+  "Wa yi mlaa nɔ.": {
+   "english": "We broke the law.",
+   "score": 1.0
+  },
+  "Wai ɔ a nu.": {
+   "english": "The wine was drunk.",
+   "score": 0.667
+  },
+  "Wai ɔmɛ a nu.": {
+   "english": "The wines were drunk.",
+   "score": 1.0
+  },
+  "We nɛ a kɛ la sã ɔ.": {
+   "english": "The house that they burned.",
+   "score": 0.8
+  },
+  "We nɛ a ma ɔ.": {
+   "english": "The house that they built.",
+   "score": 1.0
+  },
+  "We nɛ e da si slɔkee ɔ.": {
+   "english": "The house that stands firm.",
+   "score": 0.714
+  },
+  "We nɛ i fɔ mi ngɛ ɔ.": {
+   "english": "The house where I was born.",
+   "score": 1.0
+  },
+  "We nɛ wa hi mi ɔ.": {
+   "english": "The house in which we live.",
+   "score": 0.981
+  },
+  "We nɛ wa ya mi ɔ.": {
+   "english": "The house that we entered.",
+   "score": 1.0
+  },
+  "We nɛ ɔ kle pe lɔ ɔ.": {
+   "english": "This house is bigger than that one.",
+   "score": 0.938
+  },
+  "We nɛ ɔ kpakpa kaa lɔ ɔ.": {
+   "english": "This house is as good as that one.",
+   "score": 0.935
+  },
+  "We ɔ a ma.": {
+   "english": "The house was built.",
+   "score": 1.0
+  },
+  "We ɔ a sã kɛ gu la.": {
+   "english": "The house was burned with fire.",
+   "score": 1.0
+  },
+  "We ɔ a sã.": {
+   "english": "The house was burned.",
+   "score": 1.0
+  },
+  "We ɔ kle wawɛɛ!": {
+   "english": "The house is very big!",
+   "score": 1.0
+  },
+  "We ɔ ngɛ.": {
+   "english": "There is a house.",
+   "score": 0.824
+  },
+  "We ɔmɛ a ma.": {
+   "english": "The houses were built.",
+   "score": 1.0
+  },
+  "We ɔmɛ a sã.": {
+   "english": "The houses were burned.",
+   "score": 1.0
+  },
+  "Ye mlaa nɔ.": {
+   "english": "Keep the law.",
+   "score": 0.833
+  },
+  "Yo nɛ e ba ɔ.": {
+   "english": "The woman who came.",
+   "score": 1.0
+  },
+  "Yo nɛ e binyumu ɔ.": {
+   "english": "The woman whose child.",
+   "score": 0.828
+  },
+  "Yo nɛ i na lɛ ɔ.": {
+   "english": "The woman whom I saw.",
+   "score": 1.0
+  },
+  "Yo nɛ o suɔ lɛ ɔ.": {
+   "english": "The woman whom you love.",
+   "score": 1.0
+  },
+  "Yo ɔ wo tade.": {
+   "english": "The woman wore a dress.",
+   "score": 1.0
+  },
+  "kɛ o ngɛ kɛɛ?": {
+   "english": "How are you?",
+   "score": 1.0
+  },
+  "O bé nɔ̃́ko pee huɔ lo?": {
+   "english": "Are you free tomorrow?",
+   "score": 0.634
+  },
+  "O héye piɔ̄?": {
+   "english": "Are you sure?",
+   "score": 0.609
+  },
+  "tsɛ́ aslāfó ɔ!, mo tsɛ́ aslāfó ɔ!": {
+   "english": "Call the police!",
+   "score": 0.839
+  },
+  "mã́ ngɛ̃́ nã́ nɔ̃jémĩ̄ ló?": {
+   "english": "Can I get a discount?",
+   "score": 0.7
+  },
+  "mã́ ngɛ̃́ nã́ wo enɛ́ ɔ ló?": {
+   "english": "Can I try this on?",
+   "score": 0.774
+  },
+  "Ko ná mawu kpahi ngɛ ye se.": {
+   "english": "You must not have any other gods besides me.",
+   "score": 0.929
   }
  }
 }
