@@ -15,6 +15,10 @@ import {
   type AudioClip,
 } from "@/lib/api";
 import { notify, speechReady } from "@/lib/feedback";
+import { startTask, useTask } from "@/lib/backgroundTasks";
+
+const SPEECH_TASK = "speech";
+type SpeechInput = { text: string; voice: string; speed: number; lang: "dangme" | "english" };
 import { Reveal } from "@/components/motion";
 import { Badge, Button, Card, ErrorCard, IconTile, Loader, cn } from "@/components/ui";
 import WordSuggestions from "../../components/word-suggestions";
@@ -181,6 +185,28 @@ export default function SpeechPage() {
     };
   }, []);
 
+  /* -- coming back while (or after) a clip was being made ----------------- */
+  const speechTask = useTask<SpeechInput, AudioClip>(SPEECH_TASK);
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    if (!speechTask || restoredRef.current) return;
+    if (speechTask.status === "running") {
+      setText(speechTask.input.text);
+      setStatus("loading");
+      return;
+    }
+    restoredRef.current = true;
+    setStatus("idle");
+    if (speechTask.status === "done" && speechTask.result && !current) {
+      const { input, result } = speechTask;
+      const url = URL.createObjectURL(result.blob);
+      urlRef.current = url;
+      setText(input.text);
+      setCurrent({ clip: { ...result, url }, text: input.text, voice: input.voice, speed: input.speed, lang: input.lang });
+      if (audioRef.current) audioRef.current.src = url;
+    }
+  }, [speechTask, current]);
+
   /* -- synthesis ---------------------------------------------------------- */
   const speak = useCallback(
     async (
@@ -199,13 +225,25 @@ export default function SpeechPage() {
       setStatus("loading");
       setError(null);
       try {
-        let clip: AudioClip;
-        if (chosenLang === "english") {
-          const enVoice = (chosenVoice && chosenVoice.startsWith("en-")) ? chosenVoice : DEFAULT_ENGLISH_VOICE;
-          clip = await englishTtsClip(value, enVoice, chosenSpeed);
-        } else {
-          clip = await ttsClip(value, chosenVoice, chosenSpeed);
+        // Generated in a background task: leaving the page does not lose it.
+        const finished = await startTask<SpeechInput, AudioClip>(
+          SPEECH_TASK,
+          { text: value, voice: chosenVoice, speed: chosenSpeed, lang: chosenLang },
+          () => {
+            if (chosenLang === "english") {
+              const enVoice = chosenVoice && chosenVoice.startsWith("en-") ? chosenVoice : DEFAULT_ENGLISH_VOICE;
+              return englishTtsClip(value, enVoice, chosenSpeed);
+            }
+            return ttsClip(value, chosenVoice, chosenSpeed);
+          },
+          (e) => (e instanceof AuthError ? "AUTH" : errorMessage(e, "Speech could not be generated.")),
+          false,
+        );
+        if (finished.status !== "done" || !finished.result) {
+          if (finished.error === "AUTH") throw new AuthError("Sign in first");
+          throw new Error(finished.error || "Speech could not be generated.");
         }
+        const clip = finished.result;
 
         if (urlRef.current) URL.revokeObjectURL(urlRef.current);
         urlRef.current = clip.url;

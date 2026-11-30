@@ -64,6 +64,8 @@ export function startTask<I, R>(
   input: I,
   run: () => Promise<R>,
   describeError: (error: unknown) => string,
+  /** false for results that cannot be stored as text (audio, pictures). */
+  keepAfterReload = true,
 ): Promise<TaskState<I, R>> {
   const state: TaskState<I, R> = { status: "running", input, startedAt: Date.now() };
   tasks.set(key, state as TaskState<unknown, unknown>);
@@ -73,7 +75,7 @@ export function startTask<I, R>(
       const finished: TaskState<I, R> = { ...state, status: "done", result };
       if (tasks.get(key) === (state as TaskState<unknown, unknown>)) {
         tasks.set(key, finished as TaskState<unknown, unknown>);
-        persist(key, finished as TaskState<unknown, unknown>);
+        if (keepAfterReload) persist(key, finished as TaskState<unknown, unknown>);
         emit(key);
       }
       return finished;
@@ -82,7 +84,7 @@ export function startTask<I, R>(
       const failed: TaskState<I, R> = { ...state, status: "error", error: describeError(error) };
       if (tasks.get(key) === (state as TaskState<unknown, unknown>)) {
         tasks.set(key, failed as TaskState<unknown, unknown>);
-        persist(key, failed as TaskState<unknown, unknown>);
+        if (keepAfterReload) persist(key, failed as TaskState<unknown, unknown>);
         emit(key);
       }
       return failed;
