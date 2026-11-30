@@ -83,8 +83,13 @@ export default function TranslationFeedback({
     translationVariants(text, from, to)
       .then((response) => {
         if (!alive) return;
+        // Corpus forms are listed with the result; here only the alternatives
+        // speakers have suggested and the team accepted.
         const known = (response.variants ?? []).filter(
-          (variant) => variant.text.trim() && variant.text.trim() !== result.trim(),
+          (variant) =>
+            variant.source === "community" &&
+            variant.text.trim() &&
+            variant.text.trim() !== result.trim(),
         );
         setVariants(known);
       })
@@ -141,7 +146,7 @@ export default function TranslationFeedback({
       {variants.length > 0 && (
         <div className="mb-4">
           <p className="text-sm font-bold text-fg">
-            Other ways to say it
+            Suggested by speakers
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {variants.map((variant) => (

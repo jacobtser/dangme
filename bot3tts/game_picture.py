@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import random
+from collections import Counter
 import unicodedata
 import urllib.parse
 from pathlib import Path
@@ -299,12 +300,8 @@ class CategorizedPictureGame:
 
         # Prefer a target with at least two same-category neighbours so the
         # question can offer real distractors without crossing categories.
-        with_neighbours = [
-            e for e in pool
-            if sum(1 for other in pool
-                   if other['category_key'] == e['category_key']
-                   and other['key'] != e['key']) >= 2
-        ]
+        per_category = Counter(e['category_key'] for e in pool)
+        with_neighbours = [e for e in pool if per_category[e['category_key']] >= 3]
         target = random.choice(with_neighbours or pool)
 
         category_pool = [e for e in pool if e['category_key'] == target['category_key']]
@@ -420,16 +417,65 @@ class CategorizedPictureGame:
             chosen.append(e)
         return chosen
 
-    def _pick_distractor_entries(self, pool, target, count, avoid_keys=None):
-        """Pick distractors from the target's own category only.
+    @staticmethod
+    def _meaning(entry):
+        return (entry.get('english') or '').strip().casefold()
 
-        A bird question must offer bird answers. When a category is too small
-        for a full set we return fewer options rather than mixing categories.
+    def _names_for(self, meaning):
+        """All Dangme spellings the picture library uses for one thing."""
+        if not hasattr(self, '_names_by_meaning'):
+            names = {}
+            for entries in self.entries.values():
+                for e in entries:
+                    names.setdefault(self._meaning(e), set()).add((e.get('dangme') or '').strip().casefold())
+            self._names_by_meaning = names
+        return self._names_by_meaning.get(meaning, set())
+
+    def _pick_distractor_entries(self, pool, target, count, avoid_keys=None):
+        """Wrong answers: other things from the same category, never another
+        (dialect) name for the target itself, and each a different thing.
+
+        A bird question offers bird answers first; only when a category is too
+        small are the remaining choices taken from the rest of the library, so
+        every round still has four options.
         """
-        same_cat = [e for e in pool if e['category_key'] == target['category_key']
-                    and e['key'] != target['key']]
         excluded = set(avoid_keys or [])
-        return self._pick_confusable(same_cat, target, count, excluded) if same_cat else []
+        meaning = self._meaning(target)
+
+        spelling = (target.get('dangme') or '').strip().casefold()
+        # Every Dangme name the library has for the target thing: none of them
+        # may appear as a "wrong" answer, even when it also names something else.
+        target_names = self._names_for(meaning) | {spelling}
+
+        def usable(entries):
+            by_meaning, spellings = {}, set(target_names)
+            for e in entries:
+                m = self._meaning(e)
+                d = (e.get('dangme') or '').strip().casefold()
+                # Not the same thing, and not the same Dangme word used for a
+                # related thing (one name can cover several species).
+                if e['key'] == target['key'] or m == meaning or not m or d in spellings:
+                    continue
+                if m in by_meaning:
+                    continue  # one name per thing
+                by_meaning[m] = e
+                spellings.add(d)
+            return list(by_meaning.values())
+
+        same_cat = usable(e for e in pool if e['category_key'] == target['category_key'])
+        chosen = self._pick_confusable(same_cat, target, count, excluded) if same_cat else []
+        if len(chosen) < count:
+            taken = {self._meaning(e) for e in chosen} | {meaning}
+            taken_spellings = {(e.get('dangme') or '').strip().casefold() for e in chosen} | target_names
+            library = [e for entries in self.entries.values() for e in entries if e.get('file')]
+            rest = [
+                e for e in usable(library)
+                if self._meaning(e) not in taken
+                and (e.get('dangme') or '').strip().casefold() not in taken_spellings
+            ]
+            random.shuffle(rest)
+            chosen += rest[: count - len(chosen)]
+        return chosen
 
 
 _picture_game = None

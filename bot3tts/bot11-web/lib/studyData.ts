@@ -136,6 +136,11 @@ export const THOUSAND_ANCHORS: { num: number; word: string }[] = [
   { num: 1000000, word: "ayɔ" },
 ];
 
+/**
+ * Example words: each is a single syllable from the recorded phonetics chart
+ * and has its meaning in the corpus, so what the learner hears is exactly
+ * what was recorded.
+ */
 export const EXAMPLE_VERBS: { dg: string; en: string }[] = [
   { dg: "bá", en: "come" },
   { dg: "hō", en: "go / leave" },
@@ -143,27 +148,21 @@ export const EXAMPLE_VERBS: { dg: string; en: string }[] = [
   { dg: "ye", en: "eat" },
   { dg: "dã", en: "drink" },
   { dg: "je", en: "remove / take off" },
-  { dg: "pee", en: "do / make" },
   { dg: "nu", en: "hear" },
   { dg: "le", en: "know" },
-  { dg: "sɔle", en: "pray" },
-  { dg: "tsɔɔ", en: "show / teach" },
   { dg: "hã́", en: "give" },
   { dg: "gbe", en: "beat / kill" },
   { dg: "tsɛ́", en: "call" },
   { dg: "kpe", en: "gather / meet" },
   { dg: "fɔ́", en: "greet" },
   { dg: "do", en: "dance" },
-  { dg: "nyɛ̃ɛ̃", en: "walk" },
   { dg: "bi", en: "ask" },
-  { dg: "hla", en: "search / seek" },
   { dg: "ngma", en: "write" },
   { dg: "ka", en: "tempt / try / test" },
   { dg: "ká", en: "dry" },
   { dg: "kpá", en: "close / stop / finish" },
   { dg: "sɛ", en: "announce" },
   { dg: "gba", en: "divide / narrate / tell" },
-  { dg: "tu fo", en: "flee / run" },
 ];
 
 export const EXAMPLE_EVERYDAY: { dg: string; en: string }[] = [
@@ -172,35 +171,20 @@ export const EXAMPLE_EVERYDAY: { dg: string; en: string }[] = [
   { dg: "tso", en: "tree / wood" },
   { dg: "la", en: "fire" },
   { dg: "ngɛ", en: "be at / exist / have" },
-  { dg: "kpakpa", en: "fine / good" },
-  { dg: "sika", en: "money" },
   { dg: "tsũ̄", en: "room" },
   { dg: "mã", en: "town / country" },
   { dg: "ngo", en: "salt" },
   { dg: "hĩ", en: "be good / good" },
-  { dg: "muɔ̄", en: "blood" },
-  { dg: "agbo", en: "big / large" },
-  { dg: "tsuo", en: "all / entirely" },
-  { dg: "nɔ́ fɛɛ nɔ́", en: "everybody / everything" },
+  { dg: "bo", en: "cloth" },
+  { dg: "du", en: "bath" },
+  { dg: "dã̄", en: "wine" },
+  { dg: "dɔ̄", en: "stream" },
 ];
 
 export const EXAMPLE_BODY: { dg: string; en: string }[] = [
   { dg: "yī", en: "head" },
-  { dg: "hɛngmɛ", en: "eye" },
   { dg: "nya", en: "mouth" },
-  { dg: "tue", en: "ear" },
-  { dg: "nine", en: "arm / hand" },
-  { dg: "nane", en: "foot / leg" },
-  { dg: "tsui", en: "heart" },
-  { dg: "he womi", en: "skin" },
-  { dg: "lilɛ", en: "tongue" },
   { dg: "nyɛ̃", en: "mother" },
   { dg: "tsɛ̄", en: "father / owner" },
-  { dg: "nyɛminyumu", en: "brother" },
-  { dg: "nyɛmiyo", en: "sister" },
-  { dg: "binyumu", en: "son" },
-  { dg: "biyo", en: "daughter" },
-  { dg: "weku", en: "family" },
-  { dg: "huno", en: "husband" },
-  { dg: "kɔni", en: "shoulder" },
+  { dg: "dē", en: "hand" },
 ];

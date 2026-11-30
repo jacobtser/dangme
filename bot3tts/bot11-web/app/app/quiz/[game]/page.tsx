@@ -131,6 +131,7 @@ const CATEGORIES = [
 type FilterKey = "difficulty" | "theme" | "category" | "direction" | "mode";
 
 type Ctx = {
+  round: number;
   difficulty: string;
   theme: string;
   category: string;
@@ -536,7 +537,8 @@ const GAMES: Record<string, Def> = {
     subtitle: "One fresh challenge every day — same puzzle for everyone.",
     emoji: "🌅",
     gameType: "daily-challenge",
-    load: () => dailyChallenge(),
+    // Today's ten questions, in order; a new round starts again at the first.
+    load: ({ round }) => dailyChallenge(undefined, round),
     prompt: (raw) => {
       const q = CAST<DailyChallenge>(raw);
       const main = q.question || q.sentence || q.word || "Today's challenge";
@@ -585,7 +587,7 @@ export default function QuizRoute() {
     );
   }
 
-  const ctx: Ctx = {
+  const ctx: Omit<Ctx, "round"> = {
     difficulty: levelDifficulty(level),
     theme,
     category,
@@ -595,7 +597,7 @@ export default function QuizRoute() {
   const filters = def.filters ?? [];
 
   const adapter: QuizAdapter<unknown> = {
-    load: () => def.load(ctx),
+    load: (round) => def.load({ ...ctx, round }),
     prompt: def.prompt,
     options: def.options,
     answer: def.answer,

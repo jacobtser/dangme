@@ -1,3 +1,5 @@
+import { clearAllTasks } from "@/lib/backgroundTasks";
+import { keepJson, savedJson } from "@/lib/offlineStudy";
 // Client-side helpers for talking to the (proxied) Flask backend.
 //
 // Every failure funnels through `toError()` so the UI reads *why* something
@@ -308,6 +310,27 @@ async function audioPost(url: string, payload: unknown): Promise<AudioClip> {
   throw toError(p, fallback);
 }
 
+/** Speak a single word and keep the raw audio (Study saves it for offline use). */
+export async function pronounceClip(word: string): Promise<AudioClip> {
+  return audioPost("/api/game/pronounce", { word });
+}
+
+/**
+ * Study lists: fresh from the server when online; the copy saved inside the
+ * app (Cache Storage, never a file on the device) when offline.
+ */
+async function studyJson<T>(url: string): Promise<T> {
+  try {
+    const data = await getJson<T>(url);
+    void keepJson(url, data).catch(() => {});
+    return data;
+  } catch (error) {
+    const saved = await savedJson<T>(url).catch(() => null);
+    if (saved) return saved;
+    throw error;
+  }
+}
+
 /** Speak a single word (recorded corpus). Returns an object URL for `<audio>`. */
 export async function pronounce(word: string): Promise<string> {
   return (await audioPost("/api/game/pronounce", { word })).url;
@@ -365,7 +388,17 @@ export type TranslateResult = {
   model?: string;
   needs_review?: boolean;
   model_fallback?: string | null;
+  /** The model's own estimate (0-1) that this is its best wording; null for corpus results. */
+  confidence?: number | null;
+  /** Other ways to say it: more corpus forms or the model's next-best translations. */
+  alternatives?: TranslationAlternative[];
   error?: string;
+};
+
+export type TranslationAlternative = {
+  text: string;
+  confidence: number | null;
+  source: "corpus" | "model";
 };
 
 export type TranslationModel = {
@@ -527,9 +560,11 @@ async function postChunk(chunk: string, from: string, to: string, model?: string
  * repeated phrase answers instantly and still works offline. Only successful
  * results are kept, keyed by model, direction and exact text.
  */
-const TRANSLATION_CACHE_STORE = "kwenoki.translations.v1";
+const TRANSLATION_CACHE_STORE = "kwenoki.translations.v2";
 const TRANSLATION_CACHE_LIMIT = 400;
 let translationCache: Map<string, TranslateResult> | null = null;
+/** Bumped on sign-out/sign-in: requests started before it must not save. */
+let translationCacheGeneration = 0;
 
 function cacheStore(): Map<string, TranslateResult> {
   if (translationCache) return translationCache;
@@ -574,9 +609,13 @@ async function cachedChunk(chunk: string, from: string, to: string, model: strin
   const key = `${model}|${from}|${to}|${chunk.trim()}`;
   const hit = cacheStore().get(key);
   if (hit) return hit;
+  const generation = translationCacheGeneration;
   const result =
     model === "default" ? await postChunk(chunk, from, to) : await postChunk(chunk, from, to, model);
-  if (result.success && !result.model_fallback && (result.translated_text ?? "").trim()) cacheSave(key, result);
+  const sameAccount = generation === translationCacheGeneration;
+  if (sameAccount && result.success && !result.model_fallback && (result.translated_text ?? "").trim()) {
+    cacheSave(key, result);
+  }
   return result;
 }
 
@@ -606,17 +645,38 @@ export async function translate(text: string, from: string, to: string, model?: 
   );
   // "mixed" is the explicit result when chunks disagree; it keeps the notice on.
   const aggregateModel = returnedModels.length === 1 ? returnedModels[0] : "mixed";
+  const confidences = results.map((result) => result.confidence);
+  const aggregateConfidence = confidences.every((value) => typeof value === "number")
+    ? Math.min(...(confidences as number[]))
+    : null;
   const needsReview = returnedReviewFlags.length === 1 ? returnedReviewFlags[0] : true;
+  const methods = Array.from(new Set(results.map((result) => result.method).filter(Boolean)));
+  // Whole-text alternatives: swap one sentence for one of its alternatives.
+  const texts = results.map((result) => result.translated_text ?? "");
+  const alternatives: TranslationAlternative[] = [];
+  results.forEach((result, index) => {
+    for (const alt of result.alternatives ?? []) {
+      const swapped = texts.map((text, i) => (i === index ? alt.text : text)).join(" ");
+      const others = confidences.filter((_, i) => i !== index);
+      const confidence =
+        typeof alt.confidence === "number" && others.every((value) => typeof value === "number")
+          ? Math.min(alt.confidence, ...(others as number[]))
+          : null;
+      alternatives.push({ ...alt, text: swapped, confidence });
+    }
+  });
   return {
     success: true,
     original: text,
     translated_text: results.map((result) => result.translated_text ?? "").join(" "),
     from_language: from,
     to_language: to,
-    method: results.map((result) => result.method).filter(Boolean).join(" + ") || `neural:${selected}`,
+    method: methods.join(" + ") || `neural:${selected}`,
     model: aggregateModel,
     needs_review: needsReview,
     model_fallback: fallback,
+    confidence: aggregateConfidence,
+    alternatives: alternatives.slice(0, 6),
   } satisfies TranslateResult;
 }
 
@@ -1010,7 +1070,7 @@ export type PictureCategory = {
   image_url: string | null;
 };
 
-export const pictureCategories = () => getJson<{ success: boolean; categories: PictureCategory[] }>("/api/picture-game/categories");
+export const pictureCategories = () => studyJson<{ success: boolean; categories: PictureCategory[] }>("/api/picture-game/categories");
 export const pictureQuestion = async (mode: "p2w" | "w2p" = "p2w", categories = "all"): Promise<PictureQuestion> => {
   const r = await getJson<{ success: boolean; question?: PictureQuestion } & Partial<PictureQuestion>>(
     `/api/picture-game/question?mode=${mode}&categories=${encodeURIComponent(categories)}`
@@ -1220,9 +1280,24 @@ export const setGameLevel = (gameType: string, level: number, auto = false) =>
 
 /** Clear the Flask session and return to the landing page. */
 export function signOut(): void {
+  forgetPersonalWork();
   // GET /auth/logout proxies through to Flask's /logout, which clears the
   // session and redirects home.
   window.location.href = "/auth/logout";
+}
+
+/** Drop this browser's unfinished/finished tasks and cached translations. */
+export function forgetPersonalWork(): void {
+  clearAllTasks();
+  translationCache = null;
+  translationCacheGeneration += 1;
+  try {
+    window.localStorage.removeItem(TRANSLATION_CACHE_STORE);
+    // Speech page history (what was typed to be spoken).
+    window.localStorage.removeItem("dangme-speech-history");
+  } catch {
+    // Storage blocked: nothing was kept.
+  }
 }
 
 /* --------------------------------------------------------------- Session */
@@ -1279,7 +1354,7 @@ export type CurrencyUnit = {
 };
 
 export const currencyUnits = () =>
-  getJson<{
+  studyJson<{
     units: CurrencyUnit[];
     categories: Record<string, string>;
     cat_colors: Record<string, string>;
@@ -1348,7 +1423,7 @@ export type CurrencyTable = {
   cat_colors: Record<string, string>;
 };
 
-export const currencyTable = () => getJson<CurrencyTable>("/api/currency/table");
+export const currencyTable = () => studyJson<CurrencyTable>("/api/currency/table");
 
 /* ------------------------------------------------- Picture nouns (study) */
 
@@ -1363,7 +1438,7 @@ export type PictureNoun = {
 };
 
 export const pictureNouns = () =>
-  getJson<{ success: boolean; nouns: PictureNoun[] }>("/api/picture-game/nouns");
+  studyJson<{ success: boolean; nouns: PictureNoun[] }>("/api/picture-game/nouns");
 
 /* ------------------------------------------------------ Orature (stories) */
 
@@ -1679,8 +1754,10 @@ export type DailyChallenge = {
   options?: string[];
   error?: string;
 };
-export const dailyChallenge = (mode?: string) =>
-  getJson<DailyChallenge>(`/api/dailychallenge${mode ? `?mode=${q(mode)}` : ""}`);
+export const dailyChallenge = (mode?: string, index = 0) =>
+  getJson<DailyChallenge>(
+    `/api/dailychallenge?index=${index}${mode ? `&mode=${q(mode)}` : ""}`,
+  );
 
 /* ------------------------------------------------------ Crossword puzzle */
 

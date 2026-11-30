@@ -24,6 +24,7 @@ Design notes (low-memory Render plan):
 from __future__ import annotations
 
 import gc
+import math
 import os
 import threading
 from dataclasses import dataclass
@@ -193,6 +194,36 @@ def resolve_spec(model_id: object) -> Optional[TranslationModelSpec]:
     )
 
 
+# The free server has 512 MB. Loading a second model on top of a crept-up
+# process got it killed (HTTP 502 for the learner). Below this resident size a
+# model load is safe; above it the request falls back to Version 1 instead.
+LOAD_HEADROOM_BYTES = int(os.environ.get("V2_LOAD_MAX_RSS_MB", "380")) * 1024 * 1024
+
+
+def resident_bytes() -> Optional[int]:
+    """Current resident memory of this process (Linux), or None elsewhere."""
+    try:
+        with open("/proc/self/statm", encoding="ascii") as handle:
+            pages = int(handle.read().split()[1])
+        return pages * os.sysconf("SC_PAGE_SIZE")
+    except (OSError, ValueError, AttributeError, IndexError):
+        return None
+
+
+def release_free_memory() -> None:
+    """Hand freed heap back to the operating system (glibc only)."""
+    try:
+        import ctypes
+
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:
+        pass
+
+
+class NotEnoughMemory(RuntimeError):
+    """Loading this model now could exceed the server's memory limit."""
+
+
 class CT2Model:
     """One lazily loaded CTranslate2 model."""
 
@@ -207,6 +238,14 @@ class CT2Model:
             return self._translator, self._tokenizer
         with self._load_lock:
             if self._translator is None or self._tokenizer is None:
+                used = resident_bytes()
+                if used is not None and used > LOAD_HEADROOM_BYTES:
+                    release_free_memory()
+                    used = resident_bytes()
+                    if used is not None and used > LOAD_HEADROOM_BYTES:
+                        raise NotEnoughMemory(
+                            f"{self.spec.id}: {used // 1048576} MB in use, model not loaded"
+                        )
                 import ctranslate2
                 from transformers import MarianTokenizer
 
@@ -229,13 +268,23 @@ class CT2Model:
                     unload_model()
                 except Exception:
                     pass
+        del translator
         gc.collect()
+        release_free_memory()
 
     def token_count(self, text: str) -> int:
         _, tokenizer = self._ensure_loaded()
         return len(tokenizer.encode(text.strip()))
 
     def translate(self, text: str) -> str:
+        return self.translate_scored(text)[0]["text"]
+
+    def translate_scored(self, text: str, alternatives: int = 1) -> List[dict]:
+        """Best translations first, each with ``confidence`` (0-1).
+
+        Confidence is the model's own average per-token probability: a guide
+        to how sure the model is, not proof that the translation is right.
+        """
         translator, tokenizer = self._ensure_loaded()
         value = (text or "").strip()
         if not value:
@@ -250,16 +299,26 @@ class CT2Model:
             raise TextTooLong(PUBLIC_COPY["long_text_error"])
 
         source_tokens = tokenizer.convert_ids_to_tokens(token_ids)
+        count = max(1, min(int(alternatives), 4))
         results = translator.translate_batch(
             [source_tokens],
             beam_size=4,
+            num_hypotheses=count,
+            return_scores=True,
             max_decoding_length=MAX_DECODING_LENGTH,
         )
-        output_tokens = results[0].hypotheses[0]
-        return tokenizer.decode(
-            tokenizer.convert_tokens_to_ids(output_tokens),
-            skip_special_tokens=True,
-        ).strip()
+        out: List[dict] = []
+        seen = set()
+        for tokens, score in zip(results[0].hypotheses, results[0].scores):
+            decoded = tokenizer.decode(
+                tokenizer.convert_tokens_to_ids(tokens), skip_special_tokens=True
+            ).strip()
+            key = decoded.casefold().strip(" .!?")
+            if not decoded or key in seen:
+                continue
+            seen.add(key)
+            out.append({"text": decoded, "confidence": round(min(1.0, math.exp(score)), 3)})
+        return out or [{"text": "", "confidence": 0.0}]
 
 
 # Keep one V2 model resident at a time.  The default CT2 path is managed by
@@ -284,6 +343,12 @@ def get_model(spec: TranslationModelSpec) -> CT2Model:
             _ACTIVE_MODEL = CT2Model(spec)
             _ACTIVE_KEY = key
         return _ACTIVE_MODEL
+
+
+def translate_with_model_scored(spec: TranslationModelSpec, text: str, alternatives: int = 3) -> List[dict]:
+    """Like translate_with_model, but returns scored hypotheses."""
+    with _ACTIVE_LOCK:
+        return get_model(spec).translate_scored(text, alternatives)
 
 
 def translate_with_model(spec: TranslationModelSpec, text: str) -> str:

@@ -170,7 +170,16 @@ ${autoRefresh}
 </html>`;
 }
 
+const LOCAL_BACKEND = /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/i.test(BACKEND);
+
 export async function middleware(req: NextRequest) {
+  // A deployed backend is proxied straight away. Probing its /health first
+  // added a Vercel-to-Render round trip to every API call and every picture,
+  // and the answer did not change what happened next.
+  if (!LOCAL_BACKEND) {
+    return DYNAMIC_PROXY ? proxyToBackend(req) : NextResponse.next();
+  }
+
   const tunnel = TUNNEL_HOST.test(req.headers.get("host") ?? "");
   if (tunnel) {
     return DYNAMIC_PROXY ? proxyToBackend(req) : NextResponse.next();

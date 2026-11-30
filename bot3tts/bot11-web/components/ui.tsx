@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { errorMessage, isOffline } from "@/lib/api";
+import WaitingWords from "@/components/WaitingWords";
 
 export function cn(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
@@ -85,6 +86,8 @@ export function Loader({
   inline?: boolean;
   className?: string;
 }) {
+  // Page-sized waits get something to read instead of a spinner.
+  if (!inline && size === "lg") return <WaitingWords label={label} />;
   const dimensions = {
     xs: "h-4 w-4",
     sm: "h-5 w-5",
@@ -100,7 +103,7 @@ export function Loader({
       <span className="absolute inset-0 animate-ping rounded-full bg-accent/20" aria-hidden />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/logo-256.png"
+        src="/logo-96.png"
         alt=""
         className="relative h-full w-full rounded-full object-contain drop-shadow-sm"
       />

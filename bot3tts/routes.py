@@ -373,11 +373,15 @@ def _translate_with_optional_model(text, from_lang, to_lang, requested_model):
     # a masked-text TextTooLong could succeed unmasked and lose name protection.
     callback_error = []
 
+    scored = []
+
     def translate_v2_unprotected(value, _from_lang, _to_lang):
         if callback_error:
             raise callback_error[0]
         try:
-            translated = translation_models.translate_with_model(spec, value)
+            hypotheses = translation_models.translate_with_model_scored(spec, value, 3)
+            scored[:] = hypotheses
+            translated = hypotheses[0]["text"] if hypotheses else ""
         except Exception as exc:
             callback_error.append(exc)
             raise
@@ -396,6 +400,8 @@ def _translate_with_optional_model(text, from_lang, to_lang, requested_model):
         method = guard_method or f"neural:{spec.id}"
         if protected_count:
             method = f"protected+{method}"
+        # Alternatives are only exact when no names were masked out.
+        best = scored[0] if scored else {}
         return (
             {
                 "translated_text": result,
@@ -403,6 +409,11 @@ def _translate_with_optional_model(text, from_lang, to_lang, requested_model):
                 "model": spec.id,
                 "needs_review": True,
                 "model_fallback": None,
+                "confidence": best.get("confidence") if not protected_count else None,
+                "alternatives": [
+                    {"text": h["text"], "confidence": h["confidence"], "source": "model"}
+                    for h in scored[1:]
+                ] if not protected_count else [],
             },
             200,
             None,
@@ -554,6 +565,106 @@ def game_word_source(translator):
     _game_source_cache = {**base, **{k: v['english'] for k, v in sentences.items()}}
     logger.info(f"Games use {len(_game_source_cache)} lexicon words")
     return _game_source_cache
+
+
+RECENT_LIMIT = 25
+
+
+def _recent(key):
+    """The last questions this learner saw in one game (kept in the session)."""
+    return list(session.get(f'recent_{key}', []))
+
+
+def _remember(key, value):
+    items = [v for v in _recent(key) if v != value]
+    items.append(value)
+    session[f'recent_{key}'] = items[-RECENT_LIMIT:]
+
+
+# Greetings are said, not asked: the corpus stores some with a "?" that a
+# Dangme speaker would not write.
+_GREETING_RE = re.compile(
+    r"^(good (morning|afternoon|evening|day|night)|welcome|well done)[.!]?$", re.IGNORECASE
+)
+_CORPUS_INDEX = {}
+
+
+def _corpus_key(value):
+    return unicodedata.normalize('NFC', (value or '')).casefold().strip().strip('.!?;,').strip()
+
+
+_CORPUS_FILE_CACHE = {}
+
+
+def _corpus_table(name):
+    """A dictionary table from the rules engine, or from data/ when the rules
+    engine found no "MODEL TRAINER.json" in its working directory."""
+    table = translator.rules.translations.get(name) or {}
+    if table:
+        return table
+    if not _CORPUS_FILE_CACHE:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'MODEL_TRAINER.json')
+        try:
+            with open(path, encoding='utf-8') as handle:
+                _CORPUS_FILE_CACHE.update(json.load(handle))
+        except (OSError, ValueError) as exc:
+            logger.warning(f"Corpus file unavailable: {exc}")
+    return _CORPUS_FILE_CACHE.get(name, {})
+
+
+def corpus_forms(text, from_lang, to_lang):
+    """Every corpus form for an exact phrase, best first; [] when not found."""
+    table = {
+        ('english', 'dangme'): ('english_to_dangme', 'dangme_to_english'),
+        ('dangme', 'english'): ('dangme_to_english', 'english_to_dangme'),
+    }.get((from_lang, to_lang))
+    if not table:
+        return []
+    forward_name, reverse_name = table
+    indexes = {}
+    for name in (forward_name, reverse_name):
+        index = _CORPUS_INDEX.get(name)
+        if index is None:
+            index = {}
+            for raw_key, raw_value in _corpus_table(name).items():
+                values = raw_value if isinstance(raw_value, list) else [raw_value]
+                index.setdefault(_corpus_key(raw_key), []).extend(
+                    str(v).strip() for v in values if str(v or '').strip()
+                )
+            _CORPUS_INDEX[name] = index
+        # Local copies: a correction may clear the shared index meanwhile.
+        indexes[name] = index
+    key = _corpus_key(text)
+    forms = list(indexes[forward_name].get(key, []))
+    # The reverse table often lists extra forms (other dialects, spellings).
+    for other, meanings in indexes[reverse_name].items():
+        if any(_corpus_key(m) == key for m in meanings) and other:
+            original = next(
+                (k for k in _corpus_table(reverse_name) if _corpus_key(k) == other),
+                other,
+            )
+            forms.append(original.strip())
+    greeting = bool(_GREETING_RE.match((text if from_lang == 'english' else '').strip()))
+    cleaned, seen = [], set()
+    for form in forms:
+        for part in form.split(',') if len(form.split()) <= 3 else [form]:
+            value = part.strip()
+            if greeting:
+                value = value.rstrip('?').rstrip()
+            if value and value.casefold().strip('.!?') not in seen:
+                seen.add(value.casefold().strip('.!?'))
+                cleaned.append(value)
+    # Best form first: no stray Greek letters (typing slips such as "έ" for
+    # "ɛ́"), the same end punctuation as the source, a capital like a sentence.
+    end = (text or '').strip()[-1:] if (text or '').strip()[-1:] in '?.!' else ''
+
+    def rank(value):
+        greek = any('Ͱ' <= ch <= 'Ͽ' for ch in value)
+        same_end = bool(end) and value.endswith(end)
+        return (greek, not same_end, not value[:1].isupper())
+
+    cleaned.sort(key=rank)
+    return cleaned[:8]
 
 
 def _llm_translate_dangme_to_english(text):
@@ -951,7 +1062,7 @@ def resample_to_target(data, orig_sr, target_sr):
     x_new = np.linspace(0, 1, target_len)
     return np.interp(x_new, x_old, data).astype(np.float32)
 
-def smooth_concat(files, speed=1.0, crossfade_ms=3, is_pause_file=None):
+def smooth_concat(files, speed=1.0, crossfade_ms=12, is_pause_file=None):
     """Unified concatenation with aggressive silence removal and crossfade.
     Produces smooth, natural output without gaps or clicks.
     """
@@ -986,13 +1097,16 @@ def smooth_concat(files, speed=1.0, crossfade_ms=3, is_pause_file=None):
             if len(data) == 0:
                 continue
             if len(combined) > 0 and not is_pause:
+                # Overlap the end of one unit with the start of the next
+                # (equal-power crossfade). Fading both and placing them end to
+                # end left a dip at every join that sounded like a break.
                 crossfade_len = int(sample_rate * crossfade_ms / 1000)
-                crossfade_len = min(crossfade_len, len(combined), len(data))
+                crossfade_len = min(crossfade_len, len(combined) // 2, len(data) // 2)
                 if crossfade_len > 0:
-                    fade_out = np.linspace(1, 0, crossfade_len, dtype=np.float32)
-                    fade_in = np.linspace(0, 1, crossfade_len, dtype=np.float32)
-                    combined[-crossfade_len:] *= fade_out
-                    data[:crossfade_len] *= fade_in
+                    t = np.linspace(0, np.pi / 2, crossfade_len, dtype=np.float32)
+                    overlap = combined[-crossfade_len:] * np.cos(t) + data[:crossfade_len] * np.sin(t)
+                    combined = np.concatenate((combined[:-crossfade_len], overlap, data[crossfade_len:]))
+                    continue
             combined = np.concatenate((combined, data))
         except Exception as e:
             logger.error(f"TTS: Error processing {filepath}: {str(e)}")
@@ -2163,29 +2277,33 @@ This link expires in 24 hours. Your account cannot sign in until the email is co
 
 
 def _boggle_word_on_board(word, grid):
-    """True when ``word`` can be traced through adjacent cells of ``grid``."""
-    target = str(word or "").strip().lower()
+    """True when ``word`` can be traced through adjacent cells of ``grid``.
+
+    Cells are whole tiles: a letter with its tone marks ("ɛ́") or a digraph
+    ("kp"), so the word is matched tile by tile, not character by character.
+    """
+    target = unicodedata.normalize('NFC', str(word or "").strip().lower())
     if not target or not grid:
         return False
     size = len(grid)
     if any(len(row) != size for row in grid):
         return False
+    tiles = [[unicodedata.normalize('NFC', str(cell)).lower() for cell in row] for row in grid]
 
     def walk(r, c, index, seen):
+        if not (0 <= r < size and 0 <= c < size) or (r, c) in seen:
+            return False
+        tile = tiles[r][c]
+        if not tile or not target.startswith(tile, index):
+            return False
+        index += len(tile)
         if index == len(target):
             return True
-        if not (0 <= r < size and 0 <= c < size):
-            return False
-        if (r, c) in seen:
-            return False
-        if str(grid[r][c]).lower() != target[index]:
-            return False
         seen.add((r, c))
         for dr in (-1, 0, 1):
             for dc in (-1, 0, 1):
-                if dr == 0 and dc == 0:
-                    continue
-                if walk(r + dr, c + dc, index + 1, seen):
+                if (dr or dc) and walk(r + dr, c + dc, index, seen):
+                    seen.remove((r, c))
                     return True
         seen.remove((r, c))
         return False
@@ -2890,14 +3008,32 @@ def init_routes(app):
                 from_lang = detect_language(text)
                 logger.debug(f"Auto-detected language: {from_lang}")
 
-            # do_translate() remains the single tested default path.  V2 models
-            # are opt-in, bounded to one short sentence, and never split inside
-            # this request handler.
-            payload, status, error = _translate_with_optional_model(
-                text, from_lang, to_lang, requested_model
-            )
-            if payload is None:
-                return jsonify({'success': False, 'error': error}), status
+            # Phrases the corpus already holds (greetings, everyday words) come
+            # straight from it, with every recorded form, before any model runs.
+            try:
+                translation_models.resolve_spec(requested_model)
+            except translation_models.UnknownTranslationModel as exc:
+                return jsonify({'success': False, 'error': str(exc)}), 400
+            forms = corpus_forms(text, from_lang, to_lang) if len(text) <= 120 else []
+            if forms:
+                payload = {
+                    'translated_text': forms[0],
+                    'method': 'corpus',
+                    'model': 'corpus',
+                    'needs_review': False,
+                    'model_fallback': None,
+                    'confidence': None,
+                    'alternatives': [{'text': f, 'confidence': None, 'source': 'corpus'} for f in forms[1:]],
+                }
+            else:
+                # do_translate() remains the single tested default path.  V2
+                # models are opt-in, bounded to one short sentence, and never
+                # split inside this request handler.
+                payload, status, error = _translate_with_optional_model(
+                    text, from_lang, to_lang, requested_model
+                )
+                if payload is None:
+                    return jsonify({'success': False, 'error': error}), status
 
             result = payload['translated_text']
             method_used = payload['method']
@@ -2916,6 +3052,8 @@ def init_routes(app):
                 'model': payload['model'],
                 'needs_review': payload['needs_review'],
                 'model_fallback': payload['model_fallback'],
+                'confidence': payload.get('confidence'),
+                'alternatives': payload.get('alternatives', []),
             })
 
         except Exception as e:
@@ -2964,6 +3102,7 @@ def init_routes(app):
                 return jsonify({'success': False, 'error': 'Both Dangme and English are required'}), 400
 
             translator.add_translation(dangme, english)
+            _CORPUS_INDEX.clear()  # corpus-first lookups see the correction now
             
             log_activity(current_user.id, current_user.username, request.remote_addr,
                         f"Added translation: {dangme} -> {english}")
@@ -4707,7 +4846,9 @@ def init_routes(app):
             difficulty = request.args.get('difficulty', 'medium')
             source = game_word_source(translator)
             game = get_vocab_game(source)
-            question = game.get_question(difficulty)
+            question = game.get_question(difficulty, exclude=set(_recent('vocab')))
+            if question.get('dangme'):
+                _remember('vocab', question['dangme'])
             return jsonify(question)
         except Exception as e:
             logger.error(f"Vocab game question error: {e}")
@@ -4944,7 +5085,14 @@ def init_routes(app):
             
             game = get_math_game()
             question = game.get_question(level, display)
-            
+            recent = set(_recent('math'))
+            for _ in range(12):  # small levels have few sums; avoid repeats
+                key = str(question.get('question') or question.get('expression') or '')
+                if key not in recent:
+                    break
+                question = game.get_question(level, display)
+            _remember('math', str(question.get('question') or question.get('expression') or ''))
+
             if not question.get('success'):
                 return jsonify({'success': False, 'error': 'Failed to generate question'}), 500
 
@@ -5706,8 +5854,12 @@ def init_routes(app):
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             mode = request.args.get('mode')
+            try:
+                index = max(0, int(request.args.get('index', 0)))
+            except ValueError:
+                index = 0
             game = get_daily_challenge(source)
-            challenge = game.get_challenge(mode=mode)
+            challenge = game.get_challenge(mode=mode, index=index)
             if not challenge.get('success'):
                 return jsonify({'success': False, 'error': 'Failed to generate challenge'}), 500
             return jsonify(challenge)

@@ -146,24 +146,69 @@ export default function LookTellPage() {
     setCamera("off");
   }, []);
 
-  /** Open the requested camera with progressively looser constraints. */
+  /**
+   * Open the requested camera. Phones can usually run only one camera at a
+   * time, so the caller closes the current one first. We never fall back to
+   * the opposite camera: asking for the back camera and silently getting the
+   * front one was why only the front camera ever worked.
+   */
   const openCameraStream = useCallback(async (mode: Facing): Promise<MediaStream> => {
-    const attempts: MediaStreamConstraints[] = [
-      { audio: false, video: { facingMode: { exact: mode }, width: { ideal: 1280 }, height: { ideal: 960 } } },
-      { audio: false, video: { facingMode: { ideal: mode }, width: { ideal: 1280 }, height: { ideal: 960 } } },
-      { audio: false, video: { facingMode: { ideal: mode === "environment" ? "user" : "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } } },
-      { audio: false, video: { width: { ideal: 1280 }, height: { ideal: 960 } } },
-      { audio: false, video: true },
-    ];
+    const size = { width: { ideal: 1280 }, height: { ideal: 960 } };
+    const blocked = (error: unknown) => {
+      const name = error instanceof DOMException ? error.name : "";
+      return name === "NotAllowedError" || name === "SecurityError";
+    };
+    const facingOf = (stream: MediaStream) =>
+      stream.getVideoTracks()[0]?.getSettings().facingMode as string | undefined;
+
     let lastError: unknown = new Error("No camera available.");
-    for (const constraints of attempts) {
+    for (const [video, exact] of [
+      [{ facingMode: { exact: mode }, ...size }, true],
+      [{ facingMode: { exact: mode } }, true],
+      [{ facingMode: mode, ...size }, false],
+    ] as [MediaTrackConstraints, boolean][]) {
       try {
-        return await navigator.mediaDevices.getUserMedia(constraints);
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video });
+        const actual = facingOf(stream);
+        // An exact request only succeeds with a matching camera. A preferred
+        // one may hand back any camera, so it must say which way it faces.
+        if (actual === mode || (!actual && exact)) return stream;
+        stream.getTracks().forEach((track) => track.stop());
       } catch (error) {
+        if (blocked(error)) throw error;
         lastError = error;
-        const name = error instanceof DOMException ? error.name : "";
-        // A blocked permission will not get better with looser constraints.
-        if (name === "NotAllowedError" || name === "SecurityError") throw error;
+      }
+    }
+
+    // Some phones ignore facingMode. Pick the camera by its name instead, or
+    // by position: back cameras are usually listed after the front one.
+    const cameras = (await navigator.mediaDevices.enumerateDevices()).filter(
+      (device) => device.kind === "videoinput",
+    );
+    const wanted = mode === "environment" ? /back|rear|environment|world/i : /front|user|face|selfie/i;
+    const named = cameras.filter((camera) => wanted.test(camera.label));
+    // With one unnamed camera there is no second (back) camera to find.
+    const ordered = named.length
+      ? named
+      : cameras.length < 2
+        ? mode === "user"
+          ? cameras
+          : []
+        : mode === "environment"
+          ? [...cameras].reverse()
+          : cameras;
+    for (const camera of ordered) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { deviceId: { exact: camera.deviceId }, ...size },
+        });
+        const actual = facingOf(stream);
+        if (!actual || actual === mode) return stream;
+        stream.getTracks().forEach((track) => track.stop());
+      } catch (error) {
+        if (blocked(error)) throw error;
+        lastError = error;
       }
     }
     throw lastError;
@@ -188,20 +233,12 @@ export default function LookTellPage() {
 
       let stream: MediaStream | null = null;
       try {
-        // Try the new camera before stopping the old one, so switching does
-        // not leave the preview black if the new camera cannot open.
-        try {
-          stream = await openCameraStream(mode);
-        } catch (error) {
-          const name = error instanceof DOMException ? error.name : "";
-          if (name === "NotReadableError" || name === "TrackStartError") {
-            streamRef.current?.getTracks().forEach((track) => track.stop());
-            streamRef.current = null;
-            stream = await openCameraStream(mode);
-          } else {
-            throw error;
-          }
-        }
+        // Close the current camera first: most phones cannot open a second
+        // camera while one is running.
+        streamRef.current?.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        if (videoRef.current) videoRef.current.srcObject = null;
+        stream = await openCameraStream(mode);
 
         // The user stopped or switched cameras while permission was pending.
         if (requestId !== startIdRef.current) {
@@ -209,7 +246,6 @@ export default function LookTellPage() {
           return;
         }
 
-        streamRef.current?.getTracks().forEach((track) => track.stop());
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;

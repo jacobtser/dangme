@@ -38,9 +38,10 @@ class DangmeVocabGame:
                 if not dangme:
                     continue
                 
-                # Single word or phrase
+                # Words and short phrases only: full sentences belong to the
+                # sentence games, not a vocabulary quiz.
                 words = dangme.lower().split()
-                if not words:
+                if not words or len(words) > 3:
                     continue
                 
                 # Calculate average word frequency
@@ -83,10 +84,11 @@ class DangmeVocabGame:
 
             # Fallback if pools are empty
             if not self.easy_pool:
-                self.easy_pool = self.medium_pool[:100] if self.medium_pool else [
+                self.easy_pool = self.medium_pool[:100] if self.medium_pool else (self.hard_pool[:100] or [
                     {'dangme': k, 'english': v[0] if isinstance(v, list) else v, 'frequency': 100, 'length': len(k), 'is_phrase': False}
-                    for k, v in list(self.translations.items())[:10]
-                ]
+                    for k, v in self.translations.items()
+                    if 0 < len(k.split()) <= 3
+                ][:10])
             if not self.medium_pool:
                 self.medium_pool = self.hard_pool[:100] if self.hard_pool else self.easy_pool
             if not self.hard_pool:
@@ -96,7 +98,7 @@ class DangmeVocabGame:
         except Exception as e:
             logger.error(f"Error in vocab pool initialization: {e}")
 
-    def get_question(self, difficulty: str = 'medium') -> Dict:
+    def get_question(self, difficulty: str = 'medium', exclude=None) -> Dict:
         """
         Generates a question: show Dangme word/phrase, offer 4 English options.
         """
@@ -109,7 +111,9 @@ class DangmeVocabGame:
         if not pool:
             return {'success': False, 'error': 'No words available in pool'}
 
-        target = random.choice(pool)
+        # Skip words the learner saw recently while there are others left.
+        fresh = [item for item in pool if item['dangme'] not in (exclude or ())]
+        target = random.choice(fresh or pool)
         correct_english = target['english']
         dangme_prompt = target['dangme']
 

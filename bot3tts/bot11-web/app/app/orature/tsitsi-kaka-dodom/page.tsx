@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import SiteNav from "@/components/SiteNav";
-import { useAudioPlayer } from "@/components/AudioPlayer";
+import StoryAudioControls from "@/components/StoryAudioControls";
 import { Badge, EmptyState, LinkButton, Loader, cn } from "@/components/ui";
 import {
   AuthError,
   currentUser,
+  oratureStories,
   oratureStory,
   type OratureStoryDetail,
 } from "@/lib/api";
+import type { AudioTrack } from "@/components/AudioPlayer";
 import { tsitsiKakaDodomLesson } from "@/lib/orature-lesson";
 
 const lesson = tsitsiKakaDodomLesson;
@@ -129,10 +131,13 @@ function Toc({
 }
 
 export default function TsitsiKakaDodomPage() {
-  const player = useAudioPlayer();
   const [phase, setPhase] = useState<"loading" | "ready" | "signedout">("loading");
   const [story, setStory] = useState<OratureStoryDetail | null>(null);
   const [storyError, setStoryError] = useState(false);
+  const [queue, setQueue] = useState<AudioTrack[] | undefined>(undefined);
+  // The player is shown once the collection is known (or failed to load),
+  // so Previous and Next work from the first play.
+  const [queueSettled, setQueueSettled] = useState(false);
   const [active, setActive] = useState(SECTION_IDS[0]);
   const mobileTocRef = useRef<HTMLDetailsElement | null>(null);
 
@@ -148,6 +153,29 @@ export default function TsitsiKakaDodomPage() {
     oratureStory(lesson.id)
       .then((r) => setStory(r.story))
       .catch(() => setStoryError(true));
+    // The whole collection, so Previous and Next work from this page too.
+    // Never wait more than 6 s for it: the story must stay playable.
+    const giveUp = window.setTimeout(() => setQueueSettled(true), 6000);
+    oratureStories()
+      .then((r) =>
+        setQueue(
+          (r.stories ?? [])
+            .filter((s) => s.media?.audio)
+            .map((s) => ({
+              src: mediaUrl(s.media.audio) as string,
+              title: s.id === lesson.id ? lesson.title : s.title,
+              subtitle: s.storyteller ? `Told by ${s.storyteller}` : undefined,
+            })),
+        ),
+      )
+      .catch(() => {
+        /* the story still plays on its own */
+      })
+      .finally(() => {
+        window.clearTimeout(giveUp);
+        setQueueSettled(true);
+      });
+    return () => window.clearTimeout(giveUp);
   }, [phase]);
 
   useEffect(() => {
@@ -199,45 +227,17 @@ export default function TsitsiKakaDodomPage() {
               <span>Read the Dangme, then the English beneath it</span>
             </div>
 
-            {audioSrc ? (
-              <div className="mt-6 max-w-2xl rounded-2xl border border-line bg-surface/80 p-4">
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <p className="text-xs font-bold text-muted">
-                    Listen to the story
-                  </p>
-                  <span className="text-xs text-muted">{lesson.storyteller}</span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      player.play({
-                        src: audioSrc,
-                        title: lesson.title,
-                        subtitle: `Told by ${lesson.storyteller}`,
-                      })
-                    }
-                    className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-on-accent transition-colors hover:bg-accent-strong"
-                  >
-                    <span aria-hidden>▶</span>
-                    Listen in the player
-                  </button>
-                  {player.current?.src === audioSrc ? (
-                    <button
-                      type="button"
-                      onClick={player.toggle}
-                      className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition hover:border-accent hover:text-accent"
-                    >
-                      {player.playing ? "Pause" : "Resume"}
-                    </button>
-                  ) : null}
-                </div>
-                <p className="mt-2 text-xs text-muted">
-                  Keeps playing while you move through the app, and with the screen off
-                  on supported phones.
-                </p>
+            {audioSrc && queueSettled ? (
+              <div className="mt-6 max-w-2xl">
+                <StoryAudioControls
+                  storyId={lesson.id}
+                  src={audioSrc}
+                  title={lesson.title}
+                  storyteller={lesson.storyteller}
+                  queue={queue}
+                />
               </div>
-            ) : phase === "ready" && !story && !storyError ? (
+            ) : phase === "ready" && (!story || (audioSrc && !queueSettled)) && !storyError ? (
               <div className="mt-6 flex items-center gap-2 text-sm text-muted">
                 <Loader size="sm" />
                 <span>Loading the recording…</span>

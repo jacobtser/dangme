@@ -29,10 +29,11 @@ const GUIDES: Guide[] = [
       "Leave the translation version on Version 2 unless you want to compare with Version 1.",
       "Press Translate. Long text is split into sentences and joined back together.",
       "Press Listen to hear the Dangme, or Copy to use it somewhere else.",
-      "Under the result, Other ways to say it lists other spellings and words with the same meaning.",
+      "Under the result you see where it came from: the Dangme corpus, or the model with how sure it is. Other recorded forms (other dialects and spellings) or the model's next-best translations are listed too.",
+      "You can leave the page while it translates. Come back and the result is waiting.",
       "If something is wrong, press Suggest a better translation. Write your version, choose the dialect if it is Ada, Ningo or Prampram, and send it.",
     ],
-    note: "Every correction is saved for the team. Accepted ones appear under Other ways to say it for everyone.",
+    note: "Every correction is saved for the team. Accepted ones appear under Suggested by speakers for everyone.",
   },
   {
     id: "study",
@@ -44,6 +45,7 @@ const GUIDES: Guide[] = [
       "Tap any Dangme letter, syllable or word to hear it.",
       "In Pictures, pick a category or search, then tap a picture. It opens full screen with its Dangme and English names underneath.",
       "Swipe left or right to move to the next picture. Tap × to close.",
+      "To use Study without a connection, press Save Study for offline at the top. Tick the picture library too if you are on Wi-Fi.",
     ],
   },
   {
@@ -67,7 +69,8 @@ const GUIDES: Guide[] = [
     steps: [
       "Open Orature and choose a story.",
       "Press Listen. A small player appears at the bottom of the screen.",
-      "Keep using the app while the story plays: the player stays with you on every page, and on most phones it keeps playing with the screen off.",
+      "Use the controls to go back or forward 10 seconds, jump to the previous or next story, or change the speed.",
+      "Keep using the app while the story plays: the player stays at the bottom of every page (tap its title for all the controls), and on most phones it keeps playing with the screen off.",
       "Press Comments to read what others said about the story, reply to them, or add your own.",
     ],
     note: "The player needs an internet connection the first time a story plays. Stories you have played once also play offline.",
@@ -110,12 +113,13 @@ const GUIDES: Guide[] = [
   },
   {
     id: "keyboard",
-    title: "Keyboard",
-    href: "/app/keyboard",
-    what: "Type Dangme letters and tone marks without installing anything.",
+    title: "Dangme keyboard",
+    href: "/download",
+    what: "Install the Dangme keyboard on your Android phone to type ɛ, ɔ and tone marks in any app.",
     steps: [
-      "Open Keyboard and type with the on-screen keys.",
-      "Press Copy and paste the text where you need it.",
+      "Open Download the keyboard from the menu and press Download for Android.",
+      "Open the downloaded file and install it, then turn on Dangme Keyboard in your phone's keyboard settings.",
+      "Inside this app you can also use the Dangme letter buttons in Translate, Speech and Dangme Buddy.",
     ],
   },
   {

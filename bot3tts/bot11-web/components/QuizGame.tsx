@@ -9,7 +9,8 @@ type Phase = "loading" | "playing" | "answered" | "finished" | "signedout" | "er
 
 export type QuizAdapter<T> = {
   /** Load one question. */
-  load: () => Promise<T>;
+  /** Fetch the next question; `round` counts from 0 within the round set. */
+  load: (round: number) => Promise<T>;
   /** The question itself (already localised). */
   prompt: (q: T) => ReactNode;
   /** Multiple-choice options. Return [] to use a typed-answer box. */
@@ -87,13 +88,33 @@ export default function QuizGame<T>({
   adapterRef.current = adapter;
   const recordedRef = useRef(false);
 
+  // Questions already asked this round, so a lucky draw never repeats one.
+  const seenRef = useRef<Set<string>>(new Set());
+  const roundRef = useRef(0);
+
   const next = useCallback(async () => {
     setPhase("loading");
     setPicked(null);
     setTyped("");
     setServerFeedback(null);
     try {
-      const question = await adapterRef.current.load();
+      const adapter = adapterRef.current;
+      let question = await adapter.load(roundRef.current);
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        // Identity of the question: its answer and (when plain text) its
+        // prompt. Not the options, whose order and distractors are random.
+        const prompt = adapter.prompt(question);
+        const key = [
+          normalise(adapter.answer(question)),
+          typeof prompt === "string" || typeof prompt === "number" ? String(prompt) : "",
+          adapter.audioWord?.(question) ?? "",
+        ].join("|");
+        if (!seenRef.current.has(key)) {
+          seenRef.current.add(key);
+          break;
+        }
+        question = await adapter.load(roundRef.current);
+      }
       setQ(question);
       setPhase("playing");
     } catch (e) {
@@ -112,6 +133,8 @@ export default function QuizGame<T>({
     setStreak(0);
     setBestStreak(0);
     setRound(0);
+    roundRef.current = 0;
+    seenRef.current = new Set();
     setCorrectCount(0);
     setPromotedTo(null);
     setQ(null);
@@ -168,6 +191,7 @@ export default function QuizGame<T>({
     setScore(nextScore);
     setCorrectCount(nextCorrect);
     setRound(nextRound);
+    roundRef.current = nextRound;
     if (isRight) {
       const s = streak + 1;
       setStreak(s);

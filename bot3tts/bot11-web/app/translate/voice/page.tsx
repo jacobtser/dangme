@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import SiteNav from "@/components/SiteNav";
+import TranslationAlternatives from "@/components/TranslationAlternatives";
 import { Reveal } from "@/components/motion";
 import {
   Badge,
@@ -21,6 +22,7 @@ import {
   translate,
   transcribeAudio,
   ttsClip,
+  type TranslateResult,
 } from "@/lib/api";
 import { audioReady, copyReady, notify, translationReady } from "@/lib/feedback";
 import TranslationModelSelect, {
@@ -88,6 +90,7 @@ export default function VoiceTranslatePage() {
   const [result, setResult] = useState<string | null>(null);
   const [method, setMethod] = useState<string | null>(null);
   const [resultNeedsReview, setResultNeedsReview] = useState(false);
+  const [answer, setAnswer] = useState<TranslateResult | null>(null);
   const [model, setModel] = useState("default");
   const [translating, setTranslating] = useState(false);
   const [preparingAudio, setPreparingAudio] = useState(false);
@@ -345,6 +348,7 @@ export default function VoiceTranslatePage() {
       const translated = (response.translated_text || "").trim();
       if (!translated) throw new Error("The translator returned an empty result. Please try again.");
       setResult(translated);
+      setAnswer(response);
       setMethod(response.method ?? null);
       setResultNeedsReview(response.needs_review === true);
       notify(translationReady("English", "Dangme"));
@@ -769,6 +773,7 @@ export default function VoiceTranslatePage() {
                     )}
                   </div>
 
+                  <TranslationAlternatives result={result ? answer : null} to="dangme" />
                   <TranslationReviewNotice show={!!result && resultNeedsReview} />
 
                   {result && (

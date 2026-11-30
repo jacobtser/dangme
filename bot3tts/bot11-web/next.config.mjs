@@ -44,24 +44,30 @@ const nextConfig = {
         headers: [{ key: "Content-Type", value: "application/manifest+json" }],
       },
       {
+        // Retiring worker for old web-keyboard installs: always re-fetched.
         source: "/keyboard-app/sw.js",
-        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
       },
       {
-        source: "/keyboard-app/manifest.webmanifest",
-        headers: [{ key: "Content-Type", value: "application/manifest+json" }],
+        // The keyboard installer is the one file the site offers to save.
+        source: "/download/DangmeKeyboard-1.4.1.apk",
+        headers: [
+          { key: "Content-Disposition", value: "attachment" },
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+        ],
       },
-      {
-        source: "/keyboard/:file*",
-        headers: [{ key: "Content-Disposition", value: "attachment" }],
-      },
+    ];
+  },
+  async redirects() {
+    return [
+      // The retired web keyboard now points to the keyboard download page.
+      { source: "/keyboard-app", destination: "/download", permanent: false },
+      { source: "/keyboard-app/index.html", destination: "/download", permanent: false },
+      { source: "/keyboard-app/", destination: "/download", permanent: false },
     ];
   },
   async rewrites() {
     return [
-      // Static keyboard app: serve its index at the clean install URL.
-      { source: "/keyboard-app", destination: "/keyboard-app/index.html" },
-      { source: "/keyboard-app/", destination: "/keyboard-app/index.html" },
       // JSON API
       { source: "/api/:path*", destination: `${FLASK}/api/:path*` },
       // Flask static assets (images, audio, game JS)
