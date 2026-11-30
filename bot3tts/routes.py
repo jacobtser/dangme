@@ -1062,6 +1062,64 @@ def resample_to_target(data, orig_sr, target_sr):
     x_new = np.linspace(0, 1, target_len)
     return np.interp(x_new, x_old, data).astype(np.float32)
 
+def tighten_unit(data, sample_rate, edge_db=30.0, gap_db=28.0, max_gap_ms=40, keep_gap_ms=30):
+    """Make a recorded unit join without audible silence.
+
+    1. Trim the start and end where the sound is more than `edge_db` below
+       the unit's own peak (soft breath and decay that read as a pause once
+       units are strung together), keeping a 5 ms margin.
+    2. Shorten quiet stretches inside the unit (stop closures such as the
+       "gb" in "gbi") to at most `keep_gap_ms`, with a short crossfade at the
+       cut, so the consonant still sounds but the word does not break.
+    """
+    frame = max(1, int(sample_rate * 0.005))  # 5 ms frames
+    count = len(data) // frame
+    if count < 4:
+        return data
+    rms = np.sqrt(np.mean(data[: count * frame].reshape(count, frame) ** 2, axis=1) + 1e-12)
+    level = 20 * np.log10(rms)
+    peak = float(level.max())
+    loud = level > peak - edge_db
+    if not loud.any():
+        return data
+    first = max(0, int(np.argmax(loud)) - 1)
+    last = min(count, count - int(np.argmax(loud[::-1])) + 1)
+    data = data[first * frame : min(len(data), last * frame)]
+    level = level[first:last]
+
+    quiet = level < peak - gap_db
+    max_gap = max(1, int(max_gap_ms / 5))
+    keep = max(1, int(keep_gap_ms / 5))
+    pieces, start, i = [], 0, 0
+    while i < len(quiet):
+        if quiet[i]:
+            j = i
+            while j < len(quiet) and quiet[j]:
+                j += 1
+            if i > 0 and j < len(quiet) and (j - i) > max_gap:
+                cut_from = (i + keep // 2) * frame
+                cut_to = (j - (keep - keep // 2)) * frame
+                pieces.append(data[start:cut_from])
+                start = cut_to
+            i = j
+        else:
+            i += 1
+    if not pieces:
+        return data
+    pieces.append(data[start:])
+    joined = pieces[0]
+    xf = min(int(sample_rate * 0.004), frame)
+    for piece in pieces[1:]:
+        n = min(xf, len(joined), len(piece))
+        if n > 0:
+            t = np.linspace(0, np.pi / 2, n, dtype=np.float32)
+            mid = joined[-n:] * np.cos(t) + piece[:n] * np.sin(t)
+            joined = np.concatenate((joined[:-n], mid, piece[n:]))
+        else:
+            joined = np.concatenate((joined, piece))
+    return joined.astype(np.float32)
+
+
 def smooth_concat(files, speed=1.0, crossfade_ms=12, is_pause_file=None):
     """Unified concatenation with aggressive silence removal and crossfade.
     Produces smooth, natural output without gaps or clicks.
@@ -1094,6 +1152,7 @@ def smooth_concat(files, speed=1.0, crossfade_ms=12, is_pause_file=None):
             is_pause = (file == 'PAUSE.wav')
             if not is_pause:
                 data = remove_silence(data, threshold=0.005)
+                data = tighten_unit(data, sample_rate)
             if len(data) == 0:
                 continue
             if len(combined) > 0 and not is_pause:
