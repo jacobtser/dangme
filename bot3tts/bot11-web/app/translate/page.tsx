@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SiteNav from "@/components/SiteNav";
 import { AuthError, errorMessage, isOffline, pronounce, translate } from "@/lib/api";
 import {
@@ -14,8 +14,11 @@ import { Reveal } from "@/components/motion";
 import { Badge, EmptyState, IconTile, LinkButton, Loader, cn } from "@/components/ui";
 import DangmeInput from "@/components/DangmeInput";
 import VoiceMicButton from "@/components/VoiceMicButton";
+import TranslationFeedback from "@/components/TranslationFeedback";
 import TranslationModelSelect, {
   TranslationReviewNotice,
+  recommendedModelId,
+  useTranslationModels,
 } from "@/components/TranslationModelSelect";
 
 const EXAMPLES = ["Good morning", "Thank you", "How are you?", "I love my family"];
@@ -32,6 +35,12 @@ export default function TranslatePage() {
   const [needsAuth, setNeedsAuth] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const { data: modelData } = useTranslationModels();
+  const recommended = recommendedModelId(modelData?.models ?? [], from, to);
+
+  useEffect(() => {
+    setModel(recommended);
+  }, [recommended]);
 
   function swap() {
     setFrom(to);
@@ -340,6 +349,13 @@ export default function TranslatePage() {
                 {result}
               </p>
               <TranslationReviewNotice show={!!result && resultNeedsReview} />
+              <TranslationFeedback
+                sourceText={text}
+                result={result}
+                from={from}
+                to={to}
+                model={model}
+              />
             </div>
           </Reveal>
         ) : null}

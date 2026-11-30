@@ -12,6 +12,8 @@ type CameraState = "off" | "starting" | "on" | "error";
 type AuthState = "checking" | "in" | "out" | "error";
 
 type Identified = { english: string; dangme: string };
+type CaptureMode = "object" | "text";
+type TextCapture = { text: string; dangme: string };
 
 /** Longest edge sent to the vision model. Keeps uploads fast on mobile data. */
 const MAX_EDGE = 1280;
@@ -118,6 +120,9 @@ export default function LookTellPage() {
   const [analyzing, setAnalyzing] = useState(false);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
   const [result, setResult] = useState<Identified | null>(null);
+  const [mode, setMode] = useState<CaptureMode>("object");
+  const [translateText, setTranslateText] = useState(false);
+  const [textResult, setTextResult] = useState<TextCapture | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [speakError, setSpeakError] = useState<string | null>(null);
   const [outputLang, setOutputLang] = useState<"dangme" | "english" | "both">("both");
@@ -276,19 +281,44 @@ export default function LookTellPage() {
     setShotUrl(url);
   }
 
-  async function analyze(image: Blob) {
+  async function analyze(image: Blob, options?: { translate?: boolean }) {
     const analysisId = analysisIdRef.current + 1;
     analysisIdRef.current = analysisId;
     lastImageRef.current = image;
+    const wantsTranslation =
+      mode === "text" ? (options?.translate ?? translateText) : false;
     setAnalyzing(true);
     setAnalyzeError(null);
     setResult(null);
+    setTextResult(null);
     setSpeakError(null);
 
     try {
-      const data = await lookTell(image);
+      const data = await lookTell(image, {
+        mode,
+        translate: wantsTranslation,
+      });
       if (analysisId !== analysisIdRef.current) return;
-      if (!data.success) throw new Error(data.error || "Could not identify that object.");
+      if (!data.success) {
+        throw new Error(
+          data.error ||
+            (mode === "text"
+              ? "Could not read that text."
+              : "Could not identify that object."),
+        );
+      }
+
+      if (mode === "text") {
+        const recognised = (data.text || data.english_text || "").trim();
+        if (!recognised) {
+          throw new Error("No readable text was found. Fill the frame with the page.");
+        }
+        setTextResult({
+          text: recognised,
+          dangme: (data.dangme_text || "").trim(),
+        });
+        return;
+      }
 
       const english = (data.english_label || data.label || "").trim();
       const dangme = (data.dangme_label || "").trim();
@@ -300,7 +330,14 @@ export default function LookTellPage() {
       if (error instanceof AuthError) {
         setAuth("out");
       } else {
-        setAnalyzeError(errorMessage(error, "Could not identify that object. Try again."));
+        setAnalyzeError(
+          errorMessage(
+            error,
+            mode === "text"
+              ? "Could not read that text. Try again."
+              : "Could not identify that object. Try again.",
+          ),
+        );
       }
     } finally {
       if (analysisId === analysisIdRef.current) setAnalyzing(false);
@@ -340,12 +377,26 @@ export default function LookTellPage() {
     analysisIdRef.current += 1;
     setAnalyzing(false);
     setResult(null);
+    setTextResult(null);
     setAnalyzeError(null);
     setSpeakError(null);
     lastImageRef.current = null;
     if (shotUrlRef.current) URL.revokeObjectURL(shotUrlRef.current);
     shotUrlRef.current = null;
     setShotUrl(null);
+  }
+
+  function switchMode(next: CaptureMode) {
+    if (next === mode) return;
+    setMode(next);
+    resetShot();
+  }
+
+  function toggleTranslateText(next: boolean) {
+    setTranslateText(next);
+    if (mode === "text" && lastImageRef.current && textResult) {
+      void analyze(lastImageRef.current, { translate: next });
+    }
   }
 
   function retryAnalysis() {
@@ -411,6 +462,47 @@ export default function LookTellPage() {
     void startCamera(mode);
   };
 
+  async function speakCapturedText() {
+    if (!textResult || speaking) return;
+    const spoken = (textResult.dangme || textResult.text).trim();
+    if (!spoken) return;
+    if (spoken.length > 600) {
+      setSpeakError("That text is too long to read aloud. Capture a shorter section.");
+      return;
+    }
+    stopAudio();
+    setSpeakError(null);
+    setSpeaking(true);
+    try {
+      if (textResult.dangme) {
+        const url = await tts(spoken, "adult-female", 0.9);
+        audioUrlRef.current = url;
+        const audio = new Audio(url);
+        audioRef.current = audio;
+        audio.onended = () => setSpeaking(false);
+        audio.onerror = () => {
+          setSpeaking(false);
+          setSpeakError("Could not play that text. Try again.");
+        };
+        await audio.play();
+      } else {
+        const clip = await englishTtsClip(spoken, "en-NG-EzinneNeural", 1.0);
+        audioUrlRef.current = clip.url;
+        const audio = new Audio(clip.url);
+        audioRef.current = audio;
+        audio.onended = () => setSpeaking(false);
+        audio.onerror = () => {
+          setSpeaking(false);
+          setSpeakError("Could not play that text. Try again.");
+        };
+        await audio.play();
+      }
+    } catch (error) {
+      setSpeaking(false);
+      setSpeakError(errorMessage(error, "Could not play that text."));
+    }
+  }
+
   const cameraButtonLabel = (mode: Facing) => (mode === "environment" ? "Back camera" : "Front camera");
 
   return (
@@ -436,6 +528,37 @@ export default function LookTellPage() {
       {auth === "in" && (
         <>
           <Card className="overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 sm:px-5">
+              <div
+                role="tablist"
+                aria-label="Look and Tell mode"
+                className="rounded-full border border-line bg-elevated/60 p-0.5"
+              >
+                {(["object", "text"] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === option}
+                    onClick={() => switchMode(option)}
+                    className={cn(
+                      "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
+                      mode === option
+                        ? "bg-gradient-to-br from-clay-500 to-clay-700 text-white shadow-[var(--shadow-soft)]"
+                        : "text-muted hover:text-fg",
+                    )}
+                  >
+                    {option === "object" ? "📷 Object" : "📄 Text"}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[11px] text-subtle">
+                {mode === "object"
+                  ? "Name one object in Dangme."
+                  : "Read a page, sign or label."}
+              </p>
+            </div>
+
             <div className="relative aspect-[4/3] w-full bg-ink-900">
               <video
                 ref={videoRef}
@@ -465,7 +588,9 @@ export default function LookTellPage() {
                       ? "Opening the camera…"
                       : camera === "error"
                         ? "The camera could not start."
-                        : "Start the camera, then frame one object."}
+                        : mode === "text"
+                          ? "Start the camera, then fill the frame with the text."
+                          : "Start the camera, then frame one object."}
                   </p>
                 </div>
               )}
@@ -496,9 +621,15 @@ export default function LookTellPage() {
                     {analyzing ? (
                       <Loader size="sm" className="!border-white/35 !border-t-white" />
                     ) : (
-                      <span aria-hidden>📸</span>
+                      <span aria-hidden>{mode === "text" ? "📄" : "📸"}</span>
                     )}
-                    {analyzing ? "Identifying…" : "Capture"}
+                    {mode === "text"
+                      ? analyzing
+                        ? "Reading…"
+                        : "Read text"
+                      : analyzing
+                        ? "Identifying…"
+                        : "Capture"}
                   </Button>
                 )}
 
@@ -536,10 +667,33 @@ export default function LookTellPage() {
                 )}
               </div>
 
+              {mode === "text" && (
+                <div className="mt-3 space-y-2">
+                  <label className="flex items-start gap-2 text-sm text-muted">
+                    <input
+                      type="checkbox"
+                      checked={translateText}
+                      onChange={(event) => toggleTranslateText(event.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-line accent-clay-600"
+                    />
+                    <span>
+                      <span className="font-semibold text-fg">Also translate to Dangme</span>
+                      <span className="block text-xs text-subtle">
+                        Optional. The captured text is always shown.
+                      </span>
+                    </span>
+                  </label>
+                  <p className="text-xs text-muted">
+                    Works best with clear printed text: a book page, a sign or a worksheet.
+                  </p>
+                </div>
+              )}
+
               {camera === "off" && (
                 <p className="mt-3 text-xs text-muted">
-                  Choose the back camera for objects, or the front camera for selfies — or upload a
-                  photo from your device.
+                  {mode === "text"
+                    ? "Start the camera and fill the frame with the text, or upload a photo of the page."
+                    : "Choose the back camera for objects, or the front camera for selfies — or upload a photo from your device."}
                 </p>
               )}
 
@@ -580,12 +734,16 @@ export default function LookTellPage() {
             </div>
           </Card>
 
-          {(analyzing || analyzeError || result) && (
+          {(analyzing || analyzeError || result || textResult) && (
             <Card className="mt-5 p-5 sm:p-6">
               {analyzing && (
                 <div className="flex flex-col items-center gap-3 py-6 text-center">
-                  <Spinner label="Looking at your photo…" />
-                  <p className="text-sm text-muted">Naming the object and finding its Dangme word.</p>
+                  <Spinner label={mode === "text" ? "Reading your photo…" : "Looking at your photo…"} />
+                  <p className="text-sm text-muted">
+                    {mode === "text"
+                      ? "Copying the text exactly as it appears."
+                      : "Naming the object and finding its Dangme word."}
+                  </p>
                 </div>
               )}
 
@@ -594,7 +752,9 @@ export default function LookTellPage() {
                   <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl border border-line bg-elevated text-2xl">
                     ⚠️
                   </span>
-                  <p className="font-bold text-fg">Could not identify that</p>
+                  <p className="font-bold text-fg">
+                    {mode === "text" ? "Could not read that text" : "Could not identify that"}
+                  </p>
                   <p className="mx-auto mt-1 max-w-sm text-sm text-muted">{analyzeError}</p>
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
                     <Button variant="secondary" size="sm" onClick={retryAnalysis}>
@@ -604,6 +764,61 @@ export default function LookTellPage() {
                       Choose another photo
                     </Button>
                   </div>
+                </div>
+              )}
+
+              {!analyzing && textResult && (
+                <div>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                        Text captured
+                      </p>
+                      <p className="mt-1 text-sm text-muted">
+                        Read exactly as it appears in the photo.
+                      </p>
+                    </div>
+                    <Badge tone="success">Captured</Badge>
+                  </div>
+
+                  <div className="mt-4 max-h-80 overflow-y-auto rounded-2xl border border-line bg-elevated/60 p-4">
+                    <p className="whitespace-pre-wrap break-words text-base leading-7 text-fg">
+                      {textResult.text}
+                    </p>
+                  </div>
+
+                  {translateText && (
+                    <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
+                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-subtle">
+                        In Dangme
+                      </p>
+                      {textResult.dangme ? (
+                        <p className="dialect mt-1 whitespace-pre-wrap break-words text-xl font-semibold leading-8 text-accent">
+                          {textResult.dangme}
+                        </p>
+                      ) : (
+                        <p className="mt-1 text-sm text-muted">
+                          No Dangme translation was returned for this text.
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => void speakCapturedText()}
+                      disabled={speaking}
+                    >
+                      {speaking ? <Loader size="xs" /> : <span aria-hidden>🔊</span>}
+                      {speaking ? "Playing…" : "Hear it"}
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={resetShot}>
+                      Read another page
+                    </Button>
+                  </div>
+                  {speakError && <p className="mt-2 text-xs text-danger-500">{speakError}</p>}
                 </div>
               )}
 
@@ -672,13 +887,22 @@ export default function LookTellPage() {
           <Card className="mt-5 p-5">
             <p className="text-sm font-bold text-fg">For better recognition</p>
             <ul className="mt-2 grid gap-2 text-sm text-muted sm:grid-cols-3">
-              <li>💡 Use good light and avoid strong shadows.</li>
-              <li>🎯 Keep one object in the frame, close to the camera.</li>
-              <li>🧍 Hold steady for a moment before capturing.</li>
+              {mode === "text" ? (
+                <>
+                  <li>💡 Use even light and avoid glare on the page.</li>
+                  <li>🎯 Fill the frame with the text you need.</li>
+                  <li>🧍 Hold steady for a moment before capturing.</li>
+                </>
+              ) : (
+                <>
+                  <li>💡 Use good light and avoid strong shadows.</li>
+                  <li>🎯 Keep one object in the frame, close to the camera.</li>
+                  <li>🧍 Hold steady for a moment before capturing.</li>
+                </>
+              )}
             </ul>
             <p className="mt-3 text-xs text-subtle">
-              The photo is sent to the recognition service to identify the object and is
-              not saved by this page.
+              The photo is sent to the recognition service and is not saved by this page.
             </p>
           </Card>
         </>

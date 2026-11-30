@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import SiteNav from "@/components/SiteNav";
+import { useAudioPlayer } from "@/components/AudioPlayer";
+import StoryComments from "@/components/StoryComments";
 import { Badge, EmptyState, LinkButton, Loader, cn } from "@/components/ui";
 import {
   AuthError,
@@ -39,6 +41,7 @@ const TOC_GROUPS = [
       { id: "sentence-pattern", label: "Sentence pattern" },
       { id: "practice", label: "Practice" },
       { id: "discussion", label: "Discussion" },
+      { id: "comments", label: "Comments" },
       { id: "check", label: "Check yourself" },
       { id: "remember", label: "Remember" },
     ],
@@ -129,6 +132,7 @@ function Toc({
 }
 
 export default function TsitsiKakaDodomPage() {
+  const player = useAudioPlayer();
   const [phase, setPhase] = useState<"loading" | "ready" | "signedout">("loading");
   const [story, setStory] = useState<OratureStoryDetail | null>(null);
   const [storyError, setStoryError] = useState(false);
@@ -223,13 +227,35 @@ export default function TsitsiKakaDodomPage() {
                   </p>
                   <span className="text-xs text-muted">{lesson.storyteller}</span>
                 </div>
-                <audio
-                  controls
-                  preload="metadata"
-                  className="w-full"
-                  src={audioSrc}
-                  aria-label={`${lesson.title} story audio`}
-                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      player.play({
+                        src: audioSrc,
+                        title: lesson.title,
+                        subtitle: `Told by ${lesson.storyteller}`,
+                      })
+                    }
+                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-4 py-2 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition hover:-translate-y-0.5"
+                  >
+                    <span aria-hidden>▶</span>
+                    Listen in the player
+                  </button>
+                  {player.current?.src === audioSrc ? (
+                    <button
+                      type="button"
+                      onClick={player.toggle}
+                      className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition hover:border-accent hover:text-accent"
+                    >
+                      {player.playing ? "Pause" : "Resume"}
+                    </button>
+                  ) : null}
+                </div>
+                <p className="mt-2 text-xs text-muted">
+                  Keeps playing while you move through the app, and with the screen off
+                  on supported phones.
+                </p>
               </div>
             ) : phase === "ready" && !story && !storyError ? (
               <div className="mt-6 flex items-center gap-2 text-sm text-muted">
@@ -618,6 +644,14 @@ export default function TsitsiKakaDodomPage() {
                       </li>
                     ))}
                   </ol>
+                </Section>
+
+                <Section
+                  id="comments"
+                  eyebrow="Community"
+                  title="Comments & replies"
+                >
+                  <StoryComments storyId={lesson.id} />
                 </Section>
 
                 <Section

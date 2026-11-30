@@ -1,0 +1,378 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import SiteNav from "@/components/SiteNav";
+import { Badge, Button, Card, EmptyState, Loader, cn } from "@/components/ui";
+import {
+  AuthError,
+  communityPeople,
+  conversation,
+  errorMessage,
+  sendDirectMessage,
+  type CommunityPerson,
+  type DirectMessage,
+} from "@/lib/api";
+
+type Phase = "loading" | "ready" | "signedout" | "error";
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+function shortTime(value?: string | null): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+  const now = new Date();
+  const sameDay = date.toDateString() === now.toDateString();
+  return sameDay
+    ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    : date.toLocaleDateString([], { month: "short", day: "numeric" });
+}
+
+export default function MessagesPage() {
+  const [phase, setPhase] = useState<Phase>("loading");
+  const [people, setPeople] = useState<CommunityPerson[]>([]);
+  const [active, setActive] = useState<string | null>(null);
+  const [messages, setMessages] = useState<DirectMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [query, setQuery] = useState("");
+  const [sending, setSending] = useState(false);
+  const [loadingThread, setLoadingThread] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const lastIdRef = useRef(0);
+  const endRef = useRef<HTMLDivElement | null>(null);
+
+  const loadPeople = useCallback(async () => {
+    try {
+      const response = await communityPeople();
+      setPeople(response.people ?? []);
+      setPhase("ready");
+    } catch (err) {
+      if (err instanceof AuthError) setPhase("signedout");
+      else setPhase((current) => (current === "ready" ? current : "error"));
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadPeople();
+    const timer = window.setInterval(() => void loadPeople(), 20000);
+    return () => window.clearInterval(timer);
+  }, [loadPeople]);
+
+  useEffect(() => {
+    const withParam = new URLSearchParams(window.location.search).get("with");
+    if (withParam) setActive(withParam);
+  }, []);
+
+  const loadThread = useCallback(async (username: string, incremental: boolean) => {
+    try {
+      const response = await conversation(username, incremental ? lastIdRef.current : 0);
+      if (!response.success) return;
+      const rows = response.messages ?? [];
+      if (incremental) {
+        setMessages((current) => {
+          const known = new Set(current.map((message) => message.id));
+          return [...current, ...rows.filter((message) => !known.has(message.id))];
+        });
+      } else {
+        setMessages(rows);
+      }
+      for (const row of rows) lastIdRef.current = Math.max(lastIdRef.current, row.id);
+      setError(null);
+    } catch (err) {
+      if (err instanceof AuthError) setPhase("signedout");
+      else setError(errorMessage(err, "Could not load this conversation."));
+    } finally {
+      if (!incremental) setLoadingThread(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!active) return;
+    lastIdRef.current = 0;
+    setMessages([]);
+    setLoadingThread(true);
+    void loadThread(active, false);
+    const timer = window.setInterval(() => void loadThread(active, true), 5000);
+    return () => window.clearInterval(timer);
+  }, [active, loadThread]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [messages.length]);
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return people;
+    return people.filter(
+      (person) =>
+        person.name.toLowerCase().includes(needle) ||
+        person.username.toLowerCase().includes(needle),
+    );
+  }, [people, query]);
+
+  const activePerson = people.find((person) => person.username === active) ?? null;
+
+  async function send() {
+    const body = draft.trim();
+    if (!body || !active || sending) return;
+    setSending(true);
+    setError(null);
+    try {
+      const response = await sendDirectMessage(active, body);
+      if (!response.success) throw new Error(response.error || "Could not send that message.");
+      setDraft("");
+      if (response.message) {
+        setMessages((current) => [...current, response.message as DirectMessage]);
+        lastIdRef.current = Math.max(lastIdRef.current, response.message.id);
+      }
+      void loadPeople();
+    } catch (err) {
+      setError(errorMessage(err, "Could not send that message."));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="min-h-dvh">
+      <SiteNav active="messages" />
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Community</p>
+            <h1 className="mt-1 text-3xl font-extrabold text-fg sm:text-4xl">Messages</h1>
+            <p className="mt-2 max-w-2xl text-muted">
+              Talk with other learners in English or Dã́ngme. New messages appear in the
+              notification bell, even while you study or play.
+            </p>
+          </div>
+          <Link
+            href="/app/orature"
+            className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition hover:border-accent hover:text-accent"
+          >
+            Story discussions
+          </Link>
+        </div>
+
+        {phase === "loading" && (
+          <div className="flex justify-center py-20">
+            <Loader label="Loading people…" size="lg" inline={false} />
+          </div>
+        )}
+
+        {phase === "signedout" && (
+          <EmptyState
+            className="mt-8"
+            icon="🔒"
+            title="Sign in to send messages"
+            body="Messages are private to signed-in learners. Sign in to see the people you can talk to."
+            action={
+              <Link
+                href="/login"
+                className="rounded-full bg-gradient-to-br from-clay-500 to-clay-700 px-5 py-2.5 text-sm font-semibold text-white"
+              >
+                Sign in
+              </Link>
+            }
+          />
+        )}
+
+        {phase === "error" && (
+          <Card className="mt-8 p-6 text-center">
+            <p className="font-bold text-fg">Messages are unavailable right now</p>
+            <p className="mt-1 text-sm text-muted">
+              Check your connection and try again. Nothing you wrote was lost.
+            </p>
+            <Button className="mt-4" variant="secondary" onClick={() => void loadPeople()}>
+              Try again
+            </Button>
+          </Card>
+        )}
+
+        {phase === "ready" && (
+          <div className="mt-6 grid gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
+            <Card className={cn("overflow-hidden", active && "hidden lg:block")}>
+              <div className="border-b border-line p-3">
+                <label htmlFor="people-search" className="sr-only">
+                  Find a learner
+                </label>
+                <input
+                  id="people-search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Find a learner…"
+                  className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-fg outline-none transition focus:border-accent"
+                />
+              </div>
+              <div className="max-h-[60vh] overflow-y-auto">
+                {filtered.length === 0 ? (
+                  <p className="px-4 py-8 text-center text-sm text-muted">
+                    {people.length === 0
+                      ? "No other learners have joined yet."
+                      : "No learner matches that name."}
+                  </p>
+                ) : (
+                  filtered.map((person) => (
+                    <button
+                      key={person.id}
+                      type="button"
+                      onClick={() => setActive(person.username)}
+                      className={cn(
+                        "flex w-full items-center gap-3 border-b border-line/60 px-3 py-3 text-left transition hover:bg-elevated",
+                        active === person.username && "bg-accent-soft/60",
+                      )}
+                    >
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700 text-sm font-bold text-white">
+                        {initials(person.name)}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2">
+                          <span className="truncate text-sm font-bold text-fg">{person.name}</span>
+                          {person.is_admin ? <Badge tone="gold">Team</Badge> : null}
+                          <span className="ml-auto shrink-0 text-[10px] font-semibold text-subtle">
+                            {shortTime(person.last_at)}
+                          </span>
+                        </span>
+                        <span className="mt-0.5 flex items-center gap-2">
+                          <span className="truncate text-xs text-muted">
+                            {person.last_message
+                              ? `${person.last_mine ? "You: " : ""}${person.last_message}`
+                              : `@${person.username}`}
+                          </span>
+                          {person.unread > 0 ? (
+                            <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-kente-500 px-1 text-[10px] font-bold text-white">
+                              {person.unread > 9 ? "9+" : person.unread}
+                            </span>
+                          ) : null}
+                        </span>
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            </Card>
+
+            <Card className="flex min-h-[60vh] flex-col overflow-hidden">
+              {!active ? (
+                <div className="flex flex-1 items-center justify-center p-8">
+                  <EmptyState
+                    icon="💬"
+                    title="Choose someone to talk to"
+                    body="Pick a learner on the left. Your conversation stays private between the two of you."
+                  />
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+                    <button
+                      type="button"
+                      onClick={() => setActive(null)}
+                      className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted lg:hidden"
+                      aria-label="Back to people"
+                    >
+                      ←
+                    </button>
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-clay-500 to-clay-700 text-xs font-bold text-white">
+                      {initials(activePerson?.name ?? active)}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-fg">
+                        {activePerson?.name ?? active}
+                      </p>
+                      <p className="truncate text-[11px] text-subtle">@{active}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 space-y-3 overflow-y-auto p-4">
+                    {loadingThread ? (
+                      <div className="flex justify-center py-10">
+                        <Loader label="Opening the conversation…" />
+                      </div>
+                    ) : messages.length === 0 ? (
+                      <p className="py-10 text-center text-sm text-muted">
+                        This is the beginning of your conversation with {activePerson?.name ?? active}.
+                      </p>
+                    ) : (
+                      messages.map((message) => (
+                        <div
+                          key={message.id}
+                          className={cn("flex", message.mine ? "justify-end" : "justify-start")}
+                        >
+                          <div
+                            className={cn(
+                              "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-6",
+                              message.mine
+                                ? "bg-gradient-to-br from-clay-500 to-clay-700 text-white"
+                                : "border border-line bg-elevated text-fg",
+                            )}
+                          >
+                            <p className="whitespace-pre-wrap break-words">{message.body}</p>
+                            <p
+                              className={cn(
+                                "mt-1 text-[10px] font-semibold",
+                                message.mine ? "text-white/70" : "text-subtle",
+                              )}
+                            >
+                              {shortTime(message.created_at)}
+                            </p>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                    <div ref={endRef} />
+                  </div>
+
+                  {error ? (
+                    <p className="border-t border-line px-4 py-2 text-xs font-semibold text-danger-500">
+                      {error}
+                    </p>
+                  ) : null}
+
+                  <form
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void send();
+                    }}
+                    className="border-t border-line p-3"
+                  >
+                    <div className="flex items-end gap-2">
+                      <label htmlFor="message-draft" className="sr-only">
+                        Message
+                      </label>
+                      <textarea
+                        id="message-draft"
+                        value={draft}
+                        onChange={(event) => setDraft(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" && !event.shiftKey) {
+                            event.preventDefault();
+                            void send();
+                          }
+                        }}
+                        rows={2}
+                        maxLength={2000}
+                        placeholder="Write a message… (Enter to send, Shift+Enter for a new line)"
+                        className="max-h-40 min-h-[3rem] flex-1 resize-y rounded-2xl border border-line bg-surface px-4 py-2.5 text-sm text-fg outline-none transition focus:border-accent"
+                      />
+                      <Button type="submit" disabled={sending || !draft.trim()}>
+                        {sending ? "Sending…" : "Send"}
+                      </Button>
+                    </div>
+                  </form>
+                </>
+              )}
+            </Card>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

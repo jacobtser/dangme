@@ -240,6 +240,7 @@ class TimeSeasonsGame:
             'question': f'What is "{english}" in Dangme?',
             'correct_answer': dangme,
             'options': options,
+            'option_translations': self._option_translations(options, word_cat, 'dangme_to_english'),
             'category': category,
             'difficulty': difficulty,
             'english': english
@@ -281,11 +282,30 @@ class TimeSeasonsGame:
             'question': f'What is "{dangme}" in English?',
             'correct_answer': english,
             'options': options,
+            'option_translations': self._option_translations(options, word_cat, 'english_to_dangme'),
             'category': category,
             'difficulty': difficulty,
             'dangme': dangme
         }
-    
+
+    def _option_translations(self, options, word_cat, direction):
+        """Counterpart for each option so the learner sees what every choice means.
+
+        ``direction`` is ``'dangme_to_english'`` when the options are Dangme
+        words, or ``'english_to_dangme'`` when they are English words. Only
+        forms present in the game vocabulary are returned; unknown entries are
+        left out instead of being guessed.
+        """
+        categories = [word_cat] if word_cat in self.vocabulary else list(self.vocabulary)
+        lookup = {}
+        for cat in categories:
+            for english, dangme in self.vocabulary[cat]['Dã́ngme'].items():
+                if direction == 'dangme_to_english':
+                    lookup.setdefault(dangme, english)
+                else:
+                    lookup.setdefault(english, dangme)
+        return {option: lookup[option] for option in options if option in lookup}
+
     def _get_word_pairs(self, category):
         """Get word pairs for the specified category"""
         if category == 'mixed':

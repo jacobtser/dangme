@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import TodayBanner from "@/components/TodayBanner";
+import HolidayCalendar from "@/components/HolidayCalendar";
 import { Reveal, Stagger, StaggerItem, MotionCard } from "@/components/motion";
 import { Badge, IconTile, LinkButton, SectionTitle } from "@/components/ui";
 
@@ -138,6 +139,37 @@ export default function Home() {
                 <span className="text-sm text-subtle">{w.en}</span>
               </span>
             ))}
+          </div>
+        </section>
+
+        {/* ------------------------------------------------------ Calendar -- */}
+        <section
+          id="calendar"
+          className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 md:py-20"
+        >
+          <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+            <Reveal>
+              <SectionTitle
+                eyebrow="Time & seasons"
+                title="Know the day, the month and the holiday"
+                body="Dangme names every day and month. The calendar marks Ghana's public holidays and wider observances, and each date is shown in both languages."
+              />
+              <div className="mt-5 flex flex-wrap gap-2">
+                <LinkButton href="/app/quiz/time" variant="secondary">
+                  Play Time &amp; Seasons
+                </LinkButton>
+                <LinkButton href="/app/study" variant="secondary">
+                  Study calendar words
+                </LinkButton>
+              </div>
+              <p className="mt-4 text-sm leading-relaxed text-subtle">
+                Tap a gold day to read its greeting in English and Dã́ngme. The
+                “Coming up” list jumps straight to the next holiday.
+              </p>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <HolidayCalendar />
+            </Reveal>
           </div>
         </section>
 

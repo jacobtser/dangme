@@ -3,6 +3,8 @@ import "./globals.css";
 import Providers from "@/components/motion";
 import ToastHost from "@/components/Toasts";
 import Pwa from "@/components/Pwa";
+import AudioPlayerProvider from "@/components/AudioPlayer";
+import DevtoolsGuard from "@/components/DevtoolsGuard";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -79,13 +81,16 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <Providers>
-          <div id="main-content" tabIndex={-1}>
-            {children}
-          </div>
-        </Providers>
+        <AudioPlayerProvider>
+          <Providers>
+            <div id="main-content" tabIndex={-1}>
+              {children}
+            </div>
+          </Providers>
+        </AudioPlayerProvider>
         <ToastHost />
         <Pwa />
+        <DevtoolsGuard />
       </body>
     </html>
   );

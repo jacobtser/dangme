@@ -12,6 +12,7 @@ from translator import get_translator_service
 from utils import valid_word_file_map
 import os
 import re
+import unicodedata
 import soundfile as sf
 import numpy as np
 import librosa
@@ -101,6 +102,45 @@ try:
     )
 except Exception as guard_exc:  # pragma: no cover - defensive only
     logger.debug(f"Could not extend noun guard from dictionary: {guard_exc}")
+
+# A small, diacritic-insensitive index of one-word dictionary entries. It lets
+# the sentence game show a meaning under every word it can vouch for, without
+# inventing glosses for pronouns or grammar words it does not know.
+_GLOSS_INDEX = None
+
+
+def _gloss_key(value):
+    normalized = unicodedata.normalize('NFD', value or '')
+    normalized = ''.join(ch for ch in normalized if not unicodedata.combining(ch))
+    return re.sub(r'\s+', ' ', normalized).strip().casefold()
+
+
+def _word_gloss_index():
+    global _GLOSS_INDEX
+    if _GLOSS_INDEX is None:
+        index = {}
+        try:
+            source = translator.rules.translations.get('dangme_to_english', {})
+            for dangme, english in source.items():
+                parts = str(dangme).split()
+                if len(parts) != 1:
+                    continue
+                key = _gloss_key(parts[0])
+                if key and key not in index:
+                    index[key] = str(english).strip()
+        except Exception as exc:  # pragma: no cover - defensive only
+            logger.debug(f"Could not build the word gloss index: {exc}")
+        _GLOSS_INDEX = index
+    return _GLOSS_INDEX
+
+
+def _word_glosses(words):
+    index = _word_gloss_index()
+    return {
+        word: index.get(_gloss_key(word), '')
+        for word in dict.fromkeys(words or [])
+    }
+
 
 # ============================================================
 # NEW NEURAL MODEL INTEGRATION (Trained MarianMT)
@@ -712,6 +752,94 @@ def _vision_describe_image(image_bytes):
         if model != LOOKTOLD_VISION_MODELS[0]:
             logger.info(f"Look & Tell used fallback vision model: {model}")
         return label[:60]
+
+    return None
+
+
+def _vision_read_text(image_bytes):
+    """Read printed or handwritten text from an image (OCR via vision model).
+
+    Returns the recognised text with its line breaks, or ``None`` when nothing
+    legible was found. Translation is a separate, optional step in the route so
+    a learner can capture a page without spending a translation call.
+    """
+    if not OPENROUTER_API_KEY:
+        logger.warning("Look & Tell text: no OPENROUTER_API_KEY configured")
+        return None
+    data_url = _image_data_url(image_bytes)
+    payload = {
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "You are an OCR assistant for a language-learning app. Read "
+                    "the text in the image exactly as written and keep the line "
+                    "breaks. Do not translate, explain, summarise or add words. "
+                    "If there is no legible text, answer with nothing at all."
+                ),
+            },
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Transcribe the text in this image.",
+                    },
+                    {"type": "image_url", "image_url": {"url": data_url}},
+                ],
+            },
+        ],
+        "temperature": 0.1,
+        "max_tokens": 900,
+    }
+    headers = {
+        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+        "Content-Type": "application/json",
+        "HTTP-Referer": os.getenv("PUBLIC_APP_URL", "http://localhost:3100"),
+        "X-Title": "Dangme Look & Tell",
+    }
+
+    for model in LOOKTOLD_VISION_MODELS:
+        payload["model"] = model
+        try:
+            response = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                json=payload,
+                headers=headers,
+                timeout=60,
+            )
+        except Exception as exc:
+            logger.warning(f"Look & Tell text error ({model}): {exc}")
+            continue
+
+        if response.status_code != 200:
+            logger.warning(
+                f"Look & Tell text failed ({model}): HTTP {response.status_code} "
+                f"{response.text[:300]}"
+            )
+            continue
+
+        try:
+            choices = (response.json().get("choices") or [])
+        except ValueError:
+            choices = []
+        if not choices:
+            continue
+
+        text = (choices[0].get("message", {}).get("content") or "").strip()
+        # Some models wrap the answer in a fenced code block.
+        text = re.sub(r"^```[a-zA-Z]*\s*", "", text)
+        text = re.sub(r"\s*```$", "", text).strip()
+        if not text:
+            logger.warning(f"Look & Tell text returned nothing ({model})")
+            continue
+        lowered = text.lower()
+        if lowered.startswith(
+            ("i'm sorry", "i am sorry", "sorry", "unable", "cannot", "can't", "there is no text")
+        ):
+            logger.warning(f"Look & Tell text did not find text ({model}): {text[:80]}")
+            continue
+        return text[:2000]
 
     return None
 
@@ -2904,6 +3032,45 @@ def init_routes(app):
                     'error': 'That file is not a JPG, PNG or WebP image.',
                 }), 415
 
+            mode = (request.form.get('mode') or 'object').strip().lower()
+            if mode == 'text':
+                recognised = _vision_read_text(image_bytes)
+                if not recognised:
+                    return jsonify({
+                        'success': False,
+                        'error': (
+                            'No readable text found. Fill the frame with the page '
+                            'and hold the phone steady.'
+                        ),
+                    }), 502
+
+                wants_translation = str(
+                    request.form.get('translate') or ''
+                ).strip().lower() in {'1', 'true', 'yes', 'on'}
+                translated = ''
+                method = None
+                if wants_translation:
+                    translated, method = do_translate(recognised, 'english', 'dangme')
+                    translated = translated or ''
+
+                try:
+                    log_activity(
+                        current_user.id, current_user.username, request.remote_addr,
+                        f"Look & Tell text: {recognised[:60]}",
+                    )
+                except Exception as log_exc:  # never lose a result over an audit write
+                    db.session.rollback()
+                    logger.warning(f"Look & Tell activity log failed: {log_exc}")
+
+                return jsonify({
+                    'success': True,
+                    'mode': 'text',
+                    'text': recognised,
+                    'english_text': recognised,
+                    'dangme_text': translated,
+                    'translation_method': method,
+                })
+
             label_en = _vision_describe_image(image_bytes)
             if not label_en:
                 return jsonify({
@@ -2927,6 +3094,7 @@ def init_routes(app):
 
             return jsonify({
                 'success': True,
+                'mode': 'object',
                 'label': label_en,
                 'english_label': label_en,
                 'dangme_label': label_dg,
@@ -5291,6 +5459,10 @@ def init_routes(app):
             question = game.get_question(difficulty=difficulty)
             if not question.get('success'):
                 return jsonify({'success': False, 'error': 'Failed to generate question'}), 500
+            # Every word the dictionary can vouch for gets a short English
+            # gloss. Unknown grammar words are returned blank rather than
+            # guessed, so the learner is never taught an invented meaning.
+            question['word_glosses'] = _word_glosses(question.get('scrambled_words', []))
             return jsonify(question)
         except Exception as e:
             logger.error(f"Sentence question error: {str(e)}")

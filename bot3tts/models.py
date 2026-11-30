@@ -321,6 +321,209 @@ class CurrencyGameProgress(db.Model):
     user = db.relationship('User', backref=db.backref('currency_progress', lazy=True))
 
 
+# ============================================================
+# COMMUNITY: messages, notifications, comments, uploads, feedback
+# ============================================================
+
+class DirectMessage(db.Model):
+    """A private message between two signed-in learners."""
+
+    __tablename__ = 'direct_messages'
+
+    id = db.Column(db.Integer, primary_key=True)
+    sender_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    recipient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    body = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+    read_at = db.Column(db.DateTime, nullable=True)
+
+    sender = db.relationship('User', foreign_keys=[sender_id], backref='sent_messages')
+    recipient = db.relationship('User', foreign_keys=[recipient_id], backref='received_messages')
+
+    def to_dict(self, viewer_id=None):
+        return {
+            'id': self.id,
+            'body': self.body,
+            'sender_id': self.sender_id,
+            'recipient_id': self.recipient_id,
+            'mine': viewer_id == self.sender_id,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'read_at': self.read_at.isoformat() if self.read_at else None,
+        }
+
+
+class Notification(db.Model):
+    """An in-system notification for a message, reply or review decision."""
+
+    __tablename__ = 'notifications'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    actor_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    kind = db.Column(db.String(32), nullable=False, default='system', index=True)
+    title = db.Column(db.String(160), nullable=False)
+    body = db.Column(db.Text, nullable=True)
+    href = db.Column(db.String(255), nullable=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+    read_at = db.Column(db.DateTime, nullable=True)
+
+    actor = db.relationship('User', foreign_keys=[actor_id])
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'kind': self.kind,
+            'title': self.title,
+            'body': self.body,
+            'href': self.href,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'read_at': self.read_at.isoformat() if self.read_at else None,
+        }
+
+
+class StoryComment(db.Model):
+    """A comment or reply attached to an orature story."""
+
+    __tablename__ = 'story_comments'
+
+    id = db.Column(db.Integer, primary_key=True)
+    story_id = db.Column(db.String(120), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    parent_id = db.Column(db.Integer, db.ForeignKey('story_comments.id'), nullable=True, index=True)
+    body = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+    deleted = db.Column(db.Boolean, default=False, nullable=False)
+
+    author = db.relationship('User', foreign_keys=[user_id], backref='story_comments')
+    replies = db.relationship(
+        'StoryComment',
+        backref=db.backref('parent', remote_side=[id]),
+        lazy='select',
+        order_by='StoryComment.created_at',
+    )
+
+    def to_dict(self, viewer=None):
+        can_delete = bool(
+            viewer
+            and getattr(viewer, 'is_authenticated', False)
+            and (viewer.id == self.user_id or viewer.is_admin)
+        )
+        return {
+            'id': self.id,
+            'story_id': self.story_id,
+            'parent_id': self.parent_id,
+            'body': '' if self.deleted else self.body,
+            'deleted': bool(self.deleted),
+            'author': {
+                'username': self.author.username if self.author else 'deleted',
+                'name': (self.author.get_names()[0] if self.author else 'Deleted account'),
+                'avatar_url': self.author.avatar_url if self.author else None,
+            },
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'can_delete': can_delete,
+        }
+
+
+class TranslationFeedback(db.Model):
+    """A user-suggested correction or alternative translation.
+
+    Rows are kept forever so they can be exported and used to improve the
+    translation models. ``dialect`` is free text (Ada, Ningo, Prampram, Other)
+    because the three Dangme dialects are not yet tagged in the corpus.
+    """
+
+    __tablename__ = 'translation_feedback'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    username = db.Column(db.String(20), nullable=False)
+    source_text = db.Column(db.Text, nullable=False)
+    source_language = db.Column(db.String(20), nullable=False, default='english')
+    target_language = db.Column(db.String(20), nullable=False, default='dangme')
+    model = db.Column(db.String(40), nullable=True)
+    machine_translation = db.Column(db.Text, nullable=True)
+    suggested_translation = db.Column(db.Text, nullable=True)
+    dialect = db.Column(db.String(20), nullable=True)
+    reason = db.Column(db.String(40), nullable=True)
+    note = db.Column(db.Text, nullable=True)
+    status = db.Column(db.String(20), default='pending', index=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'username': self.username,
+            'source_text': self.source_text,
+            'source_language': self.source_language,
+            'target_language': self.target_language,
+            'model': self.model,
+            'machine_translation': self.machine_translation,
+            'suggested_translation': self.suggested_translation,
+            'dialect': self.dialect,
+            'reason': self.reason,
+            'note': self.note,
+            'status': self.status,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+        }
+
+
+class StudyMaterial(db.Model):
+    """A Dangme educational file uploaded for review.
+
+    Visibility is either ``public`` (shown in the shared library once approved)
+    or ``developers`` (only administrators can open it).
+    """
+
+    __tablename__ = 'study_materials'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    title = db.Column(db.String(160), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+    kind = db.Column(db.String(24), nullable=False, default='document')
+    filename = db.Column(db.String(255), nullable=False)
+    original_name = db.Column(db.String(255), nullable=True)
+    mime_type = db.Column(db.String(120), nullable=True)
+    visibility = db.Column(db.String(20), nullable=False, default='public', index=True)
+    status = db.Column(db.String(20), nullable=False, default='pending', index=True)
+    reviewer_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    review_note = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+    reviewed_at = db.Column(db.DateTime, nullable=True)
+
+    uploader = db.relationship('User', foreign_keys=[user_id], backref='uploaded_materials')
+    reviewer = db.relationship('User', foreign_keys=[reviewer_id])
+
+    def to_dict(self, viewer=None, include_file=True):
+        viewer_id = getattr(viewer, 'id', None)
+        is_admin = bool(getattr(viewer, 'is_admin', False))
+        is_owner = viewer_id == self.user_id
+        can_open = bool(
+            is_admin
+            or is_owner
+            or (self.status == 'approved' and self.visibility == 'public')
+        )
+        return {
+            'id': self.id,
+            'title': self.title,
+            'description': self.description,
+            'kind': self.kind,
+            'original_name': self.original_name,
+            'mime_type': self.mime_type,
+            'visibility': self.visibility,
+            'status': self.status,
+            'review_note': self.review_note if (is_owner or is_admin) else None,
+            'uploader': {
+                'username': self.uploader.username if self.uploader else 'deleted',
+                'name': (self.uploader.get_names()[0] if self.uploader else 'Deleted account'),
+            },
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'reviewed_at': self.reviewed_at.isoformat() if self.reviewed_at else None,
+            'file_url': f'/static/uploads/materials/{self.filename}' if (include_file and can_open) else None,
+            'can_open': can_open,
+        }
+
+
 # Helper function to log activities
 def log_activity(user_id, username, ip_address, action, details=None):
     """Helper function to log user activities"""

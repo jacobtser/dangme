@@ -8,6 +8,7 @@ import { getJson, signOut } from "@/lib/api";
 import { displayName } from "@/lib/user";
 import Avatar from "@/components/Avatar";
 import ThemeToggle from "@/components/theme";
+import NotificationBell from "@/components/NotificationBell";
 import { cn } from "@/components/ui";
 import { EASE } from "@/components/motion";
 
@@ -19,11 +20,18 @@ const NAV = [
   { href: "/app", label: "Games", key: "games" },
   { href: "/app/study", label: "Study", key: "study" },
   { href: "/app/orature", label: "Orature", key: "orature" },
-  { href: "/app/keyboard", label: "Keyboard", key: "keyboard" },
   { href: "/app/look-tell", label: "Look & Tell", key: "look-tell" },
   { href: "/app/chat", label: "Chat", key: "chat" },
-  { href: "/app/profile", label: "Profile", key: "profile" },
+  { href: "/app/messages", label: "Messages", key: "messages" },
+];
+
+const MORE = [
+  { href: "/tutorial", label: "Tutorial", key: "tutorial" },
+  { href: "/app/keyboard", label: "Keyboard", key: "keyboard" },
+  { href: "/app/uploads", label: "Uploads", key: "uploads" },
+  { href: "/ideas", label: "Ideas", key: "ideas" },
   { href: "/leaderboard", label: "Leaderboard", key: "leaderboard" },
+  { href: "/app/profile", label: "Profile", key: "profile" },
 ];
 
 export default function SiteNav({ active }: { active?: string }) {
@@ -31,6 +39,7 @@ export default function SiteNav({ active }: { active?: string }) {
   const [user, setUser] = useState<User | null>(null);
   const [checked, setChecked] = useState(false);
   const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     getJson<User>("/api/user")
@@ -39,7 +48,10 @@ export default function SiteNav({ active }: { active?: string }) {
       .finally(() => setChecked(true));
   }, []);
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    setMoreOpen(false);
+  }, [pathname]);
 
   const userName = user ? displayName(user) : "";
 
@@ -57,6 +69,14 @@ export default function SiteNav({ active }: { active?: string }) {
             ? "look-tell"
             : pathname.startsWith("/app/chat")
             ? "chat"
+            : pathname.startsWith("/app/messages")
+            ? "messages"
+            : pathname.startsWith("/app/uploads")
+            ? "uploads"
+            : pathname.startsWith("/tutorial")
+            ? "tutorial"
+            : pathname.startsWith("/ideas")
+            ? "ideas"
             : pathname.startsWith("/app")
               ? "games"
               : pathname.startsWith("/leaderboard")
@@ -107,10 +127,66 @@ export default function SiteNav({ active }: { active?: string }) {
               </Link>
             );
           })}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((value) => !value)}
+              aria-expanded={moreOpen}
+              className={cn(
+                "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition-colors duration-300",
+                MORE.some((item) => item.key === activeKey)
+                  ? "text-accent"
+                  : "text-muted hover:text-fg",
+              )}
+            >
+              More
+              <svg
+                className={cn("h-3.5 w-3.5 transition-transform", moreOpen && "rotate-180")}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            {moreOpen ? (
+              <>
+                <button
+                  type="button"
+                  aria-hidden
+                  tabIndex={-1}
+                  onClick={() => setMoreOpen(false)}
+                  className="fixed inset-0 z-40 cursor-default bg-transparent"
+                />
+                <div className="absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-soft)]">
+                  {MORE.map((item) => (
+                    <Link
+                      key={item.key}
+                      href={item.href}
+                      aria-current={activeKey === item.key ? "page" : undefined}
+                      className={cn(
+                        "block rounded-xl px-3 py-2 text-sm font-semibold transition-colors",
+                        activeKey === item.key
+                          ? "bg-accent-soft text-accent"
+                          : "text-muted hover:bg-elevated hover:text-fg",
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </>
+            ) : null}
+          </div>
         </div>
 
         {/* Right cluster */}
         <div className="flex items-center gap-2">
+          <NotificationBell />
           <Link
             href="/connect"
             aria-label="Phone access"
@@ -200,6 +276,23 @@ export default function SiteNav({ active }: { active?: string }) {
                   {item.label}
                 </Link>
               ))}
+              <div className="mt-2 space-y-1 border-t border-line pt-2">
+                {MORE.map((item) => (
+                  <Link
+                    key={item.key}
+                    href={item.href}
+                    aria-current={activeKey === item.key ? "page" : undefined}
+                    className={cn(
+                      "block rounded-2xl px-4 py-2.5 text-sm font-semibold",
+                      activeKey === item.key
+                        ? "bg-accent-soft text-accent"
+                        : "text-muted hover:bg-elevated",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
               <Link
                 href="/connect"
                 className="mt-1 flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-muted hover:bg-elevated"
