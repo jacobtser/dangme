@@ -1,370 +1,277 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
-import { Badge, Card } from "@/components/ui";
-import { SUBJECTS, GAME_COUNT } from "@/lib/games";
+import { SUBJECTS } from "@/lib/games";
 
-type Module = {
-  id: string;
-  emoji: string;
-  title: string;
-  href: string;
-  summary: string;
-  steps: string[];
-  tip?: string;
+export const metadata: Metadata = {
+  title: "How to use the app",
+  description: "Step-by-step help for every part of Kwēnɔ̄kĩ́.",
 };
 
-const MODULES: Module[] = [
+type Guide = {
+  id: string;
+  title: string;
+  href: string;
+  what: string;
+  steps: string[];
+  note?: string;
+};
+
+const GUIDES: Guide[] = [
   {
     id: "translate",
-    emoji: "🔁",
     title: "Translate",
     href: "/translate",
-    summary:
-      "Translate between English and Dã́ngme, hear the result, and send a correction when a word looks wrong.",
+    what: "Turn English into Dangme or Dangme into English, hear the result, and help correct it.",
     steps: [
-      "Choose the two languages. Use the swap button to reverse the direction.",
-      "Type, paste, or tap Speak English and talk. Long text is split automatically.",
-      "Press Translate. Version 2 · Neural is the default; Version 1 · Classic is still available in the version picker.",
-      "Tap Listen to hear the result, or Copy to use it elsewhere.",
-      "If the result is wrong or sounds unnatural, tap Suggest a better translation. Add the dialect and a short note so reviewers can improve the model.",
+      "Check the direction at the top of the box, for example English to Dangme. Press Swap to reverse it.",
+      "Type or paste your text. To speak English instead, press Speak English and talk.",
+      "Leave the translation version on Version 2 unless you want to compare with Version 1.",
+      "Press Translate. Long text is split into sentences and joined back together.",
+      "Press Listen to hear the Dangme, or Copy to use it somewhere else.",
+      "Under the result, Other ways to say it lists other spellings and words with the same meaning.",
+      "If something is wrong, press Suggest a better translation. Write your version, choose the dialect if it is Ada, Ningo or Prampram, and send it.",
     ],
-    tip: "Other ways to say it shows dictionary forms and approved community alternatives, including dialect labels.",
+    note: "Every correction is saved for the team. Accepted ones appear under Other ways to say it for everyone.",
   },
   {
-    id: "speech",
-    emoji: "🔊",
-    title: "Text to Speech",
-    href: "/app/speech",
-    summary: "Give any Dã́ngme text a voice, then replay it or use it in class.",
+    id: "study",
+    title: "Study",
+    href: "/app/study",
+    what: "Reference pages for the sounds of Dangme, numbers, example sentences, money and a picture library.",
     steps: [
-      "Type or paste Dã́ngme text.",
-      "Choose a voice and speed.",
-      "Generate the audio, then play it from the page.",
-      "Use the mini player at the bottom to keep listening while you move around the app.",
+      "Choose a tab: Phonetics, Numbering, Examples, Currency or Pictures.",
+      "Tap any Dangme letter, syllable or word to hear it.",
+      "In Pictures, pick a category or search, then tap a picture. It opens full screen with its Dangme and English names underneath.",
+      "Swipe left or right to move to the next picture. Tap × to close.",
     ],
   },
   {
     id: "games",
-    emoji: "🎮",
     title: "Games",
     href: "/app",
-    summary:
-      "Practise words, numbers, sentences, listening and spelling across five levels per game.",
+    what: "Short rounds that practise words, sounds, numbers and grammar. Every game has five levels.",
     steps: [
-      "Open Games and pick a subject: Speak & Listen, Read & Write, Numbers & Money, or Words & Grammar.",
-      "Choose a game. Each game has five levels that follow your progress.",
-      "Read the short instruction above the board, then play. Wrong answers show the correct form so you learn from them.",
-      "Finish a round to save your score and see it on the leaderboard.",
+      "Open Games and choose a game from any subject.",
+      "Leave the level on Auto and it moves up when you answer at least 80% of a round correctly.",
+      "When you get an answer wrong, the correct one is shown so you learn it.",
+      "Finish a round to save your score to the leaderboard.",
     ],
-    tip: "The games catalogue below lists every activity in the app.",
-  },
-  {
-    id: "study",
-    emoji: "📚",
-    title: "Study",
-    href: "/app/study",
-    summary:
-      "Reference material: phonetics, numbers, everyday words, pictures, currency and grammar examples.",
-    steps: [
-      "Use the section tabs to move between phonetics, numbering, examples, currency and pictures.",
-      "In Pictures, filter by category, then tap any picture to open a large phone-friendly view with the English and Dã́ngme names.",
-      "Tap the speaker beside a word to hear it.",
-      "Use the search box to find a word quickly; it ignores tone marks.",
-    ],
+    note: "In Number race you can tap a number and then its Dangme word, or draw a line between them with your finger.",
   },
   {
     id: "orature",
-    emoji: "📖",
     title: "Orature",
     href: "/app/orature",
-    summary:
-      "Read Dangme folk stories with English beneath, listen to the recording, and discuss the story with other learners.",
+    what: "Dangme stories told by Kenney Nyanya, one of them as a full lesson in Dangme and English.",
     steps: [
       "Open Orature and choose a story.",
-      "Press Listen in the player. The audio keeps playing while you move to another module, and with the screen off on supported phones.",
-      "Read the Dã́ngme and English side by side. Use the table of contents to jump to language notes, moral lessons and practice.",
-      "Scroll to the discussion area to leave a comment or reply. Replies appear in the notification bell.",
+      "Press Listen. A small player appears at the bottom of the screen.",
+      "Keep using the app while the story plays: the player stays with you on every page, and on most phones it keeps playing with the screen off.",
+      "Press Comments to read what others said about the story, reply to them, or add your own.",
     ],
-    tip: "Comments are linked to the story and to your messages, so a reply reaches the person without covering the story text.",
+    note: "The player needs an internet connection the first time a story plays. Stories you have played once also play offline.",
+  },
+  {
+    id: "speech",
+    title: "Speech",
+    href: "/app/speech",
+    what: "Type Dangme text and hear it read aloud.",
+    steps: [
+      "Type or paste Dangme text. Open Dangme characters to add letters such as ɛ, ɔ and tone marks.",
+      "Choose Slower, Normal or Faster.",
+      "Press Generate speech, then replay as often as you like.",
+    ],
   },
   {
     id: "look-tell",
-    emoji: "📸",
     title: "Look & Tell",
     href: "/app/look-tell",
-    summary:
-      "Point the camera at an object to learn its Dã́ngme name, or capture a page and read its text.",
+    what: "Use your phone camera to learn the Dangme name of an object, or to read and translate printed text.",
     steps: [
-      "Choose Object or Text at the top of the camera card.",
-      "Pick the back camera for objects or the front camera for selfies. If the camera is blocked, upload a photo or use the device camera button.",
-      "For Text mode, fill the frame with the page and tap Read text. Tick Also translate to Dangme if you want a translation.",
-      "Tap Hear it to listen to the word or the captured text.",
+      "Choose Object to name a thing, or Text to read a page or sign.",
+      "Choose Back camera or Front camera. If your phone asks, allow the camera.",
+      "Point at one clear object and press Capture, or fill the frame with the text and press Read text.",
+      "In Text mode, tick Also translate to Dangme if you want a translation as well.",
+      "Press Hear it to listen to the result.",
     ],
-    tip: "Good light and one clear subject give the best result.",
+    note: "Good light and a steady hand give the best results. You can also choose a photo from your gallery.",
+  },
+  {
+    id: "buddy",
+    title: "Dangme Buddy",
+    href: "/app/chat",
+    what: "A practice partner you can write to in English or Dangme. It answers questions about words and phrases.",
+    steps: [
+      "Type a question, for example How do I say thank you?",
+      "Press the speaker on a reply to hear the Dangme.",
+      "Check important phrases with a Dangme speaker. Dangme Buddy can make mistakes.",
+    ],
   },
   {
     id: "keyboard",
-    emoji: "⌨️",
-    title: "Dangme Keyboard",
+    title: "Keyboard",
     href: "/app/keyboard",
-    summary:
-      "Type the special Dã́ngme characters (ɛ, ɔ, and tone marks) without installing anything.",
+    what: "Type Dangme letters and tone marks without installing anything.",
     steps: [
-      "Open the keyboard and tap the character you need.",
-      "Copy the finished text into Translate, Chat, or any other module.",
-      "Install the keyboard as a separate app from the keyboard page if you want it on your home screen.",
-    ],
-  },
-  {
-    id: "chat",
-    emoji: "💬",
-    title: "AI Chat",
-    href: "/app/chat",
-    summary:
-      "Ask the Dangme assistant for a word, a phrase, or a short explanation in English or Dã́ngme.",
-    steps: [
-      "Type your question or tap the microphone.",
-      "The assistant answers in the language you used and can translate a phrase for you.",
-      "Tap the speaker on a reply to hear the Dã́ngme.",
+      "Open Keyboard and type with the on-screen keys.",
+      "Press Copy and paste the text where you need it.",
     ],
   },
   {
     id: "messages",
-    emoji: "✉️",
-    title: "Messages",
+    title: "Messages and notifications",
     href: "/app/messages",
-    summary:
-      "Private learner-to-learner chat, with in-system notifications for new messages and replies.",
+    what: "Private conversations with other learners and the team.",
     steps: [
-      "Open Messages and choose a learner from the list.",
-      "Type a message and press Enter to send, or Shift+Enter for a new line.",
-      "The notification bell at the top shows unread messages. Open it to jump straight to the conversation.",
+      "Open Messages and search for a person by name.",
+      "Write your message and press Send.",
+      "When someone writes to you, replies to your comment or answers your idea, the bell at the top shows a number. Tap it to go straight there.",
     ],
   },
   {
-    id: "uploads",
-    emoji: "📤",
-    title: "Uploads & review",
+    id: "materials",
+    title: "Shared materials",
     href: "/app/uploads",
-    summary:
-      "Share Dangme worksheets, pictures, documents and audio. Choose public or developer-only visibility.",
+    what: "Share Dangme worksheets, pictures, documents and recordings for review.",
     steps: [
-      "Open Uploads and fill in the title, description and type.",
-      "Choose Everyone (after review) or Developer team only.",
-      "Attach a file up to 12 MB and upload it. Public files are reviewed before they appear in the library.",
-      "Open a material to read or listen to it in the browser. Files stay inside the site.",
+      "Open Shared materials and fill in the upload form.",
+      "Give it a title and a short description, then attach the file (up to 12 MB).",
+      "Choose who can see it: everyone after review, or only the development team.",
+      "The team reviews every upload. You get a notification when it is accepted or declined.",
+    ],
+    note: "Materials open inside the app. They cannot be downloaded to a device.",
+  },
+  {
+    id: "ideas",
+    title: "Ideas",
+    href: "/ideas",
+    what: "Tell the team what to build, improve or fix in the app.",
+    steps: [
+      "Open Ideas and press Suggest an idea.",
+      "Choose the part of the app and the kind of idea, then say what happens now and what should happen instead.",
+      "Vote for other ideas you agree with. The most-voted ideas are read first.",
+      "The team marks each idea as planned, being built, done or declined, and you are notified.",
     ],
   },
   {
-    id: "account",
-    emoji: "👤",
-    title: "Profile & leaderboard",
-    href: "/app/profile",
-    summary: "Manage your name and avatar, and see how your practice compares with other learners.",
+    id: "calendar",
+    title: "Calendar",
+    href: "/calendar",
+    what: "Day and month names in Dangme with Ghana's public holidays and other observances.",
     steps: [
-      "Open Profile to update your display name and picture.",
-      "Open Leaderboard to see scores by activity.",
-      "Sign out from the menu when you finish on a shared device.",
+      "On the home page, tap any coming holiday to open the calendar on that day.",
+      "Tap a marked day to read about it and see the Dangme greeting for it.",
     ],
   },
 ];
 
-const SECTIONS = [
-  { id: "quick-start", label: "Quick start" },
-  ...MODULES.map((module) => ({ id: module.id, label: module.title })),
-  { id: "catalogue", label: "Games catalogue" },
-  { id: "offline", label: "Offline & phone" },
-  { id: "feedback", label: "Corrections" },
+const OFFLINE = [
+  "Add the app to your home screen. On Android, use the Add to home screen message or the browser menu. On iPhone, tap Share, then Add to Home Screen.",
+  "Pages, pictures and stories you have opened once stay available when you lose your connection.",
+  "Translation, Look & Tell, messages and uploads need a connection.",
 ];
 
 export default function TutorialPage() {
   return (
     <div className="min-h-dvh">
       <SiteNav active="tutorial" />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="max-w-3xl">
-          <h1 className="text-3xl font-extrabold text-fg sm:text-4xl">
-            How to use Kwēnɔ̄kĩ́
-          </h1>
-        </div>
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+        <h1 className="text-3xl font-bold text-fg">How to use the app</h1>
+        <p className="mt-1 max-w-2xl text-muted">
+          Short steps for every part of Kwēnɔ̄kĩ́. Start with Translate or Games, then explore the rest
+          at your own pace.
+        </p>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-          <aside className="lg:sticky lg:top-24 lg:h-fit">
-            <Card className="p-3">
-              <p className="px-2 pb-2 text-[11px] font-bold text-subtle">
-                On this page
-              </p>
-              <nav aria-label="Tutorial sections" className="space-y-0.5">
-                {SECTIONS.map((section) => (
-                  <a
-                    key={section.id}
-                    href={`#${section.id}`}
-                    className="block rounded-xl px-2.5 py-1.5 text-sm font-medium text-muted transition hover:bg-elevated hover:text-fg"
-                  >
-                    {section.label}
+        <div className="mt-8 grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
+          <nav aria-label="Contents" className="lg:sticky lg:top-24 lg:self-start">
+            <p className="text-sm font-bold text-subtle">Contents</p>
+            <ul className="mt-2 columns-2 gap-4 text-sm sm:columns-3 lg:columns-1">
+              {GUIDES.map((guide) => (
+                <li key={guide.id} className="break-inside-avoid py-1">
+                  <a href={`#${guide.id}`} className="font-semibold text-fg hover:text-accent">
+                    {guide.title}
                   </a>
-                ))}
-              </nav>
-            </Card>
-          </aside>
+                </li>
+              ))}
+              <li className="py-1">
+                <a href="#offline" className="font-semibold text-fg hover:text-accent">
+                  Using it offline
+                </a>
+              </li>
+            </ul>
+          </nav>
 
-          <div className="min-w-0 space-y-8">
-            <section id="quick-start" className="scroll-mt-24">
-              <Card className="p-5 sm:p-6">
-                <h2 className="text-xl font-extrabold text-fg">Quick start</h2>
-                <ol className="mt-3 space-y-3 text-sm leading-6 text-muted">
-                  <li>
-                    <span className="font-bold text-fg">1. Sign in.</span> Your levels,
-                    messages, uploads and corrections are tied to your account.
-                  </li>
-                  <li>
-                    <span className="font-bold text-fg">2. Pick a starting point.</span>{" "}
-                    Translate for a word or sentence, Games for practice, Study for
-                    reference, or Orature for a story.
-                  </li>
-                  <li>
-                    <span className="font-bold text-fg">3. Use the bottom player.</span>{" "}
-                    Audio keeps playing while you move between modules.
-                  </li>
-                  <li>
-                    <span className="font-bold text-fg">4. Send corrections.</span> Every
-                    translation result has a Suggest a better translation link.
-                  </li>
+          <div className="min-w-0">
+            {GUIDES.map((guide) => (
+              <section
+                key={guide.id}
+                id={guide.id}
+                aria-labelledby={`${guide.id}-title`}
+                className="scroll-mt-24 border-b border-line pb-8 pt-2 [&+section]:pt-8"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-3">
+                  <h2 id={`${guide.id}-title`} className="text-2xl font-bold text-fg">
+                    {guide.title}
+                  </h2>
+                  <Link href={guide.href} className="text-sm font-bold text-accent hover:underline">
+                    Open {guide.title.split(" and ")[0]}
+                  </Link>
+                </div>
+                <p className="mt-1 text-muted">{guide.what}</p>
+                <ol className="mt-4 list-decimal space-y-2 pl-6 leading-7 text-fg marker:font-bold marker:text-subtle">
+                  {guide.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
                 </ol>
-              </Card>
-            </section>
-
-            {MODULES.map((module) => (
-              <section key={module.id} id={module.id} className="scroll-mt-24">
-                <Card className="p-5 sm:p-6">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-xl">
-                        {module.emoji}
-                      </span>
-                      <div>
-                        <h2 className="text-xl font-extrabold text-fg">{module.title}</h2>
-                        <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">
-                          {module.summary}
-                        </p>
-                      </div>
+                {guide.note ? (
+                  <p className="mt-4 rounded-xl bg-elevated px-4 py-3 text-sm text-fg">{guide.note}</p>
+                ) : null}
+                {guide.id === "games" ? (
+                  <details className="mt-4">
+                    <summary className="cursor-pointer font-bold text-fg">Every game, by subject</summary>
+                    <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                      {SUBJECTS.map((subject) => (
+                        <div key={subject.key}>
+                          <p className="font-bold text-fg">{subject.title}</p>
+                          <ul className="mt-1 text-sm text-muted">
+                            {subject.games.map((game) => (
+                              <li key={game.key}>
+                                <Link href={game.href} className="hover:text-accent">
+                                  {game.title}
+                                </Link>
+                                : {game.desc}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
                     </div>
-                    <Link
-                      href={module.href}
-                      className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-fg transition hover:border-accent hover:text-accent"
-                    >
-                      Open
-                    </Link>
-                  </div>
-                  <ol className="mt-4 space-y-2 text-sm leading-6 text-muted">
-                    {module.steps.map((step, index) => (
-                      <li key={step} className="flex gap-3">
-                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-elevated text-[10px] font-bold text-subtle">
-                          {index + 1}
-                        </span>
-                        <span>{step}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  {module.tip ? (
-                    <p className="mt-4 rounded-2xl border border-line bg-elevated/60 px-4 py-3 text-xs leading-relaxed text-muted">
-                      <span className="font-bold text-fg">Tip: </span>
-                      {module.tip}
-                    </p>
-                  ) : null}
-                </Card>
+                  </details>
+                ) : null}
               </section>
             ))}
 
-            <section id="catalogue" className="scroll-mt-24">
-              <Card className="p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-xl font-extrabold text-fg">Games catalogue</h2>
-                  <Badge tone="neutral">{GAME_COUNT} activities</Badge>
-                </div>
-                <p className="mt-1 text-sm text-muted">
-                  Every game below is reachable from the Games hub. Each one has five
-                  levels unless noted.
-                </p>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  {SUBJECTS.map((subject) => (
-                    <div key={subject.key} className="rounded-2xl border border-line p-4">
-                      <p className="text-sm font-bold text-fg">
-                        {subject.emoji} {subject.title}
-                      </p>
-                      <p className="mt-0.5 text-xs text-subtle">{subject.hint}</p>
-                      <ul className="mt-2 space-y-1.5">
-                        {subject.games.map((game) => (
-                          <li key={game.key} className="text-sm leading-5">
-                            <Link
-                              href={game.href}
-                              className="font-semibold text-fg underline decoration-line underline-offset-4 transition hover:text-accent hover:decoration-accent"
-                            >
-                              {game.emoji} {game.title}
-                            </Link>
-                            <span className="block text-xs text-muted">{game.desc}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            </section>
-
-            <section id="offline" className="scroll-mt-24">
-              <Card className="p-5 sm:p-6">
-                <h2 className="text-xl font-extrabold text-fg">Offline &amp; phone</h2>
-                <ul className="mt-3 space-y-2 text-sm leading-6 text-muted">
-                  <li>
-                    <span className="font-bold text-fg">Install the app.</span> Use the
-                    install prompt, or on iPhone choose Share → Add to Home Screen.
-                  </li>
-                  <li>
-                    <span className="font-bold text-fg">Pictures and audio stay in the site.</span>{" "}
-                    Open them inside the app; there are no download-to-device buttons.
-                  </li>
-                  <li>
-                    <span className="font-bold text-fg">Online first.</span> Orature audio
-                    and translations need a connection. Pages and pictures you have already
-                    opened are kept by the browser so they reopen quickly.
-                  </li>
-                  <li>
-                    <span className="font-bold text-fg">Background audio.</span> On
-                    supported phones, the story keeps playing with the screen off. Use the
-                    lock-screen controls or the mini player to pause it.
-                  </li>
-                </ul>
-              </Card>
-            </section>
-
-            <section id="feedback" className="scroll-mt-24">
-              <Card className="p-5 sm:p-6">
-                <h2 className="text-xl font-extrabold text-fg">Corrections make it better</h2>
-                <p className="mt-2 text-sm leading-6 text-muted">
-                  Dangme has three main dialect areas — Ada, Ningo and Prampram — and
-                  spelling and tone marks can differ between them. When a translation does
-                  not match how you speak, send the form you use and choose your dialect.
-                  Corrections are stored continuously, reviewed, and used to improve the
-                  translation model and the game vocabulary.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Link
-                    href="/translate"
-                    className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white"
-                  >
-                    Open Translate
-                  </Link>
-                  <Link
-                    href="/app/uploads"
-                    className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-fg transition hover:border-accent hover:text-accent"
-                  >
-                    Share a material
-                  </Link>
-                </div>
-              </Card>
+            <section id="offline" aria-labelledby="offline-title" className="scroll-mt-24 pt-8">
+              <h2 id="offline-title" className="text-2xl font-bold text-fg">
+                Using it offline
+              </h2>
+              <ul className="mt-4 list-disc space-y-2 pl-6 leading-7 text-fg">
+                {OFFLINE.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <p className="mt-6 text-muted">
+                Still stuck? Send the team a message from{" "}
+                <Link href="/app/messages" className="font-bold text-accent hover:underline">
+                  Messages
+                </Link>{" "}
+                or suggest a fix in{" "}
+                <Link href="/ideas" className="font-bold text-accent hover:underline">
+                  Ideas
+                </Link>
+                .
+              </p>
             </section>
           </div>
         </div>
