@@ -154,6 +154,8 @@ export default function TsitsiKakaDodomPage() {
       .then((r) => setStory(r.story))
       .catch(() => setStoryError(true));
     // The whole collection, so Previous and Next work from this page too.
+    // Never wait more than 6 s for it: the story must stay playable.
+    const giveUp = window.setTimeout(() => setQueueSettled(true), 6000);
     oratureStories()
       .then((r) =>
         setQueue(
@@ -169,7 +171,11 @@ export default function TsitsiKakaDodomPage() {
       .catch(() => {
         /* the story still plays on its own */
       })
-      .finally(() => setQueueSettled(true));
+      .finally(() => {
+        window.clearTimeout(giveUp);
+        setQueueSettled(true);
+      });
+    return () => window.clearTimeout(giveUp);
   }, [phase]);
 
   useEffect(() => {

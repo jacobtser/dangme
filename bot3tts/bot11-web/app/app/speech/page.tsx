@@ -195,10 +195,12 @@ export default function SpeechPage() {
   /* -- coming back while (or after) a clip was being made ----------------- */
   const speechTask = useTask<SpeechInput, AudioClip>(SPEECH_TASK);
   const restoredRef = useRef(false);
+  const textRestoredRef = useRef(false);
   useEffect(() => {
     if (!speechTask || restoredRef.current) return;
     if (speechTask.status === "running") {
-      setText(speechTask.input.text);
+      if (!textRestoredRef.current) setText(speechTask.input.text);
+      textRestoredRef.current = true;
       setStatus("loading");
       return;
     }
@@ -214,7 +216,8 @@ export default function SpeechPage() {
       const { input, result } = speechTask;
       const url = URL.createObjectURL(result.blob);
       urlRef.current = url;
-      setText(input.text);
+      // Text typed while the clip was still being made is kept.
+      if (!textRestoredRef.current) setText(input.text);
       // Put the controls back as they were, so Generate repeats the same voice.
       keepVoiceRef.current = input.lang !== lang; // only when the language effect will run
       setLang(input.lang);
