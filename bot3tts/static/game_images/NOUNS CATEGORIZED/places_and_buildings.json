@@ -16,10 +16,6 @@
     "english": "kitchen"
   },
   {
-    "dangme": "kútsō",
-    "english": "quarter of a town"
-  },
-  {
     "dangme": "piē",
     "english": "fence"
   },
@@ -56,18 +52,6 @@
     "english": "shrine"
   },
   {
-    "dangme": "àlɔ̀kɔmè",
-    "english": "secret place"
-  },
-  {
-    "dangme": "àlɔ̀kɔmɛ̃",
-    "english": "secret place"
-  },
-  {
-    "dangme": "hĩhé",
-    "english": "place"
-  },
-  {
     "dangme": "lātɛ́",
     "english": "hearth"
   },
@@ -86,9 +70,5 @@
   {
     "dangme": "dɔ̄kītà",
     "english": "hospital"
-  },
-  {
-    "dangme": "blɔhũ",
-    "english": "open space in town"
   }
 ]

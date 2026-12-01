@@ -20,10 +20,6 @@
     "english": "roasted"
   },
   {
-    "dangme": "bɛ̀sɛ̀",
-    "english": "cooked and pounded palm fruit"
-  },
-  {
     "dangme": "dã̀ngmã̄",
     "english": "millet beer"
   },
@@ -45,7 +41,7 @@
   },
   {
     "dangme": "gàlí",
-    "english": "grated cassava roasted into coarse flour"
+    "english": "gari"
   },
   {
     "dangme": "hluí",
@@ -92,10 +88,6 @@
     "english": "tapioca"
   },
   {
-    "dangme": "káfà",
-    "english": "food made of corn"
-  },
-  {
     "dangme": "kástɔ̄ɛ̀",
     "english": "castor oil"
   },
@@ -108,16 +100,8 @@
     "english": "dried cassava"
   },
   {
-    "dangme": "kṹmã̄kṹ",
-    "english": "food made with unfermented corn dough and ripe plantain"
-  },
-  {
     "dangme": "kṹngmĩ",
     "english": "milled roasted corn boiled in water with oil"
-  },
-  {
-    "dangme": "kṹpɔ́tɔ",
-    "english": "iced kenkey mashed in water with sugar and or milk"
   },
   {
     "dangme": "kɔtse",
@@ -216,10 +200,6 @@
     "english": "steamed cassava dough"
   },
   {
-    "dangme": "yém-kɛ́-tō-híɛ̀",
-    "english": "partly spoiled cocoyam"
-  },
-  {
     "dangme": "zònylà",
     "english": "cassava porridge"
   },
@@ -236,24 +216,12 @@
     "english": "kenkey made from polished corn and steamed"
   },
   {
-    "dangme": "ètsíngō",
-    "english": "palm oil that has overcooked and is not edible"
-  },
-  {
     "dangme": "ékúegbemì",
     "english": "corn grit porridge"
   },
   {
-    "dangme": "íbàá",
-    "english": "food similar to otɔ"
-  },
-  {
     "dangme": "òjòngmá",
     "english": "light soup"
-  },
-  {
-    "dangme": "òtsíngō",
-    "english": "over-boiled palm oil"
   },
   {
     "dangme": "ātsákàhè",
@@ -270,10 +238,6 @@
   {
     "dangme": "glɛ̃",
     "english": "sugar cane"
-  },
-  {
-    "dangme": "ámã́nã̀nē",
-    "english": "imported pigs' feet packed in brine"
   },
   {
     "dangme": "bíɛ̀",
@@ -298,10 +262,6 @@
   {
     "dangme": "àgìdí",
     "english": "food made from corn"
-  },
-  {
-    "dangme": "àgbɛ̃̀ntɛ̀nyã̀",
-    "english": "food made from plantain"
   },
   {
     "dangme": "hluí",

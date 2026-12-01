@@ -41,10 +41,6 @@
       "english": "kob antelope"
     },
     {
-      "dangme": "fùsúo",
-      "english": "large antelope"
-    },
-    {
       "dangme": "fɛ̄",
       "english": "black duiker"
     },
@@ -377,10 +373,6 @@
       "english": "two-spotted palm civet"
     },
     {
-      "dangme": "àngmàngmà",
-      "english": "large antelope"
-    },
-    {
       "dangme": "àngùɛ",
       "english": "green monkey"
     },
@@ -473,10 +465,6 @@
       "english": "spotted grass mouse"
     },
     {
-      "dangme": "kpékú",
-      "english": "male grasscutter"
-    },
-    {
       "dangme": "kpĩ",
       "english": "grasscutter"
     },
@@ -491,10 +479,6 @@
     {
       "dangme": "ngã̄mĩ̄ gbé",
       "english": "African wild dog"
-    },
-    {
-      "dangme": "òslɛ̀lé",
-      "english": "carnivorous animal"
     },
     {
       "dangme": "pũɛ̃́",
@@ -799,20 +783,8 @@
       "english": "west african barbet"
     },
     {
-      "dangme": "ngã̀bí",
-      "english": "young weaver bird"
-    },
-    {
       "dangme": "ngmɛ̄",
       "english": "yellow-fronted canary"
-    },
-    {
-      "dangme": "ngàkú gɔjɔ",
-      "english": "male weaver bird"
-    },
-    {
-      "dangme": "ngàkú",
-      "english": "male weaver bird"
     },
     {
       "dangme": "ngàtsū",
@@ -839,20 +811,12 @@
       "english": "sunbird"
     },
     {
-      "dangme": "pà nɔ̃̄ kūngúɔ",
-      "english": "long-legged river bird"
-    },
-    {
       "dangme": "pàtú",
       "english": "owl"
     },
     {
       "dangme": "páká",
       "english": "hornbill"
-    },
-    {
-      "dangme": "pā am kūngɔ́",
-      "english": "long-legged water fowl"
     },
     {
       "dangme": "pɔ́tɔ́pɔ̄lé",
@@ -891,10 +855,6 @@
       "english": "duck"
     },
     {
-      "dangme": "yāfóyāfó",
-      "english": "smaller kingfishers"
-    },
-    {
       "dangme": "zògòlò",
       "english": "ostrich"
     },
@@ -927,20 +887,12 @@
       "english": "scarlet-breasted sunbird"
     },
     {
-      "dangme": "àklàwà",
-      "english": "white river bird"
-    },
-    {
       "dangme": "àkpángà",
       "english": "vulture"
     },
     {
       "dangme": "àslɛ́ɛ̀dɛ̀ɛ́",
       "english": "warbler - willow warbler"
-    },
-    {
-      "dangme": "àsìlà",
-      "english": "singing bird"
     },
     {
       "dangme": "àtsákpòlí",
@@ -1029,10 +981,6 @@
     {
       "dangme": "ākpɔ́",
       "english": "kingfisher"
-    },
-    {
-      "dangme": "ānũ̀mùɛyò",
-      "english": "green bird"
     },
     {
       "dangme": "gōm-ngã̀",
@@ -1481,10 +1429,6 @@
       "english": "breast"
     },
     {
-      "dangme": "àdòdò-kpé-pīɛ",
-      "english": "decayed tooth"
-    },
-    {
       "dangme": "lāmlē, làmlè",
       "english": "fingernail"
     },
@@ -1533,72 +1477,6 @@
       "english": "zygomatic bone"
     }
   ],
-  "DISEASES AND MEDICAL CONDITIONS": [
-    {
-      "dangme": "gbìdìmí",
-      "english": "measles"
-    },
-    {
-      "dangme": "mɔ̃mɔ̃hlui",
-      "english": "swollen gland"
-    },
-    {
-      "dangme": "mɔ̃mɔ̃hwĺí",
-      "english": "swollen gland"
-    },
-    {
-      "dangme": "súkùjèé",
-      "english": "scabies"
-    },
-    {
-      "dangme": "tslɛ̀tó",
-      "english": "alopecia"
-    },
-    {
-      "dangme": "tsɔ̃́kú",
-      "english": "gumboil"
-    },
-    {
-      "dangme": "tsɛ̀rɛ̀tó",
-      "english": "alopecia"
-    },
-    {
-      "dangme": "tutumĩ́",
-      "english": "measles"
-    },
-    {
-      "dangme": "tũ̀",
-      "english": "blister from a burn"
-    },
-    {
-      "dangme": "tùtù",
-      "english": "measles"
-    },
-    {
-      "dangme": "tùtùmɛ̄",
-      "english": "measles"
-    },
-    {
-      "dangme": "wàká",
-      "english": "smallpox"
-    },
-    {
-      "dangme": "yílí",
-      "english": "pale spots on the skin caused by fungi"
-    },
-    {
-      "dangme": "zólùé",
-      "english": "pustule"
-    },
-    {
-      "dangme": "òlúbú",
-      "english": "swollen jaw"
-    },
-    {
-      "dangme": "òtsìkpó",
-      "english": "bald-headed"
-    }
-  ],
   "FISHES AND SEA CREATURES": [
     {
       "dangme": "abɔ",
@@ -1619,10 +1497,6 @@
     {
       "dangme": "afãnĩ́",
       "english": "oyster"
-    },
-    {
-      "dangme": "akɔ́tɔ́",
-      "english": "greenish river crab"
     },
     {
       "dangme": "boso",
@@ -1701,10 +1575,6 @@
       "english": "bull shark"
     },
     {
-      "dangme": "hã̀ã́wì",
-      "english": "soft greenish-black sea crab"
-    },
-    {
       "dangme": "hũ̀ã̀tí",
       "english": "snakehead"
     },
@@ -1759,10 +1629,6 @@
     {
       "dangme": "kumàdè",
       "english": "smooth hound"
-    },
-    {
-      "dangme": "kàwwìkú",
-      "english": "ungmi cooked in water in which crab has been boiled"
     },
     {
       "dangme": "kàwì",
@@ -2001,10 +1867,6 @@
       "english": "tiger fish"
     },
     {
-      "dangme": "àlã̀mı",
-      "english": "small oyster"
-    },
-    {
       "dangme": "ànɛ̀sŕɛ̃́",
       "english": "psettodes belcheri"
     },
@@ -2055,10 +1917,6 @@
     {
       "dangme": "òjìjì",
       "english": "freshwater electric catfish"
-    },
-    {
-      "dangme": "òkɔ́!tɔ́",
-      "english": "greenish river crab"
     },
     {
       "dangme": "òpòkrɔbɔ́",
@@ -2891,10 +2749,6 @@
       "english": "roasted"
     },
     {
-      "dangme": "bɛ̀sɛ̀",
-      "english": "cooked and pounded palm fruit"
-    },
-    {
       "dangme": "dã̀ngmã̄",
       "english": "millet beer"
     },
@@ -2916,7 +2770,7 @@
     },
     {
       "dangme": "gàlí",
-      "english": "grated cassava roasted into coarse flour"
+      "english": "gari"
     },
     {
       "dangme": "hluí",
@@ -2963,10 +2817,6 @@
       "english": "tapioca"
     },
     {
-      "dangme": "káfà",
-      "english": "food made of corn"
-    },
-    {
       "dangme": "kástɔ̄ɛ̀",
       "english": "castor oil"
     },
@@ -2979,16 +2829,8 @@
       "english": "dried cassava"
     },
     {
-      "dangme": "kṹmã̄kṹ",
-      "english": "food made with unfermented corn dough and ripe plantain"
-    },
-    {
       "dangme": "kṹngmĩ",
       "english": "milled roasted corn boiled in water with oil"
-    },
-    {
-      "dangme": "kṹpɔ́tɔ",
-      "english": "iced kenkey mashed in water with sugar and or milk"
     },
     {
       "dangme": "kɔtse",
@@ -3087,10 +2929,6 @@
       "english": "steamed cassava dough"
     },
     {
-      "dangme": "yém-kɛ́-tō-híɛ̀",
-      "english": "partly spoiled cocoyam"
-    },
-    {
       "dangme": "zònylà",
       "english": "cassava porridge"
     },
@@ -3107,24 +2945,12 @@
       "english": "kenkey made from polished corn and steamed"
     },
     {
-      "dangme": "ètsíngō",
-      "english": "palm oil that has overcooked and is not edible"
-    },
-    {
       "dangme": "ékúegbemì",
       "english": "corn grit porridge"
     },
     {
-      "dangme": "íbàá",
-      "english": "food similar to otɔ"
-    },
-    {
       "dangme": "òjòngmá",
       "english": "light soup"
-    },
-    {
-      "dangme": "òtsíngō",
-      "english": "over-boiled palm oil"
     },
     {
       "dangme": "ātsákàhè",
@@ -3141,10 +2967,6 @@
     {
       "dangme": "glɛ̃",
       "english": "sugar cane"
-    },
-    {
-      "dangme": "ámã́nã̀nē",
-      "english": "imported pigs' feet packed in brine"
     },
     {
       "dangme": "bíɛ̀",
@@ -3169,10 +2991,6 @@
     {
       "dangme": "àgìdí",
       "english": "food made from corn"
-    },
-    {
-      "dangme": "àgbɛ̃̀ntɛ̀nyã̀",
-      "english": "food made from plantain"
     },
     {
       "dangme": "hluí",
@@ -3261,10 +3079,6 @@
       "english": "wingless termite"
     },
     {
-      "dangme": "bàá!sákĩ́",
-      "english": "small brown scorpion"
-    },
-    {
       "dangme": "bāsākĩ́",
       "english": "scorpion"
     },
@@ -3295,14 +3109,6 @@
     {
       "dangme": "fĩ̄tlōlɔ̄",
       "english": "beetle"
-    },
-    {
-      "dangme": "fōfolífō",
-      "english": "large red ant"
-    },
-    {
-      "dangme": "fōlífō",
-      "english": "large red ant"
     },
     {
       "dangme": "gbèslè",
@@ -3395,10 +3201,6 @@
     {
       "dangme": "mùmùí",
       "english": "weevil"
-    },
-    {
-      "dangme": "mɔtɔ",
-      "english": "small wasp"
     },
     {
       "dangme": "nã̀nì",
@@ -3497,10 +3299,6 @@
       "english": "water bug"
     },
     {
-      "dangme": "wɔ́yēwɔ́yē",
-      "english": "iridescent insect"
-    },
-    {
       "dangme": "yīsɛ̄yīsɛ̄",
       "english": "mantis"
     },
@@ -3527,10 +3325,6 @@
     {
       "dangme": "ànũ̀nũ̀ĩ",
       "english": "housefly"
-    },
-    {
-      "dangme": "ànũ̀nũ̀ĩ ngmāne",
-      "english": "large fly"
     },
     {
       "dangme": "àtlìídítsɛ̄",
@@ -3565,28 +3359,12 @@
       "english": "long-tongued bee"
     },
     {
-      "dangme": "kpòótì",
-      "english": "black snail"
-    },
-    {
       "dangme": "kīkã̀ã́sé",
       "english": "earwig"
     },
     {
-      "dangme": "ngonglo",
-      "english": "shell of a snail"
-    },
-    {
-      "dangme": "sūwō",
-      "english": "blood-sucking maggot"
-    },
-    {
       "dangme": "tāābúlī",
       "english": "army ant"
-    },
-    {
-      "dangme": "zɔɔní",
-      "english": "tiny land snail"
     },
     {
       "dangme": "àhúà",
@@ -3607,14 +3385,6 @@
     {
       "dangme": "àsɛ̀mɛ̀yò",
       "english": "palm tree beetle"
-    },
-    {
-      "dangme": "àdòdò",
-      "english": "green grasshopper"
-    },
-    {
-      "dangme": "àmã̀nègblèkú",
-      "english": "large grasshopper"
     },
     {
       "dangme": "ápã̄",
@@ -3657,16 +3427,8 @@
       "english": "brown recluse spider"
     },
     {
-      "dangme": "àtòklò",
-      "english": "brown wasp"
-    },
-    {
       "dangme": "gblàágó",
       "english": "caterpillar"
-    },
-    {
-      "dangme": "bùagló",
-      "english": "caterpillar of a moth"
     },
     {
       "dangme": "mã̀ã́ngua, kūtū, kutu",
@@ -3737,10 +3499,6 @@
       "english": "lantern fly"
     },
     {
-      "dangme": "àzìngmlàkótó",
-      "english": "large black scorpion"
-    },
-    {
       "dangme": "ablɛ̄",
       "english": "lawn moth"
     },
@@ -3787,10 +3545,6 @@
     {
       "dangme": "ablɛ̄",
       "english": "silkworm moth"
-    },
-    {
-      "dangme": "àdòdògbàjí",
-      "english": "small paper wasp"
     },
     {
       "dangme": "bābā",
@@ -3847,10 +3601,6 @@
       "english": "forest"
     },
     {
-      "dangme": "jē",
-      "english": "world"
-    },
-    {
       "dangme": "kpokpa",
       "english": "plain"
     },
@@ -3859,28 +3609,12 @@
       "english": "hill"
     },
     {
-      "dangme": "kɔɔhiɔ",
-      "english": "air"
-    },
-    {
-      "dangme": "kɔ̄hīɔ",
-      "english": "wind"
-    },
-    {
-      "dangme": "kɔ̄ɔ́hīɔ",
-      "english": "wind"
-    },
-    {
       "dangme": "la lilɛ",
       "english": "flame"
     },
     {
       "dangme": "la muɔ̄",
       "english": "vapour"
-    },
-    {
-      "dangme": "lébé",
-      "english": "season"
     },
     {
       "dangme": "lāngú",
@@ -3919,14 +3653,6 @@
       "english": "river"
     },
     {
-      "dangme": "pàtɛ́",
-      "english": "pool of water among rocks"
-    },
-    {
-      "dangme": "pɔ́tɔ",
-      "english": "rot"
-    },
-    {
       "dangme": "sikátsu",
       "english": "gold"
     },
@@ -3941,10 +3667,6 @@
     {
       "dangme": "sṹmue",
       "english": "lead"
-    },
-    {
-      "dangme": "tɔ̃́mĩ",
-      "english": "rain water collected in a barrel"
     },
     {
       "dangme": "tɛ",
@@ -4039,10 +3761,6 @@
       "english": "star"
     },
     {
-      "dangme": "mé",
-      "english": "thunder"
-    },
-    {
       "dangme": "nɔ̃́donɔ̃́",
       "english": "water filter"
     },
@@ -4091,10 +3809,6 @@
     {
       "dangme": "blɔs",
       "english": "brush"
-    },
-    {
-      "dangme": "bìíbì",
-      "english": "clay pellet for catapult"
     },
     {
       "dangme": "bímwɔyó",
@@ -4217,10 +3931,6 @@
       "english": "rope"
     },
     {
-      "dangme": "kpùkplã́kã́",
-      "english": "dish for grinding and serving"
-    },
-    {
       "dangme": "kpōwē",
       "english": "hook"
     },
@@ -4333,14 +4043,6 @@
       "english": "bell"
     },
     {
-      "dangme": "ngmòngmò",
-      "english": "clay pellet for catapult"
-    },
-    {
-      "dangme": "ngɛ́yò",
-      "english": "piece of broken pot"
-    },
-    {
       "dangme": "nyãnɔ̃̄",
       "english": "cork"
     },
@@ -4407,10 +4109,6 @@
     {
       "dangme": "plĩ̄dō",
       "english": "signal drums"
-    },
-    {
-      "dangme": "plɔ",
-      "english": "huge storage basket"
     },
     {
       "dangme": "plɛ̀tè",
@@ -4581,10 +4279,6 @@
       "english": "gun"
     },
     {
-      "dangme": "tɔ́kpò",
-      "english": "small barrel"
-    },
-    {
       "dangme": "tɔ́mlà",
       "english": "tumbler"
     },
@@ -4615,10 +4309,6 @@
     {
       "dangme": "òblèkùmí",
       "english": "brown bead (aflehyɔ type)"
-    },
-    {
-      "dangme": "òklâ",
-      "english": "carved representation of the soul"
     },
     {
       "dangme": "òklɔ̃ɔ̃́",
@@ -4777,10 +4467,6 @@
       "english": "room"
     },
     {
-      "dangme": "búa",
-      "english": "rough basket"
-    },
-    {
       "dangme": "jàlè",
       "english": "soap"
     },
@@ -4837,10 +4523,6 @@
       "english": "dough bowl"
     },
     {
-      "dangme": "lìkɔkɔ",
-      "english": "drinking cup used in sanctuaries"
-    },
-    {
       "dangme": "àbóngō",
       "english": "eating bowl"
     },
@@ -4869,10 +4551,6 @@
       "english": "pan"
     },
     {
-      "dangme": "humũɛ̃́",
-      "english": "pot for cooking ampesi"
-    },
-    {
       "dangme": "sákìsì",
       "english": "scissors"
     },
@@ -4893,20 +4571,6 @@
       "english": "car"
     }
   ],
-  "OTHER": [
-    {
-      "dangme": "ádì",
-      "english": "deity"
-    },
-    {
-      "dangme": "òtlokú",
-      "english": "deity"
-    },
-    {
-      "dangme": "wētōnĩ́",
-      "english": "property"
-    }
-  ],
   "PEOPLE AND ROLES": [
     {
       "dangme": "bātsɛ̄",
@@ -4919,10 +4583,6 @@
     {
       "dangme": "lɛnoyo",
       "english": "sailor"
-    },
-    {
-      "dangme": "plàáfō",
-      "english": "state executioner"
     },
     {
       "dangme": "ágbã̀dã́gblã̀ã́",
@@ -4981,16 +4641,8 @@
       "english": "woman"
     },
     {
-      "dangme": "yòfɛ́yò",
-      "english": "woman with children"
-    },
-    {
       "dangme": "hīhēyó",
       "english": "young man"
-    },
-    {
-      "dangme": "àtɛ̀ɛ́lòwɛ̀",
-      "english": "young person"
     },
     {
       "dangme": "yìeyó",
@@ -5043,10 +4695,6 @@
       "english": "kitchen"
     },
     {
-      "dangme": "kútsō",
-      "english": "quarter of a town"
-    },
-    {
       "dangme": "piē",
       "english": "fence"
     },
@@ -5083,18 +4731,6 @@
       "english": "shrine"
     },
     {
-      "dangme": "àlɔ̀kɔmè",
-      "english": "secret place"
-    },
-    {
-      "dangme": "àlɔ̀kɔmɛ̃",
-      "english": "secret place"
-    },
-    {
-      "dangme": "hĩhé",
-      "english": "place"
-    },
-    {
       "dangme": "lātɛ́",
       "english": "hearth"
     },
@@ -5113,10 +4749,6 @@
     {
       "dangme": "dɔ̄kītà",
       "english": "hospital"
-    },
-    {
-      "dangme": "blɔhũ",
-      "english": "open space in town"
     }
   ],
   "PLANTS": [
@@ -5175,10 +4807,6 @@
     {
       "dangme": "atɔ́tɔ́",
       "english": "pineapple"
-    },
-    {
-      "dangme": "azani ngmɛ",
-      "english": "unripe palm nut"
     },
     {
       "dangme": "blɛfongme",
@@ -5249,10 +4877,6 @@
       "english": "tigernut"
     },
     {
-      "dangme": "fɔtɔ́",
-      "english": "woody climber"
-    },
-    {
       "dangme": "gbékɔ̃nɔ̃",
       "english": "tea bush"
     },
@@ -5263,10 +4887,6 @@
     {
       "dangme": "glɛ̃̀ɛ̃́mí",
       "english": "horse-eye bean"
-    },
-    {
-      "dangme": "gō",
-      "english": "tall grass"
     },
     {
       "dangme": "hlɛ̀wè",
@@ -5345,10 +4965,6 @@
       "english": "pepper"
     },
     {
-      "dangme": "kùtsá-tàtɛ̀ɛ́",
-      "english": "prickly creeper"
-    },
-    {
       "dangme": "kùɔm",
       "english": "frond"
     },
@@ -5365,20 +4981,8 @@
       "english": "banana"
     },
     {
-      "dangme": "kɔtɔ́kɔ́",
-      "english": "fully grown untrimmed palm tree"
-    },
-    {
       "dangme": "kɔ́fè",
       "english": "coffee"
-    },
-    {
-      "dangme": "làlùé",
-      "english": "king of oil palm"
-    },
-    {
-      "dangme": "làrèbɔkɔ",
-      "english": "sub-variety of yam"
     },
     {
       "dangme": "làtsá",
@@ -5509,10 +5113,6 @@
       "english": "shea tree"
     },
     {
-      "dangme": "nyàbà",
-      "english": "boundary tree"
-    },
-    {
       "dangme": "nɔ̄kɔ̄",
       "english": "west african ebony"
     },
@@ -5577,14 +5177,6 @@
       "english": "tea bush"
     },
     {
-      "dangme": "tã̀mlàá",
-      "english": "short young palm tree"
-    },
-    {
-      "dangme": "tã̄mã̄mĩ́",
-      "english": "sweet berry"
-    },
-    {
       "dangme": "tlà",
       "english": "red mangrove"
     },
@@ -5629,10 +5221,6 @@
       "english": "midrib of palm frond"
     },
     {
-      "dangme": "tōtōlímò",
-      "english": "woody shrub or climber"
-    },
-    {
       "dangme": "tɔ̃́n",
       "english": "screw pine"
     },
@@ -5645,16 +5233,8 @@
       "english": "fan palm"
     },
     {
-      "dangme": "yrɔké",
-      "english": "completion herb"
-    },
-    {
       "dangme": "yàfóyàfó",
       "english": "sap"
-    },
-    {
-      "dangme": "yòwíàlà",
-      "english": "twining plant"
     },
     {
       "dangme": "yīblí",
@@ -5765,24 +5345,8 @@
       "english": "blackberry"
     },
     {
-      "dangme": "òpío-nūenūe",
-      "english": "evergreen shrub or small tree"
-    },
-    {
-      "dangme": "òsɛ́sɛ̄",
-      "english": "slender unbuttressed tree"
-    },
-    {
       "dangme": "òtlà",
       "english": "wawa"
-    },
-    {
-      "dangme": "òwùnyũ̄kā",
-      "english": "evergreen shrub"
-    },
-    {
-      "dangme": "ótótótí",
-      "english": "forest tree bark"
     },
     {
       "dangme": "ɔhɛ́",
@@ -5893,16 +5457,8 @@
       "english": "lemonlime"
     },
     {
-      "dangme": "kpɛ̃́",
-      "english": "lemon lime orange"
-    },
-    {
       "dangme": "kuati",
       "english": "medicinal herb"
-    },
-    {
-      "dangme": "kɔtɔkɔ",
-      "english": "mature oil palm"
     },
     {
       "dangme": "lawolɛ",
@@ -5957,10 +5513,6 @@
       "english": "exile oil tree"
     },
     {
-      "dangme": "ngmɛ",
-      "english": "hardwood tree"
-    },
-    {
       "dangme": "nyɛnyɛ",
       "english": "african almond"
     },
@@ -5989,10 +5541,6 @@
       "english": "african flame"
     },
     {
-      "dangme": "tami",
-      "english": "young oil palm"
-    },
-    {
       "dangme": "tsɛ",
       "english": "poison arrow vine"
     },
@@ -6015,10 +5563,6 @@
     {
       "dangme": "womkuo",
       "english": "fan palm"
-    },
-    {
-      "dangme": "yomla",
-      "english": "thorny herb"
     },
     {
       "dangme": "yowɛli",
@@ -6067,10 +5611,6 @@
     {
       "dangme": "nyã̀bōa",
       "english": "spear leaf"
-    },
-    {
-      "dangme": "mēmlē",
-      "english": "shady tree"
     },
     {
       "dangme": "kɛkɛtɛɛnyɛ",
@@ -6149,10 +5689,6 @@
       "english": "forest rothmannia"
     },
     {
-      "dangme": "ngmàkà",
-      "english": "graveyard flower"
-    },
-    {
       "dangme": "pã̄nī",
       "english": "leaf vein"
     },
@@ -6165,20 +5701,8 @@
       "english": "prickly pear cactus"
     },
     {
-      "dangme": "àtàkplài",
-      "english": "red flowers"
-    },
-    {
       "dangme": "àklã̀dèfı",
       "english": "shrub"
-    },
-    {
-      "dangme": "àhũ̀ã",
-      "english": "shrub or woody climber"
-    },
-    {
-      "dangme": "klàgbã́",
-      "english": "thorn plant"
     },
     {
       "dangme": "nũ̀nũ̀",
@@ -6241,10 +5765,6 @@
       "english": "curry tree"
     },
     {
-      "dangme": "nyàbà",
-      "english": "fertility tree"
-    },
-    {
       "dangme": "klò",
       "english": "monkey bread tree"
     },
@@ -6265,16 +5785,8 @@
       "english": "physic nut tree"
     },
     {
-      "dangme": "duɔ",
-      "english": "poison tree"
-    },
-    {
       "dangme": "àkũ̀dɛ̀ɛ́nē",
       "english": "red-flowered silk cotton tree"
-    },
-    {
-      "dangme": "òtú",
-      "english": "scrambling shrub or small tree"
     },
     {
       "dangme": "klésìa",
@@ -6289,20 +5801,8 @@
       "english": "shinglewood tree"
     },
     {
-      "dangme": "dúdú!fó",
-      "english": "shrub or small tree"
-    },
-    {
       "dangme": "flàákùa, flakwa",
       "english": "soap tree"
-    },
-    {
-      "dangme": "Tso Mɔmɔhi",
-      "english": "Tree Flowers"
-    },
-    {
-      "dangme": "gbĺà",
-      "english": "tree fork"
     },
     {
       "dangme": "agbitsa, àgblitsá",
@@ -6391,10 +5891,6 @@
       "english": "frog"
     },
     {
-      "dangme": "jēhã̄klɛ̀",
-      "english": "large lizard"
-    },
-    {
       "dangme": "kolué",
       "english": "giant tortoise"
     },
@@ -6477,10 +5973,6 @@
     {
       "dangme": "tsũ̄tsɛ̄",
       "english": "gecko"
-    },
-    {
-      "dangme": "vé",
-      "english": "large lizard"
     },
     {
       "dangme": "wedenɔ",
