@@ -17,9 +17,9 @@ def test_picture_categories_api(client, monkeypatch):
     payload = response.get_json()
     assert payload["success"] is True
     categories = payload["categories"]
-    assert len(categories) == 14
+    assert len(categories) == 12
 
     labels = {category["key"]: category["label"] for category in categories}
     assert labels["plants"] == "Plants & Fruits"
     assert labels["insects_and_arachnids"] == "Insects & Small Creatures"
-    assert sum(category["count"] for category in categories) == 1688
+    assert sum(category["count"] for category in categories) == 1554

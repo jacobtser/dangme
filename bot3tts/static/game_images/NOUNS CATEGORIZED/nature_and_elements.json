@@ -20,10 +20,6 @@
     "english": "forest"
   },
   {
-    "dangme": "jē",
-    "english": "world"
-  },
-  {
     "dangme": "kpokpa",
     "english": "plain"
   },
@@ -32,28 +28,12 @@
     "english": "hill"
   },
   {
-    "dangme": "kɔɔhiɔ",
-    "english": "air"
-  },
-  {
-    "dangme": "kɔ̄hīɔ",
-    "english": "wind"
-  },
-  {
-    "dangme": "kɔ̄ɔ́hīɔ",
-    "english": "wind"
-  },
-  {
     "dangme": "la lilɛ",
     "english": "flame"
   },
   {
     "dangme": "la muɔ̄",
     "english": "vapour"
-  },
-  {
-    "dangme": "lébé",
-    "english": "season"
   },
   {
     "dangme": "lāngú",
@@ -92,14 +72,6 @@
     "english": "river"
   },
   {
-    "dangme": "pàtɛ́",
-    "english": "pool of water among rocks"
-  },
-  {
-    "dangme": "pɔ́tɔ",
-    "english": "rot"
-  },
-  {
     "dangme": "sikátsu",
     "english": "gold"
   },
@@ -114,10 +86,6 @@
   {
     "dangme": "sṹmue",
     "english": "lead"
-  },
-  {
-    "dangme": "tɔ̃́mĩ",
-    "english": "rain water collected in a barrel"
   },
   {
     "dangme": "tɛ",
@@ -210,10 +178,6 @@
   {
     "dangme": "dodoe",
     "english": "star"
-  },
-  {
-    "dangme": "mé",
-    "english": "thunder"
   },
   {
     "dangme": "nɔ̃́donɔ̃́",
