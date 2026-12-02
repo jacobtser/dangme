@@ -57,10 +57,12 @@ import {
   familyCells,
   type PhoneticFamily,
 } from "@/lib/phonetics";
+import { SYLLABUS_LEVELS, SYLLABUS_NOTICE } from "@/lib/syllabusData";
+import syllabusDetails from "@/lib/syllabusDetails.json";
 
 /* ============================================================ Tab config --- */
 
-type TabKey = "phonetics" | "numbering" | "examples" | "currency" | "pictures";
+type TabKey = "phonetics" | "numbering" | "examples" | "currency" | "pictures" | "syllabus";
 
 const TABS: { key: TabKey; label: string; emoji: string }[] = [
   { key: "phonetics", label: "Phonetics", emoji: "🔤" },
@@ -68,6 +70,7 @@ const TABS: { key: TabKey; label: string; emoji: string }[] = [
   { key: "examples", label: "Examples", emoji: "📖" },
   { key: "currency", label: "Currency", emoji: "🐚" },
   { key: "pictures", label: "Pictures", emoji: "🖼️" },
+  { key: "syllabus", label: "Syllabus", emoji: "📚" },
 ];
 
 /* ================================================================ Audio --- */
@@ -1322,6 +1325,251 @@ function PicturesSection({ play, playing }: Speaker) {
   );
 }
 
+/* =========================================================== Syllabus --- */
+
+type DetailSub = { title: string; body: string };
+type DetailSection = { num: number; title: string; subsections: DetailSub[] };
+type DetailsMap = Record<string, DetailSection>;
+
+const DETAILS: DetailsMap = syllabusDetails as unknown as DetailsMap;
+
+const LEVEL_DETAIL_KEYS: Record<string, string[]> = {
+  basic: ["basic-1", "basic-2", "basic-3", "basic-4", "basic-5", "basic-6"],
+  jhs: ["jhs-1", "jhs-2", "jhs-3"],
+  shs: ["shs-1", "shs-2", "shs-3"],
+  waec: ["waec"],
+  tertiary: ["tertiary-overview", "tertiary-y1", "tertiary-y2", "tertiary-y3", "tertiary-y4", "tertiary-research"],
+  reference: [],
+};
+
+function escHtml(t: string): string {
+  return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function inlineMd(t: string): string {
+  return escHtml(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>").replace(/`(.+?)`/g, "<code>$1</code>");
+}
+function renderMarkdown(body: string): string {
+  const lines = body.split(/\r?\n/);
+  const out: string[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    if (/^\|/.test(line.trim())) {
+      const rows: string[] = [];
+      while (i < lines.length && /^\|/.test(lines[i].trim())) { rows.push(lines[i].trim()); i++; }
+      const parsed = rows.filter(r => !/^\|[\s:-|]+\|$/.test(r)).map(r => r.split("|").slice(1, -1).map(c => c.trim()));
+      if (parsed.length) {
+        out.push('<div class="overflow-x-auto my-3"><table class="w-full min-w-[420px] text-sm border border-line rounded-xl overflow-hidden"><thead><tr>');
+        parsed[0].forEach(c => out.push(`<th class="bg-elevated px-3 py-2 text-left text-xs font-semibold text-muted border-b border-line">${inlineMd(c)}</th>`));
+        out.push('</tr></thead><tbody>');
+        parsed.slice(1).forEach(r => { out.push('<tr class="border-t border-line/60">'); r.forEach(c => out.push(`<td class="px-3 py-2 align-top text-fg">${inlineMd(c)}</td>`)); out.push('</tr>'); });
+        out.push('</tbody></table></div>');
+      }
+      continue;
+    }
+    if (/^-\s+/.test(line)) {
+      out.push('<ul class="my-2 ml-5 list-disc space-y-1 text-sm text-fg">');
+      while (i < lines.length && /^-\s+/.test(lines[i])) { out.push(`<li>${inlineMd(lines[i].replace(/^-\s+/, ""))}</li>`); i++; }
+      out.push('</ul>'); continue;
+    }
+    if (/^\d+\.\s+/.test(line)) {
+      out.push('<ol class="my-2 ml-5 list-decimal space-y-1 text-sm text-fg">');
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i])) { out.push(`<li>${inlineMd(lines[i].replace(/^\d+\.\s+/, ""))}</li>`); i++; }
+      out.push('</ol>'); continue;
+    }
+    if (/^####\s+/.test(line)) { out.push(`<h4 class="mt-4 mb-1 text-sm font-bold text-fg">${inlineMd(line.replace(/^####\s+/, ""))}</h4>`); i++; continue; }
+    if (/^###\s+/.test(line)) { out.push(`<h3 class="mt-4 mb-1 text-sm font-bold text-fg">${inlineMd(line.replace(/^###\s+/, ""))}</h3>`); i++; continue; }
+    // paragraph
+    const para: string[] = [];
+    while (i < lines.length && lines[i].trim() && !/^\|/.test(lines[i].trim()) && !/^-\s+/.test(lines[i]) && !/^\d+\.\s+/.test(lines[i]) && !/^#{3,4}\s+/.test(lines[i])) { para.push(lines[i].trim()); i++; }
+    out.push(`<p class="my-2 text-sm leading-relaxed text-fg">${inlineMd(para.join(" "))}</p>`);
+  }
+  return out.join("\n");
+}
+
+function MarkdownBody({ body }: { body: string }) {
+  return <div className="syllabus-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(body) }} />;
+}
+
+function DetailBlock({ detailKey }: { detailKey: string }) {
+  const detail = DETAILS[detailKey];
+  const [open, setOpen] = useState(false);
+  if (!detail) return null;
+  return (
+    <div className="rounded-2xl border border-line bg-surface">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+      >
+        <div>
+          <p className="font-semibold text-fg">{detail.title}</p>
+          <p className="text-xs text-muted">{detail.subsections.length} sections · What is covered, understanding, can-do, assessment, materials, progression</p>
+        </div>
+        <span className={cn("text-muted transition-transform", open && "rotate-90")} aria-hidden>▶</span>
+      </button>
+      {open && (
+        <div className="border-t border-line px-4 py-4 space-y-4">
+          {detail.subsections.map((sub) => (
+            <div key={sub.title}>
+              <h4 className="text-sm font-bold text-accent mb-1">{sub.title}</h4>
+              <MarkdownBody body={sub.body} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SyllabusSection() {
+  const [levelId, setLevelId] = useState<string>("all");
+  const [query, setQuery] = useState("");
+
+  const levels = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return SYLLABUS_LEVELS.map((level) => {
+      const resources = level.resources.filter((r) => {
+        if (levelId !== "all" && level.id !== levelId) return false;
+        if (!q) return true;
+        return (
+          r.title.toLowerCase().includes(q) ||
+          r.category.toLowerCase().includes(q) ||
+          r.format.toLowerCase().includes(q) ||
+          (r.note ?? "").toLowerCase().includes(q)
+        );
+      });
+      const detailKeys = (LEVEL_DETAIL_KEYS[level.id] ?? []).filter((k) => {
+        if (levelId !== "all" && level.id !== levelId) return false;
+        if (!q) return true;
+        const d = DETAILS[k];
+        if (!d) return false;
+        const hay = [d.title, ...d.subsections.map((s) => s.title + " " + s.body)].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+      return { ...level, resources, detailKeys };
+    }).filter((level) => level.resources.length > 0 || level.detailKeys.length > 0);
+  }, [levelId, query]);
+
+  const totalResources = levels.reduce((n, l) => n + l.resources.length, 0);
+  const totalDetails = levels.reduce((n, l) => n + l.detailKeys.length, 0);
+
+  return (
+    <div className="space-y-5">
+      <Card className="p-5">
+        <SectionHeading
+          emoji="📚"
+          title="Dangme syllabus and curriculum"
+          body="Detailed class-by-class learning guide, official curricula, teaching resources, exam materials, and reference links for learning and teaching Dangme from Basic 1 through tertiary level."
+        />
+        <div className="rounded-2xl border border-line bg-elevated p-4 text-sm text-muted">
+          <p className="font-semibold text-fg">External links only · Copyright caution</p>
+          <p className="mt-1 leading-relaxed">{SYLLABUS_NOTICE}</p>
+          <p className="mt-2 leading-relaxed">Detailed learning-guide content below is structured from the local Dangme syllabus collection guides for study planning. Official curriculum/WAEC/UEW documents remain the authority; always verify current terms at the source before redistributing.</p>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setLevelId("all")}
+            className={cn(
+              "rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
+              levelId === "all"
+                ? "border-accent bg-accent/10 text-accent"
+                : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
+            )}
+          >
+            All levels
+          </button>
+          {SYLLABUS_LEVELS.map((level) => (
+            <button
+              key={level.id}
+              type="button"
+              onClick={() => setLevelId(level.id)}
+              className={cn(
+                "rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
+                levelId === level.id
+                  ? "border-accent bg-accent/10 text-accent"
+                  : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
+              )}
+            >
+              {level.short}
+              <span className="ml-1 text-xs opacity-70">{level.resources.length}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search levels, topics, or resources…"
+            className="w-full rounded-full border border-line bg-surface px-4 py-2.5 text-fg outline-none transition-colors focus:border-accent sm:max-w-sm"
+            aria-label="Search syllabus"
+          />
+          <span className="text-xs text-subtle sm:ml-auto">{totalDetails} class guides · {totalResources} resources</span>
+        </div>
+      </Card>
+
+      {levels.length === 0 ? (
+        <EmptyState icon="🔍" title="No syllabus content matches" body="Try another level or search term." />
+      ) : (
+        levels.map((level) => (
+          <Card key={level.id} className="p-5">
+            <SectionHeading title={level.label} body={level.description} />
+            {level.note && <p className="mb-4 text-xs leading-relaxed text-muted">{level.note}</p>}
+
+            {level.detailKeys.length > 0 && (
+              <div className="mb-5">
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-accent">Detailed class/level guide</p>
+                <div className="space-y-2">
+                  {level.detailKeys.map((k) => <DetailBlock key={k} detailKey={k} />)}
+                </div>
+              </div>
+            )}
+
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-accent">Source resources (external links)</p>
+            <div className="space-y-3">
+              {level.resources.map((r) => (
+                <div key={r.id} className="rounded-2xl border border-line bg-surface p-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-semibold text-fg">{r.title}</p>
+                        {r.derived && <Badge>Derived extract</Badge>}
+                      </div>
+                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+                        <span>{r.category}</span>
+                        <span>{r.format}</span>
+                        {typeof r.pages === "number" && <span>{r.pages} pages</span>}
+                        {typeof r.sizeMB === "number" && <span>{r.sizeMB} MB</span>}
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-subtle">
+                        <span className="font-medium text-muted">Licence/source: </span>
+                        {r.license}
+                      </p>
+                      {r.note && <p className="mt-1 text-xs leading-relaxed text-subtle">{r.note}</p>}
+                    </div>
+                    <a
+                      href={r.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex shrink-0 items-center justify-center rounded-full border border-line bg-elevated px-4 py-2 text-sm font-semibold text-fg transition-colors hover:border-line-strong hover:bg-surface"
+                    >
+                      Open source
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        ))
+      )}
+    </div>
+  );
+}
+
 /* =============================================================== Page --- */
 
 export default function StudyPage() {
@@ -1338,12 +1586,12 @@ export default function StudyPage() {
   return (
     <GameShell
       title="Study"
-      subtitle="Sounds, numbers, example words, money and a picture library. Tap anything in Dangme to hear it."
+      subtitle="Sounds, numbers, example words, money, a picture library, and syllabus resources. Tap anything in Dangme to hear it."
       back={null}
     >
       {phase === "loading" && <Spinner label="Opening the study desk…" />}
       {phase === "signedout" && (
-        <SignInPrompt message="Sign in to study Dangme — phonetics, numbers, examples, currency and pictures." />
+        <SignInPrompt message="Sign in to study Dangme — phonetics, numbers, examples, currency, pictures, and syllabus resources." />
       )}
 
       {phase === "ready" && (
@@ -1373,6 +1621,7 @@ export default function StudyPage() {
           {tab === "examples" && <ExamplesSection play={play} playing={playing} />}
           {tab === "currency" && <CurrencySection />}
           {tab === "pictures" && <PicturesSection play={play} playing={playing} />}
+          {tab === "syllabus" && <SyllabusSection />}
         </>
       )}
     </GameShell>
