@@ -18,7 +18,7 @@ import type { TranslateResult } from "@/lib/api";
 import { dialectById, dialectLabel } from "@/lib/dialects";
 import { PREFERENCES_EVENT, readPreferences } from "@/lib/preferences";
 
-const TAGS_KEY = "kwenoki.dialect.tags.v1";
+const DIALECT_TAG_STORE = "kwenoki.dialect.tags.v1";
 
 function percent(value: number) {
   return `${Math.round(value * 100)}%`;
@@ -44,7 +44,7 @@ function tagKey(to: string, text: string) {
 function readStoredTags(): Record<string, string> | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(TAGS_KEY);
+    const raw = window.localStorage.getItem(DIALECT_TAG_STORE);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === "object" ? (parsed as Record<string, string>) : {};
@@ -60,7 +60,7 @@ function readTags(): Record<string, string> {
 function writeTags(tags: Record<string, string>) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(TAGS_KEY, JSON.stringify(tags));
+    window.localStorage.setItem(DIALECT_TAG_STORE, JSON.stringify(tags));
   } catch {
     // Storage blocked: the tag still shows for this page.
   }
