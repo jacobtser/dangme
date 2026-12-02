@@ -4,9 +4,9 @@ import SiteNav from "@/components/SiteNav";
 import { Reveal } from "@/components/motion";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — Dã́ngme Kãnélɔ",
+  title: "Privacy Policy — Kwēnɔ̄kĩ́",
   description:
-    "What Dã́ngme Kãnélɔ collects, why it is collected, and the choices you have over your data.",
+    "What Kwēnɔ̄kĩ́ collects, why it is collected, and the choices you have over your data.",
 };
 
 const UPDATED = "29 October 2026";
@@ -15,7 +15,7 @@ const SECTIONS = [
   {
     heading: "1. Who we are",
     body: [
-      "Dã́ngme Kãnélɔ is a Dangme language-learning platform. This policy explains what happens to your information when you create an account or use the site.",
+      "Kwēnɔ̄kĩ́ is an integrated platform for Dangme language and cultural preservation, learning, research, consultancy and community. This policy explains what happens to your information when you create an account or use the site.",
       "If you have a question or want to exercise a right described below, please use the contact page. We do not publish a separate privacy mailbox that we cannot monitor.",
     ],
   },

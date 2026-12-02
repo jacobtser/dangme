@@ -132,6 +132,16 @@ def _json_error(message: str, status: int = 400):
     return jsonify({"success": False, "error": message}), status
 
 
+def _student_only():
+    """Chat and the people directory are part of the student experience."""
+    if (current_user.user_type or "general") != "student":
+        return _json_error(
+            "Chat and the people directory are available to student accounts only.",
+            403,
+        )
+    return None
+
+
 # ============================================================
 # People and private messages
 # ============================================================
@@ -140,8 +150,15 @@ def _json_error(message: str, status: int = 400):
 @login_required
 def people():
     """Everyone a learner can message, with unread counts and last activity."""
+    blocked = _student_only()
+    if blocked:
+        return blocked
     users = (
-        User.query.filter(User.id != current_user.id, User.is_active.is_(True))
+        User.query.filter(
+            User.id != current_user.id,
+            User.is_active.is_(True),
+            User.user_type == "student",
+        )
         .order_by(User.username.asc())
         .all()
     )
@@ -199,6 +216,9 @@ def people():
 @community_bp.route("/api/messages/<username>", methods=["GET"])
 @login_required
 def conversation(username: str):
+    blocked = _student_only()
+    if blocked:
+        return blocked
     other = User.query.filter_by(username=username).first()
     if not other:
         return _json_error("That learner does not exist.", 404)
@@ -240,9 +260,14 @@ def conversation(username: str):
 @login_required
 @limiter.limit("40/minute")
 def send_message(username: str):
+    blocked = _student_only()
+    if blocked:
+        return blocked
     other = User.query.filter_by(username=username).first()
     if not other:
         return _json_error("That learner does not exist.", 404)
+    if (other.user_type or "general") != "student":
+        return _json_error("That learner is not in the student community.", 403)
     if other.id == current_user.id:
         return _json_error("You cannot message yourself.", 400)
 

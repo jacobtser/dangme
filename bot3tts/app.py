@@ -136,15 +136,46 @@ with app.app_context():
             'terms_accepted': "BOOLEAN DEFAULT 0",
             'session_epoch': "VARCHAR(36)",
             'avatar_url': "VARCHAR(255)",
+            'role_chosen': "BOOLEAN DEFAULT 0",
+            'gender': "VARCHAR(24)",
+            'age_range': "VARCHAR(24)",
+            'education_level': "VARCHAR(40)",
+            'school': "VARCHAR(160)",
+            'program': "VARCHAR(160)",
+            'dangme_area': "VARCHAR(80)",
+            'dialect': "VARCHAR(40)",
+            'bio': "VARCHAR(400)",
         }
-        added = []
+        # The DDL above is SQLite-flavoured. Postgres (production on Neon)
+        # rejects integer defaults for BOOLEAN and has no DATETIME type, and a
+        # failed ALTER aborts the transaction, so translate per dialect and
+        # commit each column on its own: one bad column must never stop the
+        # others (a missing mapped column breaks every users query).
+        postgres = db.engine.url.get_backend_name() in ('postgresql', 'postgres')
+
+        def _ddl_for(ddl):
+            if not postgres:
+                return ddl
+            return (ddl.replace('BOOLEAN DEFAULT 1', 'BOOLEAN DEFAULT TRUE')
+                       .replace('BOOLEAN DEFAULT 0', 'BOOLEAN DEFAULT FALSE')
+                       .replace('DATETIME', 'TIMESTAMP'))
+
+        added, failed = [], []
         for column, ddl in additions.items():
-            if column not in columns:
-                db.session.execute(db.text(f"ALTER TABLE users ADD COLUMN {column} {ddl}"))
+            if column in columns:
+                continue
+            try:
+                db.session.execute(db.text(f"ALTER TABLE users ADD COLUMN {column} {_ddl_for(ddl)}"))
+                db.session.commit()
                 added.append(column)
+            except Exception as column_error:
+                db.session.rollback()
+                failed.append(column)
+                print(f"Migration failed for users.{column}: {column_error}")
         if added:
-            db.session.commit()
             print(f"Added user columns: {', '.join(added)}")
+        if failed:
+            raise RuntimeError(f"users table is missing columns: {', '.join(failed)}")
 
         # A missing index only costs a table scan on confirmation links; add it
         # once for existing databases without failing startup if it exists.

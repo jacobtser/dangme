@@ -4,36 +4,37 @@ import Providers from "@/components/motion";
 import ToastHost from "@/components/Toasts";
 import Pwa from "@/components/Pwa";
 import AudioPlayerProvider from "@/components/AudioPlayer";
+import AudioRuntime from "@/components/AudioRuntime";
 import DevtoolsGuard from "@/components/DevtoolsGuard";
+import RoleRouteGuard from "@/components/RoleRouteGuard";
+import { SYSTEM_DESCRIPTION, SYSTEM_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3100",
   ),
   title: {
-    default: "Kwēnɔ̄kĩ́ — Play while you learn",
-    template: "%s · Kwēnɔ̄kĩ́",
+    default: `${SYSTEM_NAME} — Dangme language and culture`,
+    template: `%s · ${SYSTEM_NAME}`,
   },
-  description: "Learn Dangme: translation, speech and practice games.",
-  keywords: ["Dangme", "Dangbe", "Ghana", "language learning", "translation"],
+  description: SYSTEM_DESCRIPTION,
+  keywords: ["Dangme", "Dangbe", "Ghana", "language learning", "translation", "culture"],
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Kwēnɔ̄kĩ́",
+    title: SYSTEM_NAME,
     statusBarStyle: "default",
   },
   openGraph: {
-    title: "Kwēnɔ̄kĩ́ — Play while you learn",
-    description:
-      "Learn Dangme: translation, speech, stories and games.",
+    title: `${SYSTEM_NAME} — Dangme language and culture`,
+    description: SYSTEM_DESCRIPTION,
     type: "website",
-    siteName: "Kwēnɔ̄kĩ́",
+    siteName: SYSTEM_NAME,
   },
   twitter: {
     card: "summary",
-    title: "Kwēnɔ̄kĩ́ — Play while you learn",
-    description:
-      "Learn Dangme: translation, speech, stories and games.",
+    title: `${SYSTEM_NAME} — Dangme language and culture`,
+    description: SYSTEM_DESCRIPTION,
   },
   robots: { index: true, follow: true },
 };
@@ -84,11 +85,12 @@ export default function RootLayout({
         <AudioPlayerProvider>
           <Providers>
             <div id="main-content" tabIndex={-1}>
-              {children}
+              <RoleRouteGuard>{children}</RoleRouteGuard>
             </div>
           </Providers>
         </AudioPlayerProvider>
         <ToastHost />
+        <AudioRuntime />
         <Pwa />
         <DevtoolsGuard />
       </body>

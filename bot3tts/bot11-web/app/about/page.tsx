@@ -26,8 +26,11 @@ export default function AboutPage() {
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
         <h1 className="text-3xl font-bold text-fg">About Kwēnɔ̄kĩ́</h1>
         <p className="mt-3 text-lg text-fg">
-          Kwēnɔ̄kĩ́ helps people learn Dangme: translating between Dangme and English, listening to
-          stories, studying sounds, numbers and words, and practising with short games.
+          Kwēnɔ̄kĩ́ is an integrated Dangme language and cultural platform:
+          preservation, learning, research, consultancy and community in one
+          place. It translates between Dangme and English, teaches sounds,
+          numbers and words through study and games, keeps spoken orature, and
+          opens a research library for teachers and scholars.
         </p>
         <p className="mt-3 text-muted">
           Translations come from a model trained for Dangme and from a dictionary. They are not always
@@ -35,6 +38,10 @@ export default function AboutPage() {
           improvements in{" "}
           <Link href="/ideas" className="font-bold text-accent hover:underline">
             Ideas
+          </Link>
+          . Full source notes and credits are on the{" "}
+          <Link href="/citations" className="font-bold text-accent hover:underline">
+            citations and references page
           </Link>
           .
         </p>

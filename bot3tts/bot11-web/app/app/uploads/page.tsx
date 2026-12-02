@@ -170,7 +170,7 @@ export default function UploadsPage() {
             className="mt-8"
             icon="🔒"
             title="Sign in to upload or open materials"
-            body="The library is part of the learning platform. Sign in to browse approved materials and share your own."
+            body="The library is part of Kwēnɔ̄kĩ́. Sign in to browse approved materials and share your own."
             action={
               <Link
                 href="/login"

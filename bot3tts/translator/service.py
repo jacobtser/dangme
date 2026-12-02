@@ -37,6 +37,32 @@ class CT2Translator:
         translation = self.tokenizer.decode(token_ids, skip_special_tokens=True)
         return {"translation": translation, "provider": "ctranslate2", "model": self.model_dir}
 
+    def translate_scored(self, text, alternatives=4):
+        """Best-first hypotheses, each with a 0-1 ``confidence``.
+
+        Uses the same beam search as ``translate`` (beam 4, max length 128), so
+        the first hypothesis is exactly what ``translate`` returns; the extra
+        hypotheses come from the same search. Confidence is the model's average
+        per-token probability: a guide to certainty, not proof of correctness.
+        """
+        import math
+
+        count = max(1, min(int(alternatives), 4))
+        src_tokens = self.tokenizer.convert_ids_to_tokens(self.tokenizer.encode(text.strip()))
+        results = self.translator.translate_batch(
+            [src_tokens],
+            beam_size=4,
+            max_decoding_length=128,
+            num_hypotheses=count,
+            return_scores=True,
+        )
+        out = []
+        for tokens, score in zip(results[0].hypotheses, results[0].scores):
+            token_ids = self.tokenizer.convert_tokens_to_ids(tokens)
+            decoded = self.tokenizer.decode(token_ids, skip_special_tokens=True).strip()
+            out.append({"text": decoded, "confidence": round(min(1.0, math.exp(score)), 3)})
+        return out
+
 
 class HFInferenceTranslator:
     """Fallback neural translator using Hugging Face Inference API.

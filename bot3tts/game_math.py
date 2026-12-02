@@ -76,7 +76,8 @@ class MathGame:
         
         # Generate numbers based on operation
         if op == 'add':
-            a = random.randint(1, max_num)
+            # Leave room for b so the sum never exceeds max_num.
+            a = random.randint(1, max_num - 1)
             b = random.randint(1, max_num - a)
             answer = a + b
         elif op == 'subtract':

@@ -257,7 +257,7 @@ export default function TsitsiKakaDodomPage() {
             <EmptyState
               icon="🔒"
               title="Sign in to study this lesson"
-              body="Orature is part of the learning platform — sign in to read the full bilingual text and the study notes."
+              body="Orature is part of Kwēnɔ̄kĩ́ — sign in to read the full bilingual text and the study notes."
               action={
                 <LinkButton href="/login" variant="primary">
                   Sign in

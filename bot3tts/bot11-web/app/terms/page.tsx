@@ -6,7 +6,7 @@ import { Reveal } from "@/components/motion";
 import type { TermsSection } from "@/lib/terms";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions — Dã́ngme Kãnélɔ",
+  title: "Terms & Conditions — Kwēnɔ̄kĩ́",
   description: "The terms you agree to when you create an account and use the platform.",
 };
 
@@ -16,7 +16,7 @@ const SECTIONS: TermsSection[] = [
   {
     heading: "1. Accepting these terms",
     body: [
-      "By creating an account, signing in, or using Dã́ngme Kãnélɔ (the “Service”) you agree to these Terms & Conditions. If you do not agree, please do not create an account or use the Service.",
+      "By creating an account, signing in, or using Kwēnɔ̄kĩ́ (the “Service”) you agree to these Terms & Conditions. If you do not agree, please do not create an account or use the Service.",
       "We may update these terms from time to time. Material changes will be shown on this page with a new “last updated” date, and continued use of the Service means you accept the updated terms.",
     ],
   },
@@ -45,7 +45,7 @@ const SECTIONS: TermsSection[] = [
     heading: "5. Language content and intellectual property",
     body: [
       "The Dangme language belongs to its speakers. Our dictionaries, translations, pronunciation, games, Orature recordings and transcripts, and the software behind them are protected by the rights of their authors and contributors.",
-      "You may quote short passages for teaching, study or research with credit to Dã́ngme Kãnélɔ. Any other reuse requires our written permission. Orature stories are shared with the kind permission of the storytellers and their families — please treat them with respect.",
+      "You may quote short passages for teaching, study or research with credit to Kwēnɔ̄kĩ́. Any other reuse requires our written permission. Orature stories are shared with the kind permission of the storytellers and their families — please treat them with respect.",
     ],
   },
   {
@@ -80,7 +80,7 @@ const SECTIONS: TermsSection[] = [
     heading: "10. Disclaimer and limitation of liability",
     body: [
       "The Service is provided “as is” and “as available”, without warranties of any kind, whether express or implied, including fitness for a particular purpose.",
-      "To the fullest extent permitted by law, Dã́ngme Kãnélɔ and its contributors are not liable for any indirect, incidental or consequential loss arising from your use of the Service.",
+      "To the fullest extent permitted by law, Kwēnɔ̄kĩ́ and its contributors are not liable for any indirect, incidental or consequential loss arising from your use of the Service.",
     ],
   },
   {

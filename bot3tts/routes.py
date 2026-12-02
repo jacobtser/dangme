@@ -2,7 +2,7 @@
 
 import logging
 import threading
-from flask import render_template, redirect, url_for, flash, request, jsonify, send_file, send_from_directory, make_response, session
+from flask import render_template, redirect, url_for, flash, request, jsonify, send_file, send_from_directory, make_response, session, current_app
 from flask_login import login_user, login_required, logout_user, current_user
 from flask_wtf.csrf import generate_csrf
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -215,6 +215,77 @@ def _neural_translate(text, direction="en2dag"):
         return None
 
 
+# Beam-searched default translation, cached with its confidence and the other
+# hypotheses. Dangme has several dialects, so showing the alternatives (and how
+# sure the model is about each) is part of the product, not a debug extra.
+_neural_scored_cache = {}
+_neural_scored_order = []
+_neural_scored_max = 300
+
+
+def _neural_translate_scored(text, direction="en2dag", alternatives=4):
+    """Return ``{translation, confidence, alternatives}`` for the default model.
+
+    ``alternatives`` includes a confidence per hypothesis when the model
+    exposes beam scores. The caller decides whether the result can be shown
+    (for example, masked proper nouns make the alternatives inexact).
+    """
+    if not new_translator_loaded or not new_translator:
+        return None
+    key = (direction, text)
+    with _neural_lock:
+        if key in _neural_scored_cache:
+            _neural_scored_order.remove(key)
+            _neural_scored_order.append(key)
+            return _neural_scored_cache[key]
+
+    try:
+        beams = max(2, min(6, int(alternatives)))
+        neural_result = new_translator.translate(
+            text,
+            direction=direction,
+            num_beams=beams,
+            return_alternatives=beams,
+        )
+        translation = (neural_result or {}).get('translation') or ''
+        if not translation or translation == text:
+            payload = None
+        else:
+            alt_texts = (neural_result or {}).get('alternatives') or []
+            alt_confs = (neural_result or {}).get('alternative_confidences') or []
+            seen = {translation.strip().casefold()}
+            scored_alts = []
+            for index, alt in enumerate(alt_texts):
+                candidate = (alt or '').strip()
+                identity = candidate.casefold()
+                if not candidate or identity in seen:
+                    continue
+                seen.add(identity)
+                confidence = alt_confs[index] if index < len(alt_confs) else None
+                scored_alts.append({
+                    'text': candidate,
+                    'confidence': confidence,
+                    'source': 'model',
+                })
+            payload = {
+                'translation': translation,
+                'confidence': (neural_result or {}).get('confidence'),
+                'alternatives': scored_alts,
+            }
+
+        with _neural_lock:
+            _neural_scored_cache[key] = payload
+            _neural_scored_order.append(key)
+            while len(_neural_scored_order) > _neural_scored_max:
+                old = _neural_scored_order.pop(0)
+                _neural_scored_cache.pop(old, None)
+        return payload
+    except Exception as e:
+        logger.debug(f"Scored neural translation failed: {str(e)}")
+        return None
+
+
+
 def detect_language(text):
     """Detect if text is Dangme or English"""
     try:
@@ -329,6 +400,179 @@ def do_translate(text, from_lang, to_lang):
     return translated, method
 
 
+def _ct2_default_scored(text, from_lang, to_lang):
+    """Scored English->Dangme translation through the default CT2 model.
+
+    Returns ``None`` when this path does not apply (no CT2 model, or text the
+    default path treats specially, such as numbers), so the caller falls back
+    to the unchanged ``do_translate``.
+
+    The shown translation is identical to the unscored path: ``translate_scored``
+    runs the same beam search and its first hypothesis is what ``translate``
+    returns. Only when exactly one model call produced the whole result is its
+    confidence reported; alternatives are withheld when a name was masked,
+    because they would still contain placeholders.
+    """
+    if (to_lang or '').lower() != 'dangme' or (from_lang or '').lower() == 'dangme':
+        return None
+    try:
+        ct2 = translator._get_ct2_neural()
+    except Exception:  # pragma: no cover - defensive
+        ct2 = None
+    if ct2 is None or not hasattr(ct2, 'translate_scored'):
+        return None
+
+    calls = []
+
+    def translate_ct2(value, _from_lang, _to_lang):
+        # Digits and bare numbers keep the service's own number handling.
+        if re.search(r'\d', value or ''):
+            calls.append(None)
+            return _translate_unprotected(value, _from_lang, _to_lang)
+        try:
+            hypotheses = ct2.translate_scored(value, 4)
+        except Exception as exc:  # pragma: no cover - never break translation
+            logger.debug(f"CT2 scored translation failed: {exc}")
+            hypotheses = []
+        best = (hypotheses[0]['text'] if hypotheses else '').strip()
+        if not best or best == value.strip():
+            calls.append(None)
+            return _translate_unprotected(value, _from_lang, _to_lang)
+        calls.append(hypotheses)
+        return best, 'neural-ct2'
+
+    try:
+        translated, protected_count, method = noun_guard.translate(
+            text, from_lang, to_lang, translate_ct2
+        )
+    except Exception as exc:  # pragma: no cover - never break translation
+        logger.warning(f"CT2 scored default translation failed: {exc}")
+        return None
+
+    if not translated:
+        translated = text
+    if protected_count:
+        method = f"protected+{method}" if method else "protected"
+
+    confidence = None
+    alternatives = []
+    if len(calls) == 1 and calls[0]:
+        hypotheses = calls[0]
+        confidence = hypotheses[0]['confidence']
+        if not protected_count:
+            seen = {translated.strip().casefold().strip(' .!?')}
+            for hyp in hypotheses[1:]:
+                key = hyp['text'].strip().casefold().strip(' .!?')
+                if not hyp['text'].strip() or key in seen:
+                    continue
+                seen.add(key)
+                alternatives.append({
+                    'text': hyp['text'].strip(),
+                    'confidence': hyp['confidence'],
+                    'source': 'model',
+                })
+
+    return {
+        'translated_text': translated,
+        'method': method,
+        'model': 'default',
+        'needs_review': False, 'model_fallback': None,
+        'confidence': confidence,
+        'alternatives': alternatives,
+    }
+
+
+def do_translate_scored(text, from_lang, to_lang):
+    """Default-path translation with confidence and scored alternatives.
+
+    The English→Dangme model is the one that used to return only text. This
+    mirrors ``do_translate`` (proper-noun protection, corpus/rule fallback) and
+    adds the model's own confidence plus up to four other hypotheses. When a
+    name was masked the alternatives no longer align with the source, so they
+    are withheld rather than shown as if they were exact.
+    """
+    if not text:
+        return {
+            'translated_text': '', 'method': 'none', 'model': 'default',
+            'needs_review': False, 'model_fallback': None,
+            'confidence': None, 'alternatives': [],
+        }
+    if (from_lang or '').lower() == (to_lang or '').lower():
+        return {
+            'translated_text': text, 'method': 'none', 'model': 'default',
+            'needs_review': False, 'model_fallback': None,
+            'confidence': None, 'alternatives': [],
+        }
+
+    if (to_lang or '').lower() != 'dangme':
+        result, method = do_translate(text, from_lang, to_lang)
+        return {
+            'translated_text': result, 'method': method, 'model': 'default',
+            'needs_review': False, 'model_fallback': None,
+            'confidence': None, 'alternatives': [],
+        }
+
+    # Production (Render free) runs the default model as CT2 int8 through
+    # translator/service.py rather than the full MarianMT checkpoint, so score
+    # that path directly.
+    if not (new_translator_loaded and new_translator):
+        ct2_scored = _ct2_default_scored(text, from_lang, to_lang)
+        if ct2_scored is not None:
+            return ct2_scored
+
+    # Keep the legacy do_translate seam when the neural model cannot provide
+    # confidence scores. Existing tests and callers patch do_translate; only the
+    # loaded neural English->Dangme path can add scored alternatives.
+    if not (new_translator_loaded and new_translator):
+        result, method = do_translate(text, from_lang, to_lang)
+        return {
+            'translated_text': result, 'method': method, 'model': 'default',
+            'needs_review': False, 'model_fallback': None,
+            'confidence': None, 'alternatives': [],
+        }
+
+    scored = {}
+
+    def translate_default_scored(value, _from_lang, _to_lang):
+        # Digits keep the number engine in _translate_unprotected (as on the
+        # CT2 path); the model must not reword them.
+        if re.search(r'\d', value or ''):
+            return _translate_unprotected(value, _from_lang, _to_lang)
+        payload = _neural_translate_scored(value, 'en2dag')
+        if payload:
+            scored.clear()
+            scored.update(payload)
+            return payload['translation'], 'neural:default'
+        return _translate_unprotected(value, _from_lang, _to_lang)
+
+    try:
+        translated, protected_count, method = noun_guard.translate(
+            text, from_lang, to_lang, translate_default_scored
+        )
+    except Exception as exc:  # pragma: no cover - never break translation
+        logger.warning(f"Scored default translation failed: {exc}")
+        result, method = do_translate(text, from_lang, to_lang)
+        return {
+            'translated_text': result, 'method': method, 'model': 'default',
+            'needs_review': False, 'model_fallback': None,
+            'confidence': None, 'alternatives': [],
+        }
+
+    if not translated:
+        translated = text
+    if protected_count:
+        method = f"protected+{method}" if method else "protected"
+
+    return {
+        'translated_text': translated,
+        'method': method,
+        'model': 'default',
+        'needs_review': False, 'model_fallback': None,
+        'confidence': scored.get('confidence') if not protected_count else None,
+        'alternatives': scored.get('alternatives', []) if not protected_count else [],
+    }
+
+
 def _translate_with_optional_model(text, from_lang, to_lang, requested_model):
     """Translate via an opt-in V2 CT2 model, or the unchanged default path.
 
@@ -341,18 +585,7 @@ def _translate_with_optional_model(text, from_lang, to_lang, requested_model):
         return None, 400, str(exc)
 
     if spec is None:
-        result, method = do_translate(text, from_lang, to_lang)
-        return (
-            {
-                "translated_text": result,
-                "method": method,
-                "model": translation_models.DEFAULT_MODEL_ID,
-                "needs_review": False,
-                "model_fallback": None,
-            },
-            200,
-            None,
-        )
+        return do_translate_scored(text, from_lang, to_lang), 200, None
 
     if from_lang != spec.from_language or to_lang != spec.to_language:
         result, method = do_translate(text, from_lang, to_lang)
@@ -2158,76 +2391,78 @@ def send_reset_email(user, token):
     try:
         from flask import current_app, render_template_string
         from flask_mail import Message
-        
+
         reset_url = (
             public_app_base_url()
             + url_for('reset_password', token=token)
         )
-        
+
         html_body = render_template_string('''
         <!DOCTYPE html>
         <html>
         <head>
             <meta charset="UTF-8">
             <style>
-                body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #333; }
+                body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #1f2d2a; }
                 .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-                .header { background: linear-gradient(135deg, #A67B5B, #8B6543); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-                .content { background: #fdf6ec; padding: 30px; border-radius: 0 0 10px 10px; }
-                .btn { display: inline-block; background: linear-gradient(135deg, #A67B5B, #8B6543); color: white; padding: 14px 30px; text-decoration: none; border-radius: 50px; font-weight: 600; margin: 20px 0; }
-                .footer { text-align: center; margin-top: 20px; color: #718096; font-size: 14px; }
-                .warning { background: #fff8e1; border-left: 4px solid #f39c12; padding: 15px; margin: 20px 0; border-radius: 4px; }
+                .header { background: linear-gradient(135deg, #0f5c56, #1f7a72); color: white; padding: 30px; text-align: center; border-radius: 12px 12px 0 0; }
+                .content { background: #f5faf8; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #d8e5e1; border-top: 0; }
+                .btn { display: inline-block; background: #0f5c56; color: white !important; padding: 14px 30px; text-decoration: none; border-radius: 999px; font-weight: 600; margin: 20px 0; }
+                .footer { text-align: center; margin-top: 20px; color: #5f726d; font-size: 14px; }
+                .warning { background: #fff8e1; border-left: 4px solid #d99a1e; padding: 15px; margin: 20px 0; border-radius: 4px; }
+                .link { word-break: break-all; color: #0f5c56; }
             </style>
         </head>
         <body>
             <div class="container">
                 <div class="header">
-                    <h1>🔐 Password Reset Request</h1>
+                    <h1 style="margin:0;font-size:28px;">Reset your password</h1>
+                    <p style="margin:8px 0 0;opacity:0.92;">Kwēnɔ̄kĩ́</p>
                 </div>
                 <div class="content">
                     <p>Hello <strong>{{ user.username }}</strong>,</p>
-                    <p>You requested a password reset for your Dangme Learning account. Click the button below to set a new password:</p>
+                    <p>We received a request to reset the password for your Kwēnɔ̄kĩ́ account. Use the button below to choose a new password:</p>
                     <p style="text-align: center;">
-                        <a href="{{ reset_url }}" class="btn">Reset My Password</a>
+                        <a href="{{ reset_url }}" class="btn">Reset my password</a>
                     </p>
                     <p>Or copy this link into your browser:</p>
-                    <p style="word-break: break-all; color: #A67B5B;">{{ reset_url }}</p>
+                    <p class="link">{{ reset_url }}</p>
                     <div class="warning">
-                        <strong>⚠️ Important:</strong>
-                        <ul>
-                            <li>This link expires in <strong>1 hour</strong></li>
-                            <li>If you didn't request this, please ignore this email</li>
-                            <li>For security, this link can only be used once</li>
+                        <strong>Important:</strong>
+                        <ul style="margin:8px 0 0;padding-left:20px;">
+                            <li>This link expires in <strong>1 hour</strong>.</li>
+                            <li>If you didn't request this, you can ignore this email.</li>
+                            <li>For security, this link can only be used once.</li>
                         </ul>
                     </div>
                 </div>
                 <div class="footer">
-                    <p>Dangme Learning Platform — Learn Dangme through games & tools</p>
+                    <p>Kwēnɔ̄kĩ́ — Dangme language and culture platform</p>
                 </div>
             </div>
         </body>
         </html>
         ''', user=user, reset_url=reset_url)
-        
+
         text_body = f'''
 Hello {user.username},
 
-You requested a password reset for your Dangme Learning account.
+We received a request to reset the password for your Kwēnɔ̄kĩ́ account.
 
 Reset your password here: {reset_url}
 
-This link expires in 1 hour. If you didn't request this, please ignore this email.
+This link expires in 1 hour. If you didn't request this, you can ignore this email.
 
-Dangme Learning Platform
+Kwēnɔ̄kĩ́
         '''
-        
+
         msg = Message(
-            subject='🔐 Reset Your Dangme Learning Password',
+            subject='Reset your Kwēnɔ̄kĩ́ password',
             recipients=[user.email],
             body=text_body,
             html=html_body
         )
-        
+
         current_app.mail.send(msg)
         return True
     except Exception as e:
@@ -2269,39 +2504,41 @@ def send_confirmation_email(user, token):
         <head>
             <meta charset="UTF-8">
             <style>
-                body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #333; }
+                body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #1f2d2a; }
                 .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-                .header { background: linear-gradient(135deg, #A67B5B, #8B6543); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-                .content { background: #fdf6ec; padding: 30px; border-radius: 0 0 10px 10px; }
-                .btn { display: inline-block; background: linear-gradient(135deg, #A67B5B, #8B6543); color: white; padding: 14px 30px; text-decoration: none; border-radius: 50px; font-weight: 600; margin: 20px 0; }
-                .footer { text-align: center; margin-top: 20px; color: #718096; font-size: 14px; }
-                .warning { background: #fff8e1; border-left: 4px solid #f39c12; padding: 15px; margin: 20px 0; border-radius: 4px; }
+                .header { background: linear-gradient(135deg, #0f5c56, #1f7a72); color: white; padding: 30px; text-align: center; border-radius: 12px 12px 0 0; }
+                .content { background: #f5faf8; padding: 30px; border-radius: 0 0 12px 12px; border: 1px solid #d8e5e1; border-top: 0; }
+                .btn { display: inline-block; background: #0f5c56; color: white !important; padding: 14px 30px; text-decoration: none; border-radius: 999px; font-weight: 600; margin: 20px 0; }
+                .footer { text-align: center; margin-top: 20px; color: #5f726d; font-size: 14px; }
+                .warning { background: #fff8e1; border-left: 4px solid #d99a1e; padding: 15px; margin: 20px 0; border-radius: 4px; }
+                .link { word-break: break-all; color: #0f5c56; }
             </style>
         </head>
         <body>
             <div class="container">
                 <div class="header">
-                    <h1>Welcome to </h1>
+                    <h1 style="margin:0;font-size:28px;">Welcome to Kwēnɔ̄kĩ́</h1>
+                    <p style="margin:8px 0 0;opacity:0.92;">Confirm your email address</p>
                 </div>
                 <div class="content">
                     <p>Hello <strong>{{ user.username }}</strong>,</p>
                     <p>Thanks for creating your account. Confirm your email address to activate it and start learning:</p>
                     <p style="text-align: center;">
-                        <a href="{{ confirm_url }}" class="btn">Confirm My Email</a>
+                        <a href="{{ confirm_url }}" class="btn">Confirm my email</a>
                     </p>
                     <p>Or copy this link into your browser:</p>
-                    <p style="word-break: break-all; color: #A67B5B;">{{ confirm_url }}</p>
+                    <p class="link">{{ confirm_url }}</p>
                     <div class="warning">
-                        <strong>⚠️ Important:</strong>
-                        <ul>
-                            <li>This link expires in <strong>24 hours</strong></li>
-                            <li>Your account cannot sign in until the email is confirmed</li>
-                            <li>If you didn't create this account, please ignore this email</li>
+                        <strong>Important:</strong>
+                        <ul style="margin:8px 0 0;padding-left:20px;">
+                            <li>This link expires in <strong>24 hours</strong>.</li>
+                            <li>Your account cannot sign in until the email is confirmed.</li>
+                            <li>If you didn't create this account, you can ignore this email.</li>
                         </ul>
                     </div>
                 </div>
                 <div class="footer">
-                    <p> — Learn Dangme through games &amp; tools</p>
+                    <p>Kwēnɔ̄kĩ́ — Dangme language and culture platform</p>
                 </div>
             </div>
         </body>
@@ -2311,18 +2548,18 @@ def send_confirmation_email(user, token):
         text_body = f'''
 Hello {user.username},
 
-Thanks for creating your Dangme learning account.
+Thanks for creating your Kwēnɔ̄kĩ́ account.
 
 Confirm your email address to activate your account:
 {confirm_url}
 
-This link expires in 24 hours. Your account cannot sign in until the email is confirmed. If you didn't create this account, please ignore this email.
+This link expires in 24 hours. Your account cannot sign in until the email is confirmed. If you didn't create this account, you can ignore this email.
 
-
+Kwēnɔ̄kĩ́
         '''
 
         msg = Message(
-            subject='Confirm your  email',
+            subject='Confirm your Kwēnɔ̄kĩ́ email',
             recipients=[user.email],
             body=text_body,
             html=html_body
@@ -2587,7 +2824,20 @@ def init_routes(app):
         session['auth_epoch'] = user.session_epoch
         log_activity(user.id, user.username, request.remote_addr, "Logged in")
         names_param = ",".join(user.get_names())
-        return jsonify(ok=True, redirect=url_for('app_route', names=names_param))
+        if not user.role_chosen:
+            redirect_to = '/choose-role'
+        elif (user.user_type or 'general') == 'professional':
+            # The /app hub is the games hub, which Professional accounts do not
+            # have; Study is their home (the role chooser does the same).
+            redirect_to = '/app/study'
+        else:
+            redirect_to = url_for('app_route', names=names_param)
+        return jsonify(
+            ok=True,
+            redirect=redirect_to,
+            user_type=user.user_type or 'general',
+            role_chosen=bool(user.role_chosen),
+        )
 
     @app.route('/bot11/api/register', methods=['POST'])
     @limiter.limit("10 per minute")
@@ -2618,6 +2868,9 @@ def init_routes(app):
         clean_username = User.clean_username(username)
         if not clean_username:
             return jsonify(ok=False, error='Username must contain letters or numbers.'), 400
+        user_type = (data.get('user_type') or '').strip()
+        if user_type and user_type not in ('student', 'general', 'professional'):
+            return jsonify(ok=False, error='Choose Student, General or Professional.'), 400
         if User.query.filter(func.lower(User.username) == clean_username.lower()).first():
             return jsonify(ok=False, error='That username or email is already registered.'), 409
         if User.query.filter(func.lower(User.email) == email.lower()).first():
@@ -2636,6 +2889,9 @@ def init_routes(app):
             new_user.full_names = full_name
             new_user.email_confirmed = False
             new_user.terms_accepted = True
+            if user_type:
+                new_user.user_type = user_type
+                new_user.role_chosen = True
             new_user.generate_email_confirm_token(expires_in=86400)
             db.session.add(new_user)
             db.session.commit()
@@ -3014,17 +3270,113 @@ def init_routes(app):
     def choose_role():
         if request.method == 'POST':
             user_type = request.form.get('user_type')
-            if user_type in ('student', 'general'):
+            if user_type in ('student', 'general', 'professional'):
                 current_user.user_type = user_type
+                current_user.role_chosen = True
                 db.session.commit()
                 return jsonify({'success': True, 'user_type': user_type})
             return jsonify({'success': False, 'error': 'Invalid role'}), 400
         return render_template('choose_role.html')
 
-    @app.route('/api/user/role', methods=['GET'])
+    @app.route('/api/user/role', methods=['GET', 'POST'])
     @login_required
     def api_user_role():
-        return jsonify({'user_type': current_user.user_type or 'general'})
+        if request.method == 'POST':
+            payload = request.get_json(silent=True) or request.form
+            user_type = (payload.get('user_type') or '').strip()
+            if user_type not in ('student', 'general', 'professional'):
+                return jsonify({'success': False, 'error': 'Choose Student, General or Professional.'}), 400
+            current_user.user_type = user_type
+            current_user.role_chosen = True
+            db.session.commit()
+            return jsonify({
+                'success': True,
+                'user_type': user_type,
+                'role_chosen': True,
+            })
+        return jsonify({
+            'user_type': current_user.user_type or 'general',
+            'role_chosen': bool(current_user.role_chosen),
+        })
+
+    PROFILE_GENDERS = {'female', 'male', 'non-binary', 'prefer-not-to-say'}
+    PROFILE_AGES = {
+        'under-13', '13-17', '18-24', '25-34', '35-44', '45-54', '55-64', '65+',
+        'prefer-not-to-say',
+    }
+    PROFILE_EDUCATION = {
+        'primary', 'jhs', 'shs', 'diploma', 'bachelor', 'master', 'phd',
+        'other',
+    }
+    PROFILE_DIALECTS = {
+        'ada', 'ningo', 'prampram', 'shai', 'osudoku', 'krobo', 'kpone',
+    }
+
+    def _profile_payload(user):
+        return {
+            'id': user.id,
+            'username': user.username,
+            'full_names': user.get_names(),
+            'is_admin': bool(user.is_admin),
+            'avatar_url': user.avatar_url or None,
+            'user_type': user.user_type or 'general',
+            'role_chosen': bool(user.role_chosen),
+            'gender': user.gender or '',
+            'age_range': user.age_range or '',
+            'education_level': user.education_level or '',
+            'school': user.school or '',
+            'program': user.program or '',
+            'dangme_area': user.dangme_area or '',
+            'dialect': user.dialect or '',
+            'bio': user.bio or '',
+        }
+
+    @app.route('/api/user/profile', methods=['GET', 'POST'])
+    @login_required
+    def user_profile():
+        if request.method == 'GET':
+            return jsonify({'success': True, 'profile': _profile_payload(current_user)})
+
+        data = request.get_json(silent=True) or {}
+        text_fields = {
+            'gender': 24,
+            'age_range': 24,
+            'education_level': 40,
+            'school': 160,
+            'program': 160,
+            'dangme_area': 80,
+            'dialect': 40,
+            'bio': 400,
+        }
+        values = {}
+        for field, limit in text_fields.items():
+            if field not in data:
+                continue
+            raw = data.get(field)
+            if raw is None:
+                values[field] = ''
+            elif not isinstance(raw, str):
+                return jsonify({'success': False, 'error': f'{field} must be text.'}), 400
+            else:
+                values[field] = raw.strip()[:limit]
+
+        if values.get('gender') and values['gender'] not in PROFILE_GENDERS:
+            return jsonify({'success': False, 'error': 'Choose a valid gender option.'}), 400
+        if values.get('age_range') and values['age_range'] not in PROFILE_AGES:
+            return jsonify({'success': False, 'error': 'Choose a valid age range.'}), 400
+        if values.get('education_level') and values['education_level'] not in PROFILE_EDUCATION:
+            return jsonify({'success': False, 'error': 'Choose a valid education level.'}), 400
+        # Earlier builds split Krobo into its two states.
+        if values.get('dialect') in ('yilo-krobo', 'manya-krobo'):
+            values['dialect'] = 'krobo'
+        if values.get('dialect') and values['dialect'] not in PROFILE_DIALECTS:
+            return jsonify({'success': False, 'error': 'Choose one of the seven Dangme dialects.'}), 400
+
+        for field, value in values.items():
+            setattr(current_user, field, value or None)
+        db.session.commit()
+        return jsonify({'success': True, 'profile': _profile_payload(current_user)})
+
 
     # ============================================================
     # TRANSLATION ENDPOINT - UPDATED WITH NEURAL MODEL
@@ -3456,6 +3808,14 @@ def init_routes(app):
           hitting the AI, and the AI's English response is translated to Dangme.
         """
         global api_counter
+        # Same rule as the student community: chat is part of the student
+        # experience. LOGIN_DISABLED (tests only) skips it like login_required.
+        if (not current_app.config.get('LOGIN_DISABLED')
+                and (getattr(current_user, 'user_type', None) or 'general') != 'student'):
+            return jsonify({
+                'success': False,
+                'error': 'Dangme Buddy is available to student accounts only.',
+            }), 403
         try:
             data = request.get_json()
             message = data.get('message', '').strip()
@@ -4044,14 +4404,7 @@ def init_routes(app):
     @app.route('/api/user', methods=['GET'])
     @login_required
     def get_current_user():
-        user = {
-            'id': current_user.id,
-            'username': current_user.username,
-            'full_names': current_user.get_names(),
-            'is_admin': current_user.is_admin,
-            'avatar_url': current_user.avatar_url or None,
-        }
-        return jsonify(user)
+        return jsonify(_profile_payload(current_user))
 
     # ============================================================
     # PROFILE AVATAR
@@ -6280,6 +6633,21 @@ def init_routes(app):
     # LEADERBOARD API
     # ============================================================
 
+    def _mark_student_rows(groups):
+        """Flag rows whose player is a Student, so chat links show only for
+        people a Student can actually message (chat is student-only)."""
+        names = {row['username'] for rows in groups for row in rows}
+        students = set()
+        if names:
+            students = {
+                name for (name,) in db.session.query(User.username).filter(
+                    User.username.in_(names), User.user_type == 'student'
+                ).all()
+            }
+        for rows in groups:
+            for row in rows:
+                row['is_student'] = row['username'] in students
+
     @app.route('/api/leaderboard')
     @login_required
     def api_leaderboard():
@@ -6354,6 +6722,7 @@ def init_routes(app):
                             'last_played': row.last_played.isoformat() if row.last_played else None,
                         })
 
+                _mark_student_rows([overall, *per_game.values()])
                 return jsonify({
                     'success': True,
                     'overall': overall,
@@ -6389,6 +6758,7 @@ def init_routes(app):
                         'last_played': row.last_played.isoformat() if row.last_played else None,
                     })
 
+                _mark_student_rows([results])
                 return jsonify({
                     'success': True,
                     'per_game': {game: results},

@@ -131,7 +131,7 @@ export default function OraturePage() {
             <EmptyState
               icon="🔒"
               title="Sign in to listen"
-              body="Orature is part of the learning platform — sign in to open the story collection and study the featured lesson."
+              body="Orature is part of Kwēnɔ̄kĩ́ — sign in to open the story collection and study the featured lesson."
               action={
                 <LinkButton href="/login" variant="primary">
                   Sign in

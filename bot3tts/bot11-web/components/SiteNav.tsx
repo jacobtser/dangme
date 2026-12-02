@@ -6,50 +6,63 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { getJson, signOut } from "@/lib/api";
 import { displayName } from "@/lib/user";
+import { canAccess, type Capability } from "@/lib/roles";
 import Avatar from "@/components/Avatar";
 import ThemeToggle from "@/components/theme";
 import NotificationBell from "@/components/NotificationBell";
 import { cn } from "@/components/ui";
 import { EASE } from "@/components/motion";
 
-type User = { id: number; username: string; full_names?: string[]; is_admin?: boolean; avatar_url?: string | null };
+type User = {
+  id: number;
+  username: string;
+  full_names?: string[];
+  is_admin?: boolean;
+  avatar_url?: string | null;
+  user_type?: "student" | "general" | "professional";
+};
+
+type NavItem = { href: string; label: string; key: string; cap?: Capability };
 
 /** Shown in the top bar on wide screens. */
-const NAV = [
-  { href: "/translate", label: "Translate", key: "translate" },
-  { href: "/app/study", label: "Study", key: "study" },
-  { href: "/app", label: "Games", key: "games" },
-  { href: "/app/orature", label: "Orature", key: "orature" },
-  { href: "/app/messages", label: "Messages", key: "messages" },
+const NAV: NavItem[] = [
+  { href: "/translate", label: "Translate", key: "translate", cap: "translate" },
+  { href: "/app/study", label: "Study", key: "study", cap: "study" },
+  { href: "/app", label: "Games", key: "games", cap: "games" },
+  { href: "/app/orature", label: "Orature", key: "orature", cap: "orature" },
+  { href: "/app/messages", label: "Messages", key: "messages", cap: "messages" },
 ];
 
 /** Everything, grouped, for the phone menu and the desktop "More" list. */
-const GROUPS: { title: string; items: { href: string; label: string; key: string }[] }[] = [
+const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Learn",
     items: [
-      { href: "/translate", label: "Translate", key: "translate" },
-      { href: "/app/study", label: "Study", key: "study" },
-      { href: "/app", label: "Games", key: "games" },
-      { href: "/app/orature", label: "Orature", key: "orature" },
-      { href: "/app/speech", label: "Speech", key: "speech" },
+      { href: "/translate", label: "Translate", key: "translate", cap: "translate" },
+      { href: "/app/study", label: "Study", key: "study", cap: "study" },
+      { href: "/app", label: "Games", key: "games", cap: "games" },
+      { href: "/app/orature", label: "Orature", key: "orature", cap: "orature" },
+      { href: "/app/speech", label: "Speech", key: "speech", cap: "speech" },
+      { href: "/app/research", label: "Research library", key: "research", cap: "research" },
       { href: "/app/look-tell", label: "Look & Tell", key: "look-tell" },
-      { href: "/app/chat", label: "Dangme Buddy", key: "chat" },
+      { href: "/app/chat", label: "Dangme Buddy", key: "chat", cap: "messages" },
     ],
   },
   {
     title: "Community",
     items: [
-      { href: "/app/messages", label: "Messages", key: "messages" },
-      { href: "/app/uploads", label: "Shared materials", key: "uploads" },
-      { href: "/ideas", label: "Ideas", key: "ideas" },
-      { href: "/leaderboard", label: "Leaderboard", key: "leaderboard" },
+      { href: "/app/messages", label: "Messages", key: "messages", cap: "messages" },
+      { href: "/app/uploads", label: "Shared materials", key: "uploads", cap: "uploads" },
+      { href: "/ideas", label: "Ideas", key: "ideas", cap: "ideas" },
+      { href: "/leaderboard", label: "Leaderboard", key: "leaderboard", cap: "leaderboard" },
     ],
   },
   {
     title: "You",
     items: [
-      { href: "/app/profile", label: "Profile", key: "profile" },
+      { href: "/app/profile", label: "Profile", key: "profile", cap: "profile" },
+      { href: "/app/settings", label: "Settings", key: "settings", cap: "settings" },
+      { href: "/citations", label: "Citations & references", key: "citations" },
       { href: "/calendar", label: "Calendar", key: "calendar" },
       { href: "/tutorial", label: "How to use the app", key: "tutorial" },
       { href: "/download", label: "Download the keyboard", key: "download" },
@@ -61,9 +74,9 @@ const GROUPS: { title: string; items: { href: string; label: string; key: string
   },
 ];
 
-const MORE = GROUPS.flatMap((group) => group.items).filter(
-  (item) => !NAV.some((main) => main.key === item.key),
-);
+function visible(items: NavItem[], role: string): NavItem[] {
+  return items.filter((item) => !item.cap || canAccess(role, item.cap));
+}
 
 export default function SiteNav({ active }: { active?: string }) {
   const pathname = usePathname();
@@ -85,6 +98,14 @@ export default function SiteNav({ active }: { active?: string }) {
   }, [pathname]);
 
   const userName = user ? displayName(user) : "";
+  const role = user?.user_type ?? "general";
+  const nav = visible(NAV, role);
+  const groups = GROUPS.map((group) => ({ ...group, items: visible(group.items, role) })).filter(
+    (group) => group.items.length > 0,
+  );
+  const more = groups
+    .flatMap((group) => group.items)
+    .filter((item) => !nav.some((main) => main.key === item.key));
 
   const activeKey =
     active ??
@@ -104,6 +125,12 @@ export default function SiteNav({ active }: { active?: string }) {
             ? "messages"
             : pathname.startsWith("/app/uploads")
             ? "uploads"
+            : pathname.startsWith("/app/settings")
+            ? "settings"
+            : pathname.startsWith("/app/research")
+            ? "research"
+            : pathname.startsWith("/citations")
+            ? "citations"
             : pathname.startsWith("/tutorial")
             ? "tutorial"
             : pathname.startsWith("/ideas")
@@ -138,7 +165,7 @@ export default function SiteNav({ active }: { active?: string }) {
         {/* Desktop nav — xl keeps 1024px tablets comfortable instead of squeezing
             seven links plus account controls into one row. */}
         <div className="hidden items-center gap-1 xl:flex">
-          {NAV.map((item) => {
+          {nav.map((item) => {
             const isActive = activeKey === item.key;
             return (
               <Link
@@ -161,7 +188,7 @@ export default function SiteNav({ active }: { active?: string }) {
               aria-expanded={moreOpen}
               className={cn(
                 "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition-colors duration-300",
-                MORE.some((item) => item.key === activeKey)
+                more.some((item) => item.key === activeKey)
                   ? "text-accent"
                   : "text-muted hover:text-fg",
               )}
@@ -190,7 +217,7 @@ export default function SiteNav({ active }: { active?: string }) {
                   className="fixed inset-0 z-40 cursor-default bg-transparent"
                 />
                 <div className="absolute right-0 z-50 mt-2 w-52 rounded-2xl border border-line bg-surface p-1.5">
-                  {MORE.map((item) => (
+                  {more.map((item) => (
                     <Link
                       key={item.key}
                       href={item.href}
@@ -278,7 +305,7 @@ export default function SiteNav({ active }: { active?: string }) {
             className="overflow-hidden border-t border-line xl:hidden"
           >
             <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain px-4 py-3">
-              {GROUPS.map((group) => (
+              {groups.map((group) => (
                 <div key={group.title} className="border-b border-line py-2 last:border-b-0">
                   <p className="px-3 pb-1 pt-1 text-sm text-subtle">{group.title}</p>
                   <div className="grid grid-cols-2 gap-x-2">
@@ -325,3 +352,5 @@ export default function SiteNav({ active }: { active?: string }) {
     </header>
   );
 }
+
+

@@ -38,6 +38,18 @@ class User(UserMixin, db.Model):
     # Rotated on password reset so existing sessions are invalidated.
     session_epoch = db.Column(db.String(36), default=lambda: str(uuid4()), nullable=True)
     avatar_url = db.Column(db.String(255), nullable=True)
+
+    # Learner profile. Optional, used for statistics and for choosing the
+    # Dangme variety shown first in translation alternatives.
+    role_chosen = db.Column(db.Boolean, default=False, nullable=False)
+    gender = db.Column(db.String(24), nullable=True)
+    age_range = db.Column(db.String(24), nullable=True)
+    education_level = db.Column(db.String(40), nullable=True)
+    school = db.Column(db.String(160), nullable=True)
+    program = db.Column(db.String(160), nullable=True)
+    dangme_area = db.Column(db.String(80), nullable=True)
+    dialect = db.Column(db.String(40), nullable=True)
+    bio = db.Column(db.String(400), nullable=True)
     
     logs = db.relationship('ActivityLog', backref='user', lazy=True)
 
