@@ -7,7 +7,9 @@ export const metadata: Metadata = {
 };
 
 const APK = "/download/DangmeKeyboard-1.4.1.apk";
-const SHA256 = "4FFF37EC742ED59CFB06C58D7F830CF2B1B0B44F8BFF455F1AFB6A448D45898E";
+const APK_SHA256 = "4FFF37EC742ED59CFB06C58D7F830CF2B1B0B44F8BFF455F1AFB6A448D45898E";
+const IPA = "/download/DangmeKeyboard-unsigned.ipa";
+const IPA_SHA256 = "D52A957783B15104A7A5811AB4D24184B3A1669B39AC719121DE62F577A14E85";
 
 export default function DownloadPage() {
   return (
@@ -42,16 +44,32 @@ export default function DownloadPage() {
           <details className="mt-4 text-sm text-muted">
             <summary className="cursor-pointer font-bold text-fg">Check the file (optional)</summary>
             <p className="mt-2">SHA-256 checksum of the installer:</p>
-            <code className="mt-1 block break-all rounded-lg bg-elevated px-3 py-2 text-xs text-fg">{SHA256}</code>
+            <code className="mt-1 block break-all rounded-lg bg-elevated px-3 py-2 text-xs text-fg">{APK_SHA256}</code>
           </details>
         </section>
 
         <section aria-labelledby="iphone" className="mt-6 rounded-2xl border border-line bg-surface p-5 sm:p-6">
           <h2 id="iphone" className="text-xl font-bold text-fg">iPhone and iPad</h2>
-          <p className="mt-1 text-muted">
-            Coming soon. Until then, use the Dangme letter buttons inside Translate, Speech and
-            Dangme Buddy.
+          <p className="mt-1 text-sm text-muted">Unsigned IPA v1.3, about 4.8 MB. Installed by sideloading (not App Store).</p>
+          <a
+            href={IPA}
+            className="mt-4 inline-flex items-center justify-center rounded-xl bg-accent px-6 py-3 font-bold text-on-accent transition-colors hover:bg-accent-strong"
+          >
+            Download for iPhone/iPad
+          </a>
+          <ol className="mt-5 list-decimal space-y-2 pl-6 leading-7 text-fg">
+            <li>Download the IPA and install it with Sideloadly or AltStore on your computer, then connect your iPhone/iPad.</li>
+            <li>Trust the developer certificate in Settings, then add Dã́ngme Keyboard in Settings → General → Keyboard → Keyboards.</li>
+            <li>The build is unsigned: a free Apple ID signature lasts 7 days (re-sideload to renew); a paid Apple Developer account lasts about 1 year.</li>
+          </ol>
+          <p className="mt-4 rounded-xl bg-elevated px-4 py-3 text-sm text-fg">
+            iOS keyboards are normally disabled in secure text fields by system design. If a previously installed keyboard says unavailable, re-sideload the same IPA and re-enable it.
           </p>
+          <details className="mt-4 text-sm text-muted">
+            <summary className="cursor-pointer font-bold text-fg">Check the file (optional)</summary>
+            <p className="mt-2">SHA-256 checksum of the installer:</p>
+            <code className="mt-1 block break-all rounded-lg bg-elevated px-3 py-2 text-xs text-fg">{IPA_SHA256}</code>
+          </details>
         </section>
       </main>
     </div>
