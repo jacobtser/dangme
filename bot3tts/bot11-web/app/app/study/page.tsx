@@ -1358,7 +1358,7 @@ function renderMarkdown(body: string): string {
     if (/^\|/.test(line.trim())) {
       const rows: string[] = [];
       while (i < lines.length && /^\|/.test(lines[i].trim())) { rows.push(lines[i].trim()); i++; }
-      const parsed = rows.filter(r => !/^\|[\s:-|]+\|$/.test(r)).map(r => r.split("|").slice(1, -1).map(c => c.trim()));
+      const parsed = rows.filter(r => !/^\|[\s:|\-]+\|$/.test(r)).map(r => r.split("|").slice(1, -1).map(c => c.trim()));
       if (parsed.length) {
         out.push('<div class="overflow-x-auto my-3"><table class="w-full min-w-[420px] text-sm border border-line rounded-xl overflow-hidden"><thead><tr>');
         parsed[0].forEach(c => out.push(`<th class="bg-elevated px-3 py-2 text-left text-xs font-semibold text-muted border-b border-line">${inlineMd(c)}</th>`));
