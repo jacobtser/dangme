@@ -4,3 +4,4 @@
 5b020fdaf1962c63c6dc472ef7d7ba2f28606768:bot3tts/bot11-web/lib/image-credits.json:generic-api-key:413
 # localStorage slot name ("kwenoki.dialect.tags.v1"), not a secret; constant renamed in the next commit
 28c9914b2c5d06b3ec9451c50dd979d2d3ee918a:bot3tts/bot11-web/components/TranslationAlternatives.tsx:generic-api-key:21
+708273f712fa0afae4d2a7095d7c77c73b871069:bot3tts/bot11-web/components/TranslationAlternatives.tsx:generic-api-key:21
