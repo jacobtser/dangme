@@ -71,6 +71,9 @@ export default function RoleRouteGuard({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!gameRoute) return;
     let alive = true;
+    // Forget the previous answer: the role may have changed (e.g. on
+    // /choose-role), so show the placeholder until this lookup resolves.
+    setRole(null);
     getJson<{ user_type?: string }>("/api/user")
       .then((user) => {
         if (alive) setRole(user.user_type ?? "general");
