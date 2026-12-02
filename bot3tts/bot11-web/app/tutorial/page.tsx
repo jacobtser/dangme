@@ -114,13 +114,15 @@ const GUIDES: Guide[] = [
   {
     id: "keyboard",
     title: "Dangme keyboard",
-    href: "/download",
-    what: "Install the Dangme keyboard on your Android phone to type ɛ, ɔ and tone marks in any app.",
+    href: "/tutorial#keyboard",
+    what: "Install the Dangme keyboard on your Android or iPhone/iPad to type ɛ, ɔ and tone marks in any app.",
     steps: [
-      "Open Download the keyboard from the menu and press Download for Android.",
-      "Open the downloaded file and install it, then turn on Dangme Keyboard in your phone's keyboard settings.",
+      "Android: download the APK below, open it, install it, then turn on Dangme Keyboard in your phone's keyboard settings.",
+      "iPhone/iPad: download the unsigned IPA below, install it with Sideloadly or AltStore, trust the developer certificate, then add Dã́ngme Keyboard in Settings → General → Keyboard → Keyboards.",
+      "The iOS build is unsigned (v1.3). A free Apple ID signature lasts 7 days (re-sideload to renew); a paid Apple Developer account lasts about 1 year.",
       "Inside this app you can also use the Dangme letter buttons in Translate, Speech and Dangme Buddy.",
     ],
+    note: "iOS keyboards are normally disabled in secure text fields by system design. If the keyboard was installed before and needs reinstalling, use the same IPA and re-sideload it.",
   },
   {
     id: "messages",
@@ -230,6 +232,22 @@ export default function TutorialPage() {
                 </ol>
                 {guide.note ? (
                   <p className="mt-4 rounded-xl bg-elevated px-4 py-3 text-sm text-fg">{guide.note}</p>
+                ) : null}
+                {guide.id === "keyboard" ? (
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <a
+                      href="/download/DangmeKeyboard-1.4.1.apk"
+                      className="inline-flex items-center rounded-full border border-line bg-surface px-4 py-2 text-sm font-bold text-fg hover:border-accent hover:text-accent"
+                    >
+                      Download for Android (APK v1.4.1)
+                    </a>
+                    <a
+                      href="/download/DangmeKeyboard-unsigned.ipa"
+                      className="inline-flex items-center rounded-full border border-line bg-surface px-4 py-2 text-sm font-bold text-fg hover:border-accent hover:text-accent"
+                    >
+                      Download for iPhone/iPad (IPA v1.3)
+                    </a>
+                  </div>
                 ) : null}
                 {guide.id === "games" ? (
                   <details className="mt-4">
