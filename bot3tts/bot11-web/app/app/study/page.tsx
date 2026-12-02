@@ -1392,40 +1392,62 @@ function MarkdownBody({ body }: { body: string }) {
   return <div className="syllabus-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(body) }} />;
 }
 
-function DetailBlock({ detailKey }: { detailKey: string }) {
+function ClassModuleCard({
+  detailKey,
+  active,
+  onSelect,
+}: {
+  detailKey: string;
+  active: boolean;
+  onSelect: () => void;
+}) {
   const detail = DETAILS[detailKey];
-  const [open, setOpen] = useState(false);
   if (!detail) return null;
   return (
-    <div className="rounded-2xl border border-line bg-surface">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-      >
-        <div>
-          <p className="font-semibold text-fg">{detail.title}</p>
-          <p className="text-xs text-muted">{detail.subsections.length} sections · What is covered, understanding, can-do, assessment, materials, progression</p>
-        </div>
-        <span className={cn("text-muted transition-transform", open && "rotate-90")} aria-hidden>▶</span>
-      </button>
-      {open && (
-        <div className="border-t border-line px-4 py-4 space-y-4">
-          {detail.subsections.map((sub) => (
-            <div key={sub.title}>
-              <h4 className="text-sm font-bold text-accent mb-1">{sub.title}</h4>
-              <MarkdownBody body={sub.body} />
-            </div>
-          ))}
-        </div>
+    <button
+      type="button"
+      onClick={onSelect}
+      className={cn(
+        "rounded-2xl border bg-surface p-4 text-left transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-soft)]",
+        active ? "border-accent ring-2 ring-accent/20" : "border-line",
       )}
-    </div>
+    >
+      <p className="text-sm font-bold text-fg">{detail.title}</p>
+      <p className="mt-1 text-xs text-muted">{detail.subsections.length} sections</p>
+      <p className="mt-2 text-xs font-medium text-accent">{active ? "Viewing" : "Open module"}</p>
+    </button>
+  );
+}
+
+function ClassDetailPanel({ detailKey, onClose }: { detailKey: string; onClose: () => void }) {
+  const detail = DETAILS[detailKey];
+  if (!detail) return null;
+  return (
+    <Card className="p-5">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-accent">Class module</p>
+          <h3 className="mt-1 text-xl font-bold text-fg">{detail.title}</h3>
+          <p className="mt-1 text-sm text-muted">Detailed guide: coverage, understanding, can-do, assessment, materials, and progression.</p>
+        </div>
+        <Button variant="secondary" onClick={onClose} className="shrink-0">Back to modules</Button>
+      </div>
+      <div className="space-y-4">
+        {detail.subsections.map((sub) => (
+          <section key={sub.title} className="rounded-2xl border border-line bg-surface p-4">
+            <h4 className="mb-2 text-sm font-bold text-accent">{sub.title}</h4>
+            <MarkdownBody body={sub.body} />
+          </section>
+        ))}
+      </div>
+    </Card>
   );
 }
 
 function SyllabusSection() {
   const [levelId, setLevelId] = useState<string>("all");
   const [query, setQuery] = useState("");
+  const [selectedDetail, setSelectedDetail] = useState<string | null>(null);
 
   const levels = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -1454,6 +1476,12 @@ function SyllabusSection() {
 
   const totalResources = levels.reduce((n, l) => n + l.resources.length, 0);
   const totalDetails = levels.reduce((n, l) => n + l.detailKeys.length, 0);
+  const visibleDetailKeys = levels.flatMap((l) => l.detailKeys);
+  const activeDetail = selectedDetail && visibleDetailKeys.includes(selectedDetail) ? selectedDetail : null;
+
+  useEffect(() => {
+    if (selectedDetail && !visibleDetailKeys.includes(selectedDetail)) setSelectedDetail(null);
+  }, [selectedDetail, visibleDetailKeys]);
 
   return (
     <div className="space-y-5">
@@ -1461,7 +1489,7 @@ function SyllabusSection() {
         <SectionHeading
           emoji="📚"
           title="Dangme syllabus and curriculum"
-          body="Detailed class-by-class learning guide, official curricula, teaching resources, exam materials, and reference links for learning and teaching Dangme from Basic 1 through tertiary level."
+          body="Class-by-class learning modules, official curricula, teaching resources, exam materials, and reference links for learning and teaching Dangme from Basic 1 through tertiary level."
         />
         <div className="rounded-2xl border border-line bg-elevated p-4 text-sm text-muted">
           <p className="font-semibold text-fg">External links only · Copyright caution</p>
@@ -1472,7 +1500,7 @@ function SyllabusSection() {
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => setLevelId("all")}
+            onClick={() => { setLevelId("all"); setSelectedDetail(null); }}
             className={cn(
               "rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
               levelId === "all"
@@ -1486,7 +1514,7 @@ function SyllabusSection() {
             <button
               key={level.id}
               type="button"
-              onClick={() => setLevelId(level.id)}
+              onClick={() => { setLevelId(level.id); setSelectedDetail(null); }}
               className={cn(
                 "rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
                 levelId === level.id
@@ -1508,9 +1536,11 @@ function SyllabusSection() {
             className="w-full rounded-full border border-line bg-surface px-4 py-2.5 text-fg outline-none transition-colors focus:border-accent sm:max-w-sm"
             aria-label="Search syllabus"
           />
-          <span className="text-xs text-subtle sm:ml-auto">{totalDetails} class guides · {totalResources} resources</span>
+          <span className="text-xs text-subtle sm:ml-auto">{totalDetails} class modules · {totalResources} resources</span>
         </div>
       </Card>
+
+      {activeDetail && <ClassDetailPanel detailKey={activeDetail} onClose={() => setSelectedDetail(null)} />}
 
       {levels.length === 0 ? (
         <EmptyState icon="🔍" title="No syllabus content matches" body="Try another level or search term." />
@@ -1522,9 +1552,16 @@ function SyllabusSection() {
 
             {level.detailKeys.length > 0 && (
               <div className="mb-5">
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-accent">Detailed class/level guide</p>
-                <div className="space-y-2">
-                  {level.detailKeys.map((k) => <DetailBlock key={k} detailKey={k} />)}
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-accent">Class modules</p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {level.detailKeys.map((k) => (
+                    <ClassModuleCard
+                      key={k}
+                      detailKey={k}
+                      active={activeDetail === k}
+                      onSelect={() => setSelectedDetail(k)}
+                    />
+                  ))}
                 </div>
               </div>
             )}
