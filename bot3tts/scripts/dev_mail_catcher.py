@@ -1,7 +1,7 @@
 ﻿"""Local dev mail catcher - saves emails to .dev-mail and prints them.
 
 Run: py -3.11 scripts/dev_mail_catcher.py
-Uses stdlib smtpd (available on Python 3.11). For Python 3.12+, install aiosmtpd.
+Python 3.11 only: it uses the stdlib smtpd/asyncore modules, which Python 3.12 removed.
 """
 import os
 import smtpd

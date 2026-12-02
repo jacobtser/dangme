@@ -10,7 +10,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { installAudioRuntime } from "@/lib/audio-eq";
+import { AUDIO_PLAY_EVENT, installAudioRuntime } from "@/lib/audio-eq";
 import { readPreferences, updatePreferences } from "@/lib/preferences";
 
 const SESSION_KEY = "kwenoki.audioPromptShown";
@@ -28,7 +28,12 @@ export default function AudioRuntime() {
       // Storage blocked: still show once per page load.
     }
 
+    let shown = false;
     const show = () => {
+      if (shown) return;
+      // Once per page: dismissing must not reopen it on the next sound.
+      shown = true;
+      window.removeEventListener(AUDIO_PLAY_EVENT, show);
       setOpen(true);
       try {
         window.sessionStorage.setItem(SESSION_KEY, "1");
@@ -37,13 +42,10 @@ export default function AudioRuntime() {
       }
     };
 
-    const onPlay = (event: Event) => {
-      const target = event.target;
-      if (target instanceof HTMLMediaElement) show();
-    };
-
-    document.addEventListener("play", onPlay, true);
-    return () => document.removeEventListener("play", onPlay, true);
+    // The runtime announces every play, including detached `new Audio()`
+    // elements (TTS, the shared story player) whose events never reach document.
+    window.addEventListener(AUDIO_PLAY_EVENT, show);
+    return () => window.removeEventListener(AUDIO_PLAY_EVENT, show);
   }, []);
 
   function dismiss(forever: boolean) {

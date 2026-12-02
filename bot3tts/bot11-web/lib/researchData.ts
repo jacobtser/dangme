@@ -264,7 +264,7 @@ export const RESEARCH_LEVELS: ResearchLevel[] = [
           "A long-running journal for West African language description and comparative work. Search the archive for Ga-Dangme and related Kwa languages.",
         kind: "Journal",
         access: "Open access",
-        href: "https://www.jwal.org/",
+        href: "https://journalofwestafricanlanguages.org/",
         source: "JWAL",
       },
       {

@@ -253,7 +253,7 @@ export const CURRENCY_ERAS: CurrencyEra[] = [
     period: "1965 onwards",
     title: "From pounds to cedis",
     summary:
-      "The cedi replaced the Ghana pound on 19 July 1965. The name comes from sedie (cowrie) and the pesewa from the penny. A new cedi followed in 1967, further reforms came in 1979, and the currency was redenominated in 2007 at 10,000 old cedis to 1 new cedi.",
+      "The cedi replaced the Ghana pound on 19 July 1965. The name comes from sedie (cowrie); the pesewa, named after the smallest gold-dust denomination, replaced the penny. A new cedi followed in 1967, further reforms came in 1979, and the currency was redenominated in 2007 at 10,000 old cedis to 1 new cedi.",
     facts: [
       "The 1965 change moved Ghana from pounds, shillings and pence to a decimal system.",
       "The Bank of Ghana says the cedi was equivalent to 8 shillings 4 pence at introduction.",

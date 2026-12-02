@@ -36,7 +36,7 @@ const SOURCE_GROUPS = [
       },
       {
         label: "Journal of West African Languages",
-        href: "https://www.jwal.org/",
+        href: "https://journalofwestafricanlanguages.org/",
         note: "West African language description and comparative work.",
       },
       {

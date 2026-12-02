@@ -169,7 +169,7 @@ export default function LeaderboardPage() {
                               )}
                               <span className="font-semibold text-fg">{r.username}</span>
                               {me && <Badge tone="accent">You</Badge>}
-                              {canChat && !me ? (
+                              {canChat && !me && r.is_student ? (
                                 <a
                                   href={`/app/messages?with=${encodeURIComponent(r.username)}`}
                                   aria-label={`Chat with ${r.username}`}

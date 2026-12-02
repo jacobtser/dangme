@@ -1186,6 +1186,8 @@ export type LeaderRow = {
   total_score: number;
   plays: number;
   avg_accuracy: number;
+  /** True when this player is a Student (only Students can be messaged). */
+  is_student?: boolean;
   best_score: number;
   last_played: string | null;
 };

@@ -27,6 +27,7 @@ import {
   type UserStats,
 } from "@/lib/api";
 import { DANGME_AREAS, DIALECTS, dialectLabel } from "@/lib/dialects";
+import { updatePreferences } from "@/lib/preferences";
 import { roleInfo } from "@/lib/roles";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -183,6 +184,9 @@ export default function ProfilePage() {
       // Keep the current avatar: an avatar upload or removal can finish before
       // this save responds, and the save never changes the avatar.
       setUser((prev) => (prev ? { ...saved.profile, avatar_url: prev.avatar_url } : saved.profile));
+      // Keep this device in step so the translator tags the saved dialect
+      // (server value, so legacy ids are already normalised).
+      updatePreferences({ dialect: saved.profile?.dialect ?? "" });
       setStatus({ tone: "ok", text: "Profile saved." });
     } catch (err) {
       if (err instanceof AuthError) {

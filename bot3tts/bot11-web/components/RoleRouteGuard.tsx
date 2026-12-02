@@ -12,11 +12,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getJson } from "@/lib/api";
+import { AuthError, getJson } from "@/lib/api";
 import { canAccess } from "@/lib/roles";
 
+// "/app" (the games hub) matches exactly; every other entry also covers its
+// sub-pages. "/app" must never be a prefix: that would also block Study,
+// Settings, Research, Speech and Orature.
+const GAME_HUB = "/app";
+
 const GAME_ROUTES = [
-  "/app",
   "/app/boggle",
   "/app/crossword",
   "/app/currency",
@@ -36,9 +40,9 @@ const GAME_ROUTES = [
 ];
 
 function isGameRoute(pathname: string): boolean {
-  return GAME_ROUTES.some(
-    (route) => pathname === route || pathname.startsWith(`${route}/`),
-  );
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  if (path === GAME_HUB) return true;
+  return GAME_ROUTES.some((route) => path === route || path.startsWith(`${route}/`));
 }
 
 function BlockShell({ children }: { children: ReactNode }) {
@@ -71,8 +75,10 @@ export default function RoleRouteGuard({ children }: { children: ReactNode }) {
       .then((user) => {
         if (alive) setRole(user.user_type ?? "general");
       })
-      .catch(() => {
-        if (alive) setRole("guest");
+      .catch((err) => {
+        // Signed out: let the page show its own sign-in prompt. Any other
+        // failure means the role is unknown, which never grants games.
+        if (alive) setRole(err instanceof AuthError ? "signedout" : "unknown");
       });
     return () => {
       alive = false;
@@ -85,6 +91,28 @@ export default function RoleRouteGuard({ children }: { children: ReactNode }) {
     return (
       <BlockShell>
         <div className="h-24 animate-pulse rounded-3xl border border-line bg-surface" aria-hidden />
+      </BlockShell>
+    );
+  }
+
+  if (role === "signedout") return <>{children}</>;
+
+  if (role === "unknown") {
+    return (
+      <BlockShell>
+        <div className="rounded-3xl border border-line bg-surface p-8 text-center">
+          <h1 className="text-2xl font-extrabold text-fg">We could not check your account</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Your connection may have dropped. Reload the page to try again.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-5 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent"
+          >
+            Try again
+          </button>
+        </div>
       </BlockShell>
     );
   }

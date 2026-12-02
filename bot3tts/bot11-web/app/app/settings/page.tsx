@@ -58,10 +58,12 @@ export default function SettingsPage() {
     Promise.all([currentUser(), getProfile().catch(() => null)])
       .then(([me, profile]) => {
         setUser(me);
-        const saved = profile?.profile?.dialect || me.dialect || "";
-        if (saved) {
-          setDialect(saved);
-          if (saved !== local.dialect) updatePreferences({ dialect: saved });
+        // The account is the source of truth once it loads, including an
+        // explicitly cleared dialect; the device value is only a fallback.
+        const fromServer = profile?.profile ? profile.profile.dialect ?? "" : me.dialect;
+        if (typeof fromServer === "string") {
+          setDialect(fromServer);
+          if (fromServer !== local.dialect) updatePreferences({ dialect: fromServer });
         }
       })
       .catch((err) => {

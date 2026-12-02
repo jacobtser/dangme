@@ -124,6 +124,17 @@ export function equalizerSupported(): boolean {
  * Install the one-time runtime hooks. Called from the root layout; repeated
  * calls are no-ops, including across React strict-mode double mounts.
  */
+/** Fired on `window` whenever any media starts, including detached `new Audio()`. */
+export const AUDIO_PLAY_EVENT = "kwenoki:audio-play";
+
+function announcePlay() {
+  try {
+    window.dispatchEvent(new Event(AUDIO_PLAY_EVENT));
+  } catch {
+    // Never let the tip break playback.
+  }
+}
+
 export function installAudioRuntime() {
   if (installed || typeof window === "undefined") return;
   installed = true;
@@ -134,6 +145,7 @@ export function installAudioRuntime() {
     proto.play = function patchedPlay(this: HTMLMediaElement) {
       attachEqualizer(this);
       resumeAudio();
+      announcePlay();
       return originalPlay.call(this);
     };
   }
@@ -147,6 +159,7 @@ export function installAudioRuntime() {
       if (target instanceof HTMLMediaElement) {
         attachEqualizer(target);
         resumeAudio();
+        announcePlay();
       }
     },
     true,

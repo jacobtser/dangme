@@ -2824,11 +2824,14 @@ def init_routes(app):
         session['auth_epoch'] = user.session_epoch
         log_activity(user.id, user.username, request.remote_addr, "Logged in")
         names_param = ",".join(user.get_names())
-        redirect_to = (
-            url_for('app_route', names=names_param)
-            if user.role_chosen
-            else '/choose-role'
-        )
+        if not user.role_chosen:
+            redirect_to = '/choose-role'
+        elif (user.user_type or 'general') == 'professional':
+            # The /app hub is the games hub, which Professional accounts do not
+            # have; Study is their home (the role chooser does the same).
+            redirect_to = '/app/study'
+        else:
+            redirect_to = url_for('app_route', names=names_param)
         return jsonify(
             ok=True,
             redirect=redirect_to,
@@ -6630,6 +6633,21 @@ def init_routes(app):
     # LEADERBOARD API
     # ============================================================
 
+    def _mark_student_rows(groups):
+        """Flag rows whose player is a Student, so chat links show only for
+        people a Student can actually message (chat is student-only)."""
+        names = {row['username'] for rows in groups for row in rows}
+        students = set()
+        if names:
+            students = {
+                name for (name,) in db.session.query(User.username).filter(
+                    User.username.in_(names), User.user_type == 'student'
+                ).all()
+            }
+        for rows in groups:
+            for row in rows:
+                row['is_student'] = row['username'] in students
+
     @app.route('/api/leaderboard')
     @login_required
     def api_leaderboard():
@@ -6704,6 +6722,7 @@ def init_routes(app):
                             'last_played': row.last_played.isoformat() if row.last_played else None,
                         })
 
+                _mark_student_rows([overall, *per_game.values()])
                 return jsonify({
                     'success': True,
                     'overall': overall,
@@ -6739,6 +6758,7 @@ def init_routes(app):
                         'last_played': row.last_played.isoformat() if row.last_played else None,
                     })
 
+                _mark_student_rows([results])
                 return jsonify({
                     'success': True,
                     'per_game': {game: results},

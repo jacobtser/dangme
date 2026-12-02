@@ -79,6 +79,8 @@ export default function OfflineStudyCard() {
   }
 
   async function save() {
+    // Never start a save while the saved copy is being removed.
+    if (removing) return;
     setError(null);
     setProgress({ done: 0, total: 1 });
     try {
@@ -96,9 +98,20 @@ export default function OfflineStudyCard() {
     }
   }
 
+  const [removing, setRemoving] = useState(false);
+
   async function remove() {
-    await removeStudyOffline(await pictureUrls());
-    setInfo(null);
+    if (removing || progress) return;
+    setRemoving(true);
+    setError(null);
+    try {
+      await removeStudyOffline(await pictureUrls());
+      setInfo(null);
+    } catch {
+      setError("Could not remove all of the saved copy. Please try again.");
+    } finally {
+      setRemoving(false);
+    }
   }
 
   return (
@@ -145,8 +158,8 @@ export default function OfflineStudyCard() {
             {info ? "Update the saved copy" : "Save Study for offline"}
           </Button>
           {info ? (
-            <Button size="sm" variant="ghost" onClick={() => void remove()}>
-              Remove the saved copy
+            <Button size="sm" variant="ghost" onClick={() => void remove()} disabled={removing}>
+              {removing ? "Removing…" : "Remove the saved copy"}
             </Button>
           ) : null}
         </div>
