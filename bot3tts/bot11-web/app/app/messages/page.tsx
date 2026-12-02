@@ -8,13 +8,14 @@ import {
   AuthError,
   communityPeople,
   conversation,
+  currentUser,
   errorMessage,
   sendDirectMessage,
   type CommunityPerson,
   type DirectMessage,
 } from "@/lib/api";
 
-type Phase = "loading" | "ready" | "signedout" | "error";
+type Phase = "loading" | "ready" | "signedout" | "restricted" | "error";
 
 function initials(name: string): string {
   return name
@@ -60,11 +61,33 @@ export default function MessagesPage() {
     }
   }, []);
 
+  // Bumped by "Try again" so a failed start re-runs the whole guarded set-up
+  // (student check, first load and the single refresh interval).
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
-    void loadPeople();
-    const timer = window.setInterval(() => void loadPeople(), 20000);
-    return () => window.clearInterval(timer);
-  }, [loadPeople]);
+    let cancelled = false;
+    let timer: number | null = null;
+    currentUser()
+      .then((user) => {
+        if (cancelled) return;
+        if ((user.user_type ?? "general") !== "student") {
+          setPhase("restricted");
+          return;
+        }
+        void loadPeople();
+        timer = window.setInterval(() => void loadPeople(), 20000);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (err instanceof AuthError) setPhase("signedout");
+        else setPhase("error");
+      });
+    return () => {
+      cancelled = true;
+      if (timer) window.clearInterval(timer);
+    };
+  }, [loadPeople, attempt]);
 
   useEffect(() => {
     const withParam = new URLSearchParams(window.location.search).get("with");
@@ -95,14 +118,16 @@ export default function MessagesPage() {
   }, []);
 
   useEffect(() => {
-    if (!active) return;
+    // phase is "ready" only after the student check passed, so a ?with= link
+    // never makes a non-student account poll conversations.
+    if (!active || phase !== "ready") return;
     lastIdRef.current = 0;
     setMessages([]);
     setLoadingThread(true);
     void loadThread(active, false);
     const timer = window.setInterval(() => void loadThread(active, true), 5000);
     return () => window.clearInterval(timer);
-  }, [active, loadThread]);
+  }, [active, loadThread, phase]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
@@ -173,13 +198,37 @@ export default function MessagesPage() {
           />
         )}
 
+        {phase === "restricted" && (
+          <EmptyState
+            className="mt-8"
+            icon="🎓"
+            title="Messages are for student accounts"
+            body="The student community — people and private messages — is part of the Student learning path. Switch to a Student account in Settings if that is you, or use Study, the research library and the public community spaces."
+            action={
+              <Link
+                href="/app/settings"
+                className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent"
+              >
+                Open settings
+              </Link>
+            }
+          />
+        )}
+
         {phase === "error" && (
           <Card className="mt-8 p-6 text-center">
             <p className="font-bold text-fg">Messages are unavailable right now</p>
             <p className="mt-1 text-sm text-muted">
               Check your connection and try again. Nothing you wrote was lost.
             </p>
-            <Button className="mt-4" variant="secondary" onClick={() => void loadPeople()}>
+            <Button
+              className="mt-4"
+              variant="secondary"
+              onClick={() => {
+                setPhase("loading");
+                setAttempt((value) => value + 1);
+              }}
+            >
               Try again
             </Button>
           </Card>

@@ -6,8 +6,10 @@ import { forgetPersonalWork, getCsrf, postJsonRaw } from "@/lib/api";
 import ThemeToggle from "@/components/theme";
 import { Reveal } from "@/components/motion";
 import { Loader, cn } from "@/components/ui";
+import { SYSTEM_NAME } from "@/lib/brand";
+import { ROLES, type UserRole } from "@/lib/roles";
 
-const CHIPS = ["Translation", "Text to speech", "20+ games"];
+const CHIPS = ["Learning and games", "Research library", "Community"];
 
 type AuthResult = {
   ok?: boolean;
@@ -39,6 +41,7 @@ export default function LoginPage() {
   const [pending, setPending] = useState<PendingConfirmation | null>(null);
   const [resendBusy, setResendBusy] = useState(false);
   const [resendNotice, setResendNotice] = useState("");
+  const [role, setRole] = useState<UserRole>("student");
 
   useEffect(() => {
     // A new sign-in starts clean: no translations left by someone else.
@@ -139,6 +142,7 @@ export default function LoginPage() {
         password,
         confirm_password: confirmPassword,
         accepted_terms: true,
+        user_type: role,
       });
       if (res.ok) {
         setTab("login");
@@ -229,14 +233,16 @@ export default function LoginPage() {
             className="inline-flex w-fit items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-sm transition hover:bg-white/15"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-kente-400" />
-            Bot3TTS
+            <span className="dialect text-sm">{SYSTEM_NAME}</span>
           </Link>
           <div className="space-y-4">
             <h1 className="text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">
-              Learn Dangme with <span className="text-kente-300">speech, games and chat</span>
+              Dangme language and culture,{" "}
+              <span className="text-kente-300">in one platform</span>
             </h1>
             <p className="max-w-md text-sm leading-relaxed text-white/80 sm:text-base">
-              Translate, practise speaking, play games and track your progress.
+              Preservation, learning, research, consultancy and community —
+              translation, speech, stories, structured study and games.
             </p>
           </div>
         </div>
@@ -572,6 +578,44 @@ export default function LoginPage() {
                   />
                 </div>
               </div>
+              <fieldset className="space-y-2">
+                <legend className="text-xs font-semibold text-muted">
+                  How will you use the platform?
+                </legend>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {ROLES.map((entry) => {
+                    const active = role === entry.id;
+                    return (
+                      <label
+                        key={entry.id}
+                        className={cn(
+                          "cursor-pointer rounded-2xl border px-3 py-2.5 text-left transition-colors",
+                          active
+                            ? "border-accent bg-accent/10"
+                            : "border-line bg-surface hover:border-line-strong",
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="user_type"
+                          value={entry.id}
+                          checked={active}
+                          onChange={() => setRole(entry.id)}
+                          className="sr-only"
+                        />
+                        <span className="block text-sm font-bold text-fg">{entry.label}</span>
+                        <span className="mt-0.5 block text-[11px] leading-snug text-muted">
+                          {entry.short}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] leading-relaxed text-subtle">
+                  Student includes the student community. Professional includes
+                  the research library and turns games off. You can change this later.
+                </p>
+              </fieldset>
               <label className="flex items-start gap-3 rounded-2xl border border-line bg-elevated/50 p-3.5 text-left">
                 <input
                   type="checkbox"

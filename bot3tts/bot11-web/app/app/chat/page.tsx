@@ -168,6 +168,7 @@ export default function ChatPage() {
   const [notice, setNotice] = useState<{ tone: "info" | "error"; text: string } | null>(null);
   const [greeting, setGreeting] = useState<Greeting>(EMPTY_GREETING);
   const [userName, setUserName] = useState("");
+  const [restricted, setRestricted] = useState(false);
   const [mode, setMode] = useState<"companion" | "general">("companion");
   const [showSettings, setShowSettings] = useState(false);
   const [showKeyboard, setShowKeyboard] = useState(false);
@@ -194,7 +195,13 @@ export default function ChatPage() {
     refreshGreeting();
     const timer = window.setInterval(refreshGreeting, 60_000);
     currentUser()
-      .then((user) => setUserName(displayName(user)))
+      .then((user) => {
+        if ((user.user_type ?? "general") !== "student") {
+          setRestricted(true);
+          return;
+        }
+        setUserName(displayName(user));
+      })
       .catch(() => {
         /* a signed-out visitor can still chat with the backend */
       });
@@ -613,6 +620,43 @@ export default function ChatPage() {
       : "Backend AI · ready";
 
   const who = userName.trim();
+
+  if (restricted) {
+    return (
+      <div className="min-h-dvh">
+        <SiteNav active="chat" />
+        <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+          <div className="rounded-3xl border border-line bg-surface p-8 text-center">
+            <p className="text-3xl" aria-hidden>
+              🎓
+            </p>
+            <h1 className="mt-3 text-2xl font-extrabold text-fg">
+              Chat is part of the Student learning path
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Dangme Buddy and the student community are available to Student
+              accounts. General and Professional accounts can use Study, the
+              research library, speech, orature and translation.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <Link
+                href="/app/settings"
+                className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent"
+              >
+                Open settings
+              </Link>
+              <Link
+                href="/app/study"
+                className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold text-fg"
+              >
+                Go to Study
+              </Link>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-dvh">

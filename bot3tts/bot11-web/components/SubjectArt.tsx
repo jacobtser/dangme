@@ -23,22 +23,27 @@ function Frame({ children, label }: { children: React.ReactNode; label: string }
 }
 
 function Speak() {
+  // Owner-verified Dangme (2026-12-02): "O maa kase Dangme nɛ sa mwɔnɛ ɔ."
+  // = "You will learn proper Dangme today."
   return (
-    <Frame label="Two speech bubbles: “I na mo si” (thank you) and a sound wave">
-      <circle cx="250" cy="40" r="22" fill={BEAD_LIGHT} />
-      <path d="M0 150 Q80 120 160 150 T320 145 V180 H0Z" fill={LAGOON_LIGHT} opacity="0.35" />
-      <rect x="38" y="44" width="122" height="64" rx="18" fill={LAGOON} />
-      <path d="M70 108 L62 132 L92 108Z" fill={LAGOON} />
-      <text x="99" y="84" textAnchor="middle" fontFamily="Times New Roman, serif" fontSize="26" fill={SALT}>I na mo si</text>
-      <rect x="168" y="82" width="110" height="56" rx="16" fill={SALT} stroke={LAGOON} strokeWidth="3" />
-      <path d="M248 138 L258 158 L230 138Z" fill={SALT} stroke={LAGOON} strokeWidth="3" strokeLinejoin="round" />
+    <Frame label="A speech bubble saying “O maa kase Dangme nɛ sa mwɔnɛ ɔ” (You will learn proper Dangme today) and a sound wave">
+      <circle cx="286" cy="30" r="18" fill={BEAD_LIGHT} />
+      <path d="M0 150 Q80 124 160 150 T320 145 V180 H0Z" fill={LAGOON_LIGHT} opacity="0.35" />
+      <rect x="18" y="22" width="210" height="88" rx="18" fill={LAGOON} />
+      <path d="M52 110 L44 132 L76 110Z" fill={LAGOON} />
+      <text x="123" y="60" textAnchor="middle" fontFamily="Times New Roman, serif" fontSize="22" fill={SALT}>O maa kase Dangme</text>
+      <text x="123" y="90" textAnchor="middle" fontFamily="Times New Roman, serif" fontSize="22" fill={SALT}>nɛ sa mwɔnɛ ɔ.</text>
+      <rect x="238" y="66" width="70" height="50" rx="14" fill={SALT} stroke={LAGOON} strokeWidth="3" />
+      <path d="M290 116 L298 134 L276 116Z" fill={SALT} stroke={LAGOON} strokeWidth="3" strokeLinejoin="round" />
       <g stroke={BEAD} strokeWidth="5" strokeLinecap="round" fill="none">
-        <path d="M196 102 v16" />
-        <path d="M210 96 v28" />
-        <path d="M224 92 v36" />
-        <path d="M238 98 v24" />
-        <path d="M252 104 v12" />
+        <path d="M256 84 v14" />
+        <path d="M268 78 v26" />
+        <path d="M280 82 v18" />
+        <path d="M292 87 v8" />
       </g>
+      <text x="160" y="164" textAnchor="middle" fontFamily="Andika, sans-serif" fontSize="14" fill={INK} opacity="0.75">
+        You will learn proper Dangme today.
+      </text>
     </Frame>
   );
 }
@@ -47,11 +52,11 @@ function Words() {
   const tiles = [
     { x: 40, y: 58, c: "ɛ", f: LAGOON, t: SALT, r: -6 },
     { x: 102, y: 46, c: "ɔ", f: BEAD, t: INK, r: 4 },
-    { x: 164, y: 60, c: "ŋ", f: SALT, t: LAGOON, r: -3 },
-    { x: 226, y: 48, c: "ã́", f: CLAY, t: SALT, r: 7 },
+    { x: 164, y: 60, c: "i", f: SALT, t: LAGOON, r: -3 },
+    { x: 226, y: 48, c: "ã", f: CLAY, t: SALT, r: 7 },
   ];
   return (
-    <Frame label="Letter tiles with Dangme letters">
+    <Frame label="Letter tiles with the Dangme vowels ɛ, ɔ, i and ã">
       <rect x="20" y="132" width="280" height="12" rx="6" fill={LAGOON} opacity="0.25" />
       {tiles.map((tile) => (
         <g key={tile.c} transform={`rotate(${tile.r} ${tile.x + 26} ${tile.y + 30})`}>
@@ -91,25 +96,27 @@ function Numbers() {
 }
 
 function Grammar() {
+  // Owner-verified Dangme (2026-12-02): "Amlɔ nɛ ɔ, ye Dangme maa ye mluku."
+  // = "Now my Dangme will be perfect."
   const blocks = [
-    { x: 34, w: 70, label: "Ní ɔ", f: LAGOON, t: SALT },
-    { x: 110, w: 86, label: "ngɛ", f: BEAD, t: INK },
-    { x: 202, w: 84, label: "hi.", f: SALT, t: LAGOON },
+    { x: 8, w: 90, label: "Amlɔ nɛ ɔ,", f: LAGOON, t: SALT },
+    { x: 102, w: 94, label: "ye Dangme", f: BEAD, t: INK },
+    { x: 200, w: 112, label: "maa ye mluku.", f: SALT, t: LAGOON },
   ];
   return (
-    <Frame label="Word blocks joined into a sentence">
+    <Frame label="Word blocks joined into the sentence “Amlɔ nɛ ɔ, ye Dangme maa ye mluku” (Now my Dangme will be perfect)">
       <path d="M0 150 H320 V180 H0Z" fill={LAGOON} opacity="0.18" />
       {blocks.map((block, i) => (
         <g key={block.label}>
-          <rect x={block.x} y={70 - i * 6} width={block.w} height="56" rx="10" fill={block.f} stroke={LAGOON} strokeWidth="2.5" />
-          <text x={block.x + block.w / 2} y={106 - i * 6} textAnchor="middle" fontFamily="Times New Roman, serif" fontSize="30" fill={block.t}>
+          <rect x={block.x} y={70 - i * 6} width={block.w} height="52" rx="10" fill={block.f} stroke={LAGOON} strokeWidth="2.5" />
+          <text x={block.x + block.w / 2} y={102 - i * 6} textAnchor="middle" fontFamily="Times New Roman, serif" fontSize="16" fill={block.t}>
             {block.label}
           </text>
         </g>
       ))}
-      <path d="M104 98 h6 M196 92 h6" stroke={INK} strokeWidth="4" strokeLinecap="round" />
-      <text x="160" y="160" textAnchor="middle" fontFamily="Andika, sans-serif" fontSize="15" fill={INK} opacity="0.7">
-        The thing is good.
+      <path d="M98 96 h4 M196 90 h4" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+      <text x="160" y="160" textAnchor="middle" fontFamily="Andika, sans-serif" fontSize="15" fill={INK} opacity="0.75">
+        Now my Dangme will be perfect.
       </text>
     </Frame>
   );
@@ -131,7 +138,7 @@ function Pictures() {
 }
 
 function Puzzles() {
-  const filled: Record<string, string> = { "0-1": "k", "1-1": "ɔ", "2-1": "ŋ", "1-0": "l", "1-2": "ɛ", "1-3": "a" };
+  const filled: Record<string, string> = { "0-1": "k", "1-1": "ɔ", "2-1": "i", "1-0": "l", "1-2": "ɛ", "1-3": "a" };
   return (
     <Frame label="A crossword grid with Dangme letters">
       <g transform="translate(96 22)">

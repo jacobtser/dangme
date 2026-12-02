@@ -1,16 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import GameShell, { SignInPrompt, Spinner } from "@/components/GameShell";
 import { Badge, Button, Card, EmptyState, Loader, cn } from "@/components/ui";
-import {
-  keepSound,
-  offlineInfo,
-  removeStudyOffline,
-  saveStudyOffline,
-  savedSound,
-  type OfflineInfo,
-} from "@/lib/offlineStudy";
+import OfflineStudyCard, { studySound } from "@/components/OfflineStudyCard";
+import CurrencyHistory from "@/components/CurrencyHistory";
 import {
   AuthError,
   currencyConvert,
@@ -18,13 +13,12 @@ import {
   currencyTable,
   currencyUnits,
   currentUser,
+  getJson,
   errorMessage,
   pictureCategories,
   pictureNouns,
-  pronounceClip,
   studyNumber,
   studyNumberRange,
-  ttsClip,
   type CurrencyConversion,
   type CurrencyShow,
   type CurrencyTable,
@@ -59,6 +53,7 @@ import {
 } from "@/lib/phonetics";
 import { SYLLABUS_LEVELS, SYLLABUS_NOTICE } from "@/lib/syllabusData";
 import syllabusDetails from "@/lib/syllabusDetails.json";
+import { canAccess, type Capability } from "@/lib/roles";
 
 /* ============================================================ Tab config --- */
 
@@ -70,143 +65,13 @@ const TABS: { key: TabKey; label: string; emoji: string }[] = [
   { key: "examples", label: "Examples", emoji: "📖" },
   { key: "currency", label: "Currency", emoji: "🐚" },
   { key: "pictures", label: "Pictures", emoji: "🖼️" },
-  { key: "syllabus", label: "Syllabus", emoji: "📚" },
+  { key: "syllabus", label: "Syllabi", emoji: "📚" },
 ];
 
 /* ================================================================ Audio --- */
 
-const isNumber = (text: string) => /^-?\d+(?:\.\d+)?$/.test(text);
-
-/**
- * A Study pronunciation: the copy saved inside the app first (so it works
- * offline and starts instantly), otherwise from the server, then kept.
- */
-async function studySound(text: string): Promise<Blob> {
-  const kind = isNumber(text) ? "number" : "word";
-  const saved = await savedSound(kind, text).catch(() => null);
-  if (saved) return saved;
-  const clip = kind === "number" ? await ttsClip(text) : await pronounceClip(text);
-  URL.revokeObjectURL(clip.url);
-  void keepSound(kind, text, clip.blob).catch(() => {});
-  return clip.blob;
-}
-
-/** Everything Study pronounces outside the syllable chart. */
-function studySounds(): { kind: string; text: string }[] {
-  const words = [
-    ...VOWEL_GROUPS.flatMap((group) => group.chars.map((ch) => (ch.includes(" / ") ? ch.split(" / ")[0] : ch))),
-    ...CONSONANTS,
-    ...EXAMPLE_VERBS.map((item) => item.dg),
-    ...EXAMPLE_EVERYDAY.map((item) => item.dg),
-    ...EXAMPLE_BODY.map((item) => item.dg),
-  ];
-  const numbers = [...BASE_NUMS.map((n) => String(n.num)), ...TEENS.map((n) => String(n.num))];
-  return [
-    ...Array.from(new Set(words)).map((text) => ({ kind: "word", text })),
-    ...Array.from(new Set(numbers)).map((text) => ({ kind: "number", text })),
-  ];
-}
-
-function OfflineCard() {
-  const [info, setInfo] = useState<OfflineInfo | null>(null);
-  const [withPictures, setWithPictures] = useState(false);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const saved = offlineInfo();
-    setInfo(saved);
-    // Pictures were kept (fully or partly) last time: keep the box ticked so
-    // Update fills in or refreshes them instead of dropping them.
-    if (saved && (saved.pictures || (saved.picturesSaved ?? 0) > 0)) setWithPictures(true);
-  }, []);
-
-  async function pictureUrls() {
-    try {
-      return (await pictureNouns()).nouns.map((noun) => noun.image_url);
-    } catch {
-      return [];
-    }
-  }
-
-  async function save() {
-    setError(null);
-    setProgress({ done: 0, total: 1 });
-    try {
-      const saved = await saveStudyOffline({
-        sounds: studySounds(),
-        fetchSound: (kind, text) => studySound(text),
-        pictureUrls: withPictures ? await pictureUrls() : [],
-        onProgress: (done, total) => setProgress({ done, total }),
-      });
-      setInfo(saved);
-    } catch (err) {
-      setError(errorMessage(err, "Study could not be saved. Check your connection and try again."));
-    } finally {
-      setProgress(null);
-    }
-  }
-
-  async function remove() {
-    await removeStudyOffline(await pictureUrls());
-    setInfo(null);
-  }
-
-  return (
-    <section aria-labelledby="study-offline" className="mb-6 rounded-2xl border border-line bg-surface p-4">
-      <h2 id="study-offline" className="font-bold text-fg">
-        Use Study without a connection
-      </h2>
-      {info ? (
-        <p className="mt-1 text-sm text-muted">
-          Saved in the app on {new Date(info.savedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}:
-          lists, {info.sounds} sounds{info.pictures
-            ? " and the picture library"
-            : info.picturesSaved
-              ? ` and ${info.picturesSaved} pictures (some did not save; press Update to try again)`
-              : ""}. It opens even when you are offline.
-        </p>
-      ) : (
-        <p className="mt-1 text-sm text-muted">
-          Keep the lists and sounds inside the app so Study works offline. Nothing is saved as a file on your phone.
-        </p>
-      )}
-      <label className="mt-3 flex items-start gap-2 text-sm text-fg">
-        <input
-          type="checkbox"
-          className="mt-1"
-          checked={withPictures}
-          onChange={(event) => setWithPictures(event.target.checked)}
-          disabled={Boolean(progress)}
-        />
-        <span>Also keep the picture library (about 150 MB, best on Wi-Fi)</span>
-      </label>
-      {progress ? (
-        <div className="mt-3" role="status">
-          <div className="h-2 overflow-hidden rounded-full bg-elevated">
-            <div className="h-full bg-accent" style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }} />
-          </div>
-          <p className="mt-1 text-sm text-muted">
-            Saving… {progress.done} of {progress.total}
-          </p>
-        </div>
-      ) : (
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button size="sm" onClick={() => void save()}>
-            {info ? "Update the saved copy" : "Save Study for offline"}
-          </Button>
-          {info ? (
-            <Button size="sm" variant="ghost" onClick={() => void remove()}>
-              Remove the saved copy
-            </Button>
-          ) : null}
-        </div>
-      )}
-      {error ? <p className="mt-2 text-sm font-semibold text-danger-500">{error}</p> : null}
-    </section>
-  );
-}
-
+/* The shared player in components/OfflineStudyCard owns studySound so the
+   Settings page can save the same pronunciations for offline use. */
 
 type Speaker = {
   play: (text: string) => void;
@@ -1094,6 +959,8 @@ function CurrencySection() {
           </div>
         )}
       </Card>
+
+      <CurrencyHistory />
     </div>
   );
 }
@@ -1419,6 +1286,99 @@ function ClassModuleCard({
   );
 }
 
+type PracticeLink = {
+  href: string;
+  label: string;
+  why: string;
+  cap: Capability;
+  keys: RegExp;
+};
+
+/**
+ * Practice tools a syllabus module can open, matched against what the module
+ * actually covers: oral work goes to speech (TTS) and orature, vocabulary to
+ * the word games, writing to spelling and typing, and so on.
+ */
+const PRACTICE_LINKS: PracticeLink[] = [
+  { href: "/app/speech", label: "Speak & listen", why: "Hear and repeat Dangme with text-to-speech", cap: "speech", keys: /\b(oral|speak|speaking|listen|listening|pronunc|tone|tones|sound|sounds|conversation|dialogue|greeting)/i },
+  { href: "/app/orature", label: "Orature stories", why: "Folktales, proverbs and oral literature", cap: "orature", keys: /\b(story|stories|folktale|proverb|oral literature|literature|song|poem|poetry|drama|culture|cultural|riddle)/i },
+  { href: "/app/vocab", label: "Vocabulary game", why: "Build and test word knowledge", cap: "games", keys: /\b(vocabulary|word|words|lexic|meaning)/i },
+  { href: "/app/picture", label: "Picture words", why: "Match everyday objects to Dangme words", cap: "games", keys: /\b(vocabulary|noun|nouns|object|objects|picture|naming)/i },
+  { href: "/app/spelling", label: "Spelling", why: "Letters, tone marks and spelling", cap: "games", keys: /\b(spell|spelling|letter|letters|alphabet|orthograph|writing)/i },
+  { href: "/app/sentence-builder", label: "Sentence builder", why: "Word order and grammar in context", cap: "games", keys: /\b(sentence|sentences|grammar|grammatical|tense|verb|verbs|syntax|structure)/i },
+  { href: "/app/typing", label: "Typing", why: "Write Dangme with the right characters", cap: "games", keys: /\b(writ|composition|essay|type|typing)/i },
+  { href: "/app/numbers", label: "Numbers", why: "Counting and number words", cap: "games", keys: /\b(number|numbers|count|counting|numeral)/i },
+  { href: "/translate", label: "Translator", why: "Check meanings and compare alternatives", cap: "translate", keys: /\b(translat|interpret)/i },
+  { href: "/app/research", label: "Research library", why: "Theses, papers and advanced reading", cap: "research", keys: /\b(research|thesis|dissertation|linguistic|scholar|postgraduate|tertiary|university)/i },
+];
+
+function ModulePractice({ detail }: { detail: DetailSection }) {
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    getJson<{ user_type?: string }>("/api/user")
+      .then((user) => {
+        if (alive) setRole(user.user_type ?? "general");
+      })
+      .catch(() => {
+        if (alive) setRole("general");
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const links = useMemo(() => {
+    const text = [detail.title, ...detail.subsections.map((sub) => `${sub.title} ${sub.body}`)].join(" ");
+    const scored = PRACTICE_LINKS.map((link, order) => ({
+      link,
+      order,
+      hits: (text.match(new RegExp(link.keys.source, "gi")) || []).length,
+    }))
+      .filter((entry) => entry.hits > 0 && canAccess(role, entry.link.cap))
+      .sort((a, b) => b.hits - a.hits || a.order - b.order)
+      .slice(0, 6)
+      .sort((a, b) => a.order - b.order)
+      .map((entry) => entry.link);
+    // Every module has an oral side, so speech is always offered.
+    if (!links_has(scored, "/app/speech") && canAccess(role, "speech")) {
+      scored.unshift(PRACTICE_LINKS[0]);
+    }
+    return scored;
+  }, [detail, role]);
+
+  if (role === null) {
+    return <div className="mb-5 h-24 animate-pulse rounded-2xl border border-line bg-elevated/50" aria-hidden />;
+  }
+
+  return (
+    <div className="mb-5 rounded-2xl border border-line bg-elevated/50 p-4">
+      <p className="text-xs font-bold text-accent">Practise this module</p>
+      <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {links.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="rounded-xl border border-line bg-surface px-3 py-2 transition-colors hover:border-accent"
+          >
+            <span className="block text-sm font-semibold text-fg">{link.label}</span>
+            <span className="block text-xs text-subtle">{link.why}</span>
+          </Link>
+        ))}
+      </div>
+      <p className="mt-2 text-xs leading-relaxed text-subtle">
+        Matched to what this module covers.
+        {canAccess(role, "games") ? "" : " Games are turned off for Professional accounts."}
+      </p>
+    </div>
+  );
+}
+
+function links_has(list: PracticeLink[], href: string): boolean {
+  return list.some((link) => link.href === href);
+}
+
 function ClassDetailPanel({ detailKey, onClose }: { detailKey: string; onClose: () => void }) {
   const detail = DETAILS[detailKey];
   if (!detail) return null;
@@ -1432,6 +1392,7 @@ function ClassDetailPanel({ detailKey, onClose }: { detailKey: string; onClose: 
         </div>
         <Button variant="secondary" onClick={onClose} className="shrink-0">Back to modules</Button>
       </div>
+      <ModulePractice detail={detail} />
       <div className="space-y-4">
         {detail.subsections.map((sub) => (
           <section key={sub.title} className="rounded-2xl border border-line bg-surface p-4">
@@ -1445,7 +1406,7 @@ function ClassDetailPanel({ detailKey, onClose }: { detailKey: string; onClose: 
 }
 
 function SyllabusSection() {
-  const [levelId, setLevelId] = useState<string>("all");
+  const [openLevel, setOpenLevel] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [selectedDetail, setSelectedDetail] = useState<string | null>(null);
 
@@ -1453,7 +1414,6 @@ function SyllabusSection() {
     const q = query.trim().toLowerCase();
     return SYLLABUS_LEVELS.map((level) => {
       const resources = level.resources.filter((r) => {
-        if (levelId !== "all" && level.id !== levelId) return false;
         if (!q) return true;
         return (
           r.title.toLowerCase().includes(q) ||
@@ -1463,25 +1423,33 @@ function SyllabusSection() {
         );
       });
       const detailKeys = (LEVEL_DETAIL_KEYS[level.id] ?? []).filter((k) => {
-        if (levelId !== "all" && level.id !== levelId) return false;
         if (!q) return true;
         const d = DETAILS[k];
         if (!d) return false;
-        const hay = [d.title, ...d.subsections.map((s) => s.title + " " + s.body)].join(" ").toLowerCase();
+        const hay = [d.title, ...d.subsections.map((s) => s.title + " " + s.body)]
+          .join(" ")
+          .toLowerCase();
         return hay.includes(q);
       });
       return { ...level, resources, detailKeys };
-    }).filter((level) => level.resources.length > 0 || level.detailKeys.length > 0);
-  }, [levelId, query]);
+    });
+  }, [query]);
 
+  const folder = openLevel ? levels.find((level) => level.id === openLevel) ?? null : null;
   const totalResources = levels.reduce((n, l) => n + l.resources.length, 0);
-  const totalDetails = levels.reduce((n, l) => n + l.detailKeys.length, 0);
-  const visibleDetailKeys = levels.flatMap((l) => l.detailKeys);
-  const activeDetail = selectedDetail && visibleDetailKeys.includes(selectedDetail) ? selectedDetail : null;
+  const totalModules = levels.reduce((n, l) => n + l.detailKeys.length, 0);
+  const visibleDetailKeys = folder ? folder.detailKeys : levels.flatMap((l) => l.detailKeys);
+  const activeDetail =
+    selectedDetail && visibleDetailKeys.includes(selectedDetail) ? selectedDetail : null;
 
   useEffect(() => {
     if (selectedDetail && !visibleDetailKeys.includes(selectedDetail)) setSelectedDetail(null);
   }, [selectedDetail, visibleDetailKeys]);
+
+  function openFolder(id: string) {
+    setOpenLevel(id);
+    setSelectedDetail(null);
+  }
 
   return (
     <div className="space-y-5">
@@ -1489,43 +1457,16 @@ function SyllabusSection() {
         <SectionHeading
           emoji="📚"
           title="Dangme syllabus and curriculum"
-          body="Class-by-class learning modules, official curricula, teaching resources, exam materials, and reference links for learning and teaching Dangme from Basic 1 through tertiary level."
+          body="Open a level folder to see its class modules, official curricula, teaching resources, exam materials and reference links, from Basic 1 through tertiary study."
         />
         <div className="rounded-2xl border border-line bg-elevated p-4 text-sm text-muted">
           <p className="font-semibold text-fg">External links only · Copyright caution</p>
           <p className="mt-1 leading-relaxed">{SYLLABUS_NOTICE}</p>
-          <p className="mt-2 leading-relaxed">Detailed learning-guide content below is structured from the local Dangme syllabus collection guides for study planning. Official curriculum/WAEC/UEW documents remain the authority; always verify current terms at the source before redistributing.</p>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => { setLevelId("all"); setSelectedDetail(null); }}
-            className={cn(
-              "rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
-              levelId === "all"
-                ? "border-accent bg-accent/10 text-accent"
-                : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
-            )}
-          >
-            All levels
-          </button>
-          {SYLLABUS_LEVELS.map((level) => (
-            <button
-              key={level.id}
-              type="button"
-              onClick={() => { setLevelId(level.id); setSelectedDetail(null); }}
-              className={cn(
-                "rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
-                levelId === level.id
-                  ? "border-accent bg-accent/10 text-accent"
-                  : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
-              )}
-            >
-              {level.short}
-              <span className="ml-1 text-xs opacity-70">{level.resources.length}</span>
-            </button>
-          ))}
+          <p className="mt-2 leading-relaxed">
+            Detailed learning-guide content below is structured from the local Dangme syllabus
+            collection guides for study planning. Official curriculum, WAEC and UEW documents
+            remain the authority; always verify current terms at the source before redistributing.
+          </p>
         </div>
 
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -1536,39 +1477,115 @@ function SyllabusSection() {
             className="w-full rounded-full border border-line bg-surface px-4 py-2.5 text-fg outline-none transition-colors focus:border-accent sm:max-w-sm"
             aria-label="Search syllabus"
           />
-          <span className="text-xs text-subtle sm:ml-auto">{totalDetails} class modules · {totalResources} resources</span>
+          <span className="text-xs text-subtle sm:ml-auto">
+            {totalModules} class modules · {totalResources} resources
+          </span>
         </div>
+
+        {folder ? (
+          <button
+            type="button"
+            onClick={() => {
+              setOpenLevel(null);
+              setSelectedDetail(null);
+            }}
+            className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-semibold text-muted transition-colors hover:border-accent hover:text-accent"
+          >
+            ← All syllabus folders
+          </button>
+        ) : null}
       </Card>
 
-      {activeDetail && <ClassDetailPanel detailKey={activeDetail} onClose={() => setSelectedDetail(null)} />}
-
-      {levels.length === 0 ? (
-        <EmptyState icon="🔍" title="No syllabus content matches" body="Try another level or search term." />
-      ) : (
-        levels.map((level) => (
-          <Card key={level.id} className="p-5">
-            <SectionHeading title={level.label} body={level.description} />
-            {level.note && <p className="mb-4 text-xs leading-relaxed text-muted">{level.note}</p>}
-
-            {level.detailKeys.length > 0 && (
-              <div className="mb-5">
-                <p className="mb-3 text-xs font-bold uppercase tracking-[0.15em] text-accent">Class modules</p>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {level.detailKeys.map((k) => (
-                    <ClassModuleCard
-                      key={k}
-                      detailKey={k}
-                      active={activeDetail === k}
-                      onSelect={() => setSelectedDetail(k)}
-                    />
-                  ))}
+      {!folder ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {levels.map((level) => {
+            const modules = level.detailKeys.length;
+            const resources = level.resources.length;
+            const empty = modules === 0 && resources === 0;
+            return (
+              <button
+                key={level.id}
+                type="button"
+                onClick={() => openFolder(level.id)}
+                disabled={empty}
+                className={cn(
+                  "group rounded-3xl border bg-surface p-5 text-left transition-all",
+                  empty
+                    ? "cursor-not-allowed border-line opacity-55"
+                    : "border-line hover:-translate-y-0.5 hover:border-accent hover:shadow-[var(--shadow-soft)]",
+                )}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-lg font-extrabold text-fg">{level.short}</p>
+                    <p className="mt-0.5 text-sm font-semibold text-accent">{level.label}</p>
+                  </div>
+                  <span
+                    aria-hidden
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line bg-elevated text-muted transition-colors group-hover:border-accent group-hover:text-accent"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-5 w-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    </svg>
+                  </span>
                 </div>
-              </div>
-            )}
+                <p className="mt-3 text-sm leading-relaxed text-muted">{level.description}</p>
+                <p className="mt-4 text-xs font-semibold text-subtle">
+                  {modules} class {modules === 1 ? "module" : "modules"} · {resources}{" "}
+                  {resources === 1 ? "resource" : "resources"}
+                </p>
+                <p className="mt-2 text-xs font-bold text-accent">
+                  {empty ? "No item matches your search" : "Open folder →"}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      ) : activeDetail ? (
+        <ClassDetailPanel detailKey={activeDetail} onClose={() => setSelectedDetail(null)} />
+      ) : (
+        <Card className="p-5">
+          <SectionHeading title={folder.label} body={folder.description} />
+          {folder.note ? (
+            <p className="mb-4 text-xs leading-relaxed text-muted">{folder.note}</p>
+          ) : null}
 
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-accent">Source resources (external links)</p>
+          {folder.detailKeys.length > 0 ? (
+            <div className="mb-6">
+              <p className="mb-3 text-xs font-bold text-accent">Class modules</p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {folder.detailKeys.map((k) => (
+                  <ClassModuleCard
+                    key={k}
+                    detailKey={k}
+                    active={activeDetail === k}
+                    onSelect={() => setSelectedDetail(k)}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="mb-6 rounded-2xl border border-line bg-elevated/60 p-4 text-sm text-muted">
+              No class module matches your search in this folder. Clear the search to see them all.
+            </p>
+          )}
+
+          <p className="mb-2 text-xs font-bold text-accent">Source resources (external links)</p>
+          {folder.resources.length === 0 ? (
+            <p className="rounded-2xl border border-line bg-elevated/60 p-4 text-sm text-muted">
+              No resource matches your search in this folder.
+            </p>
+          ) : (
             <div className="space-y-3">
-              {level.resources.map((r) => (
+              {folder.resources.map((r) => (
                 <div key={r.id} className="rounded-2xl border border-line bg-surface p-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1">
@@ -1600,8 +1617,8 @@ function SyllabusSection() {
                 </div>
               ))}
             </div>
-          </Card>
-        ))
+          )}
+        </Card>
       )}
     </div>
   );
@@ -1633,7 +1650,7 @@ export default function StudyPage() {
 
       {phase === "ready" && (
         <>
-          <OfflineCard />
+          <OfflineStudyCard />
           <div className="mb-6 flex flex-wrap gap-x-1 border-b border-line" role="group" aria-label="Study sections">
             {TABS.map((t) => (
               <button
@@ -1664,3 +1681,4 @@ export default function StudyPage() {
     </GameShell>
   );
 }
+

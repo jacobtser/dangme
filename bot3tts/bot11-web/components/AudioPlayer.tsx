@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import Link from "next/link";
 import { cn } from "@/components/ui";
 
 export type AudioTrack = {
@@ -435,6 +436,17 @@ export default function AudioPlayerProvider({ children }: { children: ReactNode 
             {expanded ? (
               <div className="pb-1 pt-2">
                 <PlayerControls />
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+                  <p className="text-[11px] leading-relaxed text-subtle">
+                    Headphones make Dangme tones easier to hear.
+                  </p>
+                  <Link
+                    href="/app/settings#audio"
+                    className="text-xs font-semibold text-accent hover:underline"
+                  >
+                    Tune or reset the sound →
+                  </Link>
+                </div>
               </div>
             ) : (
               <div className="mt-1 h-1 overflow-hidden rounded-full bg-elevated" aria-hidden>

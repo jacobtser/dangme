@@ -20,7 +20,7 @@ export const DANGME_TERMS_INTRO = {
   alert:
     "Enɛ ɔ he hĩã: Í kpá mo pɛɛ nɛ̃́ ó kãné nyãtsĩmĩní nɛ ɔ mɛ̃ loko ó tsṹ klã́mã́ã́ he nĩ́.",
   body:
-    "Ké o bɔ̃́nĩ Dã́ngme Kãnélɔ he nĩ́tsṹmĩ ɔ̃, o kplɛ̃ nyãtsĩmĩní nɛ ɔ mɛ̃ a nɔ̃. Ké o kplɛ̃we a nɔ̃ɔ̃, mó kó tsũ ehe nĩ́.",
+    "Ké o bɔ̃́nĩ Kwēnɔ̄kĩ́ he nĩ́tsṹmĩ ɔ̃, o kplɛ̃ nyãtsĩmĩní nɛ ɔ mɛ̃ a nɔ̃. Ké o kplɛ̃we a nɔ̃ɔ̃, mó kó tsũ ehe nĩ́.",
 };
 
 export const DANGME_TERMS: TermsSection[] = [
@@ -104,3 +104,4 @@ export const DANGME_TERMS: TermsSection[] = [
 
 export const DANGME_TERMS_CLOSING =
   "Ké o bɔ̃́nĩ klã́mã́ã́ he nĩ́tsṹmĩ ɔ̃, o mãnɔ̃mĩ́ kãã o kãné, nũ sĩsĩ nɛ̃ o kplɛ̃ nyãtsĩmĩ ɔ̃ mɛ̃ a nɔ̃.";
+

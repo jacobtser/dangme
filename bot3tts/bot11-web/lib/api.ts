@@ -1308,10 +1308,56 @@ export type CurrentUser = {
   full_names?: string[];
   is_admin?: boolean;
   avatar_url?: string | null;
+  user_type?: "student" | "general" | "professional";
+  role_chosen?: boolean;
+  gender?: string;
+  age_range?: string;
+  education_level?: string;
+  school?: string;
+  program?: string;
+  dangme_area?: string;
+  dialect?: string;
+  bio?: string;
 };
 
 /** The signed-in user (throws AuthError when the session has expired). */
 export const currentUser = () => getJson<CurrentUser>("/api/user");
+
+export type ProfileInput = {
+  gender?: string;
+  age_range?: string;
+  education_level?: string;
+  school?: string;
+  program?: string;
+  dangme_area?: string;
+  dialect?: string;
+  bio?: string;
+};
+
+export type ProfileResponse = {
+  success: boolean;
+  profile: CurrentUser;
+};
+
+export const getProfile = () => getJson<ProfileResponse>("/api/user/profile");
+
+export function saveProfile(body: ProfileInput) {
+  return postJson<ProfileResponse>("/api/user/profile", body);
+}
+
+export type RoleResponse = {
+  success: boolean;
+  user_type: "student" | "general" | "professional";
+  role_chosen?: boolean;
+};
+
+export const getRole = () =>
+  getJson<{ user_type: "student" | "general" | "professional"; role_chosen: boolean }>(
+    "/api/user/role",
+  );
+
+export const chooseRole = (user_type: "student" | "general" | "professional") =>
+  postJson<RoleResponse>("/api/user/role", { user_type });
 
 /* ----------------------------------------------------------------- Study */
 

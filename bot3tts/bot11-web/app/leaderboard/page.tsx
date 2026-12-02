@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import SiteNav from "@/components/SiteNav";
 import Avatar from "@/components/Avatar";
-import { AuthError, type Leaderboard, type LeaderRow, leaderboard } from "@/lib/api";
+import { AuthError, currentUser, type Leaderboard, type LeaderRow, leaderboard } from "@/lib/api";
 import { Reveal } from "@/components/motion";
 import { Badge, Button, EmptyState, ErrorCard, IconTile, LinkButton, Loader, cn } from "@/components/ui";
 
@@ -30,6 +30,13 @@ export default function LeaderboardPage() {
   const [tab, setTab] = useState("overall");
   const [phase, setPhase] = useState<Phase>("loading");
   const [loadError, setLoadError] = useState<unknown>(null);
+  const [canChat, setCanChat] = useState(false);
+
+  useEffect(() => {
+    currentUser()
+      .then((user) => setCanChat((user.user_type ?? "general") === "student"))
+      .catch(() => setCanChat(false));
+  }, []);
 
   const load = useCallback(async () => {
     setPhase("loading");
@@ -162,6 +169,27 @@ export default function LeaderboardPage() {
                               )}
                               <span className="font-semibold text-fg">{r.username}</span>
                               {me && <Badge tone="accent">You</Badge>}
+                              {canChat && !me ? (
+                                <a
+                                  href={`/app/messages?with=${encodeURIComponent(r.username)}`}
+                                  aria-label={`Chat with ${r.username}`}
+                                  title={`Chat with ${r.username}`}
+                                  className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-accent hover:text-accent"
+                                >
+                                  <svg
+                                    aria-hidden
+                                    viewBox="0 0 24 24"
+                                    className="h-4 w-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  >
+                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                                  </svg>
+                                </a>
+                              ) : null}
                             </span>
                           </td>
                           <td className="px-5 py-3.5 text-right font-bold text-accent">

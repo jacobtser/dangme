@@ -127,6 +127,10 @@ def test_default_request_keeps_existing_translation_pipeline(auth_client, monkey
     monkeypatch.setattr(
         routes, "do_translate", lambda text, from_lang, to_lang: ("default result", "neural")
     )
+    # Without a scorable model the default path is exactly do_translate. The
+    # scored CT2 path is covered in test_default_ct2_confidence.py.
+    monkeypatch.setattr(routes, "new_translator_loaded", False)
+    monkeypatch.setattr(routes.translator, "_get_ct2_neural", lambda: None)
 
     response = auth_client.post(
         "/api/translate",

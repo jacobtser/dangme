@@ -41,14 +41,16 @@ export const MONTHS: Greeting[] = [
 /* ---------------------------------------------------------- time greeting -- */
 
 /**
- * 05–11 morning · 12–16 afternoon · 17–20 evening · otherwise night.
+ * 05–11 morning · 12–16 afternoon · 17–04 evening.
+ *
+ * "Good night" is a farewell in English, so late visitors are greeted with
+ * "Good evening" instead.
  */
 export function timeGreeting(date: Date): Greeting {
   const hour = date.getHours();
-  if (hour >= 22 || hour < 12) return { english: "Good morning", dangme: "Í ngã́ã́ mo" };
+  if (hour >= 5 && hour < 12) return { english: "Good morning", dangme: "Í ngã́ã́ mo" };
   if (hour >= 12 && hour < 17) return { english: "Good afternoon", dangme: "Í haa mo" };
-  if (hour >= 17 && hour < 21) return { english: "Good evening", dangme: "Í táá mo ámā" };
-  return { english: "Good night", dangme: "Ó kɛ hwɔm'" };
+  return { english: "Good evening", dangme: "Í táá mo ámā" };
 }
 
 /** A locale-independent date, rendered in English and in Dangme. */
@@ -84,7 +86,7 @@ export function formatTime(date: Date): string {
  */
 export function welcomePleasantry(date: Date): Greeting {
   const hour = date.getHours();
-  if (hour >= 22 && hour < 12) {
+  if (hour >= 5 && hour < 12) {
     return {
       dangme: "O bɔ mɔ̃́dé kã̄ o je ligbī ɔ sĩ̄sĩ̄ kɛ Dã́ngme kasémĩ̄",
       english: "Good morning — start your day with Dangme learning.",
@@ -103,8 +105,8 @@ export function welcomePleasantry(date: Date): Greeting {
     };
   }
   return {
-    dangme: "Gbɔkuɛ nĩ́kasémĩ ngɔɔ",
-    english: "Evening study is here — a quiet moment to learn.",
+    dangme: "Ó kɛ hwɔm'",
+    english: "Good night — rest well, and continue tomorrow.",
   };
 }
 

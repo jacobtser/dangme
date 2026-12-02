@@ -182,6 +182,7 @@ class Translator:
                 "text":         texts[i],
                 "translation":  alts[0] if alts else "",
                 "alternatives": alts[1:],
+                "alternative_confidences": confs[1:],
                 "confidence":   confs[0] if confs else None,
                 "direction":    direction,
                 "latency_ms":   latency,
