@@ -36,6 +36,7 @@ const GAME_ROUTES = [
   "/app/typing",
   "/app/vocab",
   "/app/word-ladder",
+  "/app/word-match",
   "/app/subjects",
 ];
 

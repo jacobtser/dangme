@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7a4a1f"/><stop offset="100%" stop-color="#b06a2c"/></linearGradient></defs>
+  <rect width="640" height="400" fill="url(#b)"/>
+  <circle cx="540" cy="90" r="140" fill="#f4efe3" opacity=".08"/><circle cx="90" cy="320" r="150" fill="#0f5c56" opacity=".12"/>
+  <g fill="#f4efe3" opacity=".95"><rect x="80" y="90" width="230" height="150" rx="20" opacity=".14"/><rect x="100" y="115" width="150" height="12" rx="6"/><rect x="100" y="142" width="180" height="12" rx="6" opacity=".7"/><rect x="100" y="169" width="160" height="12" rx="6" opacity=".5"/><rect x="100" y="196" width="120" height="12" rx="6" opacity=".35"/></g>
+  <g fill="#f4efe3"><rect x="390" y="110" width="170" height="150" rx="20" opacity=".12"/><path d="M430 170h90v12h-90zm0 30h70v12h-70zm0 30h80v12h-80z" opacity=".9"/><circle cx="415" cy="176" r="5" fill="#d99a1e"/><circle cx="415" cy="206" r="5" fill="#d99a1e"/><circle cx="415" cy="236" r="5" fill="#d99a1e"/></g>
+  <text x="72" y="332" font-family="Arial,sans-serif" font-size="34" fill="#f4efe3" font-weight="700">Example words</text>
+  <text x="72" y="360" font-family="Arial,sans-serif" font-size="20" fill="#f4efe3" opacity=".8">See and hear words in everyday use</text>
+</svg>

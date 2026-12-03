@@ -128,7 +128,7 @@ export default function UploadsPage() {
   }
 
   async function remove(material: StudyMaterial) {
-    if (!window.confirm(`Remove “${material.title}”? This cannot be undone.`)) return;
+    if (!window.confirm(`Remove "${material.title}"? This cannot be undone.`)) return;
     try {
       await deleteStudyMaterial(material.id);
       setMaterials((rows) => rows.filter((row) => row.id !== material.id));

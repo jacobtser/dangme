@@ -108,7 +108,7 @@ export default function MemoryGame() {
           {phase === "won" && (
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-gold-400/40 bg-gold-100 px-6 py-4 dark:bg-gold-500/10">
               <p className="font-semibold text-fg">
-                <span className="dialect">Akwaaba</span>! You matched every pair in {moves} moves.
+                Well done! You matched every pair in {moves} moves.
               </p>
               <Button onClick={start}>Play again</Button>
             </div>

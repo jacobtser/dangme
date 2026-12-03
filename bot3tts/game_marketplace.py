@@ -108,10 +108,10 @@ class MarketplaceGame:
             'title': 'Asking for Help',
             'context': 'You are carrying heavy bags and need someone to help you.',
             'options': [
-                {'text': 'Kpa mo pɛɛ ha mi', 'is_correct': True, 'feedback': 'Correct! "Kpa mo pɛɛ ha mi" = "Please help me".'},
-                {'text': 'O maa ye bua mi lo?', 'is_correct': False, 'feedback': '"O maa ye bua mi lo?" = "Will you help me?" — a question, not a request. Use "Kpa mo pɛɛ".'},
-                {'text': 'Ha mi nyũ̄', 'is_correct': False, 'feedback': '"Ha mi nyũ̄" = "Give me water" — you need help, not water!'},
-                {'text': 'I be sika', 'is_correct': False, 'feedback': '"I be sika" = "I have no money" — not related to asking for help.'},
+                {'text': 'Kpa mo, o maa ye bua mi lo?', 'is_correct': True, 'feedback': 'Correct! "Kpa mo, o maa ye bua mi lo?" is a polite way to ask, "Please, will you help me?"'},
+                {'text': 'Kpa mo pɛɛ ha mi', 'is_correct': False, 'feedback': '"Kpa mo pɛɛ ha mi" is also polite, but the best fit here is "Kpa mo, o maa ye bua mi lo?"'},
+                {'text': 'Ha mi nyũ̄', 'is_correct': False, 'feedback': '"Ha mi nyũ̄" = "Give me water" - you need help, not water.'},
+                {'text': 'I be sika', 'is_correct': False, 'feedback': '"I be sika" = "I have no money" - not related to asking for help.'},
             ]
         })
         scenarios.append({

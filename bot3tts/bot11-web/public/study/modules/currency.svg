@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8a6420"/><stop offset="100%" stop-color="#d99a1e"/></linearGradient></defs>
+  <rect width="640" height="400" fill="url(#b)"/>
+  <circle cx="530" cy="90" r="140" fill="#f4efe3" opacity=".1"/><circle cx="100" cy="320" r="150" fill="#0f5c56" opacity=".1"/>
+  <g fill="#f4efe3" stroke="#d7b06a" stroke-width="4">
+    <ellipse cx="190" cy="170" rx="52" ry="34" opacity=".95"/><ellipse cx="250" cy="195" rx="52" ry="34" opacity=".85"/><ellipse cx="150" cy="205" rx="52" ry="34" opacity=".75"/>
+    <ellipse cx="190" cy="170" rx="18" ry="10" fill="#d99a1e" stroke="none" opacity=".5"/>
+    <ellipse cx="250" cy="195" rx="18" ry="10" fill="#d99a1e" stroke="none" opacity=".5"/>
+    <ellipse cx="150" cy="205" rx="18" ry="10" fill="#d99a1e" stroke="none" opacity=".5"/>
+  </g>
+  <g fill="none" stroke="#f4efe3" stroke-width="10" stroke-linecap="round" opacity=".9"><circle cx="460" cy="185" r="58"/><path d="M460 150v70M438 165c0-10 10-18 22-18s22 8 22 18-10 18-22 18-22 8-22 18 10 18 22 18 22-8 22-18"/></g>
+  <text x="72" y="332" font-family="Arial,sans-serif" font-size="34" fill="#f4efe3" font-weight="700">Money &amp; currency</text>
+  <text x="72" y="360" font-family="Arial,sans-serif" font-size="20" fill="#f4efe3" opacity=".85">Cowries, cedis, and historic money</text>
+</svg>

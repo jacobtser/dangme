@@ -36,12 +36,17 @@ class VerbConjugationGame:
         tense = random.choice(TENSES)
         correct = VERB_CONJUGATIONS[verb][tense]
 
+        # Prefer confusable forms: same verb different tense, then same tense different verb.
         distractors = []
+        for t in TENSES:
+            f = VERB_CONJUGATIONS[verb][t]
+            if f != correct and f not in distractors:
+                distractors.append(f)
         for v, forms in VERB_CONJUGATIONS.items():
-            for t, form in forms.items():
-                if form != correct and len(distractors) < 3:
-                    distractors.append(form)
-
+            f = forms.get(tense)
+            if f and f != correct and f not in distractors:
+                distractors.append(f)
+        random.shuffle(distractors)
         options = [correct] + distractors[:3]
         random.shuffle(options)
 

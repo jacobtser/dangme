@@ -18,6 +18,7 @@ export default function PictureGame() {
   const [correctIdx, setCorrectIdx] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [showHint, setShowHint] = useState(false);
 
   useEffect(() => {
     pictureCategories()
@@ -29,6 +30,7 @@ export default function PictureGame() {
     setPhase("loading");
     setPicked(null);
     setCorrectIdx(null);
+    setShowHint(false);
     try {
       const question = await pictureQuestion(mode, category);
       setQ(question);
@@ -109,6 +111,16 @@ export default function PictureGame() {
             ) : (
               <p className="dialect break-words py-6 text-center text-2xl font-semibold text-accent sm:py-8 sm:text-4xl">{q.dangme}</p>
             )}
+
+            <div className="mt-3 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowHint((v) => !v)}
+                className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted hover:border-accent hover:text-accent"
+              >
+                {showHint ? `English name: ${q.english}` : "Hint: show English name"}
+              </button>
+            </div>
 
             <div className={mode === "p2w" ? "mt-6 grid gap-3 sm:grid-cols-2" : "mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"}>
               {q.options.map((opt, idx) => {

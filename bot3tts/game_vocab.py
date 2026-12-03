@@ -1,5 +1,6 @@
 import json
 import random
+import re
 import logging
 from collections import Counter
 from typing import Dict, List, Tuple
@@ -20,75 +21,100 @@ class DangmeVocabGame:
         self.hard_pool: List[Dict] = []
         self._initialize_pools()
 
+    @staticmethod
+    def _has_tone(text: str) -> bool:
+        return any(c in text for c in "áàāãéèēẽíìīĩóòōõúùūũɛɔŋÁÀĀÃÉÈĒẼÍÌĪĨÓÒŌÕÚÙŪŨƐƆŊ́̀̄̃")
+
+    @staticmethod
+    def _is_number_currency_only(dangme: str, english: str) -> bool:
+        text = f"{dangme} {english}".lower()
+        currency_markers = ["cowry","cedi","pound","shilling","penny","farthing","pesewa","kpã","kpã","sika","nyɔngmɔ","pence","pesewas"]
+        if any(m in text for m in currency_markers):
+            return True
+        if re.fullmatch(r"[\d\s,.\-]+", dangme.strip()):
+            return True
+        eng = english.strip().lower()
+        if re.fullmatch(r"[\d\s,.\-]+", eng):
+            return True
+        number_words = {"zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety","hundred","thousand","million","billion"}
+        tokens = [t for t in re.split(r"[^a-z]+", eng) if t]
+        return bool(tokens) and all(t in number_words for t in tokens)
+
     def _initialize_pools(self):
         """Precomputes word frequencies and categorizes items into difficulty pools."""
         try:
-            # Count word occurrences in all Dangme entries
             word_counts = Counter()
             for dangme in self.translations.keys():
-                if not dangme:
+                if not isinstance(dangme, str) or not dangme:
                     continue
-                words = dangme.lower().split()
-                for w in words:
-                    w_clean = "".join(c for c in w if c.isalnum() or c in "áãéɛ́ɛ̃íĩóɔ́ɔ̃úũ")
+                for w in dangme.lower().split():
+                    w_clean = "".join(c for c in w if c.isalnum() or c in "ɛɔŋãẽĩõũàáāèéēìíīòóōùúūƐƆŊÃẼĨÕŨÀÁĀÈÉĒÌÍĪÒÓŌÙÚŪ")
                     if w_clean:
                         word_counts[w_clean] += 1
 
+            seen = set()
             for dangme, english_list in self.translations.items():
+                if not isinstance(dangme, str):
+                    continue
+                dangme = " ".join(dangme.split())
                 if not dangme:
                     continue
-                
-                # Words and short phrases only: full sentences belong to the
-                # sentence games, not a vocabulary quiz.
-                words = dangme.lower().split()
-                if not words or len(words) > 3:
+                words = dangme.split()
+                if not words or len(words) > 8:
                     continue
-                
-                # Calculate average word frequency
-                freqs = []
-                for w in words:
-                    w_clean = "".join(c for c in w if c.isalnum() or c in "áãéɛ́ɛ̃íĩóɔ́ɔ̃úũ")
-                    if w_clean in word_counts:
-                        freqs.append(word_counts[w_clean])
-                
-                avg_freq = sum(freqs) / len(freqs) if freqs else 0
-                
-                # Handle list or string of translations
+
                 if isinstance(english_list, str):
                     english_list = [english_list]
-                if not english_list:
+                if not isinstance(english_list, list) or not english_list:
                     continue
-                english = english_list[0]
+                english = english_list[0] if isinstance(english_list[0], str) else str(english_list[0])
+                english = " ".join(english.split())
+                if not english:
+                    continue
+                if self._is_number_currency_only(dangme, english):
+                    continue
 
-                # We also support phrases/sentences (2-5 words)
-                is_phrase = 2 <= len(words) <= 5
+                is_phrase = len(words) >= 2
+                has_tone = self._has_tone(dangme)
+                if is_phrase and not has_tone and len(words) > 3:
+                    continue
+
+                key = (dangme.casefold(), english.casefold())
+                if key in seen:
+                    continue
+                seen.add(key)
+
+                freqs = []
+                for w in words:
+                    w_clean = "".join(c for c in w.lower() if c.isalnum() or c in "ɛɔŋãẽĩõũàáāèéēìíīòóōùúū")
+                    if w_clean in word_counts:
+                        freqs.append(word_counts[w_clean])
+                avg_freq = sum(freqs) / len(freqs) if freqs else 0
 
                 item = {
                     'dangme': dangme,
                     'english': english,
+                    'all_english': [e.strip() for e in english_list if isinstance(e, str) and e.strip()],
                     'frequency': avg_freq,
                     'length': len(dangme),
-                    'is_phrase': is_phrase
+                    'is_phrase': is_phrase,
+                    'has_tone': has_tone,
                 }
 
-                # Difficulty classification
-                # Easy: Common words (frequency > 50), single words
-                # Medium: Standard words (frequency 10-50), short phrases
-                # Hard: Uncommon words/phrases (frequency < 10)
-                if avg_freq > 40 and not is_phrase:
+                if is_phrase:
+                    if len(words) <= 4 and avg_freq >= 15:
+                        self.medium_pool.append(item)
+                    else:
+                        self.hard_pool.append(item)
+                elif avg_freq > 40:
                     self.easy_pool.append(item)
-                elif avg_freq >= 10 or (is_phrase and avg_freq > 20):
+                elif avg_freq >= 10:
                     self.medium_pool.append(item)
                 else:
                     self.hard_pool.append(item)
 
-            # Fallback if pools are empty
             if not self.easy_pool:
-                self.easy_pool = self.medium_pool[:100] if self.medium_pool else (self.hard_pool[:100] or [
-                    {'dangme': k, 'english': v[0] if isinstance(v, list) else v, 'frequency': 100, 'length': len(k), 'is_phrase': False}
-                    for k, v in self.translations.items()
-                    if 0 < len(k.split()) <= 3
-                ][:10])
+                self.easy_pool = self.medium_pool[:100] if self.medium_pool else (self.hard_pool[:100] or [])
             if not self.medium_pool:
                 self.medium_pool = self.hard_pool[:100] if self.hard_pool else self.easy_pool
             if not self.hard_pool:
@@ -131,50 +157,51 @@ class DangmeVocabGame:
             'difficulty': difficulty
         }
 
+    def _is_alternate_correct(self, target: Dict, english: str) -> bool:
+        eng = " ".join(str(english).split()).casefold()
+        corrects = target.get('all_english') or [target.get('english', '')]
+        for c in corrects:
+            c_norm = " ".join(str(c).split()).casefold()
+            if not c_norm:
+                continue
+            if eng == c_norm:
+                return True
+            if eng in c_norm or c_norm in eng:
+                if abs(len(eng) - len(c_norm)) <= 3:
+                    return True
+        return False
+
     def _generate_distractors(self, target: Dict, pool: List[Dict]) -> List[str]:
-        """Selects 3 smart English distractors based on starting letter, length, or category."""
+        """Selects 3 smart English distractors that are similar but not alternate-correct."""
         distractors = []
         correct_english = target['english']
         correct_dangme = target['dangme']
-        
-        # Try to find items with similar properties:
-        # 1. Semantic/category (approximate by same starting letter or similar length)
-        # 2. Same starting letter (Dangme)
-        # 3. Same word length (English)
         candidates = []
-        
-        # Search pool for candidates
+
         for item in pool:
-            eng = item['english']
-            if eng.lower() == correct_english.lower():
+            eng = item.get('english', '')
+            if not isinstance(eng, str) or not eng.strip():
                 continue
-            
+            if self._is_alternate_correct(target, eng) or eng in distractors:
+                continue
             score = 0
-            # Same starting letter in English or Dangme
             if eng and correct_english and eng[0].lower() == correct_english[0].lower():
                 score += 3
-            if item['dangme'] and correct_dangme and item['dangme'][0].lower() == correct_dangme[0].lower():
-                score += 3
-            
-            # Same word count
-            correct_words = len(correct_english.split())
-            item_words = len(eng.split())
-            if correct_words == item_words:
+            if item.get('dangme') and correct_dangme and item['dangme'][0].lower() == correct_dangme[0].lower():
                 score += 2
-                
-            # Similar character length
-            if abs(len(eng) - len(correct_english)) <= 3:
+            if len(correct_english.split()) == len(eng.split()):
+                score += 2
+            if abs(len(eng) - len(correct_english)) <= 4:
                 score += 1
-                
+            if item.get('is_phrase') == target.get('is_phrase'):
+                score += 1
             if score > 0:
                 candidates.append((item, score))
-                
-        # Weighted-random pick: confusable items are more likely, but the set
-        # changes every round so the user can never learn the distractors.
+
         seen_eng = set()
         uniq = []
         for item, score in candidates:
-            if item['english'] not in seen_eng:
+            if item['english'] not in seen_eng and not self._is_alternate_correct(target, item['english']):
                 seen_eng.add(item['english'])
                 uniq.append((item, score))
         remaining = uniq
@@ -183,34 +210,39 @@ class DangmeVocabGame:
             r = random.uniform(0, total)
             acc = 0
             idx = 0
-            for i, (item, s) in enumerate(remaining):
-                acc += 1 + s
+            for i, (_item, sc) in enumerate(remaining):
+                acc += 1 + sc
                 if r <= acc:
                     idx = i
                     break
             item, _ = remaining.pop(idx)
-            if item['english'] not in distractors:
-                distractors.append(item['english'])
-                
-        # Fill remaining with random pool items if not enough smart distractors
+            eng = item['english']
+            if not self._is_alternate_correct(target, eng) and eng not in distractors:
+                distractors.append(eng)
+
         attempts = 0
-        while len(distractors) < 3 and attempts < 100:
+        while len(distractors) < 3 and attempts < 150:
             attempts += 1
             rand_item = random.choice(pool)
-            eng = rand_item['english']
-            if eng.lower() != correct_english.lower() and eng not in distractors:
-                distractors.append(eng)
-                
-        # Ultimate fallback from all translations
+            eng = rand_item.get('english', '')
+            if not isinstance(eng, str) or not eng.strip():
+                continue
+            if self._is_alternate_correct(target, eng) or eng in distractors:
+                continue
+            distractors.append(eng)
+
         if len(distractors) < 3:
-            for k, v in self.translations.items():
+            for _k, v in self.translations.items():
                 eng = v[0] if isinstance(v, list) else v
-                if eng.lower() != correct_english.lower() and eng not in distractors:
-                    distractors.append(eng)
+                if not isinstance(eng, str):
+                    continue
+                if self._is_alternate_correct(target, eng) or eng in distractors:
+                    continue
+                distractors.append(eng)
                 if len(distractors) == 3:
                     break
-                    
-        return distractors
+
+        return distractors[:3]
 
 # Singleton dictionary
 _game_instances: Dict[str, DangmeVocabGame] = {}

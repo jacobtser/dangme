@@ -403,21 +403,36 @@ class HistoricalCurrencySystem:
         # Build the question text
         from_display = self._get_unit_display(from_unit)
         to_display = self._get_unit_display(to_unit)
-        
+        # Avoid confusing same-name display (e.g. cowry vs kpã both showing "cowry")
+        if from_unit == to_unit:
+            to_unit = 'cowry' if from_unit != 'cowry' else 'tɔɔkpɔɔ'
+            to_display = self._get_unit_display(to_unit)
+            correct_value = self.convert(base_value, from_unit, to_unit)
+            cowry_equivalent = correct_value * self.factors[to_unit]
+            correct_answer_str = self.format_number(correct_value, format_type) if format_type == 'numerals' else self.format_currency_cowry_value(cowry_equivalent)
+            distractors = self._generate_currency_distractors(correct_value, format_type, to_unit)
+            options = [correct_answer_str] + distractors
+            random.shuffle(options)
+        if from_display.strip().lower() == to_display.strip().lower():
+            # Use the actual unit key to disambiguate.
+            if from_unit != 'cowry':
+                from_display = from_unit
+            if to_unit != 'cowry' and to_display.strip().lower() == from_display.strip().lower():
+                to_display = to_unit
+            if from_display.strip().lower() == to_display.strip().lower():
+                from_display = from_unit
+                to_display = to_unit
+
         # Format the amount display
         if format_type == 'words':
             try:
                 amount_display = number_translator.translate(base_value) if base_value < 100 else str(base_value)
-            except:
+            except Exception:
                 amount_display = str(base_value)
         else:
             amount_display = str(base_value)
 
-        # Create a readable question
-        if from_unit == 'cowry' or from_unit in ['kpã̀ã́nũ̄ɔ', 'kpã', 'kpã̀é', 'kpã̀ã́nũ̄ɔ̃']:
-            question_text = f"Convert {amount_display} cowry to {to_display}"
-        else:
-            question_text = f"Convert {amount_display} {from_display} to cowry format"
+        question_text = f"Convert {amount_display} {from_display} to {to_display}"
 
         return {
             'success': True,

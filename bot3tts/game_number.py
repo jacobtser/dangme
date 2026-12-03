@@ -17,6 +17,7 @@
 
 import random
 import logging
+from collections import deque
 from typing import Dict, List
 from number_translator import DangmeNumberTranslator
 
@@ -95,6 +96,7 @@ class DangmeNumberGame:
     def __init__(self):
         self.configs = LEVEL_CONFIGS
         self.translator = DangmeNumberTranslator()
+        self._recent: dict[tuple[str, int], deque[int]] = {}
         logger.info("✅ Number/Pronunciation game initialized")
 
     # ------------------------------------------------------------------
@@ -123,7 +125,20 @@ class DangmeNumberGame:
             mode = 'visual_english_to_dangme'
         config = self.configs[level]
 
-        target_num = random.randint(config['min'], config['max'])
+        key = (mode, level)
+        recent = self._recent.setdefault(key, deque(maxlen=50))
+        span = config['max'] - config['min'] + 1
+        avoid = set(recent) if span > len(recent) + 3 else set()
+        target_num = None
+        for _ in range(60):
+            n = random.randint(config['min'], config['max'])
+            if n not in avoid:
+                target_num = n
+                break
+        if target_num is None:
+            recent.clear()
+            target_num = random.randint(config['min'], config['max'])
+        recent.append(target_num)
         dangme_val = self.translator.translate(target_num)
         english_words = num_to_english(target_num)
         english_numeral = f"{target_num:,}"

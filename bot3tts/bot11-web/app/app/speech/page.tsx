@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import { SignInPrompt, Spinner } from "@/components/GameShell";
 import {
@@ -116,6 +117,8 @@ export default function SpeechPage() {
   const [text, setText] = useState("Mo hēe");
   const [lang, setLang] = useState<Lang>("dangme");
   const [upper, setUpper] = useState(false);
+  const [showChars, setShowChars] = useState(true);
+  const [hasDangmeKeyboard, setHasDangmeKeyboard] = useState(false);
   const [voice, setVoice] = useState("adult-female");
   const [speed, setSpeed] = useState(1);
   const [englishVoices, setEnglishVoices] = useState([
@@ -168,6 +171,17 @@ export default function SpeechPage() {
       }
     } catch {
       /* ignore malformed storage */
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      setHasDangmeKeyboard(localStorage.getItem("kwenoki_has_dangme_keyboard") === "1");
+      const saved = localStorage.getItem("kwenoki_show_dangme_chars");
+      if (saved === "0") setShowChars(false);
+      if (saved === "1") setShowChars(true);
+    } catch {
+      /* ignore storage */
     }
   }, []);
 
@@ -440,36 +454,74 @@ export default function SpeechPage() {
 
                   {lang === "dangme" && (
                     <div className="border-t border-line px-5 py-3">
-                      <p className="mb-2 text-[11px] font-bold text-subtle">
-                        Dangme characters
-                      </p>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {SPECIAL_CHARS.map((ch) => {
-                          const shown = upper ? ch.toUpperCase() : ch;
-                          return (
-                            <button
-                              key={ch}
-                              type="button"
-                              onClick={() => insertChar(shown)}
-                              className="dialect h-9 min-w-9 rounded-lg border border-line bg-elevated px-2 text-base font-semibold text-fg transition-all hover:border-accent hover:text-accent"
-                            >
-                              {shown}
-                            </button>
-                          );
-                        })}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <button
                           type="button"
-                          onClick={() => setUpper(!upper)}
-                          aria-pressed={upper}
-                          title={upper ? "Insert lowercase" : "Insert uppercase"}
-                          className={cn(
-                            "h-9 rounded-lg border px-2 text-xs font-bold transition-all",
-                            upper ? "border-accent bg-accent-soft text-accent" : "border-line bg-elevated text-muted hover:border-accent hover:text-accent",
-                          )}
+                          onClick={() => {
+                            const next = !showChars;
+                            setShowChars(next);
+                            try { localStorage.setItem("kwenoki_show_dangme_chars", next ? "1" : "0"); } catch {}
+                          }}
+                          className="text-[11px] font-bold text-subtle hover:text-fg"
+                          aria-expanded={showChars}
                         >
-                          {upper ? "aA" : "Aa"}
+                          {showChars ? "▾" : "▸"} Special vowels &amp; Dangme characters
                         </button>
+                        {!hasDangmeKeyboard ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setHasDangmeKeyboard(true);
+                              setShowChars(false);
+                              try {
+                                localStorage.setItem("kwenoki_has_dangme_keyboard", "1");
+                                localStorage.setItem("kwenoki_show_dangme_chars", "0");
+                              } catch {}
+                            }}
+                            className="text-[11px] font-semibold text-muted hover:text-accent"
+                          >
+                            I already have a Dangme keyboard
+                          </button>
+                        ) : (
+                          <span className="text-[11px] text-muted">
+                            Using your Dangme keyboard.{" "}
+                            <Link href="/app/settings" className="font-semibold text-accent hover:underline">Change in Settings</Link>
+                          </span>
+                        )}
                       </div>
+
+                      {showChars && !hasDangmeKeyboard && (
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          {SPECIAL_CHARS.map((ch) => {
+                            const shown = upper ? ch.toUpperCase() : ch;
+                            return (
+                              <button
+                                key={ch}
+                                type="button"
+                                onClick={() => insertChar(shown)}
+                                className="dialect h-9 min-w-9 rounded-lg border border-line bg-elevated px-2 text-base font-semibold text-fg transition-all hover:border-accent hover:text-accent"
+                              >
+                                {shown}
+                              </button>
+                            );
+                          })}
+                          <button
+                            type="button"
+                            onClick={() => setUpper(!upper)}
+                            aria-pressed={upper}
+                            title={upper ? "Insert lowercase" : "Insert uppercase"}
+                            className={cn(
+                              "h-9 rounded-lg border px-2 text-xs font-bold transition-all",
+                              upper ? "border-accent bg-accent-soft text-accent" : "border-line bg-elevated text-muted hover:border-accent hover:text-accent",
+                            )}
+                          >
+                            {upper ? "aA" : "Aa"}
+                          </button>
+                        </div>
+                      )}
+                      {hasDangmeKeyboard && showChars && (
+                        <p className="mt-2 text-xs text-muted">Special characters are hidden because you said you have a Dangme keyboard. You can revise this in <Link href="/app/settings" className="font-semibold text-accent hover:underline">Settings</Link>.</p>
+                      )}
                     </div>
                   )}
 

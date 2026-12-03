@@ -51,10 +51,12 @@ export default function SettingsPage() {
   const [dialect, setDialect] = useState("");
   const [status, setStatus] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [savingDialect, setSavingDialect] = useState(false);
+  const [hasDangmeKb, setHasDangmeKb] = useState(false);
 
   useEffect(() => {
     const local = readPreferences();
     setDialect(local.dialect);
+    try { setHasDangmeKb(localStorage.getItem("kwenoki_has_dangme_keyboard") === "1"); } catch {}
     Promise.all([currentUser(), getProfile().catch(() => null)])
       .then(([me, profile]) => {
         setUser(me);
@@ -214,6 +216,35 @@ export default function SettingsPage() {
                     </Link>
                   </div>
                 ))}
+              </div>
+              <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="font-semibold text-fg">Special vowels in Text-to-Speech</p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted">
+                      {hasDangmeKb
+                        ? "Hidden because you said you have a Dangme keyboard. Turn this on to show the special vowels again."
+                        : "Show the special vowels and Dangme characters in the Text-to-Speech box. Turn it off if you already have a Dangme keyboard."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !hasDangmeKb;
+                      setHasDangmeKb(next);
+                      try {
+                        localStorage.setItem("kwenoki_has_dangme_keyboard", next ? "1" : "0");
+                        localStorage.setItem("kwenoki_show_dangme_chars", next ? "0" : "1");
+                      } catch {}
+                    }}
+                    className={cn(
+                      "inline-flex shrink-0 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+                      hasDangmeKb ? "border-accent bg-accent-soft text-accent" : "border-line bg-elevated text-fg hover:border-line-strong",
+                    )}
+                  >
+                    {hasDangmeKb ? "Show special vowels" : "I have a Dangme keyboard"}
+                  </button>
+                </div>
               </div>
             </Card>
 
