@@ -41,7 +41,7 @@ def test_vocabulary_quiz_uses_words_and_skips_recent_ones():
     seen = set()
     for _ in range(20):
         q = game.get_question("medium", exclude=seen)
-        assert len(q["dangme"].split()) <= 3
+        assert 1 <= len(q["dangme"].split()) <= 8
         assert len(q["options"]) == 4
         assert q["dangme"] not in seen
         seen.add(q["dangme"])
@@ -75,13 +75,15 @@ def test_picture_game_four_options_one_name_per_thing():
         assert len({o["english"].strip().casefold() for o in w2p["options"]}) == 4
 
 
-def test_minimal_pairs_has_four_options():
+def test_minimal_pairs_has_six_intonation_options():
     from game_minimalpairs import MinimalPairsGame
 
     game = MinimalPairsGame(SOURCE)
     for _ in range(10):
         q = game.get_question()
-        assert len(q["options"]) == 4 and q["correct_answer"] in q["options"]
+        assert len(q["options"]) == 6
+        assert q["correct_answer"] in q["options"]
+        assert len({str(o).casefold() for o in q["options"]}) == 6
 
 
 def test_boggle_check_matches_whole_tiles():

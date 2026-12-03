@@ -59,13 +59,13 @@ import { canAccess, type Capability } from "@/lib/roles";
 
 type TabKey = "phonetics" | "numbering" | "examples" | "currency" | "pictures" | "syllabus";
 
-const TABS: { key: TabKey; label: string; emoji: string }[] = [
-  { key: "phonetics", label: "Phonetics", emoji: "🔤" },
-  { key: "numbering", label: "Numbering", emoji: "🔢" },
-  { key: "examples", label: "Examples", emoji: "📖" },
-  { key: "currency", label: "Currency", emoji: "🐚" },
-  { key: "pictures", label: "Pictures", emoji: "🖼️" },
-  { key: "syllabus", label: "Syllabi", emoji: "📚" },
+const TABS: { key: TabKey; label: string; emoji: string; img: string; desc: string }[] = [
+  { key: "phonetics", label: "Phonetics", emoji: "🔤", img: "/study/modules/phonetics.svg", desc: "Sounds, letters, and tone marks" },
+  { key: "numbering", label: "Numbering", emoji: "🔢", img: "/study/modules/numbers.svg", desc: "Count, read, and hear numbers" },
+  { key: "examples", label: "Examples", emoji: "📖", img: "/study/modules/examples.svg", desc: "Everyday words and sentences" },
+  { key: "currency", label: "Currency", emoji: "🐚", img: "/study/modules/currency.svg", desc: "Cowries, cedis, and money history" },
+  { key: "pictures", label: "Pictures", emoji: "🖼️", img: "/study/modules/pictures.svg", desc: "Learn words with images" },
+  { key: "syllabus", label: "Syllabi", emoji: "📚", img: "/study/modules/syllabus.svg", desc: "Class modules, teachers, and resources" },
 ];
 
 /* ================================================================ Audio --- */
@@ -1206,6 +1206,7 @@ const LEVEL_DETAIL_KEYS: Record<string, string[]> = {
   shs: ["shs-1", "shs-2", "shs-3"],
   waec: ["waec"],
   tertiary: ["tertiary-overview", "tertiary-y1", "tertiary-y2", "tertiary-y3", "tertiary-y4", "tertiary-research"],
+  teachers: ["teachers-nacca", "teachers-planning", "teachers-kwenoki"],
   reference: [],
 };
 
@@ -1270,18 +1271,24 @@ function ClassModuleCard({
 }) {
   const detail = DETAILS[detailKey];
   if (!detail) return null;
+  const img = `/study/levels/${detailKey}.svg`;
   return (
     <button
       type="button"
       onClick={onSelect}
       className={cn(
-        "rounded-2xl border bg-surface p-4 text-left transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-soft)]",
+        "overflow-hidden rounded-2xl border bg-surface text-left transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[var(--shadow-soft)]",
         active ? "border-accent ring-2 ring-accent/20" : "border-line",
       )}
     >
-      <p className="text-sm font-bold text-fg">{detail.title}</p>
-      <p className="mt-1 text-xs text-muted">{detail.subsections.length} sections</p>
-      <p className="mt-2 text-xs font-medium text-accent">{active ? "Viewing" : "Open module"}</p>
+      <div className="aspect-[16/9] overflow-hidden bg-elevated">
+        <img src={img} alt="" className="h-full w-full object-cover" loading="lazy" />
+      </div>
+      <div className="p-4">
+        <p className="text-sm font-bold text-fg">{detail.title}</p>
+        <p className="mt-1 text-xs text-muted">{detail.subsections.length} sections</p>
+        <p className="mt-2 text-xs font-medium text-accent">{active ? "Viewing" : "Open module"}</p>
+      </div>
     </button>
   );
 }
@@ -1509,42 +1516,42 @@ function SyllabusSection() {
                 onClick={() => openFolder(level.id)}
                 disabled={empty}
                 className={cn(
-                  "group rounded-3xl border bg-surface p-5 text-left transition-all",
+                  "group overflow-hidden rounded-3xl border bg-surface text-left transition-all",
                   empty
                     ? "cursor-not-allowed border-line opacity-55"
                     : "border-line hover:-translate-y-0.5 hover:border-accent hover:shadow-[var(--shadow-soft)]",
                 )}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-lg font-extrabold text-fg">{level.short}</p>
-                    <p className="mt-0.5 text-sm font-semibold text-accent">{level.label}</p>
-                  </div>
-                  <span
-                    aria-hidden
-                    className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-line bg-elevated text-muted transition-colors group-hover:border-accent group-hover:text-accent"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="h-5 w-5"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                    </svg>
-                  </span>
+                <div className="aspect-[16/9] overflow-hidden bg-elevated">
+                  <img
+                    src={`/study/levels/${level.id === "basic" ? "basic-1" : level.id}.svg`}
+                    alt=""
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    loading="lazy"
+                  />
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-muted">{level.description}</p>
-                <p className="mt-4 text-xs font-semibold text-subtle">
-                  {modules} class {modules === 1 ? "module" : "modules"} · {resources}{" "}
-                  {resources === 1 ? "resource" : "resources"}
-                </p>
-                <p className="mt-2 text-xs font-bold text-accent">
-                  {empty ? "No item matches your search" : "Open folder →"}
-                </p>
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-lg font-extrabold text-fg">{level.short}</p>
+                      <p className="mt-0.5 text-sm font-semibold text-accent">{level.label}</p>
+                    </div>
+                    <span
+                      aria-hidden
+                      className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-line bg-elevated text-muted transition-colors group-hover:border-accent group-hover:text-accent"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+                    </span>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-muted">{level.description}</p>
+                  <p className="mt-4 text-xs font-semibold text-subtle">
+                    {modules} class {modules === 1 ? "module" : "modules"} · {resources}{" "}
+                    {resources === 1 ? "resource" : "resources"}
+                  </p>
+                  <p className="mt-2 text-xs font-bold text-accent">
+                    {empty ? "No item matches your search" : "Open folder →"}
+                  </p>
+                </div>
               </button>
             );
           })}
@@ -1651,23 +1658,30 @@ export default function StudyPage() {
       {phase === "ready" && (
         <>
           <OfflineStudyCard />
-          <div className="mb-6 flex flex-wrap gap-x-1 border-b border-line" role="group" aria-label="Study sections">
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                aria-pressed={tab === t.key}
-                onClick={() => setTab(t.key)}
-                className={cn(
-                  "-mb-px border-b-2 px-3 py-2 font-bold transition-colors",
-                  tab === t.key
-                    ? "border-accent text-accent"
-                    : "border-transparent text-muted hover:text-fg",
-                )}
-              >
-                {t.label}
-              </button>
-            ))}
+          <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" role="group" aria-label="Study modules">
+            {TABS.map((t) => {
+              const active = tab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setTab(t.key)}
+                  className={cn(
+                    "group overflow-hidden rounded-2xl border bg-surface text-left transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft)]",
+                    active ? "border-accent ring-2 ring-accent/20" : "border-line hover:border-line-strong",
+                  )}
+                >
+                  <div className="aspect-[16/10] overflow-hidden bg-elevated">
+                    <img src={t.img} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" loading="lazy" />
+                  </div>
+                  <div className="p-3">
+                    <p className={cn("text-sm font-bold", active ? "text-accent" : "text-fg")}>{t.label}</p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-muted">{t.desc}</p>
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           {tab === "phonetics" && <PhoneticsSection play={play} playing={playing} />}

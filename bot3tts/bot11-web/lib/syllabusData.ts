@@ -160,4 +160,20 @@ export const SYLLABUS_LEVELS: SyllabusLevel[] = [
       { id: "ref-langs-ghana", level: "Reference Library", category: "Research", title: "The Languages of Ghana – Chapter 5 Ga-Dangme (Preview)", format: "PDF", pages: 20, sizeMB: 3.599, sourceUrl: "https://api.pageplace.de/preview/DT0400.9781317406044_A25031909/preview-9781317406044_A25031909.pdf", license: "Publisher copyright - preview link only; do not redistribute" },
     ],
   },
+  {
+    id: "teachers",
+    label: "Teachers' Guide",
+    short: "Teachers",
+    description:
+      "A practical guide for Dangme teachers: NaCCA standards-based planning, classroom delivery, assessment, inclusion, and how to use Kwēnɔ̄kĩ́ to support teaching and student learning.",
+    note: "This guide supports teachers using official NaCCA/GES/WAEC syllabi. Always treat the official curriculum documents as the authority for standards, scope, and assessment.",
+    resources: [
+      { id: "teach-nacca-b1b3", level: "Teachers' Guide", category: "NaCCA Curriculum", title: "Ghanaian Language Curriculum B1–B3 (2019)", format: "PDF", pages: 139, sizeMB: 1.143, sourceUrl: "https://curriculumresources.edu.gh/basic/wp-content/uploads/2026/09/GHANAIAN-LANGUAGE-B1-B3-15.pdf", license: "NaCCA/curriculumresources.edu.gh - check source terms" },
+      { id: "teach-nacca-b4b6", level: "Teachers' Guide", category: "NaCCA Curriculum", title: "Ghanaian Language Curriculum B4–B6 (2019)", format: "PDF", pages: 119, sizeMB: 1.047, sourceUrl: "https://curriculumresources.edu.gh/basic/wp-content/uploads/2026/09/GHANAIAN-LANGUAGE-B4-B6-12.pdf", license: "NaCCA/curriculumresources.edu.gh - check source terms" },
+      { id: "teach-nacca-ccp", level: "Teachers' Guide", category: "NaCCA Curriculum", title: "Ghanaian Language CCP Curriculum B7–B9 (2020)", format: "PDF", pages: 107, sizeMB: 1.086, sourceUrl: "http://nacca.gov.gh/wp-content/uploads/2023/06/GHANAIAN-LANGUAGE.pdf", license: "NaCCA - check source terms" },
+      { id: "teach-shs-curr", level: "Teachers' Guide", category: "NaCCA Curriculum", title: "Ghanaian Language SHS Curriculum (2025)", format: "PDF", pages: 149, sizeMB: 2.529, sourceUrl: "https://curriculumresources.edu.gh/wp-content/uploads/2026/03/GHANAIAN-LANGUAGE-Curriculum-5.pdf", license: "NaCCA/curriculumresources.edu.gh - check source terms" },
+      { id: "teach-trp-p1p6", level: "Teachers' Guide", category: "Teacher Resource", title: "NaCCA Teacher Resource Pack P1–P6", format: "PDF", pages: 378, sizeMB: 9.592, sourceUrl: "http://nacca.gov.gh/wp-content/uploads/2019/06/TEACHER-RESOURCE-PACK-P1-P6.pdf", license: "NaCCA - check source terms" },
+      { id: "teach-tam-shs1", level: "Teachers' Guide", category: "Teacher Resource", title: "SHS1 Teacher Assessment Manual and Toolkit", format: "PDF", pages: 165, sizeMB: 1.382, sourceUrl: "https://curriculumresources.edu.gh/wp-content/uploads/2025/01/Teacher-Assessment-Manual-and-Toolkit-_Handbook-for-Teachers-4.pdf", license: "NaCCA/curriculumresources.edu.gh - check source terms" },
+    ],
+  },
 ];

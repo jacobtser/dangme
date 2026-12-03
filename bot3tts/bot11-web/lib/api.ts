@@ -1142,6 +1142,11 @@ export type MemoryCard = { id: number; type: "dangme" | "english"; content: stri
 export type MemoryBoard = { success: boolean; cards: MemoryCard[]; total_pairs: number; total_cards: number };
 export const memoryBoard = (pairs = 6) => getJson<MemoryBoard>(`/api/memory/board?pairs=${pairs}`);
 
+export type WordMatchPair = { dangme: string; english: string; category?: string };
+export type WordMatchBoard = { success: boolean; mode: string; category: string; pairs: WordMatchPair[]; categories: PictureCategory[] };
+export const wordMatchBoard = (mode: "concrete" | "words" = "concrete", category = "all", pairs = 6) =>
+  getJson<WordMatchBoard>(`/api/word-match/board?mode=${encodeURIComponent(mode)}&category=${encodeURIComponent(category)}&pairs=${pairs}`);
+
 /* ---------------------------------------------------------------- Hangman */
 
 export type HangmanQuestion = {
@@ -1158,6 +1163,22 @@ export const hangmanQuestion = (difficulty = "medium") =>
   getJson<HangmanQuestion>(`/api/hangman/question?difficulty=${difficulty}`);
 export const hangmanGuess = (word: string, guess: string, current_display: string) =>
   postJson<{ is_correct_guess: boolean; display: string }>("/api/hangman/guess", { word, guess, current_display });
+
+export type SpellingQuestion = {
+  success: boolean;
+  word: string;
+  english: string;
+  phonics: string[];
+  length: number;
+  difficulty: string;
+  level: number;
+  hint_cost: number;
+  error?: string;
+};
+export const spellingQuestion = (difficulty = "medium", level = 1) =>
+  getJson<SpellingQuestion>(`/api/spelling/question?difficulty=${difficulty}&level=${level}`);
+export const spellingCheck = (answer: string, correct_answer: string) =>
+  postJson<{ is_correct: boolean; correct_answer: string }>("/api/spelling/check", { answer, correct_answer });
 
 /* --------------------------------------------------------------- Currency */
 
@@ -1557,8 +1578,8 @@ export type ScrambleQuestion = OptionQuestion & {
   english: string;
   difficulty: string;
 };
-export const scrambleQuestion = (difficulty = "medium") =>
-  getJson<ScrambleQuestion>(`/api/scramble/question?difficulty=${difficulty}`);
+export const scrambleQuestion = (difficulty = "medium", level = 1) =>
+  getJson<ScrambleQuestion>(`/api/scramble/question?difficulty=${difficulty}&level=${level}`);
 export const scrambleCheck = (answer: string, correct_answer: string) =>
   postJson<{ is_correct: boolean }>("/api/scramble/check", { answer, correct_answer });
 
@@ -1590,7 +1611,7 @@ export type WordLadderQuestion = {
 export const wordLadderQuestion = (difficulty = "medium") =>
   getJson<WordLadderQuestion>(`/api/wordladder/question?difficulty=${difficulty}`);
 export const wordLadderCheck = (current: string, next_word: string) =>
-  postJson<{ valid_step: boolean }>("/api/wordladder/check", { current, next_word });
+  postJson<{ valid_step: boolean; reason?: string }>("/api/wordladder/check", { current, next_word });
 
 /* ------------------------------------------------------------ Flashcards */
 
@@ -1673,8 +1694,8 @@ export type MinimalPairsQuestion = OptionQuestion & {
   all_members: string[];
   difficulty: string;
 };
-export const minimalPairsQuestion = (difficulty = "medium") =>
-  getJson<MinimalPairsQuestion>(`/api/minimalpairs/question?difficulty=${difficulty}`);
+export const minimalPairsQuestion = (difficulty = "medium", level = 1) =>
+  getJson<MinimalPairsQuestion>(`/api/minimalpairs/question?difficulty=${difficulty}&level=${level}`);
 export const minimalPairsCheck = (answer: string, correct_answer: string) =>
   postJson<{ is_correct: boolean }>("/api/minimalpairs/check", { answer, correct_answer });
 
@@ -1783,7 +1804,7 @@ export const nounClassQuestion = (difficulty = "medium") =>
 
 /* ------------------------------------------------------------- Synonyms */
 
-export type SynonymQuestion = OptionQuestion & { word: string };
+export type SynonymQuestion = OptionQuestion & { word: string; meaning?: string };
 export const synonymQuestion = () => getJson<SynonymQuestion>("/api/game/synonyms/question");
 
 /* ----------------------------------------------------------- Daily quiz */

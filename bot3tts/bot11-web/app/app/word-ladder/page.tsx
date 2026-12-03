@@ -74,7 +74,7 @@ export default function WordLadderPage() {
     try {
       const result = await wordLadderCheck(chain[chain.length - 1], next);
       if (!result.valid_step) {
-        setMessage({ tone: "bad", text: "A ladder step may change exactly one letter." });
+        setMessage({ tone: "bad", text: result.reason || "A ladder step may change exactly one letter." });
         return;
       }
       const nextChain = [...chain, next];
@@ -101,12 +101,16 @@ export default function WordLadderPage() {
     if (!question) return;
     const target = question.target_word;
     const currentWord = chain[chain.length - 1];
-    const differing = [...Array(Math.max(target.length, currentWord.length)).keys()]
-      .filter((index) => target[index] !== currentWord[index])
-      .length;
+    const differing: number[] = [];
+    for (let i = 0; i < Math.max(target.length, currentWord.length); i++) {
+      if ((target[i] || "") !== (currentWord[i] || "")) differing.push(i);
+    }
+    if (differing.length === 0) return;
+    const idx = differing[0];
+    const letter = target[idx];
     setMessage({
       tone: "bad",
-      text: `The target is “${target}”${question.target_english ? ` (${question.target_english})` : ""}. ${differing} letter${differing === 1 ? "" : "s"} still differ.`,
+      text: `Hint: change letter ${idx + 1} to "${letter}" to get closer to the target.`,
     });
   }
 

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import QuizGame, { type QuizAdapter } from "@/components/QuizGame";
 import LevelPicker from "@/components/LevelPicker";
 import { Button, Card, cn } from "@/components/ui";
@@ -132,6 +132,7 @@ type FilterKey = "difficulty" | "theme" | "category" | "direction" | "mode";
 
 type Ctx = {
   round: number;
+  level: number;
   difficulty: string;
   theme: string;
   category: string;
@@ -168,7 +169,7 @@ const GAMES: Record<string, Def> = {
     emoji: "🔀",
     gameType: "word-scramble",
     filters: ["difficulty"],
-    load: ({ difficulty }) => scrambleQuestion(difficulty),
+    load: ({ difficulty, level }) => scrambleQuestion(difficulty, level),
     prompt: (raw) => {
       const q = CAST<ScrambleQuestion>(raw);
       return (
@@ -300,19 +301,25 @@ const GAMES: Record<string, Def> = {
 
   "minimal-pairs": {
     title: "Minimal Pairs",
-    subtitle: "Hear the tone, then pick the word that was spoken.",
-    emoji: "👂",
+    subtitle: "Hear the basic phonetic, then pick the exact intonation you heard.",
+    emoji: "🎧",
     gameType: "minimal-pairs",
     filters: ["difficulty"],
-    load: ({ difficulty }) => minimalPairsQuestion(difficulty),
+    load: ({ difficulty, level }) => minimalPairsQuestion(difficulty, level),
     prompt: (raw) => {
       const q = CAST<MinimalPairsQuestion>(raw);
       return (
-        <Prompt
-          eyebrow="Listen carefully"
-          main="Which word do you hear?"
-          support={q.description}
-        />
+        <div className="space-y-3">
+          <Prompt
+            eyebrow="Listen carefully"
+            main="Which intonation did you hear?"
+            support="Choose the exact form of the same basic phonetic. Do not guess — listen for the tone."
+          />
+          <div className="rounded-xl border border-line bg-elevated/60 px-4 py-3 text-xs leading-relaxed text-muted">
+            <span className="font-semibold text-fg">Intonation guide: </span>
+            {q.description || "Plain is the same as falling intonation. Nasal-falling intonation is the same as nasal intonation."}
+          </div>
+        </div>
       );
     },
     options: (raw) => CAST<MinimalPairsQuestion>(raw).options,
@@ -320,7 +327,10 @@ const GAMES: Record<string, Def> = {
     audioWord: (raw) => CAST<MinimalPairsQuestion>(raw).prompt_word,
     feedback: (raw, correct) => {
       const q = CAST<MinimalPairsQuestion>(raw);
-      return correct ? `“${q.correct_answer}” — ${q.english || "correct"}` : `It was “${q.correct_answer}”.`;
+      const label = q.english || "";
+      return correct
+        ? `Correct: "${q.correct_answer}"${label ? ` (${label})` : ""}.`
+        : `It was "${q.correct_answer}"${label ? ` (${label})` : ""}.`;
     },
     check: async (raw, picked) => {
       const q = CAST<MinimalPairsQuestion>(raw);
@@ -398,9 +408,9 @@ const GAMES: Record<string, Def> = {
   },
 
   marketplace: {
-    title: "Marketplace Talk",
-    subtitle: "Real-life Dangme for the market, the street and the home.",
-    emoji: "🧺",
+    title: "Survival Mode",
+    subtitle: "Real-life Dangme for the market, street, home, and urgent situations.",
+    emoji: "🧭",
     gameType: "marketplace",
     filters: ["difficulty"],
     load: ({ difficulty }) => marketplaceQuestion(difficulty),
@@ -524,6 +534,7 @@ const GAMES: Record<string, Def> = {
         <Prompt
           eyebrow="Which word means the same?"
           main={<span className="dialect">{q.word}</span>}
+          support={q.meaning ? `Meaning: ${q.meaning}` : "Choose another Dangme word with the same meaning."}
         />
       );
     },
@@ -560,8 +571,13 @@ const GAMES: Record<string, Def> = {
 
 export default function QuizRoute() {
   const params = useParams<{ game: string }>();
+  const router = useRouter();
   const slug = typeof params?.game === "string" ? params.game : "";
   const def = GAMES[slug];
+  useEffect(() => {
+    if (slug === "flashcard") router.replace("/app/vocab");
+    if (slug === "word-families" || slug === "compound") router.replace("/app/vocab");
+  }, [slug, router]);
   const { level, auto, loading: levelLoading, choose, applySession } = useGameLevel(
     def?.gameType ?? "quiz",
   );
@@ -588,6 +604,7 @@ export default function QuizRoute() {
   }
 
   const ctx: Omit<Ctx, "round"> = {
+    level,
     difficulty: levelDifficulty(level),
     theme,
     category,

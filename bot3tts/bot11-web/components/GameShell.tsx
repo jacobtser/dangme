@@ -1,12 +1,18 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import { usePathname } from "next/navigation";
 import SiteNav from "@/components/SiteNav";
 import { Card, LinkButton, Loader } from "@/components/ui";
+import { subjectOfHref } from "@/lib/games";
+import { tutorialForPath } from "@/lib/gameTutorials";
 
 /** `emoji` is accepted for old callers but no longer drawn. */
 export default function GameShell({
   title,
   subtitle,
-  back = { href: "/app", label: "Games" },
+  back,
   children,
 }: {
   title: string;
@@ -15,22 +21,61 @@ export default function GameShell({
   back?: { href: string; label: string } | null;
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const [showHelp, setShowHelp] = useState(false);
+  const subject = subjectOfHref(pathname || "");
+  const tutorial = tutorialForPath(pathname || "");
+  const resolvedBack =
+    back !== undefined
+      ? back
+      : subject
+        ? { href: `/app/subjects/${subject.key}`, label: subject.title }
+        : { href: "/app", label: "Games" };
+
   return (
     <div className="min-h-dvh">
       <SiteNav />
       <main className="mx-auto max-w-3xl px-4 py-7 sm:px-6 sm:py-10">
         <div className="mb-6">
-          {back ? (
+          {resolvedBack ? (
             <Link
-              href={back.href}
+              href={resolvedBack.href}
               className="inline-flex items-center gap-1 text-sm font-bold text-accent hover:underline"
             >
               <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 18l-6-6 6-6" /></svg>
-              {back.label}
+              {resolvedBack.label}
             </Link>
           ) : null}
-          <h1 className="mt-1 text-3xl font-bold text-fg">{title}</h1>
-          {subtitle && <p className="mt-1 max-w-2xl text-muted">{subtitle}</p>}
+          <div className="mt-1 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h1 className="text-3xl font-bold text-fg">{title}</h1>
+              {subtitle && <p className="mt-1 max-w-2xl text-muted">{subtitle}</p>}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowHelp((v) => !v)}
+              className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-sm font-semibold text-fg hover:border-accent hover:text-accent"
+              aria-expanded={showHelp}
+            >
+              <span aria-hidden>?</span> How to play
+            </button>
+          </div>
+          {showHelp && (
+            <div className="mt-4 rounded-2xl border border-line bg-elevated/60 p-4 text-sm">
+              <p className="font-semibold text-fg">Quick guide</p>
+              <p className="mt-1 leading-relaxed text-muted">{tutorial.how}</p>
+              <div className="mt-3">
+                <p className="text-xs font-bold uppercase tracking-wide text-subtle">Study first</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {tutorial.study.map((s) => (
+                    <Link key={s.href} href={s.href} className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-accent hover:border-accent">
+                      {s.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
         {children}
       </main>

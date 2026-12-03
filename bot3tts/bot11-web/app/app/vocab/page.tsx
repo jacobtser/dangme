@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AuthError, pronounce, recordSession, type VocabQuestion, vocabCheck, vocabQuestion } from "@/lib/api";
+import { AuthError, recordSession, type VocabQuestion, vocabCheck, vocabQuestion } from "@/lib/api";
 import GameShell, { ScoreBar } from "@/components/GameShell";
 import { Button, Card, EmptyState, ErrorCard, Loader, cn } from "@/components/ui";
 import { Reveal } from "@/components/motion";
@@ -62,15 +62,6 @@ export default function VocabGame() {
     }
   }
 
-  async function hear() {
-    if (!q) return;
-    try {
-      const url = await pronounce(q.dangme);
-      await new Audio(url).play();
-    } catch {
-      /* no audio for this word */
-    }
-  }
 
   return (
     <GameShell title="Vocabulary Quiz" subtitle="Match the Dangme word to its English meaning." emoji="📚">
@@ -100,16 +91,8 @@ export default function VocabGame() {
             <p className="text-center text-xs font-bold text-subtle">
               What does this mean in English?
             </p>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-4 text-center">
               <p className="dialect break-words text-2xl font-semibold text-accent sm:text-4xl">{q.dangme}</p>
-              <button
-                type="button"
-                onClick={hear}
-                aria-label="Listen"
-                className="grid h-10 w-10 place-items-center rounded-full border border-line text-muted transition hover:border-accent hover:text-accent"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M16 9a4 4 0 0 1 0 6" /></svg>
-              </button>
             </div>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-2">

@@ -54,41 +54,54 @@ class WordScrambleGame:
         c2 = sorted(self._grapheme_clusters(w2))
         return c1 == c2
 
-    def get_question(self, difficulty='medium'):
-        word = random.choice(self.words)
+    def get_question(self, difficulty='medium', level=1):
+        try:
+            level = max(1, min(10, int(level)))
+        except Exception:
+            level = 1
+        difficulty = (difficulty or 'medium').lower()
+        # Level 1-3 easy, 4-7 medium, 8-10 hard by default; explicit difficulty wins.
+        if difficulty == 'easy':
+            min_len, max_len = 3, 5
+        elif difficulty == 'hard':
+            min_len, max_len = 6, 14
+        else:
+            min_len, max_len = 4, 7
+        # Nudge by level
+        min_len = max(3, min_len + (level - 1) // 4)
+        max_len = max(min_len + 1, max_len + (level - 1) // 3)
+
+        pool = [w for w in self.words if min_len <= len(self._grapheme_clusters(w)) <= max_len]
+        if not pool:
+            pool = self.words
+        word = random.choice(pool)
         scrambled = self._scramble_word(word)
         english = self.vocab.get(word, '')
         if isinstance(english, list):
             english = english[0] if english else ''
+
         distractors = []
         word_clusters = self._grapheme_clusters(word)
-        pool = [w for w in self.words if w != word]
-        random.shuffle(pool)
-        for w in pool:
+        candidates = [w for w in self.words if w != word]
+        random.shuffle(candidates)
+        for w in candidates:
             if len(distractors) >= 3:
                 break
             wc = self._grapheme_clusters(w)
-            if difficulty == 'hard':
-                if len(wc) == len(word_clusters) and self._has_same_characters(word, w):
-                    if w not in distractors:
-                        distractors.append(w)
-                elif len(wc) == len(word_clusters) and self._levenshtein(w, word) <= 2:
-                    if w not in distractors:
-                        distractors.append(w)
-            elif difficulty == 'easy':
-                if len(w) == len(word) and w not in distractors:
-                    distractors.append(w)
-            else:
-                if len(wc) == len(word_clusters) and w not in distractors:
-                    distractors.append(w)
-        while len(distractors) < 3:
-            extra = [w for w in self.words if w != word and w not in distractors]
-            random.shuffle(extra)
-            for w in extra:
-                if len(distractors) >= 3:
-                    break
-                if w not in distractors:
-                    distractors.append(w)
+            same_len = len(wc) == len(word_clusters)
+            close = self._levenshtein(w.lower(), word.lower()) <= 2
+            if difficulty == 'hard' and (same_len or close):
+                distractors.append(w)
+            elif difficulty == 'medium' and same_len:
+                distractors.append(w)
+            elif difficulty == 'easy' and abs(len(wc) - len(word_clusters)) <= 1:
+                distractors.append(w)
+        for w in candidates:
+            if len(distractors) >= 3:
+                break
+            if w not in distractors:
+                distractors.append(w)
+
         options = [word] + distractors[:3]
         random.shuffle(options)
         return {
@@ -97,7 +110,8 @@ class WordScrambleGame:
             'correct_answer': word,
             'english': english,
             'options': options,
-            'difficulty': difficulty
+            'difficulty': difficulty,
+            'level': level
         }
 
     def check_answer(self, answer, correct_answer):

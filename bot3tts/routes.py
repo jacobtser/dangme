@@ -1683,36 +1683,35 @@ def apply_sparrow_voice_effect(audio_data, sample_rate):
     return processed_audio
 
 def apply_dolphin_voice_effect(audio_data, sample_rate):
-    """Create a pleasant dolphin-like voice"""
+    """Create a clear, playful dolphin-like voice (pitched up, gentle resonance)."""
     if len(audio_data) == 0:
         return audio_data
-    old_length = len(audio_data)
-    new_sample_rate = sample_rate * 2
-    x_old = np.linspace(0, 1, old_length)
-    x_new = np.linspace(0, 1, int(old_length * 2))
-    upsampled = np.interp(x_new, x_old, audio_data)
-    pitched_length = int(len(upsampled) * (2.0 ** (-24/12.0)))
-    x_pitched = np.linspace(0, 1, pitched_length)
-    pitched_audio = np.interp(x_pitched, x_new, upsampled)
-    fft_data = np.fft.rfft(pitched_audio)
-    freqs = np.fft.rfftfreq(len(pitched_audio), 1/new_sample_rate)
-    fft_data[(freqs > 8000) & (freqs < 20000)] *= 3.0
-    fft_data[freqs < 5000] *= 0.1
-    processed_audio = np.fft.irfft(fft_data)
-    click_rate = 20
-    click_samples = int(new_sample_rate / click_rate)
-    click = np.zeros(len(processed_audio))
-    for i in range(0, len(click), click_samples):
-        if i + 100 < len(click):
-            click[i:i+100] = np.random.normal(0, 0.2, 100)
-    processed_audio = processed_audio * 0.7 + click * 0.3
-    final_length = int(len(processed_audio) / 2)
-    x_final = np.linspace(0, 1, final_length)
-    final_audio = np.interp(x_final, np.linspace(0, 1, len(processed_audio)), processed_audio)
-    max_val = np.max(np.abs(final_audio))
+    # Gentle pitch up: ~7 semitones, keeping duration close to original.
+    pitch_factor = 2.0 ** (7 / 12.0)
+    src_len = len(audio_data)
+    pitched_len = max(1, int(src_len / pitch_factor))
+    x_src = np.linspace(0.0, 1.0, src_len, endpoint=False)
+    x_pitched = np.linspace(0.0, 1.0, pitched_len, endpoint=False)
+    pitched = np.interp(x_pitched, x_src, audio_data)
+    # Restore original duration so speech is not rushed.
+    x_back = np.linspace(0.0, 1.0, src_len, endpoint=False)
+    x_pitched_norm = np.linspace(0.0, 1.0, len(pitched), endpoint=False)
+    audio = np.interp(x_back, x_pitched_norm, pitched)
+
+    # Soft "dolphin" coloration: boost upper mids, keep lows for clarity.
+    fft_data = np.fft.rfft(audio)
+    freqs = np.fft.rfftfreq(len(audio), 1.0 / float(sample_rate))
+    boost = np.ones_like(freqs)
+    boost[(freqs >= 1200) & (freqs < 3500)] = 1.25
+    boost[(freqs >= 3500) & (freqs < 7000)] = 1.15
+    boost[freqs < 180] *= 0.85
+    fft_data *= boost
+    audio = np.fft.irfft(fft_data, n=len(audio))
+
+    max_val = np.max(np.abs(audio))
     if max_val > 0:
-        final_audio = (final_audio / max_val) * 0.8
-    return final_audio
+        audio = (audio / max_val) * 0.82
+    return audio
 
 VALID_VOICES = {'original','adult-male','adult-female','baby-male','baby-female','adolescent-male','adolescent-female','elderly-male','elderly-female','monkey','parrot','sparrow','dolphin'}
 
@@ -2102,8 +2101,37 @@ def _dangme_magnitude_phrase(k):
     return ('ayɔ' + prefix + suffix).strip()
 
 def number_to_dangme_words(number):
-    if number is None or number < 0:
+    if number is None:
         return None
+    if isinstance(number, str):
+        raw = number.strip().replace(',', '')
+        if not raw:
+            return None
+        if '.' in raw:
+            try:
+                from dangme_numbers import translate_number
+                return translate_number(raw)
+            except Exception:
+                pass
+        try:
+            number = int(raw)
+        except ValueError:
+            try:
+                number = float(raw)
+            except ValueError:
+                return None
+    if isinstance(number, float):
+        if number.is_integer():
+            number = int(number)
+        else:
+            try:
+                from dangme_numbers import translate_number
+                return translate_number(str(number))
+            except Exception:
+                return None
+    if number < 0:
+        inner = number_to_dangme_words(-number)
+        return f'hĩɔ̃ {inner}' if inner else None
     if number == 0:
         return 'ekō bé'
     if number < 11:
@@ -4588,28 +4616,42 @@ def init_routes(app):
         if not syns:
             return jsonify({'success': False, 'error': 'No synonym data available'}), 404
             
-        word = random.choice(list(syns.keys()))
+        # Prefer words with clear meaning; include concrete nouns that have multiple names.
+        keys = list(syns.keys())
+        word = random.choice(keys)
         correct_synonym = random.choice(syns[word])
-        
+
+        source = game_word_source(translator)
+        meaning_raw = source.get(word, '')
+        if isinstance(meaning_raw, list):
+            meaning = meaning_raw[0] if meaning_raw else ''
+        else:
+            meaning = meaning_raw or ''
+        # If meaning empty, try synonym
+        if not meaning:
+            m2 = source.get(correct_synonym, '')
+            meaning = m2[0] if isinstance(m2, list) and m2 else (m2 or '')
+
         distractors = []
         attempts = 0
-        while len(distractors) < 3 and attempts < 100:
+        while len(distractors) < 3 and attempts < 120:
             attempts += 1
             d = random.choice(all_words)
             if d != word and d != correct_synonym and d not in syns.get(word, []) and d not in distractors:
                 distractors.append(d)
-        
+
         while len(distractors) < 3:
-            d = random.choice(list(syns.keys()))
+            d = random.choice(keys)
             if d != word and d != correct_synonym and d not in syns.get(word, []) and d not in distractors:
                 distractors.append(d)
-            
+
         options = distractors + [correct_synonym]
         random.shuffle(options)
-        
+
         return jsonify({
             'success': True,
             'word': word,
+            'meaning': meaning,
             'correct_answer': correct_synonym,
             'options': options
         })
@@ -5728,6 +5770,65 @@ def init_routes(app):
             logger.error(f"Memory board error: {str(e)}")
             return jsonify({'success': False, 'error': str(e)}), 500
 
+    @app.route('/api/word-match/board', methods=['GET'])
+    @login_required
+    def word_match_board():
+        try:
+            import random
+            mode = request.args.get('mode', 'concrete')
+            category = request.args.get('category', 'all')
+            pairs_count = max(4, min(10, int(request.args.get('pairs', 6))))
+            pairs = []
+
+            if mode == 'concrete':
+                from game_picture import get_picture_game
+                pg = get_picture_game()
+                pool = pg._build_pool(category if category else 'all')
+                pool = [e for e in pool if e.get('english') and e.get('dangme')]
+                random.shuffle(pool)
+                seen = set()
+                for e in pool:
+                    key = (e.get('dangme', '').strip().lower(), e.get('english', '').strip().lower())
+                    if not key[0] or not key[1] or key in seen:
+                        continue
+                    seen.add(key)
+                    pairs.append({
+                        'dangme': e.get('dangme', '').strip(),
+                        'english': e.get('english', '').strip(),
+                        'category': e.get('category_label', ''),
+                    })
+                    if len(pairs) >= pairs_count:
+                        break
+                categories = pg.get_categories()
+            else:
+                vocab = game_word_source(translator)
+                items = list(vocab.items())
+                random.shuffle(items)
+                seen = set()
+                for w, eng in items:
+                    d = unicodedata.normalize('NFC', str(w).strip())
+                    e = eng[0] if isinstance(eng, list) else eng
+                    e = str(e or '').strip()
+                    key = (d.lower(), e.lower())
+                    if not d or not e or key in seen or len(d.split()) > 3:
+                        continue
+                    seen.add(key)
+                    pairs.append({'dangme': d, 'english': e, 'category': 'Words'})
+                    if len(pairs) >= pairs_count:
+                        break
+                categories = []
+
+            return jsonify({
+                'success': True,
+                'mode': mode,
+                'category': category,
+                'pairs': pairs,
+                'categories': categories,
+            })
+        except Exception as e:
+            logger.error(f"Word match board error: {str(e)}")
+            return jsonify({'success': False, 'error': str(e)}), 500
+
     @app.route('/memory-game')
     @login_required
     def memory_game_page():
@@ -5761,10 +5862,12 @@ def init_routes(app):
     def scramble_question():
         try:
             from game_scramble import get_word_scramble_game
+            difficulty = request.args.get('difficulty', 'medium')
+            level = request.args.get('level', 1, type=int)
             game = get_word_scramble_game(game_word_source(translator))
             if not game:
                 return jsonify({'success': False, 'error': 'Scramble game not available'}), 500
-            return jsonify(game.get_question())
+            return jsonify(game.get_question(difficulty=difficulty, level=level))
         except Exception as e:
             logger.error(f"Scramble question error: {str(e)}")
             return jsonify({'success': False, 'error': str(e)}), 500
@@ -5821,6 +5924,38 @@ def init_routes(app):
             logger.error(f"Hangman guess error: {str(e)}")
             return jsonify({'success': False, 'error': str(e)}), 500
 
+    @app.route('/api/spelling/question', methods=['GET'])
+    @login_required
+    def spelling_question_route():
+        try:
+            from game_spelling import get_spelling_bee_game
+            difficulty = request.args.get('difficulty', 'medium')
+            level = request.args.get('level', 1, type=int)
+            game = get_spelling_bee_game(game_word_source(translator))
+            q = game.get_question(difficulty=difficulty, level=level)
+            if not q.get('success'):
+                return jsonify({'success': False, 'error': q.get('error', 'No question')}), 404
+            return jsonify(q)
+        except Exception as e:
+            logger.error(f"Spelling question error: {str(e)}")
+            return jsonify({'success': False, 'error': str(e)}), 500
+
+    @app.route('/api/spelling/check', methods=['POST'])
+    @login_required
+    def spelling_check_route():
+        try:
+            from game_spelling import get_spelling_bee_game
+            data = request.json or {}
+            answer = (data.get('answer') or '').strip()
+            correct = (data.get('correct_answer') or data.get('word') or '').strip()
+            game = get_spelling_bee_game(game_word_source(translator))
+            ok = game.check_answer(answer, correct) if game else False
+            return jsonify({'is_correct': ok, 'correct_answer': correct})
+        except Exception as e:
+            logger.error(f"Spelling check error: {str(e)}")
+            return jsonify({'success': False, 'error': str(e)}), 500
+
+
     @app.route('/hangman-game')
     @login_required
     def hangman_game_page():
@@ -5850,8 +5985,10 @@ def init_routes(app):
             current = data.get('current', '')
             next_word = data.get('next_word', '')
             game = get_word_ladder_game(game_word_source(translator))
-            valid_step = game.check_step(current, next_word)
-            return jsonify({'valid_step': valid_step})
+            result = game.check_step(current, next_word)
+            if isinstance(result, dict):
+                return jsonify(result)
+            return jsonify({'valid_step': bool(result)})
         except Exception as e:
             logger.error(f"Word ladder check error: {str(e)}")
             return jsonify({'success': False, 'error': str(e)}), 500
@@ -6164,8 +6301,9 @@ def init_routes(app):
             if not source:
                 return jsonify({'success': False, 'error': 'No vocabulary data'}), 404
             difficulty = request.args.get('difficulty', 'medium')
+            level = request.args.get('level', 1, type=int)
             game = get_minimal_pairs_game(source)
-            question = game.get_question(difficulty=difficulty)
+            question = game.get_question(difficulty=difficulty, level=level)
             if not question.get('success'):
                 return jsonify({'success': False, 'error': 'Failed to generate question'}), 500
             return jsonify(question)
@@ -6205,7 +6343,7 @@ def init_routes(app):
             from game_antonym import get_antonym_homonym_game
             mode = request.args.get('mode', 'antonym')
             difficulty = request.args.get('difficulty', 'medium')
-            game = get_antonym_homonym_game()
+            game = get_antonym_homonym_game(game_word_source(translator))
             question = game.get_question(mode=mode, difficulty=difficulty)
             if not question.get('success'):
                 return jsonify({'success': False, 'error': 'Failed to generate question'}), 500

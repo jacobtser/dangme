@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f2a65a"/><stop offset="100%" stop-color="#f7c27a"/></linearGradient></defs>
+  <rect width="640" height="400" fill="url(#b)"/>
+  <circle cx="540" cy="85" r="130" fill="#fff" opacity=".18"/><circle cx="90" cy="330" r="150" fill="#0f5c56" opacity=".08"/>
+  <g fill="#4a3528"><circle cx="210" cy="175" r="34"/><rect x="190" y="205" width="40" height="55" rx="20"/><path d="M170 235c12 18 26 27 40 27s28-9 40-27" fill="none" stroke="#4a3528" stroke-width="10" stroke-linecap="round"/><circle cx="360" cy="182" r="30"/><rect x="342" y="208" width="36" height="50" rx="18"/><path d="M324 235c10 16 23 24 36 24s26-8 36-24" fill="none" stroke="#4a3528" stroke-width="9" stroke-linecap="round"/></g>
+  <g fill="#0f5c56" opacity=".9"><rect x="440" y="135" width="120" height="90" rx="14"/><rect x="452" y="147" width="96" height="66" rx="8" fill="#f4efe3"/><path d="M468 168h64M468 186h50" stroke="#0f5c56" stroke-width="6" stroke-linecap="round"/></g>
+  <text x="72" y="332" font-family="Arial,sans-serif" font-size="34" fill="#3d2b1f" font-weight="700">Basic 1</text>
+  <text x="72" y="360" font-family="Arial,sans-serif" font-size="20" fill="#3d2b1f" opacity=".8">Ages 6–7 · first sounds, words, and play</text>
+</svg>
