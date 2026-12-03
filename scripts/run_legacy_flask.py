@@ -4,7 +4,7 @@ bot3tts/app.py hard-codes host 0.0.0.0; importing the app here avoids editing th
 It also sets the working directory to bot3tts/ because translator/rules.py loads
 "MODEL TRAINER.json" relative to the current directory.
 
-Run (from repo root):  bot3tts\\.venv\\Scripts\\python.exe scripts\\run_legacy_flask.py
+Run (from main-project root):  bot3tts\\.venv\\Scripts\\python.exe scripts\\run_legacy_flask.py
 """
 
 import os
