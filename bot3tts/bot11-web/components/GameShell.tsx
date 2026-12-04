@@ -23,8 +23,19 @@ export default function GameShell({
 }) {
   const pathname = usePathname();
   const [showHelp, setShowHelp] = useState(false);
+  const [copied, setCopied] = useState(false);
   const subject = subjectOfHref(pathname || "");
   const tutorial = tutorialForPath(pathname || "");
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // ignore
+    }
+  }
   const resolvedBack =
     back !== undefined
       ? back
@@ -51,14 +62,24 @@ export default function GameShell({
               <h1 className="text-3xl font-bold text-fg">{title}</h1>
               {subtitle && <p className="mt-1 max-w-2xl text-muted">{subtitle}</p>}
             </div>
-            <button
-              type="button"
-              onClick={() => setShowHelp((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-sm font-semibold text-fg hover:border-accent hover:text-accent"
-              aria-expanded={showHelp}
-            >
-              <span aria-hidden>?</span> How to play
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void copyLink()}
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-sm font-semibold text-fg hover:border-accent hover:text-accent"
+                aria-label="Copy practice link"
+              >
+                {copied ? "Copied" : "Copy link"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowHelp((v) => !v)}
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-sm font-semibold text-fg hover:border-accent hover:text-accent"
+                aria-expanded={showHelp}
+              >
+                <span aria-hidden>?</span> How to play
+              </button>
+            </div>
           </div>
           {showHelp && (
             <div className="mt-4 rounded-2xl border border-line bg-elevated/60 p-4 text-sm">

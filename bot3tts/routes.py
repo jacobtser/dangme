@@ -6906,6 +6906,238 @@ def init_routes(app):
             logger.error(f"Leaderboard error: {str(e)}")
             return jsonify({'success': False, 'error': str(e)}), 500
 
+
+    @app.route('/api/challenges', methods=['GET'])
+    @login_required
+    def api_challenges_list():
+        from models import GameChallenge
+        rows = GameChallenge.query.filter(
+            (GameChallenge.challenger_id == current_user.id) | (GameChallenge.opponent_id == current_user.id)
+        ).order_by(GameChallenge.created_at.desc()).limit(50).all()
+        return jsonify({'success': True, 'challenges': [r.to_dict(current_user.id) for r in rows]})
+
+    @app.route('/api/challenges', methods=['POST'])
+    @login_required
+    def api_challenge_create():
+        from models import GameChallenge, User
+        data = request.get_json(silent=True) or {}
+        opponent_username = str(data.get('opponent_username','')).strip()
+        game_type = str(data.get('game_type','')).strip()
+        if not re.fullmatch(r'[a-z0-9-]{1,40}', game_type):
+            return jsonify({'success': False, 'error': 'Unknown game'}), 400
+        opponent = User.query.filter_by(username=opponent_username).first()
+        if not opponent or opponent.id == current_user.id:
+            return jsonify({'success': False, 'error': 'Choose another user'}), 400
+        existing = GameChallenge.query.filter(
+            GameChallenge.status.in_(['pending','accepted']),
+            ((GameChallenge.challenger_id==current_user.id) & (GameChallenge.opponent_id==opponent.id)) |
+            ((GameChallenge.challenger_id==opponent.id) & (GameChallenge.opponent_id==current_user.id)),
+            GameChallenge.game_type==game_type
+        ).first()
+        if existing:
+            return jsonify({'success': True, 'challenge': existing.to_dict(current_user.id)})
+        ch = GameChallenge(challenger_id=current_user.id, opponent_id=opponent.id, game_type=game_type, status='pending')
+        db.session.add(ch)
+        db.session.commit()
+        return jsonify({'success': True, 'challenge': ch.to_dict(current_user.id)})
+
+    @app.route('/api/challenges/<int:challenge_id>/accept', methods=['POST'])
+    @login_required
+    def api_challenge_accept(challenge_id):
+        from models import GameChallenge
+        ch = GameChallenge.query.get_or_404(challenge_id)
+        if ch.opponent_id != current_user.id or ch.status != 'pending':
+            return jsonify({'success': False, 'error': 'Cannot accept this challenge'}), 400
+        ch.status = 'accepted'
+        db.session.commit()
+        return jsonify({'success': True, 'challenge': ch.to_dict(current_user.id)})
+
+    @app.route('/api/challenges/<int:challenge_id>/decline', methods=['POST'])
+    @login_required
+    def api_challenge_decline(challenge_id):
+        from models import GameChallenge
+        ch = GameChallenge.query.get_or_404(challenge_id)
+        if ch.opponent_id != current_user.id or ch.status != 'pending':
+            return jsonify({'success': False, 'error': 'Cannot decline this challenge'}), 400
+        ch.status = 'declined'
+        db.session.commit()
+        return jsonify({'success': True, 'challenge': ch.to_dict(current_user.id)})
+
+    @app.route('/api/challenges/<int:challenge_id>/submit-latest', methods=['POST'])
+    @login_required
+    def api_challenge_submit_latest(challenge_id):
+        from models import GameChallenge, GameSession
+        ch = GameChallenge.query.get_or_404(challenge_id)
+        if current_user.id not in (ch.challenger_id, ch.opponent_id) or ch.status not in ('pending','accepted'):
+            return jsonify({'success': False, 'error': 'Cannot submit for this challenge'}), 400
+        s = GameSession.query.filter_by(user_id=current_user.id, game_type=ch.game_type).order_by(GameSession.played_at.desc()).first()
+        if not s:
+            return jsonify({'success': False, 'error': 'Play the game first, then submit your result.'}), 400
+        if ch.status == 'pending' and current_user.id == ch.opponent_id:
+            ch.status = 'accepted'
+        if current_user.id == ch.challenger_id:
+            ch.challenger_score, ch.challenger_accuracy = int(s.score or 0), float(s.accuracy or 0)
+        else:
+            ch.opponent_score, ch.opponent_accuracy = int(s.score or 0), float(s.accuracy or 0)
+        if ch.challenger_score is not None and ch.opponent_score is not None:
+            ch.status = 'completed'
+            if ch.challenger_score > ch.opponent_score: ch.winner_id = ch.challenger_id
+            elif ch.opponent_score > ch.challenger_score: ch.winner_id = ch.opponent_id
+            else: ch.winner_id = None
+        db.session.commit()
+        return jsonify({'success': True, 'challenge': ch.to_dict(current_user.id)})
+
+    @app.route('/api/challenges/<int:challenge_id>/submit', methods=['POST'])
+    @login_required
+    def api_challenge_submit(challenge_id):
+        from models import GameChallenge
+        ch = GameChallenge.query.get_or_404(challenge_id)
+        if current_user.id not in (ch.challenger_id, ch.opponent_id) or ch.status not in ('pending','accepted'):
+            return jsonify({'success': False, 'error': 'Cannot submit for this challenge'}), 400
+        data = request.get_json(silent=True) or {}
+        try:
+            score = max(0, min(int(data.get('score', 0) or 0), 1000000))
+            accuracy = max(0.0, min(float(data.get('accuracy', 0) or 0), 100.0))
+        except (TypeError, ValueError):
+            return jsonify({'success': False, 'error': 'Invalid score'}), 400
+        if ch.status == 'pending' and current_user.id == ch.opponent_id:
+            ch.status = 'accepted'
+        if current_user.id == ch.challenger_id:
+            ch.challenger_score, ch.challenger_accuracy = score, accuracy
+        else:
+            ch.opponent_score, ch.opponent_accuracy = score, accuracy
+        if ch.challenger_score is not None and ch.opponent_score is not None:
+            ch.status = 'completed'
+            if ch.challenger_score > ch.opponent_score: ch.winner_id = ch.challenger_id
+            elif ch.opponent_score > ch.challenger_score: ch.winner_id = ch.opponent_id
+            else: ch.winner_id = None
+        db.session.commit()
+        return jsonify({'success': True, 'challenge': ch.to_dict(current_user.id)})
+    @app.route('/api/user/evaluation', methods=['GET'])
+    @login_required
+    def api_user_evaluation():
+        try:
+            from models import GameSession, GameLevelProgress, ActivityLog
+            from sqlalchemy import func
+
+            uid = current_user.id
+            # Per-game stats for this user
+            game_rows = db.session.query(
+                GameSession.game_type,
+                func.count(GameSession.id).label('plays'),
+                func.sum(GameSession.score).label('total_score'),
+                func.avg(GameSession.score).label('avg_score'),
+                func.avg(GameSession.accuracy).label('avg_accuracy'),
+                func.max(GameSession.score).label('best_score'),
+                func.sum(GameSession.correct_answers).label('correct_answers'),
+                func.sum(GameSession.total_questions).label('total_questions'),
+                func.max(GameSession.played_at).label('last_played'),
+            ).filter(GameSession.user_id == uid).group_by(GameSession.game_type).all()
+
+            # Global averages per game for comparison
+            global_rows = db.session.query(
+                GameSession.game_type,
+                func.avg(GameSession.score).label('avg_score'),
+                func.avg(GameSession.accuracy).label('avg_accuracy'),
+            ).group_by(GameSession.game_type).all()
+            global_map = {r.game_type: {'avg_score': round(float(r.avg_score or 0), 1), 'avg_accuracy': round(float(r.avg_accuracy or 0), 1)} for r in global_rows}
+
+            # Levels
+            levels = {r.game_type: {'level': int(r.level), 'auto': bool(r.auto), 'best_score': int(r.best_score or 0), 'plays': int(r.plays or 0)}
+                      for r in GameLevelProgress.query.filter_by(user_id=uid).all()}
+
+            games = []
+            for r in game_rows:
+                g = global_map.get(r.game_type, {})
+                total_q = int(r.total_questions or 0)
+                correct = int(r.correct_answers or 0)
+                games.append({
+                    'game_type': r.game_type,
+                    'plays': int(r.plays or 0),
+                    'total_score': int(r.total_score or 0),
+                    'avg_score': round(float(r.avg_score or 0), 1),
+                    'avg_accuracy': round(float(r.avg_accuracy or 0), 1),
+                    'best_score': int(r.best_score or 0),
+                    'correct_answers': correct,
+                    'total_questions': total_q,
+                    'wrong_answers': max(0, total_q - correct),
+                    'last_played': r.last_played.isoformat() if r.last_played else None,
+                    'global_avg_score': g.get('avg_score', 0),
+                    'global_avg_accuracy': g.get('avg_accuracy', 0),
+                    'level': levels.get(r.game_type, {}).get('level', 1),
+                })
+            games.sort(key=lambda x: (-(x['plays']), x['avg_accuracy']))
+
+            # Module/activity time proxy (counts)
+            activity_rows = db.session.query(
+                ActivityLog.action,
+                func.count(ActivityLog.id).label('count'),
+                func.max(ActivityLog.timestamp).label('last')
+            ).filter(ActivityLog.user_id == uid).group_by(ActivityLog.action).order_by(func.count(ActivityLog.id).desc()).limit(50).all()
+            # simplify actions into modules
+            module_map = {}
+            for r in activity_rows:
+                a = (r.action or '').lower()
+                if a.startswith('game:') or 'game' in a:
+                    mod = 'Games'
+                elif 'tts' in a or 'audio' in a or 'pronounce' in a:
+                    mod = 'Audio / Pronunciation'
+                elif 'translat' in a:
+                    mod = 'Translation'
+                elif 'chat' in a or 'buddy' in a:
+                    mod = 'Dangme Buddy'
+                elif 'message' in a:
+                    mod = 'Messages'
+                elif 'study' in a or 'lesson' in a:
+                    mod = 'Study'
+                elif 'look' in a:
+                    mod = 'Look & Tell'
+                elif 'login' in a or 'register' in a:
+                    mod = 'Account'
+                else:
+                    mod = 'Other'
+                module_map.setdefault(mod, {'module': mod, 'actions': 0, 'last': None})
+                module_map[mod]['actions'] += int(r.count or 0)
+                if r.last and (module_map[mod]['last'] is None or r.last > module_map[mod]['last']):
+                    module_map[mod]['last'] = r.last
+            modules = list(module_map.values())
+            modules.sort(key=lambda x: -x['actions'])
+            for m in modules:
+                m['last'] = m['last'].isoformat() if m['last'] else None
+
+            # Phonetics focus from minimal-pairs and related games
+            phonetics = []
+            for g in games:
+                if g['game_type'] in ('minimal-pairs', 'pronunciation', 'spelling', 'typing'):
+                    advice = 'Practice listening and repeating slowly, then type/spell the word.'
+                    if g['game_type'] == 'minimal-pairs':
+                        advice = 'Focus on tone and similar-sounding pairs. Listen to each word, repeat it, then compare the pair.'
+                    elif g['game_type'] == 'pronunciation':
+                        advice = 'Listen to the model audio first, then record yourself and compare.'
+                    phonetics.append({
+                        'area': g['game_type'],
+                        'avg_accuracy': g['avg_accuracy'],
+                        'wrong_answers': g['wrong_answers'],
+                        'plays': g['plays'],
+                        'advice': advice,
+                    })
+
+            # weak games
+            weak_games = [g for g in games if g['plays'] >= 1 and g['avg_accuracy'] < 70]
+            weak_games.sort(key=lambda x: (x['avg_accuracy'], -x['plays']))
+
+            overall = {
+                'plays': sum(g['plays'] for g in games),
+                'total_score': sum(g['total_score'] for g in games),
+                'avg_accuracy': round(sum(g['avg_accuracy'] * g['plays'] for g in games) / max(1, sum(g['plays'] for g in games)), 1),
+                'games_played': len(games),
+            }
+
+            return jsonify({'success': True, 'overall': overall, 'games': games, 'modules': modules, 'phonetics': phonetics, 'weak_games': weak_games[:5]})
+        except Exception as e:
+            logger.error(f"User evaluation error: {str(e)}")
+            return jsonify({'success': False, 'error': str(e)}), 500
+
     @app.route('/api/leaderboard/user')
     @login_required
     def api_leaderboard_user():

@@ -39,6 +39,7 @@ export const SUBJECTS: SubjectDef[] = [
     tone: "from-gold-400/25 to-clay-500/10",
     games: [
       { key: "vocab", title: "Vocabulary quiz", desc: "Match the Dangme word to its English meaning.", href: "/app/vocab", emoji: "🗣️", tone: "from-clay-400/20 to-clay-600/10" },
+      { key: "flashcard", title: "Flashcards", desc: "Review words and build memory with spaced practice.", href: "/app/flashcard", emoji: "🃏", tone: "from-gold-400/25 to-gold-600/10" },
       { key: "word-match", title: "Word match", desc: "Match English words to the correct Dangme words.", href: "/app/word-match", emoji: "🔗", tone: "from-info-500/20 to-info-500/5" },
       { key: "memory", title: "Memory match", desc: "Pair each Dangme word with its meaning.", href: "/app/memory", emoji: "🧠", tone: "from-kente-500/20 to-kente-500/5" },
       { key: "synonyms", title: "Synonyms", desc: "Find the word with the same meaning.", href: "/app/quiz/synonyms", emoji: "🪞", tone: "from-info-500/20 to-info-500/5" },

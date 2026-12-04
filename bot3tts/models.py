@@ -740,3 +740,42 @@ class GameSession(db.Model):
     __table_args__ = (
         db.Index('idx_session_user_game', 'user_id', 'game_type'),
     )
+
+
+class GameChallenge(db.Model):
+    """A lightweight head-to-head challenge (polling-based, no WebSocket)."""
+    __tablename__ = 'game_challenges'
+
+    id = db.Column(db.Integer, primary_key=True)
+    challenger_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    opponent_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    game_type = db.Column(db.String(50), nullable=False, index=True)
+    status = db.Column(db.String(20), default='pending', nullable=False, index=True)  # pending|accepted|declined|completed|cancelled
+    challenger_score = db.Column(db.Integer, nullable=True)
+    challenger_accuracy = db.Column(db.Float, nullable=True)
+    opponent_score = db.Column(db.Integer, nullable=True)
+    opponent_accuracy = db.Column(db.Float, nullable=True)
+    winner_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+
+    challenger = db.relationship('User', foreign_keys=[challenger_id], backref=db.backref('challenges_sent', lazy='dynamic'))
+    opponent = db.relationship('User', foreign_keys=[opponent_id], backref=db.backref('challenges_received', lazy='dynamic'))
+
+    def to_dict(self, user_id=None):
+        return {
+            'id': self.id,
+            'challenger': self.challenger.username if self.challenger else None,
+            'challenger_id': self.challenger_id,
+            'opponent': self.opponent.username if self.opponent else None,
+            'opponent_id': self.opponent_id,
+            'game_type': self.game_type,
+            'status': self.status,
+            'challenger_score': self.challenger_score,
+            'challenger_accuracy': self.challenger_accuracy,
+            'opponent_score': self.opponent_score,
+            'opponent_accuracy': self.opponent_accuracy,
+            'winner_id': self.winner_id,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'is_mine': user_id == self.challenger_id,
+        }

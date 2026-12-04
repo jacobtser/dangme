@@ -214,6 +214,52 @@ export default function LeaderboardPage() {
                 </table>
               </div>
             </div>
+
+            <div className="mt-8 grid gap-4 lg:grid-cols-2">
+              <div className="rounded-3xl border border-line bg-surface p-5">
+                <h2 className="text-lg font-bold text-fg">Game averages</h2>
+                <p className="mt-1 text-sm text-muted">Average score and accuracy across players for each game.</p>
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="text-xs font-bold text-subtle"><tr><th className="py-2 pr-3">Game</th><th className="py-2 pr-3 text-right">Players</th><th className="py-2 pr-3 text-right">Avg score</th><th className="py-2 text-right">Avg accuracy</th></tr></thead>
+                    <tbody>
+                      {Object.entries(data?.per_game ?? {}).filter(([, rows]) => rows.length > 0).map(([key, rows]) => {
+                        const avgScore = Math.round(rows.reduce((s, r) => s + r.total_score, 0) / rows.length);
+                        const avgAcc = (rows.reduce((s, r) => s + r.avg_accuracy, 0) / rows.length).toFixed(1);
+                        return (
+                          <tr key={key} className="border-t border-line/70">
+                            <td className="py-2 pr-3 font-semibold text-fg">{GAME_LABELS[key] ?? key}</td>
+                            <td className="py-2 pr-3 text-right text-muted">{rows.length}</td>
+                            <td className="py-2 pr-3 text-right text-muted">{avgScore.toLocaleString()}</td>
+                            <td className="py-2 text-right text-muted">{avgAcc}%</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="rounded-3xl border border-line bg-surface p-5">
+                <h2 className="text-lg font-bold text-fg">Your summary</h2>
+                <p className="mt-1 text-sm text-muted">How you compare in each game.</p>
+                <div className="mt-4 space-y-2">
+                  {Object.entries(data?.per_game ?? {}).map(([key, rows]) => {
+                    const me = rows.find((r) => r.username === data?.current_user);
+                    if (!me) return null;
+                    return (
+                      <div key={key} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-elevated/40 px-3 py-2 text-sm">
+                        <span className="font-semibold text-fg">{GAME_LABELS[key] ?? key}</span>
+                        <span className="text-muted">#{me.rank} · {me.total_score.toLocaleString()} pts · {me.avg_accuracy}% · {me.plays} rounds</span>
+                      </div>
+                    );
+                  })}
+                  {!Object.entries(data?.per_game ?? {}).some(([, rows]) => rows.some((r) => r.username === data?.current_user)) && (
+                    <p className="text-sm text-muted">Play a game to see your personal summary here.</p>
+                  )}
+                </div>
+              </div>
+            </div>
           </>
         )}
       </main>

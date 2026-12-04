@@ -69,6 +69,31 @@ export default function TranslatePage() {
   const answer = task?.status === "done" && task.result?.success ? task.result : null;
   const result = answer ? answer.translated_text ?? "" : null;
   const resultNeedsReview = answer?.needs_review === true;
+  const [savedPhrases, setSavedPhrases] = useState<{ id: string; from: string; to: string; source: string; translated: string }[]>([]);
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("dangme-phrasebook");
+      if (raw) setSavedPhrases(JSON.parse(raw));
+    } catch { /* ignore */ }
+  }, []);
+
+  function savePhrase() {
+    if (!text.trim() || !result) return;
+    const entry = { id: `${Date.now()}`, from, to, source: text.trim(), translated: result };
+    const next = [entry, ...savedPhrases.filter((p) => !(p.source === entry.source && p.translated === entry.translated))].slice(0, 100);
+    setSavedPhrases(next);
+    try { localStorage.setItem("dangme-phrasebook", JSON.stringify(next)); } catch { /* ignore */ }
+    setSavedMsg("Saved");
+    window.setTimeout(() => setSavedMsg(null), 1200);
+  }
+
+  function removePhrase(id: string) {
+    const next = savedPhrases.filter((p) => p.id !== id);
+    setSavedPhrases(next);
+    try { localStorage.setItem("dangme-phrasebook", JSON.stringify(next)); } catch { /* ignore */ }
+  }
   // Sign-in needed: from this visit, or from a request that finished while
   // the learner was on another page.
   const authNeeded = needsAuth || (task?.status === "error" && task.error === "AUTH");
@@ -324,13 +349,22 @@ export default function TranslatePage() {
                     <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M16 9a4 4 0 0 1 0 6" /></svg>
                     Listen
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void copyResult()}
-                    className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-fg transition hover:border-accent hover:text-accent"
-                  >
-                    Copy
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void copyResult()}
+                      className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-fg transition hover:border-accent hover:text-accent"
+                    >
+                      Copy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={savePhrase}
+                      className="rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-fg transition hover:border-accent hover:text-accent"
+                    >
+                      {savedMsg ?? "Save"}
+                    </button>
+                  </div>
                 </div>
               </div>
               <p className={cn("mt-3 break-words text-2xl text-accent [overflow-wrap:anywhere] sm:text-3xl", to === "dangme" ? "dialect" : "font-display")}>
@@ -350,6 +384,29 @@ export default function TranslatePage() {
         ) : null}
 
         <audio ref={audioRef} className="hidden" />
+
+
+        {savedPhrases.length > 0 && (
+          <section className="mt-8 border-t border-line pt-6">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold text-fg">Saved phrases</h2>
+                <p className="mt-1 text-sm text-muted">Saved on this device. Tap to reuse.</p>
+              </div>
+            </div>
+            <ul className="mt-4 space-y-2">
+              {savedPhrases.slice(0, 12).map((p) => (
+                <li key={p.id} className="flex items-start justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
+                  <button type="button" className="min-w-0 text-left" onClick={() => { setText(p.source); setFrom(p.from); setTo(p.to); }}>
+                    <p className="truncate text-sm font-semibold text-fg">{p.source}</p>
+                    <p className="mt-0.5 truncate text-sm text-muted">{p.translated}</p>
+                  </button>
+                  <button type="button" onClick={() => removePhrase(p.id)} className="shrink-0 text-xs font-semibold text-subtle hover:text-danger-500">Remove</button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
     </div>
   );

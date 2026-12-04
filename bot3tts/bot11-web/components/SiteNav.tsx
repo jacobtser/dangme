@@ -43,6 +43,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/app", label: "Games", key: "games", cap: "games" },
       { href: "/app/orature", label: "Orature", key: "orature", cap: "orature" },
       { href: "/app/speech", label: "Speech", key: "speech", cap: "speech" },
+      { href: "/app/challenges", label: "Challenges", key: "challenges", cap: "messages" },
       { href: "/app/research", label: "Research library", key: "research", cap: "research" },
       { href: "/app/look-tell", label: "Look & Tell", key: "look-tell" },
       { href: "/app/chat", label: "Dangme Buddy", key: "chat", cap: "messages" },
@@ -61,6 +62,8 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     title: "You",
     items: [
       { href: "/app/profile", label: "Profile", key: "profile", cap: "profile" },
+      { href: "/app/progress", label: "My progress", key: "progress" },
+      { href: "/app/evaluation", label: "Evaluation", key: "evaluation" },
       { href: "/app/settings", label: "Settings", key: "settings", cap: "settings" },
       { href: "/citations", label: "Citations & references", key: "citations" },
       { href: "/calendar", label: "Calendar", key: "calendar" },

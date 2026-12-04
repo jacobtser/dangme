@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import TodayBanner from "@/components/TodayBanner";
+import DailyWordCard from "@/components/DailyWordCard";
 import { LinkButton } from "@/components/ui";
 import { currentUser } from "@/lib/api";
 import { displayName } from "@/lib/user";
@@ -21,6 +22,10 @@ const TOOLS = [
   { title: "Speech", href: "/app/speech", body: "Speak English, see the transcript, and hear it in Dangme." },
   { title: "Look & Tell", href: "/app/look-tell", body: "Point the camera at an object and get its Dangme name." },
   { title: "Messages", href: "/app/messages", body: "Private conversations with learners and the team, with translation support." },
+  { title: "Flashcards", href: "/app/flashcard", body: "Review words with spaced practice." },
+  { title: "My progress", href: "/app/progress", body: "See your levels, scores, and what to practice next." },
+  { title: "Evaluation", href: "/app/evaluation", body: "See strengths, weak areas, phonetics focus, and module activity." },
+  { title: "Challenges", href: "/app/challenges", body: "Challenge another learner to a game and compare results." },
 ];
 
 export default function Home() {
@@ -74,7 +79,10 @@ export default function Home() {
             </div>
           </div>
 
-          <TodayBanner />
+          <div className="space-y-4">
+            <TodayBanner />
+            <DailyWordCard />
+          </div>
         </section>
 
         <section aria-label="What you can do" className="border-t border-line py-8">
