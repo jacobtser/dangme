@@ -16,6 +16,13 @@ const PARTS = [
   { title: "Orature", href: "/app/orature", body: "Stories told by Dangme speakers, with lessons." },
 ];
 
+const TOOLS = [
+  { title: "Dangme Buddy", href: "/app/chat", body: "AI chat that routes messages through the translation system in the language you choose." },
+  { title: "Speech", href: "/app/speech", body: "Speak English, see the transcript, and hear it in Dangme." },
+  { title: "Look & Tell", href: "/app/look-tell", body: "Point the camera at an object and get its Dangme name." },
+  { title: "Messages", href: "/app/messages", body: "Private conversations with learners and the team, with translation support." },
+];
+
 export default function Home() {
   const [greeting, setGreeting] = useState<Greeting | null>(null);
   const [name, setName] = useState<string | null>(null);
@@ -77,6 +84,21 @@ export default function Home() {
                 <Link href={part.href} className="group block py-4">
                   <span className="text-lg font-bold text-fg group-hover:text-accent">{part.title}</span>
                   <span className="mt-0.5 block text-muted">{part.body}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-label="More tools" className="border-t border-line py-8">
+          <h2 className="text-xl font-bold text-fg">More tools</h2>
+          <p className="mt-1 text-muted">Talk, listen, and practice with the Dangme tools.</p>
+          <ul className="mt-4 grid gap-x-10 sm:grid-cols-2">
+            {TOOLS.map((tool) => (
+              <li key={tool.href} className="border-b border-line">
+                <Link href={tool.href} className="group block py-4">
+                  <span className="text-lg font-bold text-fg group-hover:text-accent">{tool.title}</span>
+                  <span className="mt-0.5 block text-muted">{tool.body}</span>
                 </Link>
               </li>
             ))}

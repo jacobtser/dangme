@@ -11,9 +11,13 @@ import {
   currentUser,
   errorMessage,
   sendDirectMessage,
+  translate,
   type CommunityPerson,
   type DirectMessage,
 } from "@/lib/api";
+
+type ViewLang = "original" | "english" | "dangme";
+type DraftLang = "english" | "dangme";
 
 type Phase = "loading" | "ready" | "signedout" | "restricted" | "error";
 
@@ -47,6 +51,11 @@ export default function MessagesPage() {
   const [sending, setSending] = useState(false);
   const [loadingThread, setLoadingThread] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [viewLang, setViewLang] = useState<ViewLang>("original");
+  const [draftLang, setDraftLang] = useState<DraftLang>("english");
+  const [translated, setTranslated] = useState<Record<string, string>>({});
+  const [translatingId, setTranslatingId] = useState<number | null>(null);
+  const [translatingDraft, setTranslatingDraft] = useState(false);
   const lastIdRef = useRef(0);
   const endRef = useRef<HTMLDivElement | null>(null);
 
@@ -144,6 +153,45 @@ export default function MessagesPage() {
   }, [people, query]);
 
   const activePerson = people.find((person) => person.username === active) ?? null;
+
+  async function translateMessage(message: DirectMessage, to: "english" | "dangme") {
+    const key = `${message.id}:${to}`;
+    if (translated[key] || translatingId === message.id) return;
+    setTranslatingId(message.id);
+    setError(null);
+    try {
+      const from = to === "dangme" ? "English" : "Dangme";
+      const target = to === "dangme" ? "Dangme" : "English";
+      const result = await translate(message.body, from, target);
+      const text = result.translated_text || message.body;
+      setTranslated((current) => ({ ...current, [key]: text }));
+    } catch (err) {
+      setError(errorMessage(err, "Could not translate this message."));
+    } finally {
+      setTranslatingId(null);
+    }
+  }
+
+  async function translateDraft() {
+    const body = draft.trim();
+    if (!body || translatingDraft) return;
+    setTranslatingDraft(true);
+    setError(null);
+    try {
+      const toDangme = draftLang === "english"; // translate draft into the other language
+      const from = toDangme ? "English" : "Dangme";
+      const target = toDangme ? "Dangme" : "English";
+      const result = await translate(body, from, target);
+      if (result.translated_text) {
+        setDraft(result.translated_text);
+        setDraftLang(toDangme ? "dangme" : "english");
+      }
+    } catch (err) {
+      setError(errorMessage(err, "Could not translate your message."));
+    } finally {
+      setTranslatingDraft(false);
+    }
+  }
 
   async function send() {
     const body = draft.trim();
@@ -316,12 +364,25 @@ export default function MessagesPage() {
                     <span className="grid h-9 w-9 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">
                       {initials(activePerson?.name ?? active)}
                     </span>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-fg">
                         {activePerson?.name ?? active}
                       </p>
                       <p className="truncate text-[11px] text-subtle">@{active}</p>
                     </div>
+                    <label className="ml-auto flex items-center gap-2 text-[11px] font-semibold text-muted">
+                      <span className="hidden sm:inline">View in</span>
+                      <select
+                        value={viewLang}
+                        onChange={(e) => setViewLang(e.target.value as ViewLang)}
+                        className="rounded-lg border border-line bg-surface px-2 py-1.5 text-xs text-fg"
+                        aria-label="View messages in"
+                      >
+                        <option value="original">Original</option>
+                        <option value="english">English</option>
+                        <option value="dangme">Dangme</option>
+                      </select>
+                    </label>
                   </div>
 
                   <div className="flex-1 space-y-3 overflow-y-auto p-4">
@@ -334,7 +395,11 @@ export default function MessagesPage() {
                         This is the beginning of your conversation with {activePerson?.name ?? active}.
                       </p>
                     ) : (
-                      messages.map((message) => (
+                      messages.map((message) => {
+                        const showLang = viewLang === "original" ? null : viewLang;
+                        const key = showLang ? `${message.id}:${showLang}` : "";
+                        const shownBody = showLang ? (translated[key] ?? message.body) : message.body;
+                        return (
                         <div
                           key={message.id}
                           className={cn("flex", message.mine ? "justify-end" : "justify-start")}
@@ -347,7 +412,25 @@ export default function MessagesPage() {
                                 : "border border-line bg-elevated text-fg",
                             )}
                           >
-                            <p className="whitespace-pre-wrap break-words">{message.body}</p>
+                            <p className="whitespace-pre-wrap break-words">{shownBody}</p>
+                            {showLang && !translated[key] ? (
+                              <button
+                                type="button"
+                                onClick={() => void translateMessage(message, showLang)}
+                                disabled={translatingId === message.id}
+                                className={cn(
+                                  "mt-1 text-[10px] font-bold underline underline-offset-2",
+                                  message.mine ? "text-white/80" : "text-accent",
+                                )}
+                              >
+                                {translatingId === message.id ? "Translating..." : `Show in ${showLang === "dangme" ? "Dangme" : "English"}`}
+                              </button>
+                            ) : null}
+                            {showLang && translated[key] ? (
+                              <p className={cn("mt-1 text-[10px] font-semibold", message.mine ? "text-white/70" : "text-subtle")}>
+                                Showing {showLang === "dangme" ? "Dangme" : "English"} translation
+                              </p>
+                            ) : null}
                             <p
                               className={cn(
                                 "mt-1 text-[10px] font-semibold",
@@ -358,7 +441,8 @@ export default function MessagesPage() {
                             </p>
                           </div>
                         </div>
-                      ))
+                        );
+                      })
                     )}
                     <div ref={endRef} />
                   </div>
@@ -376,6 +460,27 @@ export default function MessagesPage() {
                     }}
                     className="border-t border-line p-3"
                   >
+                    <div className="mb-2 flex flex-wrap items-center gap-2 text-[11px] text-muted">
+                      <span className="font-semibold">Write in</span>
+                      <select
+                        value={draftLang}
+                        onChange={(e) => setDraftLang(e.target.value as DraftLang)}
+                        className="rounded-lg border border-line bg-surface px-2 py-1 text-xs text-fg"
+                        aria-label="Write message in"
+                      >
+                        <option value="english">English</option>
+                        <option value="dangme">Dangme</option>
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => void translateDraft()}
+                        disabled={translatingDraft || !draft.trim()}
+                        className="rounded-lg border border-line px-2 py-1 font-semibold text-accent disabled:opacity-50"
+                      >
+                        {translatingDraft ? "Translating..." : `Translate to ${draftLang === "english" ? "Dangme" : "English"}`}
+                      </button>
+                      <span className="text-subtle">Uses the translation system.</span>
+                    </div>
                     <div className="flex items-end gap-2">
                       <label htmlFor="message-draft" className="sr-only">
                         Message
@@ -392,7 +497,7 @@ export default function MessagesPage() {
                         }}
                         rows={2}
                         maxLength={2000}
-                        placeholder="Write a message"
+                        placeholder={draftLang === "dangme" ? "Write a message in Dangme" : "Write a message in English"}
                         className="max-h-40 min-h-[3rem] flex-1 resize-y rounded-2xl border border-line bg-surface px-4 py-2.5 text-sm text-fg outline-none transition focus:border-accent"
                       />
                       <Button type="submit" disabled={sending || !draft.trim()}>
