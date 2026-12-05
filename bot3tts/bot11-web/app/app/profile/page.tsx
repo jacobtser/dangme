@@ -357,6 +357,16 @@ export default function ProfilePage() {
                 Preferred dialect: {dialectLabel(form.dialect) || "not set"}. Stats are shared with the
                 leaderboard under your username.
               </p>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <Link href="/app/progress" className="rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-accent">
+                  <p className="font-bold text-fg">My progress</p>
+                  <p className="mt-1 text-sm text-muted">See your levels, scores, and what to practice next.</p>
+                </Link>
+                <Link href="/app/evaluation" className="rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-accent">
+                  <p className="font-bold text-fg">Evaluation</p>
+                  <p className="mt-1 text-sm text-muted">See strengths, weak areas, phonetics focus, and module activity.</p>
+                </Link>
+              </div>
             </Card>
 
             {/* Profile form ---------------------------------------------- */}
