@@ -27,6 +27,7 @@ import {
   type UserStats,
 } from "@/lib/api";
 import { DANGME_AREAS, DIALECTS, dialectLabel } from "@/lib/dialects";
+import { ALL_UNIVERSITIES, PROGRAMMES } from "@/lib/schools";
 import { updatePreferences } from "@/lib/preferences";
 import { roleInfo } from "@/lib/roles";
 
@@ -435,23 +436,33 @@ export default function ProfilePage() {
                   <label className="block">
                     <span className="text-xs font-bold text-muted">School or institution</span>
                     <input
+                      list="school-options"
                       value={form.school || ""}
                       onChange={(e) => field("school", e.target.value)}
                       className={`${input} mt-1`}
-                      placeholder="e.g. University of Education, Winneba"
+                      placeholder="Type to search (Ghana and world universities)"
                       maxLength={160}
                     />
+                    <datalist id="school-options">
+                      {ALL_UNIVERSITIES.map((name) => <option key={name} value={name} />)}
+                    </datalist>
+                    <p className="mt-1 text-[11px] text-subtle">Type to search. If your school is not listed, type its full name.</p>
                   </label>
 
                   <label className="block">
-                    <span className="text-xs font-bold text-muted">Programme or role</span>
+                    <span className="text-xs font-bold text-muted">Programme or course</span>
                     <input
+                      list="programme-options"
                       value={form.program || ""}
                       onChange={(e) => field("program", e.target.value)}
                       className={`${input} mt-1`}
-                      placeholder="e.g. B.Ed. Ghanaian Languages"
+                      placeholder="Type to search programmes/courses"
                       maxLength={160}
                     />
+                    <datalist id="programme-options">
+                      {PROGRAMMES.map((name) => <option key={name} value={name} />)}
+                    </datalist>
+                    <p className="mt-1 text-[11px] text-subtle">Type to search. If your programme is not listed, type it.</p>
                   </label>
                 </div>
 

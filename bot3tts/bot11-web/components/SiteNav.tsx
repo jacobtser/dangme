@@ -42,6 +42,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/app/study", label: "Study", key: "study", cap: "study" },
       { href: "/app", label: "Games", key: "games", cap: "games" },
       { href: "/app/orature", label: "Orature", key: "orature", cap: "orature" },
+      { href: "/culture", label: "Culture & festivals", key: "culture" },
       { href: "/app/speech", label: "Speech", key: "speech", cap: "speech" },
       { href: "/app/challenges", label: "Challenges", key: "challenges", cap: "messages" },
       { href: "/app/research", label: "Research library", key: "research", cap: "research" },

@@ -15,6 +15,7 @@ const PARTS = [
   { title: "Study", href: "/app/study", body: "Sounds, numbers, money and a picture library." },
   { title: "Games", href: "/app", body: "Short rounds that build your vocabulary." },
   { title: "Orature", href: "/app/orature", body: "Stories told by Dangme speakers, with lessons." },
+  { title: "Culture", href: "/culture", body: "Dangme festivals, history, meaning and rituals." },
 ];
 
 const TOOLS = [
