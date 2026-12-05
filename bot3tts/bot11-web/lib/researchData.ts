@@ -108,6 +108,93 @@ export const CORE_BIBLIOGRAPHY: ResearchItem[] = [
   },
 ];
 
+export const APRONTI_WORKS: ResearchItem[] = [
+  {
+    id: "apronti-1967-thesis",
+    title: "A phonetic and phonological study of the nominal piece in Dangme",
+    authors: "Apronti, E. O.",
+    year: "1967",
+    description:
+      "Doctoral thesis (University of London) on Dangme phonetics and phonology, with detailed treatment of the nominal piece. A foundational source for Dangme sound structure and tone.",
+    kind: "Doctoral thesis",
+    access: "Subscription or library",
+    href: "https://search.worldcat.org/search?q=Apronti+phonetic+phonological+nominal+piece+Dangme+1967",
+    source: "WorldCat / University of London",
+  },
+  {
+    id: "apronti-1969-orthographies",
+    title: "New Orthographies for Ga and Dangme",
+    authors: "Apronti, E. O.",
+    year: "1969",
+    description:
+      "Report on the committees that revised Ga orthography and devised the first agreed Dangme orthography, explaining the symbol and word-division decisions. Published in the Institute of African Studies Research Review.",
+    kind: "Journal article",
+    access: "Open access",
+    href: "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican%20Journals%2Fpdfs%2FInstitue%20of%20African%20Studies%20Research%20Review%2F1969v6n1%2Fasrv006001005.pdf",
+    source: "Institute of African Studies Research Review / MSU African e-Journals",
+  },
+  {
+    id: "apronti-1969-writing",
+    title: "The Writing of Dangme",
+    authors: "Apronti, E. O.",
+    year: "1969",
+    description:
+      "The monograph that set out the agreed Dangme orthography (letters, clusters, vowels and word division). The basis for later standardisation work and for the revised Dangme Ngmami B?.",
+    kind: "Monograph",
+    access: "Archive or in person",
+    href: "https://search.worldcat.org/search?q=ti%3AThe+Writing+of+Dangme+Apronti",
+    source: "Institute of African Studies, University of Ghana / WorldCat",
+  },
+  {
+    id: "apronti-dakubu-1972",
+    title: "Towards a dialect geography of Dangme",
+    authors: "Apronti, E. O.; Kropp Dakubu, M. E.",
+    year: "1972",
+    description:
+      "A dialect-geography study of Dangme, mapping variation across the Dangme area. Widely cited in later work on Dangme dialects and mutual intelligibility.",
+    kind: "Journal article",
+    access: "Open access",
+    href: "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican+Journals%2Fpdfs%2FInstitue+of+African+Studies+Research+Review%2F1972v8n3%2Fasrv008003005.pdf",
+    source: "Institute of African Studies Research Review / MSU African e-Journals",
+  },
+  {
+    id: "apronti-1972-postpositions",
+    title: "Why postpositions?",
+    authors: "Apronti, E. O.",
+    year: "1972",
+    description:
+      "Conference paper presented at the 10th West African Languages Congress (WALC), Accra. Cited in Ga-Dangme linguistic bibliographies; locate through library catalogues or conference proceedings.",
+    kind: "Conference paper",
+    access: "Subscription or library",
+    href: "https://search.worldcat.org/search?q=Apronti+Why+postpositions+WALC+1972",
+    source: "10th West African Languages Congress / WorldCat",
+  },
+  {
+    id: "apronti-1973-oral-literature",
+    title: "On Naming \"Traditional Oral Literature\"",
+    authors: "Apronti, E. O.",
+    year: "1973",
+    description:
+      "A discussion of how oral verbal art should be named and defined, arguing against limiting 'literature' to written texts. Relevant to the study of Dangme oral tradition.",
+    kind: "Journal article",
+    access: "Open access",
+    href: "https://pdfproc.lib.msu.edu/?file=%2FDMC%2FAfrican%20Journals%2Fpdfs%2FInstitue%20of%20African%20Studies%20Research%20Review%2F1973v9n3%2Fasrv009003007.pdf",
+    source: "Institute of African Studies Research Review / MSU African e-Journals",
+  },
+  {
+    id: "apronti-1990-writing-revised",
+    title: "Dangme Ngmami B? (The Writing of Dangme), revised edition",
+    authors: "Apronti, E. O.",
+    year: "1990",
+    description:
+      "Revised edition of the Dangme orthography guide, used as the basis for Dangme standardisation and writing. Cited across Dangme linguistics and education work.",
+    kind: "Reference work",
+    access: "Archive or in person",
+    href: "https://search.worldcat.org/search?q=ti%3ADangme+Ngmami+Apronti+1990",
+    source: "University of Ghana, Legon / WorldCat",
+  },
+];
+
 export const RESEARCH_LEVELS: ResearchLevel[] = [
   {
     id: "undergraduate",
@@ -158,6 +245,14 @@ export const RESEARCH_LEVELS: ResearchLevel[] = [
         source: "African Journals Online",
       },
     ],
+  },
+  {
+    id: "apronti",
+    label: "Dr. E. O. Apronti",
+    short: "Apronti",
+    description:
+      "Works by Dr. Emmanuel Odoi Apronti (Institute of African Studies, University of Ghana), whose research and committee work established the first agreed Dangme orthography and documented Dangme phonology and dialects. Links go to the journal archive, catalogue or library record; this platform does not host or redistribute the papers.",
+    items: APRONTI_WORKS,
   },
   {
     id: "masters",
