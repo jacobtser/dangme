@@ -3437,6 +3437,7 @@ def init_routes(app):
             requested_model = (
                 data.get('model') or data.get('model_id') or translation_models.DEFAULT_MODEL_ID
             )
+            dialect = str(data.get('dialect') or '').strip().lower()[:40]
 
             if not text:
                 return jsonify({'success': False, 'error': 'No text provided'}), 400
@@ -3462,6 +3463,7 @@ def init_routes(app):
                     'needs_review': False,
                     'model_fallback': None,
                     'confidence': None,
+                    'dialect': dialect or None,
                     'alternatives': [{'text': f, 'confidence': None, 'source': 'corpus'} for f in forms[1:]],
                 }
             else:
@@ -3836,14 +3838,7 @@ def init_routes(app):
           hitting the AI, and the AI's English response is translated to Dangme.
         """
         global api_counter
-        # Same rule as the student community: chat is part of the student
-        # experience. LOGIN_DISABLED (tests only) skips it like login_required.
-        if (not current_app.config.get('LOGIN_DISABLED')
-                and (getattr(current_user, 'user_type', None) or 'general') != 'student'):
-            return jsonify({
-                'success': False,
-                'error': 'Dangme Buddy is available to student accounts only.',
-            }), 403
+        # Dangme Buddy is available to signed-in users. (login_required enforces auth.)
         try:
             data = request.get_json()
             message = data.get('message', '').strip()

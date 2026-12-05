@@ -537,13 +537,24 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  * only a 429.  Each retry keeps the chunks already completed, so a limiter blip
  * cannot discard a partial result.
  */
+function selectedDialect(): string {
+  try {
+    const raw = localStorage.getItem("kwenoki.preferences.v1");
+    if (!raw) return "";
+    const parsed = JSON.parse(raw);
+    return typeof parsed?.dialect === "string" ? parsed.dialect : "";
+  } catch { return ""; }
+}
+
 async function postChunk(chunk: string, from: string, to: string, model?: string) {
-  const payload: { text: string; from_language: string; to_language: string; model?: string } = {
+  const dialect = selectedDialect();
+  const payload: { text: string; from_language: string; to_language: string; model?: string; dialect?: string } = {
     text: chunk,
     from_language: from,
     to_language: to,
   };
   if (model) payload.model = model;
+  if (dialect) payload.dialect = dialect;
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await postJson<TranslateResult>("/api/translate", payload);

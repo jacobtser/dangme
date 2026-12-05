@@ -196,10 +196,6 @@ export default function ChatPage() {
     const timer = window.setInterval(refreshGreeting, 60_000);
     currentUser()
       .then((user) => {
-        if ((user.user_type ?? "general") !== "student") {
-          setRestricted(true);
-          return;
-        }
         setUserName(displayName(user));
       })
       .catch(() => {
